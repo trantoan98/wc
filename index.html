@@ -2,112 +2,62 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tìm WC">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Tìm WC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WC gần đây</title>
+<meta name="claude:search" content="Trang tìm nhanh nhà vệ sinh ở Nhật bằng tiếng Việt. Các nút lớn mở Google Maps để tìm konbini, nhà vệ sinh công cộng, siêu thị, cây xăng hoặc ga quanh chỗ đang đứng, kèm câu tiếng Nhật xin dùng nhờ toilet. Toilet finder Japan, トイレ検索.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--ink:#000;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.4;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:30rem;margin:auto;padding:1rem}
-button,a{display:block;box-sizing:border-box;width:100%;border-radius:14px;text-decoration:none;font:inherit;font-weight:700;margin:.6rem 0;padding:1rem}
-button{border:0;background:#0050a4;color:#fff;font-size:1.2rem}
-a{border:2px solid #888;color:var(--ink)}
-a b{display:block;font-size:1.4rem}
-.first{background:#c4161c;border-color:#c4161c;color:#fff;padding:1.6rem 1rem}
-.ask{background:#ffc400;color:#000;border-radius:14px;padding:1rem;font-size:1.3rem;font-weight:700}
-small{opacity:.7}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--ink:#000;--muted:#45474a;--line:#000;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--ink:#fff;--muted:#c3c5c8;--line:#8a8d91;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--ink:#fff;--muted:#c3c5c8;--line:#8a8d91;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-weight:500;line-height:1.4}
+.tape{height:12px;background:repeating-linear-gradient(-45deg,#ffc400 0 14px,#000 14px 28px)}
+main{max-width:30rem;margin:0 auto;padding:1rem}
+h1{margin:0;font-size:1.9rem;font-weight:800}
+p{margin:.25rem 0 1rem;color:var(--muted)}
+a{display:block;text-decoration:none;text-align:center;font-weight:800;-webkit-tap-highlight-color:transparent}
+a span{display:block;font-weight:500;font-size:.95rem}
+a:active{opacity:.7}
+a:focus-visible{outline:4px solid #ffc400;outline-offset:2px}
+.sos{background:#c4161c;color:#fff;border-radius:28px;padding:2.2rem 1rem;font-size:1.9rem;margin-bottom:.75rem}
+.wc{background:#0050a4;color:#fff;border-radius:18px;padding:1.2rem 1rem;font-size:1.25rem;margin-bottom:.75rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.grid a{color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:1rem .5rem;font-size:1.05rem}
+section{margin:1.25rem 0 1rem;background:#ffc400;color:#000;border-radius:12px;padding:1rem}
+h2{margin:0 0 .5rem;font-size:1rem}
+.jp{font-size:1.45rem;font-weight:800;margin:0}
+section p{color:#000;margin:.4rem 0 0}
+section .jp{margin:0}
 </style>
 </head>
 <body>
+<div class="tape"></div>
 <main>
-<button id="go">🔄 Tìm lại quanh tôi</button>
-<p id="status" role="status"></p>
-<div id="list"></div>
+<h1>🚻 WC gần đây</h1>
+<p>Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.</p>
 
-<p>Không thấy chỗ phù hợp?</p>
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">🏪 Tìm konbini trên Google Maps</a>
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">🚻 Tìm WC công cộng trên Google Maps</a>
+<a class="sos" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">🏪 Gấp lắm!<span>Cửa hàng tiện lợi gần nhất (コンビニ)</span></a>
+<a class="wc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">🚻 Nhà vệ sinh công cộng<span lang="ja">公衆トイレ</span></a>
 
-<div class="ask"><span lang="ja">すみません、トイレを借りてもいいですか？</span><br><small>Sumimasen, toire o karite mo ii desu ka? (Cho tôi dùng nhờ nhà vệ sinh được không ạ?)</small></div>
-<p><small>Dữ liệu © OpenStreetMap contributors, có thể thiếu. Không phải cửa hàng nào cũng cho dùng nhờ. đâu Toản</small></p>
+<div class="grid">
+<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー">🛒 Siêu thị<span lang="ja">スーパー</span></a>
+<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター">🔨 Home center<span lang="ja">ホームセンター</span></a>
+<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド">⛽ Cây xăng<span lang="ja">ガソリンスタンド</span></a>
+<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ">🌳 Công viên<span lang="ja">公園トイレ</span></a>
+<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅">🚉 Ga tàu<span lang="ja">駅</span></a>
+<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅">🛣️ Trạm dừng<span lang="ja">道の駅</span></a>
+</div>
+
+<section>
+<h2>Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
+<p class="jp" lang="ja">すみません、トイレを借りてもいいですか？</p>
+<p>Sumimasen, toire o karite mo ii desu ka?</p>
+<p>“Xin lỗi, cho tôi dùng nhờ nhà vệ sinh được không ạ?”</p>
+</section>
+
+<p>Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
 </main>
-<script>
-const $ = id => document.getElementById(id);
-const TYPES = {toilets:['🚻','WC công cộng'], convenience:['🏪','Konbini'], supermarket:['🛒','Siêu thị'], fuel:['⛽','Cây xăng']};
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.osm.jp/api/interpreter'];
-let busy = false, last = 0;
-
-function meters(a, b, c, d) {
-  const r = Math.PI / 180;
-  return 6371000 * Math.hypot((d - b) * r * Math.cos((a + c) * r / 2), (c - a) * r);
-}
-
-async function query(lat, lon, radius) {
-  const near = `(around:${radius},${lat},${lon})`;
-  const q = `[out:json][timeout:10];(nwr["amenity"~"^(toilets|fuel)$"]${near};nwr["shop"~"^(convenience|supermarket)$"]${near};);out center;`;
-  for (const url of SERVERS) {
-    const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), 12000);
-    try {
-      const res = await fetch(url, {method:'POST', body:new URLSearchParams({data:q}), signal:stop.signal});
-      if (res.ok) return (await res.json()).elements;
-    } catch (e) {
-    } finally { clearTimeout(timer); }
-  }
-  throw new Error('server');
-}
-
-function show(elements, lat, lon) {
-  const places = elements.map(e => {
-    const t = e.tags || {}, p = e.center || e;
-    return {t, type: TYPES[t.amenity] ? t.amenity : t.shop, lat:p.lat, lon:p.lon, d:meters(lat, lon, p.lat, p.lon)};
-  }).filter(x => TYPES[x.type] && !['private','no'].includes(x.t.access))
-    .sort((a, b) => a.d - b.d).slice(0, 12);
-
-  places.forEach((x, i) => {
-    const [icon, label] = TYPES[x.type];
-    const a = document.createElement('a');
-    a.href = `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    if (!i) a.className = 'first';
-    const head = document.createElement('b');
-    head.textContent = `${icon} ${x.d < 1000 ? Math.round(x.d) + ' m' : (x.d / 1000).toFixed(1) + ' km'}${i ? '' : ' (gần nhất)'}`;
-    a.append(head, x.t.name ? `${x.t.name} (${label})` : label);
-    $('list').append(a);
-  });
-  $('status').textContent = places.length
-    ? 'Bấm vào một chỗ để chỉ đường. Khoảng cách tính theo đường thẳng.'
-    : 'Không thấy chỗ nào gần đây. Dùng nút Google Maps bên dưới.';
-}
-
-function search() {
-  if (busy) return;
-  busy = true;
-  $('list').textContent = '';
-  $('status').textContent = 'Đang lấy vị trí…';
-  const done = message => { busy = false; last = Date.now(); if (message) $('status').textContent = message; };
-  navigator.geolocation.getCurrentPosition(async pos => {
-    const {latitude:lat, longitude:lon} = pos.coords;
-    $('status').textContent = 'Đang tìm quanh bạn…';
-    try {
-      let found = await query(lat, lon, 1000);
-      if (found.length < 3) found = await query(lat, lon, 5000);
-      show(found, lat, lon);
-      done();
-    } catch (e) {
-      done('Máy chủ bản đồ đang bận. Thử lại, hoặc dùng nút Google Maps bên dưới.');
-    }
-  }, () => done('Chưa lấy được vị trí. Hãy cho phép quyền Vị trí, hoặc dùng nút Google Maps bên dưới.'),
-  {enableHighAccuracy:true, timeout:10000, maximumAge:15000});
-}
-
-$('go').onclick = search;
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 60000) search(); });
-search();
-</script>
 </body>
 </html>
