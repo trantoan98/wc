@@ -37,6 +37,80 @@ section .jp{margin:0}
 <main>
 <h1>🚻 WC gần đây</h1>
 <p>Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.</p>
+<!-- ===== THỜI TIẾT: dán nguyên đoạn này vào index.html, đúng chỗ bạn muốn nó hiện ===== -->
+<section id="wx">
+  <button type="button">🌤️ Xem thời tiết chỗ bạn đứng</button>
+  <p class="wx-out" role="status"></p>
+</section>
+
+<style>
+#wx{margin:16px 0;padding:12px 14px;border-radius:12px;background:rgba(127,127,127,.14);font-size:15px;line-height:1.5}
+#wx button{all:unset;display:block;width:100%;cursor:pointer;font-weight:600}
+#wx button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+#wx [hidden]{display:none}
+#wx .wx-out{margin:0}
+#wx .wx-big{font-size:22px;font-weight:700}
+#wx small{display:block;opacity:.75}
+</style>
+
+<script>
+(function () {
+  var box = document.getElementById("wx");
+  var out = box.querySelector(".wx-out");
+  var btn = box.querySelector("button");
+
+  // Đổi mã thời tiết (WMO weather_code) thành biểu tượng và chữ
+  function W(c) {
+    return c === 0 ? ["☀️", "Trời quang"] :
+           c <= 2  ? ["⛅", "Ít mây"] :
+           c === 3 ? ["☁️", "Nhiều mây"] :
+           c <= 48 ? ["🌫️", "Sương mù"] :
+           c <= 57 ? ["🌦️", "Mưa phùn"] :
+           c <= 67 ? ["🌧️", "Mưa"] :
+           c <= 77 ? ["❄️", "Tuyết"] :
+           c <= 82 ? ["🌧️", "Mưa rào"] :
+           c <= 86 ? ["❄️", "Tuyết rơi"] :
+                     ["⛈️", "Giông bão"];
+  }
+
+  function go() {
+    if (!navigator.geolocation) { out.textContent = "Máy này không hỗ trợ định vị."; return; }
+    btn.hidden = true;
+    out.textContent = "Đang lấy vị trí...";
+    navigator.geolocation.getCurrentPosition(function (p) {
+      fetch("https://api.open-meteo.com/v1/forecast?latitude=" + p.coords.latitude +
+            "&longitude=" + p.coords.longitude +
+            "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+            "&daily=precipitation_probability_max&timezone=auto&forecast_days=1")
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) {
+          var c = d.current, w = W(c.weather_code), rain = d.daily.precipitation_probability_max[0];
+          out.innerHTML = '<span class="wx-big">' + w[0] + " " + Math.round(c.temperature_2m) + "°</span> " + w[1] +
+            "<small>Cảm giác như " + Math.round(c.apparent_temperature) + "°C, mưa hôm nay " +
+            (rain == null ? "--" : rain) + "%, gió " + Math.round(c.wind_speed_10m) + " km/h</small>";
+        })
+        .catch(function () {
+          out.textContent = "Không tải được thời tiết. Kiểm tra mạng rồi thử lại.";
+          btn.hidden = false;
+        });
+    }, function (e) {
+      out.textContent = e.code === 1
+        ? "Bạn chưa cho phép vị trí. Hãy bật quyền Vị trí cho trình duyệt rồi thử lại."
+        : "Không lấy được vị trí. Thử lại ở nơi có sóng tốt hơn.";
+      btn.hidden = false;
+    }, { timeout: 15000, maximumAge: 300000 });
+  }
+
+  btn.onclick = go;
+
+  // Nếu trình duyệt đã được cho phép vị trí từ trước thì tự hiện luôn, khỏi bấm
+  if (navigator.permissions) {
+    navigator.permissions.query({ name: "geolocation" })
+      .then(function (s) { if (s.state === "granted") go(); })
+      .catch(function () {});
+  }
+})();
+</script>
 
 <a class="sos" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">🏪 Gấp lắm!<span>Cửa hàng tiện lợi gần nhất (コンビニ)</span></a>
 <a class="wc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">🚻 Nhà vệ sinh công cộng<span lang="ja">公衆トイレ</span></a>
