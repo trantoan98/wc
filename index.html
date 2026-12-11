@@ -3,6 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thời tiết tại chỗ bạn đứng</title>
+<style>
+:root{--bg:#d9ecfa;--ink:#10263a;--mute:#4d6174;--line:rgba(16,38,58,.18);--bar:#0b6bcb}
+body[data-w=cloud]{--bg:#e4e8ed}
+body[data-w=rain]{--bg:#c9d6e2}
+body[data-w=snow]{--bg:#eaf1f6}
+body[data-w=storm]{--bg:#b7c3d3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 20px 32px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){body{transition:background-color .6s}}
+main{max-width:420px;margin:0 auto}
+#place{margin:0;font-size:18px;font-weight:600}
+.now{display:flex;align-items:flex-end;gap:14px;margin:18px 0 4px}
+#temp{font-size:104px;font-weight:800;letter-spacing:-.05em;line-height:.9}
+.txt{padding-bottom:8px}
+#icon{font-size:44px;line-height:1}
+#desc{font-size:18px;font-weight:600}
+#feel{margin:0 0 20px;color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;border-block:1px solid var(--line)}
+.stats div{font-size:13px;color:var(--mute)}
+.stats b{display:block;margin-bottom:2px;font-size:20px;color:var(--ink)}
+.cap{margin:16px 0 0;font-size:13px;color:var(--mute)}
+ul{margin:0 0 22px;padding:0;list-style:none}
+li{display:grid;grid-template-columns:68px 26px 1fr 36px 76px;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+li span:nth-child(4){text-align:right;font-size:13px;color:var(--mute)}
+li b{text-align:right;font-size:15px}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--line)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--bar)}
+button{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-family:inherit;font-size:16px;font-weight:600}
+button:focus-visible{outline:3px solid var(--bar);outline-offset:3px}
+#status{margin:12px 0 0;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p id="place">Đang xác định vị trí…</p>
+<div class="now">
+  <div id="temp">--°</div>
+  <div class="txt"><div id="icon">⛅</div><div id="desc">Đang tải</div></div>
+</div>
+<p id="feel"></p>
+<div class="stats">
+  <div><b id="rain">--</b>Lượng mưa</div>
+  <div><b id="wind">--</b>Gió</div>
+  <div><b id="hum">--</b>Độ ẩm</div>
+</div>
+<p class="cap">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
+<ul id="days"></ul>
+<button onclick="getWeather()">Cập nhật vị trí</button>
+<p id="status" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const DAYS = ["CN","T2","T3","T4","T5","T6","T7"];
+
+// Đổi mã thời tiết (WMO weather_code) thành biểu tượng, chữ và nhóm màu nền
+const W = c =>
+  c === 0 ? ["☀️","Trời quang","clear"] :
+  c <= 2  ? ["⛅","Ít mây","clear"] :
+  c === 3 ? ["☁️","Nhiều mây","cloud"] :
+  c <= 48 ? ["🌫️","Sương mù","cloud"] :
+  c <= 57 ? ["🌦️","Mưa phùn","rain"] :
+  c <= 67 ? ["🌧️","Mưa","rain"] :
+  c <= 77 ? ["❄️","Tuyết","snow"] :
+  c <= 82 ? ["🌧️","Mưa rào","rain"] :
+  c <= 86 ? ["❄️","Tuyết rơi","snow"] :
+            ["⛈️","Giông bão","storm"];
+
+const msg = t => { $("status").textContent = t; };
+
+function show(d) {
+  const c = d.current, [icon, text, key] = W(c.weather_code);
+  document.body.dataset.w = key;
+  $("icon").textContent = icon;
+  $("desc").textContent = text;
+  $("temp").textContent = Math.round(c.temperature_2m) + "°";
+  $("feel").textContent = "Cảm giác như " + Math.round(c.apparent_temperature) + "°C";
+  $("rain").textContent = c.precipitation + " mm";
+  $("wind").textContent = Math.round(c.wind_speed_10m) + " km/h";
+  $("hum").textContent = c.relative_humidity_2m + "%";
+  const D = d.daily;
+  $("days").innerHTML = D.time.map((s, k) => {
+    const p = D.precipitation_probability_max[k] ?? 0;
+    const name = k === 0 ? "Hôm nay" : k === 1 ? "Ngày mai" : DAYS[new Date(s + "T00:00").getDay()];
+    return `<li><span>${name}</span><span>${W(D.weather_code[k])[0]}</span>` +
+      `<div class="bar"><i style="width:${p}%"></i></div><span>${p}%</span>` +
+      `<b>${Math.round(D.temperature_2m_min[k])}° / ${Math.round(D.temperature_2m_max[k])}°</b></li>`;
+  }).join("");
+}
+
+// Tên địa điểm (không bắt buộc, lỗi thì hiện toạ độ)
+async function placeName(lat, lon) {
+  $("place").textContent = lat.toFixed(2) + ", " + lon.toFixed(2);
+  try {
+    const r = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=vi");
+    const g = await r.json();
+    const n = [g.locality || g.city, g.principalSubdivision].filter(Boolean).join(", ");
+    if (n) $("place").textContent = n;
+  } catch (e) {}
+}
+
+function getWeather() {
+  if (!navigator.geolocation) return msg("Trình duyệt này không hỗ trợ định vị.");
+  msg("Đang lấy vị trí...");
+  navigator.geolocation.getCurrentPosition(async p => {
+    const lat = p.coords.latitude, lon = p.coords.longitude;
+    placeName(lat, lon);
+    try {
+      msg("Đang tải thời tiết...");
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+        "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m" +
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4");
+      if (!r.ok) throw new Error(r.status);
+      show(await r.json());
+      msg("Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"}));
+    } catch (e) {
+      msg("Không tải được dữ liệu. Hãy mở file bằng trình duyệt có kết nối mạng.");
+    }
+  }, e => {
+    $("place").textContent = "Chưa có vị trí";
+    msg(e.code === 1
+      ? "Bạn chưa cho phép vị trí. Hãy bật quyền vị trí cho trang này rồi bấm Cập nhật vị trí."
+      : "Không lấy được vị trí. Thử lại ở nơi có sóng tốt hơn.");
+  }, {timeout: 15000, maximumAge: 300000});
+}
+
+getWeather();
+</script>
+</body>
+</html>
+
 <!-- ===== THỜI TIẾT: dán nguyên đoạn này vào index.html, đúng chỗ bạn muốn nó hiện ===== -->
 <section id="wx">
   <button type="button">🌤️ Xem thời tiết chỗ bạn đứng</button>
