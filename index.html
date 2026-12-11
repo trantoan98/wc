@@ -3,203 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thời tiết tại chỗ bạn đứng</title>
+<meta name="theme-color" content="#ffffff">
+<title>WC gần đây</title>
+<meta name="description" content="Tìm nhà vệ sinh và địa điểm tiện ích gần bạn tại Nhật Bản, kèm thời tiết hiện tại.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#d9ecfa;--ink:#10263a;--mute:#4d6174;--line:rgba(16,38,58,.18);--bar:#0b6bcb}
-body[data-w=cloud]{--bg:#e4e8ed}
-body[data-w=rain]{--bg:#c9d6e2}
-body[data-w=snow]{--bg:#eaf1f6}
-body[data-w=storm]{--bg:#b7c3d3}
+:root{--bg:#fff;--ink:#10263a;--muted:#526171;--line:rgba(16,38,58,.2);--accent:#ffc400;--blue:#0050a4;--red:#c4161c;color-scheme:light}
+:root[data-theme="dark"]{--bg:#101820;--ink:#f5f7fa;--muted:#c3cbd3;--line:#59636d;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:24px 20px 32px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:no-preference){body{transition:background-color .6s}}
-main{max-width:420px;margin:0 auto}
-#place{margin:0;font-size:18px;font-weight:600}
-.now{display:flex;align-items:flex-end;gap:14px;margin:18px 0 4px}
-#temp{font-size:104px;font-weight:800;letter-spacing:-.05em;line-height:.9}
-.txt{padding-bottom:8px}
-#icon{font-size:44px;line-height:1}
-#desc{font-size:18px;font-weight:600}
-#feel{margin:0 0 20px;color:var(--mute);font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;border-block:1px solid var(--line)}
-.stats div{font-size:13px;color:var(--mute)}
-.stats b{display:block;margin-bottom:2px;font-size:20px;color:var(--ink)}
-.cap{margin:16px 0 0;font-size:13px;color:var(--mute)}
-ul{margin:0 0 22px;padding:0;list-style:none}
-li{display:grid;grid-template-columns:68px 26px 1fr 36px 76px;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
-li span:nth-child(4){text-align:right;font-size:13px;color:var(--mute)}
-li b{text-align:right;font-size:15px}
-.bar{position:relative;height:8px;border-radius:4px;background:var(--line)}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--bar)}
-button{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-family:inherit;font-size:16px;font-weight:600}
-button:focus-visible{outline:3px solid var(--bar);outline-offset:3px}
-#status{margin:12px 0 0;font-size:13px;color:var(--mute)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-weight:500;line-height:1.45;padding-bottom:env(safe-area-inset-bottom,0px)}
+.top{height:12px;background:repeating-linear-gradient(-45deg,#ffc400 0 14px,#000 14px 28px)}
+main{max-width:520px;margin:0 auto;padding:14px 16px 30px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+h1{margin:0;font-size:1.75rem;font-weight:800}
+#language{max-width:150px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem}
+p{margin:.25rem 0 1rem;color:var(--muted)}
+a{display:block;text-decoration:none;text-align:center;font-weight:800;-webkit-tap-highlight-color:transparent}
+a span{display:block;font-weight:500;font-size:.9rem}
+a:active{opacity:.72}a:focus-visible,button:focus-visible,#language:focus-visible{outline:3px solid #1685e5;outline-offset:3px}
+.sos{background:var(--red);color:#fff;border-radius:22px;padding:1.55rem 1rem;font-size:1.55rem;margin-bottom:.7rem}
+.wc{background:var(--blue);color:#fff;border-radius:16px;padding:1.05rem 1rem;font-size:1.2rem;margin-bottom:.7rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.grid a{color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:1rem .45rem;font-size:1rem}
+section{margin:1.15rem 0;background:var(--accent);color:#000;border-radius:12px;padding:1rem}
+section h2{margin:0 0 .45rem;font-size:1rem;color:#000}
+section p{color:#000;margin:.35rem 0 0}
+.jp{font-size:1.35rem;font-weight:800;margin:0}
+.weather{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+.weather h2{margin:0;font-size:1.25rem}
+#place{margin:.35rem 0;font-size:.95rem;font-weight:600;color:var(--ink)}
+.now{display:flex;align-items:flex-end;gap:14px;margin:16px 0 4px}
+#temp{font-size:5.8rem;font-weight:800;letter-spacing:-.05em;line-height:.9}
+.txt{padding-bottom:8px}#icon{font-size:2.5rem;line-height:1}#desc{font-size:1rem;font-weight:600}
+#feel{margin:0 0 16px;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 0;border-block:1px solid var(--line)}
+.stats div{font-size:.78rem;color:var(--muted)}.stats b{display:block;margin-bottom:2px;font-size:1.2rem;color:var(--ink)}
+.cap{margin:13px 0 0;font-size:.82rem}
+#days{margin:0 0 16px;padding:0;list-style:none}
+#days li{display:grid;grid-template-columns:65px 24px minmax(35px,1fr) 32px 83px;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.8rem}
+#days li .prob{text-align:right;color:var(--muted)}#days li b{text-align:right;font-size:.82rem;white-space:nowrap}
+.bar{position:relative;height:7px;border-radius:4px;background:var(--line)}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#1685e5}
+button{display:block;width:100%;padding:13px;border:0;border-radius:11px;background:var(--ink);color:var(--bg);font-family:inherit;font-size:1rem;font-weight:700}
+#status{margin:10px 0 0;font-size:.82rem;min-height:1.2em}
+footer{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);text-align:center}
+@media(max-width:360px){main{padding-inline:12px}.header{align-items:flex-start}h1{font-size:1.45rem}#days li{grid-template-columns:55px 22px minmax(25px,1fr) 28px 75px;gap:4px;font-size:.72rem}#days li b{font-size:.72rem}}
 </style>
 </head>
 <body>
+<div class="top"></div>
 <main>
-<p id="place">Đang xác định vị trí…</p>
-<div class="now">
-  <div id="temp">--°</div>
-  <div class="txt"><div id="icon">⛅</div><div id="desc">Đang tải</div></div>
-</div>
-<p id="feel"></p>
-<div class="stats">
-  <div><b id="rain">--</b>Lượng mưa</div>
-  <div><b id="wind">--</b>Gió</div>
-  <div><b id="hum">--</b>Độ ẩm</div>
-</div>
-<p class="cap">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
-<ul id="days"></ul>
-<button onclick="getWeather()">Cập nhật vị trí</button>
-<p id="status" role="status"></p>
+  <div class="header">
+    <h1>🚻 <span data-i18n="title">WC gần đây</span></h1>
+    <select id="language" aria-label="Language">
+      <option value="vi">🇻🇳 Tiếng Việt</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="en">🇬🇧 English</option>
+    </select>
+  </div>
+  <p data-i18n="intro">Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.</p>
+
+  <a class="sos" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">🏪 <span data-i18n="urgent">Gấp lắm!</span><span data-i18n="convenience">Cửa hàng tiện lợi gần nhất (コンビニ)</span></a>
+  <a class="wc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">🚻 <span data-i18n="publicToilet">Nhà vệ sinh công cộng</span><span lang="ja">公衆トイレ</span></a>
+
+  <div class="grid">
+    <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー">🛒 <span data-i18n="supermarket">Siêu thị</span><span lang="ja">スーパー</span></a>
+    <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター">🔨 <span data-i18n="homeCenter">Home center</span><span lang="ja">ホームセンター</span></a>
+    <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド">⛽ <span data-i18n="gasStation">Cây xăng</span><span lang="ja">ガソリンスタンド</span></a>
+    <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ">🌳 <span data-i18n="park">Công viên</span><span lang="ja">公園トイレ</span></a>
+    <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅">🚉 <span data-i18n="station">Ga tàu</span><span lang="ja">駅</span></a>
+    <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅">🛣️ <span data-i18n="roadside">Trạm dừng</span><span lang="ja">道の駅</span></a>
+  </div>
+
+  <section>
+    <h2 data-i18n="askTitle">Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
+    <p class="jp" lang="ja">すみません、トイレを借りてもいいですか？</p>
+    <p>Sumimasen, toire o karite mo ii desu ka?</p>
+    <p data-i18n="askMeaning">“Xin lỗi, cho tôi dùng nhờ nhà vệ sinh được không ạ?”</p>
+  </section>
+  <p data-i18n="notice">Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
+
+  <section class="weather" aria-labelledby="weatherTitle">
+    <h2 id="weatherTitle" data-i18n="weatherTitle">Thời tiết tại chỗ bạn đứng</h2>
+    <p id="place" data-i18n="locating">Đang xác định vị trí…</p>
+    <div class="now"><div id="temp">--°</div><div class="txt"><div id="icon">⛅</div><div id="desc">Đang tải</div></div></div>
+    <p id="feel"></p>
+    <div class="stats">
+      <div><b id="rain">--</b><span data-i18n="rain">Lượng mưa</span></div>
+      <div><b id="wind">--</b><span data-i18n="wind">Gió</span></div>
+      <div><b id="hum">--</b><span data-i18n="humidity">Độ ẩm</span></div>
+    </div>
+    <p class="cap" data-i18n="forecast">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
+    <ul id="days"></ul>
+    <button id="refresh" type="button" data-i18n="refresh">Cập nhật vị trí</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+  <footer>
+    <div data-i18n="created">Được tạo ra bởi Trần Quốc Toản</div>
+    <div>TOKYO GAIRO · 11/12/2026</div>
+  </footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const DAYS = ["CN","T2","T3","T4","T5","T6","T7"];
-
-// Đổi mã thời tiết (WMO weather_code) thành biểu tượng, chữ và nhóm màu nền
-const W = c =>
-  c === 0 ? ["☀️","Trời quang","clear"] :
-  c <= 2  ? ["⛅","Ít mây","clear"] :
-  c === 3 ? ["☁️","Nhiều mây","cloud"] :
-  c <= 48 ? ["🌫️","Sương mù","cloud"] :
-  c <= 57 ? ["🌦️","Mưa phùn","rain"] :
-  c <= 67 ? ["🌧️","Mưa","rain"] :
-  c <= 77 ? ["❄️","Tuyết","snow"] :
-  c <= 82 ? ["🌧️","Mưa rào","rain"] :
-  c <= 86 ? ["❄️","Tuyết rơi","snow"] :
-            ["⛈️","Giông bão","storm"];
-
-const msg = t => { $("status").textContent = t; };
-
-function show(d) {
-  const c = d.current, [icon, text, key] = W(c.weather_code);
-  document.body.dataset.w = key;
-  $("icon").textContent = icon;
-  $("desc").textContent = text;
-  $("temp").textContent = Math.round(c.temperature_2m) + "°";
-  $("feel").textContent = "Cảm giác như " + Math.round(c.apparent_temperature) + "°C";
-  $("rain").textContent = c.precipitation + " mm";
-  $("wind").textContent = Math.round(c.wind_speed_10m) + " km/h";
-  $("hum").textContent = c.relative_humidity_2m + "%";
-  const D = d.daily;
-  $("days").innerHTML = D.time.map((s, k) => {
-    const p = D.precipitation_probability_max[k] ?? 0;
-    const name = k === 0 ? "Hôm nay" : k === 1 ? "Ngày mai" : DAYS[new Date(s + "T00:00").getDay()];
-    return `<li><span>${name}</span><span>${W(D.weather_code[k])[0]}</span>` +
-      `<div class="bar"><i style="width:${p}%"></i></div><span>${p}%</span>` +
-      `<b>${Math.round(D.temperature_2m_min[k])}° / ${Math.round(D.temperature_2m_max[k])}°</b></li>`;
+const translations = {
+  vi: {
+    title:"WC gần đây", intro:"Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.", urgent:"Gấp lắm!", convenience:"Cửa hàng tiện lợi gần nhất (コンビニ)", publicToilet:"Nhà vệ sinh công cộng", supermarket:"Siêu thị", homeCenter:"Home center", gasStation:"Cây xăng", park:"Công viên", station:"Ga tàu", roadside:"Trạm dừng", askTitle:"Hỏi nhân viên, hoặc đưa màn hình cho họ xem", askMeaning:"“Xin lỗi, cho tôi dùng nhờ nhà vệ sinh được không ạ?”", notice:"Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.", weatherTitle:"Thời tiết tại chỗ bạn đứng", locating:"Đang xác định vị trí…", loading:"Đang tải", feels:"Cảm giác như", rain:"Lượng mưa", wind:"Gió", humidity:"Độ ẩm", forecast:"Dự báo 4 ngày. Thanh xanh là khả năng mưa.", refresh:"Cập nhật vị trí", created:"Được tạo ra bởi Trần Quốc Toản", clear:"Trời quang", fewClouds:"Ít mây", cloudy:"Nhiều mây", fog:"Sương mù", drizzle:"Mưa phùn", rainDesc:"Mưa", snow:"Tuyết", showers:"Mưa rào", snowFall:"Tuyết rơi", storm:"Giông bão", today:"Hôm nay", tomorrow:"Ngày mai", noGeo:"Trình duyệt này không hỗ trợ định vị.", gettingLocation:"Đang lấy vị trí...", loadingWeather:"Đang tải thời tiết...", updated:"Cập nhật lúc", loadError:"Không tải được dữ liệu. Hãy kiểm tra kết nối mạng.", noLocation:"Chưa có vị trí", denied:"Bạn chưa cho phép vị trí. Hãy bật quyền vị trí cho trang này rồi bấm Cập nhật vị trí.", locationError:"Không lấy được vị trí. Thử lại ở nơi có sóng tốt hơn."
+  },
+  ja: {
+    title:"近くのトイレ", intro:"ボタンをタップすると、Google マップで現在地周辺を検索します。", urgent:"急いでいます！", convenience:"最寄りのコンビニ", publicToilet:"公衆トイレ", supermarket:"スーパー", homeCenter:"ホームセンター", gasStation:"ガソリンスタンド", park:"公園", station:"駅", roadside:"道の駅", askTitle:"店員に尋ねるとき、または画面を見せてください", askMeaning:"「すみません、トイレを借りてもいいですか？」", notice:"すべての店舗でトイレを借りられるわけではありません。利用できた場合は、少額の商品を購入するとよいでしょう。Google マップの位置情報を有効にしてください。", weatherTitle:"現在地の天気", locating:"位置情報を取得中…", loading:"読み込み中", feels:"体感温度", rain:"降水量", wind:"風速", humidity:"湿度", forecast:"4日間の予報。青いバーは降水確率です。", refresh:"位置情報を更新", created:"作成者：Trần Quốc Toản", clear:"快晴", fewClouds:"晴れ時々くもり", cloudy:"くもり", fog:"霧", drizzle:"霧雨", rainDesc:"雨", snow:"雪", showers:"にわか雨", snowFall:"降雪", storm:"雷雨", today:"今日", tomorrow:"明日", noGeo:"このブラウザーは位置情報に対応していません。", gettingLocation:"位置情報を取得しています…", loadingWeather:"天気を読み込んでいます…", updated:"更新時刻", loadError:"データを取得できません。インターネット接続を確認してください。", noLocation:"位置情報がありません", denied:"位置情報が許可されていません。このサイトの位置情報を許可して、もう一度「位置情報を更新」を押してください。", locationError:"位置情報を取得できません。電波のよい場所でもう一度お試しください。"
+  },
+  en: {
+    title:"Nearby Toilets", intro:"Tap a button to search around your current location in Google Maps.", urgent:"It's urgent!", convenience:"Nearest convenience store", publicToilet:"Public toilets", supermarket:"Supermarket", homeCenter:"Home center", gasStation:"Gas station", park:"Park", station:"Train station", roadside:"Roadside station", askTitle:"Ask a staff member or show them this screen", askMeaning:"“Excuse me, may I use the restroom?”", notice:"Not every store allows visitors to use its restroom, especially in busy urban areas. If you are allowed to use it, consider buying a small item. Make sure Location is enabled for Google Maps.", weatherTitle:"Weather at your location", locating:"Finding your location…", loading:"Loading", feels:"Feels like", rain:"Precipitation", wind:"Wind", humidity:"Humidity", forecast:"4-day forecast. The blue bar shows the chance of rain.", refresh:"Update location", created:"Created by Trần Quốc Toản", clear:"Clear sky", fewClouds:"Partly cloudy", cloudy:"Cloudy", fog:"Fog", drizzle:"Drizzle", rainDesc:"Rain", snow:"Snow", showers:"Rain showers", snowFall:"Snowfall", storm:"Thunderstorm", today:"Today", tomorrow:"Tomorrow", noGeo:"This browser does not support geolocation.", gettingLocation:"Getting your location…", loadingWeather:"Loading weather…", updated:"Updated at", loadError:"Could not load data. Please check your internet connection.", noLocation:"Location unavailable", denied:"Location permission was denied. Allow location access for this site, then tap Update location.", locationError:"Could not get your location. Try again somewhere with a better signal."
+  }
+};
+let currentLang = localStorage.getItem("wc-language") || "vi";
+if (!translations[currentLang]) currentLang = "vi";
+function tr(key){return translations[currentLang][key] || translations.vi[key] || key;}
+function setLanguage(lang){
+  if(!translations[lang]) return;
+  currentLang=lang; localStorage.setItem("wc-language",lang);
+  document.documentElement.lang=lang; $("language").value=lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n);});
+  if(lastWeather) show(lastWeather);
+  if(lastPlace) placeNameText(lastPlace);
+}
+$("language").addEventListener("change",e=>setLanguage(e.target.value));
+$("refresh").addEventListener("click",getWeather);
+const DAYS={vi:["CN","T2","T3","T4","T5","T6","T7"],ja:["日","月","火","水","木","金","土"],en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]};
+const W=c=>c===0?["☀️","clear"]:c<=2?["⛅","fewClouds"]:c===3?["☁️","cloudy"]:c<=48?["🌫️","fog"]:c<=57?["🌦️","drizzle"]:c<=67?["🌧️","rainDesc"]:c<=77?["❄️","snow"]:c<=82?["🌧️","showers"]:c<=86?["❄️","snowFall"]:["⛈️","storm"];
+let lastWeather=null,lastPlace=null;
+function msg(t){$("status").textContent=t;}
+function show(d){
+  lastWeather=d; const c=d.current,[icon,key]=W(c.weather_code);
+  $("icon").textContent=icon; $("desc").textContent=tr(key); $("temp").textContent=Math.round(c.temperature_2m)+"°";
+  $("feel").textContent=tr("feels")+" "+Math.round(c.apparent_temperature)+"°C";
+  $("rain").textContent=c.precipitation+" mm"; $("wind").textContent=Math.round(c.wind_speed_10m)+" km/h"; $("hum").textContent=c.relative_humidity_2m+"%";
+  const D=d.daily;
+  $("days").innerHTML=D.time.map((s,k)=>{
+    const p=D.precipitation_probability_max[k]??0;
+    const name=k===0?tr("today"):k===1?tr("tomorrow"):DAYS[currentLang][new Date(s+"T00:00").getDay()];
+    return `<li><span>${name}</span><span>${W(D.weather_code[k])[0]}</span><div class="bar"><i style="width:${p}%"></i></div><span class="prob">${p}%</span><b>${Math.round(D.temperature_2m_min[k])}° / ${Math.round(D.temperature_2m_max[k])}°</b></li>`;
   }).join("");
 }
-
-// Tên địa điểm (không bắt buộc, lỗi thì hiện toạ độ)
-async function placeName(lat, lon) {
-  $("place").textContent = lat.toFixed(2) + ", " + lon.toFixed(2);
-  try {
-    const r = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=vi");
-    const g = await r.json();
-    const n = [g.locality || g.city, g.principalSubdivision].filter(Boolean).join(", ");
-    if (n) $("place").textContent = n;
-  } catch (e) {}
+function placeNameText(g){const n=[g.locality||g.city,g.principalSubdivision].filter(Boolean).join(", ");$("place").textContent=n||g.coords;}
+async function placeName(lat,lon){
+  const coords=lat.toFixed(2)+", "+lon.toFixed(2); lastPlace={coords}; $("place").textContent=coords;
+  try{const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage="+(currentLang==="ja"?"ja":currentLang==="en"?"en":"vi"));const g=await r.json();lastPlace={...g,coords};placeNameText(lastPlace);}catch(e){}
 }
-
-function getWeather() {
-  if (!navigator.geolocation) return msg("Trình duyệt này không hỗ trợ định vị.");
-  msg("Đang lấy vị trí...");
-  navigator.geolocation.getCurrentPosition(async p => {
-    const lat = p.coords.latitude, lon = p.coords.longitude;
-    placeName(lat, lon);
-    try {
-      msg("Đang tải thời tiết...");
-      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
-        "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m" +
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4");
-      if (!r.ok) throw new Error(r.status);
-      show(await r.json());
-      msg("Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"}));
-    } catch (e) {
-      msg("Không tải được dữ liệu. Hãy mở file bằng trình duyệt có kết nối mạng.");
-    }
-  }, e => {
-    $("place").textContent = "Chưa có vị trí";
-    msg(e.code === 1
-      ? "Bạn chưa cho phép vị trí. Hãy bật quyền vị trí cho trang này rồi bấm Cập nhật vị trí."
-      : "Không lấy được vị trí. Thử lại ở nơi có sóng tốt hơn.");
-  }, {timeout: 15000, maximumAge: 300000});
+function getWeather(){
+  if(!navigator.geolocation)return msg(tr("noGeo"));
+  msg(tr("gettingLocation"));
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const lat=p.coords.latitude,lon=p.coords.longitude; placeName(lat,lon);
+    try{
+      msg(tr("loadingWeather"));
+      const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4");
+      if(!r.ok)throw new Error(r.status);show(await r.json());
+      msg(tr("updated")+" "+new Date().toLocaleTimeString(currentLang==="ja"?"ja-JP":currentLang==="en"?"en-US":"vi-VN",{hour:"2-digit",minute:"2-digit"}));
+    }catch(e){msg(tr("loadError"));}
+  },e=>{
+    $("place").textContent=tr("noLocation");
+    msg(e.code===1?tr("denied"):tr("locationError"));
+  },{timeout:15000,maximumAge:300000});
 }
-
+setLanguage(currentLang);
 getWeather();
 </script>
-</body>
-</html>
-
-<title>WC gần đây</title>
-<meta name="claude:search" content="Trang tìm nhanh nhà vệ sinh ở Nhật bằng tiếng Việt. Các nút lớn mở Google Maps để tìm konbini, nhà vệ sinh công cộng, siêu thị, cây xăng hoặc ga quanh chỗ đang đứng, kèm câu tiếng Nhật xin dùng nhờ toilet. Toilet finder Japan, トイレ検索.">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;800&display=swap" rel="stylesheet">
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--ink:#000;--muted:#45474a;--line:#000;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--ink:#fff;--muted:#c3c5c8;--line:#8a8d91;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#000;--ink:#fff;--muted:#c3c5c8;--line:#8a8d91;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-weight:500;line-height:1.4}
-.tape{height:12px;background:repeating-linear-gradient(-45deg,#ffc400 0 14px,#000 14px 28px)}
-main{max-width:30rem;margin:0 auto;padding:1rem}
-h1{margin:0;font-size:1.9rem;font-weight:800}
-p{margin:.25rem 0 1rem;color:var(--muted)}
-a{display:block;text-decoration:none;text-align:center;font-weight:800;-webkit-tap-highlight-color:transparent}
-a span{display:block;font-weight:500;font-size:.95rem}
-a:active{opacity:.7}
-a:focus-visible{outline:4px solid #ffc400;outline-offset:2px}
-.sos{background:#c4161c;color:#fff;border-radius:28px;padding:2.2rem 1rem;font-size:1.9rem;margin-bottom:.75rem}
-.wc{background:#0050a4;color:#fff;border-radius:18px;padding:1.2rem 1rem;font-size:1.25rem;margin-bottom:.75rem}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-.grid a{color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:1rem .5rem;font-size:1.05rem}
-section{margin:1.25rem 0 1rem;background:#ffc400;color:#000;border-radius:12px;padding:1rem}
-h2{margin:0 0 .5rem;font-size:1rem}
-.jp{font-size:1.45rem;font-weight:800;margin:0}
-section p{color:#000;margin:.4rem 0 0}
-section .jp{margin:0}
-</style>
-</head>
-<body>
-<div class="tape"></div>
-<main>
-<h1>🚻 WC gần đây</h1>
-<p>Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.</p>
-
-<a class="sos" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">🏪 Gấp lắm!<span>Cửa hàng tiện lợi gần nhất (コンビニ)</span></a>
-<a class="wc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">🚻 Nhà vệ sinh công cộng<span lang="ja">公衆トイレ</span></a>
-
-<div class="grid">
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー">🛒 Siêu thị<span lang="ja">スーパー</span></a>
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター">🔨 Home center<span lang="ja">ホームセンター</span></a>
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド">⛽ Cây xăng<span lang="ja">ガソリンスタンド</span></a>
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ">🌳 Công viên<span lang="ja">公園トイレ</span></a>
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅">🚉 Ga tàu<span lang="ja">駅</span></a>
-<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅">🛣️ Trạm dừng<span lang="ja">道の駅</span></a>
-</div>
-
-<section>
-<h2>Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
-<p class="jp" lang="ja">すみません、トイレを借りてもいいですか？</p>
-<p>Sumimasen, toire o karite mo ii desu ka?</p>
-<p>“Xin lỗi, cho tôi dùng nhờ nhà vệ sinh được không ạ?”</p>
-</section>
-
-<p>Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.
-<section>
-<h2>Ðược tạo ra bởi Trần Quốc Toản</h2>
-<p class="vn" lang="vn">TOKYO GAIRO</p>
-<p>11/12/2026</p>
-</section>
-</p>
-</main>
 </body>
 </html>
