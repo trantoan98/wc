@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WC gần đây – tìm nhà vệ sinh ở Nhật</title>
+<meta name="description" content="Tìm nhanh nhà vệ sinh ở Nhật bằng tiếng Việt. Chạm một nút để Google Maps tìm konbini, nhà vệ sinh công cộng, siêu thị, cây xăng hoặc ga tàu quanh chỗ bạn đang đứng, kèm câu tiếng Nhật xin dùng nhờ toilet. トイレ検索.">
+<link rel="canonical" href="https://trantoan98.github.io/wc/">
+<meta name="theme-color" content="#0a4f9c">
+<meta name="color-scheme" content="light dark">
+
+<!-- Xem trước khi gửi link qua Zalo, Facebook, LINE, Messenger -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WC gần đây">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="WC gần đây – tìm nhà vệ sinh ở Nhật">
+<meta property="og:description" content="Chạm một nút, Google Maps tìm konbini và nhà vệ sinh quanh bạn. Có sẵn câu tiếng Nhật để hỏi mượn toilet.">
+<meta property="og:url" content="https://trantoan98.github.io/wc/">
+<meta property="og:image" content="https://trantoan98.github.io/wc/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Biển chỉ dẫn nhà vệ sinh màu xanh, chữ WC gần đây và nút Gấp lắm tìm konbini">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Cài như app -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WC gần đây">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+:root{
+  --blue:#0a4f9c;        /* xanh biển chỉ dẫn */
+  --blue-deep:#073d7a;
+  --yellow:#ffd100;      /* vàng gạch dẫn đường */
+  --yellow-deep:#c79f00;
+  --ink:#10233b;
+  --bg:#e8ecf0;          /* mặt đường */
+  --fg:#10233b;
+  --muted:#46586d;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1420;--fg:#e9eff6;--muted:#9fb2c8}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  background:var(--bg);color:var(--fg);
+  font:400 1rem/1.5 system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+[lang="ja"]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif}
+a,button{touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{
+  width:100%;max-width:30rem;margin-inline:auto;
+  padding-left:max(16px,env(safe-area-inset-left));
+  padding-right:max(16px,env(safe-area-inset-right));
+}
+
+/* Đầu trang */
+.top{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 58px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:50px;height:50px;flex:none;display:block;color:#fff}
+.top h1{margin:0;font-size:1.9rem;line-height:1.05;font-weight:900;letter-spacing:-.01em}
+.top p{margin:5px 0 0;font-size:.95rem;line-height:1.35;opacity:.94}
+.top .offline{margin:16px 0 0;display:block;background:var(--yellow);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:.92rem;font-weight:700;line-height:1.35;opacity:1}
+.offline a{color:inherit;text-decoration:underline}
+
+main{position:relative;z-index:1;margin-top:-36px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+.stack{display:grid;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+
+/* Biển chỉ dẫn */
+.sign{
+  position:relative;display:block;border-radius:16px;padding:16px;
+  background:var(--blue);color:#fff;text-decoration:none;
+  box-shadow:0 4px 0 var(--blue-deep);
+}
+.sign::before{content:"";position:absolute;inset:5px;border:2px solid rgba(255,255,255,.88);border-radius:11px;pointer-events:none}
+.sign:active{transform:translateY(4px);box-shadow:0 0 0 var(--blue-deep)}
+@media (hover:hover){.sign:hover{filter:brightness(1.1)}}
+.sign .vi{display:block;font-weight:800;font-size:1.06rem;line-height:1.2}
+.sign .ja{display:block;margin-top:3px;font-weight:700;font-size:.86rem;line-height:1.3;opacity:.9}
+.ico{display:block;width:30px;height:30px;flex:none}
+.arr{display:block;position:absolute;top:15px;right:15px;width:18px;height:18px;opacity:.85}
+/* Icon nét mảnh: màu và nét phải đặt ở thẻ svg ngoài, vì <use> chỉ thừa hưởng từ đó */
+.cell .ico,.arr,.urgent .go svg,.btn svg,.install .inline{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arr,.urgent .go svg{stroke-width:2.4}
+
+.cell{min-height:108px;padding:15px 14px 12px}
+.cell .ico{margin-bottom:9px}
+
+.wide{display:flex;align-items:center;gap:16px;padding:16px 18px;min-height:88px}
+.wide .ico{width:52px;height:52px}
+.wide .txt{flex:1;min-width:0}
+.wide .vi{font-size:1.25rem}
+.wide .ja{font-size:.95rem}
+.wide .arr{position:static;width:22px;height:22px;flex:none}
+
+/* Biển vàng: nút gấp */
+.urgent{
+  min-height:206px;padding:22px 20px 54px;border-radius:24px;
+  background:var(--yellow);color:var(--ink);box-shadow:0 5px 0 var(--yellow-deep);
+}
+.urgent::before{inset:6px;border:2.5px solid var(--ink);border-radius:18px}
+.urgent::after{ /* hàng chấm nổi của gạch dẫn đường */
+  content:"";position:absolute;left:18px;right:18px;bottom:17px;height:14px;
+  background:radial-gradient(circle,rgba(16,35,59,.55) 0 2.6px,transparent 3.1px) 0 0/14px 14px repeat-x;
+}
+.urgent .go{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--yellow);display:grid;place-items:center}
+.urgent .go svg{width:24px;height:24px}
+.urgent .shop{position:absolute;right:26px;bottom:44px;width:52px;height:52px;color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.urgent .line{display:block;padding-right:58px;font-size:clamp(2.35rem,11vw,3.2rem);line-height:1;font-weight:900;letter-spacing:-.02em}
+.urgent .vi{margin-top:10px;font-size:clamp(1.05rem,5.2vw,1.22rem);font-weight:800;max-width:15em;text-wrap:balance}
+.urgent .ja{display:inline-block;margin-top:14px;padding:4px 16px 5px;border-radius:999px;background:var(--ink);color:#fff;font-size:1.3rem;font-weight:900;letter-spacing:.06em;opacity:1}
+
+/* Câu tiếng Nhật */
+h2{margin:42px 0 12px;font-size:1.2rem;line-height:1.3;font-weight:800;text-wrap:balance}
+.phrases{display:grid;gap:14px}
+.phrase{position:relative;padding:20px 20px 18px;border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(10,79,156,.4)}
+.phrase::before{content:"";position:absolute;inset:6px;border:2px solid var(--blue);border-radius:15px;pointer-events:none}
+.ja-big{margin:0;font-size:1.45rem;line-height:1.5;font-weight:800;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.romaji{margin:8px 0 0;font-size:.95rem;color:#44566c}
+.vi-mean{margin:2px 0 0;font-size:1rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.actions .btn{flex:1 1 auto}
+.actions .btn:first-child{flex-basis:11.5rem}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:52px;padding:0 20px;border:0;border-radius:12px;
+  font:inherit;font-weight:800;cursor:pointer;
+}
+.btn svg{width:22px;height:22px;flex:none}
+.btn-solid{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue-deep)}
+.btn-line{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2.5px var(--blue)}
+.btn:active{transform:translateY(3px)}
+.btn-solid:active{box-shadow:none}
+
+.notes{margin:34px 0 0;color:var(--muted);font-size:.97rem}
+.notes p{margin:0 0 10px}
+
+.install{margin-top:8px}
+.install h2{margin-top:30px}
+.install p{margin:0 0 12px;color:var(--muted);font-size:.97rem}
+.install strong{color:var(--fg)}
+.install .inline{display:inline-block;vertical-align:-5px;width:22px;height:22px}
+
+.more{margin-top:30px}
+footer{margin-top:22px;color:var(--muted);font-size:.88rem}
+
+/* Chữ to cho nhân viên xem */
+dialog.stage{
+  position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;
+  max-width:none;max-height:none;background:#fff;color:#0b1b2e;
+}
+dialog.stage[open]{display:flex;flex-direction:column}
+dialog.stage::backdrop{background:#fff}
+.stage-body{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(env(safe-area-inset-top,0px) + 24px) max(22px,env(safe-area-inset-right)) 12px max(22px,env(safe-area-inset-left));
+}
+.stage-ja{margin:0;font-size:clamp(2.1rem,9.4vw,4.2rem);line-height:1.4;font-weight:900;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.stage-ro{margin:22px 0 0;font-size:1.05rem;color:#44566c}
+.stage-actions{display:flex;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left))}
+.stage-actions .btn{flex:1}
+dialog.stage :focus-visible{outline-color:#0b1b2e}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);
+  max-width:90vw;padding:10px 16px;border-radius:12px;background:var(--ink);color:#fff;
+  font-weight:700;text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.25);
+  opacity:0;pointer-events:none;transition:opacity .15s;
+}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Biểu tượng nhà vệ sinh nam nữ -->
+  <symbol id="i-wc" viewBox="96 104 320 320">
+    <g fill="currentColor">
+      <circle cx="170" cy="150" r="30"/>
+      <rect x="128" y="196" width="84" height="118" rx="26"/>
+      <rect x="138" y="296" width="30" height="120" rx="12"/>
+      <rect x="172" y="296" width="30" height="120" rx="12"/>
+      <circle cx="342" cy="150" r="30"/>
+      <path d="M322 204H362L390 316H294Z" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/>
+      <rect x="316" y="312" width="24" height="104" rx="12"/>
+      <rect x="344" y="312" width="24" height="104" rx="12"/>
+    </g>
+    <rect x="251" y="104" width="10" height="320" rx="5" style="fill:var(--yellow)"/>
+  </symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9q1.5 2 3 0q1.5 2 3 0q1.5 2 3 0q1.5 2 3 0q1.5 2 3 0q1.5 2 3 0"/><path d="M5 11.6V20h14v-8.4"/><path d="M10 20v-4.5h4V20"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.4l2.1 10.2h9.9l2-7.2H6.7"/><circle cx="9.5" cy="19" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 9.5 5.5 18.5" stroke-width="2.8"/><path d="M11.5 4 9 6.5 17.5 15 20 12.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-pump" viewBox="0 0 24 24"><rect x="5" y="3.5" width="9" height="16.5" rx="1.6"/><rect x="7.4" y="6" width="4.2" height="4" rx=".6"/><path d="M3.5 20.5h12"/><path d="M14 9h2.2a1.8 1.8 0 0 1 1.8 1.8v5.4a1.6 1.6 0 0 0 3.2 0V8.4L18.6 5.8"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2.8 6.6 10h2.6L5.2 15.6h13.6L14.8 10h2.6Z"/><path d="M12 15.6V21.2"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3.2"/><rect x="7.6" y="6" width="8.8" height="5" rx="1"/><circle cx="9" cy="14.6" r=".9" fill="currentColor"/><circle cx="15" cy="14.6" r=".9" fill="currentColor"/><path d="M7.5 21.5l1.8-3.5M16.5 21.5l-1.8-3.5"/></symbol>
+    <symbol id="i-road" viewBox="0 0 24 24"><path d="M8 21 10.4 3.5h3.2L16 21"/><path d="M12 7v2.2M12 12v2.4M12 17.4v2"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-big" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M6 11H5v9.5h14V11h-1"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="logo" aria-hidden="true"><use href="#i-wc"/></svg>
+      <div>
+        <h1>WC gần đây</h1>
+        <p>Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.</p>
+      </div>
+    </div>
+    <p id="offline" class="offline" role="status" hidden>Đang không có mạng nên nút bản đồ chưa dùng được. <a href="#hoi">Xem câu tiếng Nhật</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stack">
+
+    <a class="sign urgent" data-go="konbini" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
+      <span class="line">Gấp lắm!</span>
+      <span class="vi">Cửa hàng tiện lợi gần nhất</span>
+      <span class="ja" lang="ja">コンビニ</span>
+      <svg class="shop" aria-hidden="true"><use href="#i-shop"/></svg>
+      <span class="go"><svg aria-hidden="true"><use href="#i-out"/></svg></span>
+      <span class="sr">, mở Google Maps</span>
+    </a>
+
+    <a class="sign wide" data-go="cong-cong" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">
+      <svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
+      <span class="txt">
+        <span class="vi">Nhà vệ sinh công cộng</span>
+        <span class="ja" lang="ja">公衆トイレ</span>
+      </span>
+      <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+      <span class="sr">, mở Google Maps</span>
+    </a>
+
+    <div class="grid">
+      <a class="sign cell" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー">
+        <svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>
+        <span class="vi">Siêu thị</span>
+        <span class="ja" lang="ja">スーパー</span>
+        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+        <span class="sr">, mở Google Maps</span>
+      </a>
+      <a class="sign cell" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター">
+        <svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>
+        <span class="vi">Home center</span>
+        <span class="ja" lang="ja">ホームセンター</span>
+        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+        <span class="sr">, mở Google Maps</span>
+      </a>
+      <a class="sign cell" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド">
+        <svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>
+        <span class="vi">Cây xăng</span>
+        <span class="ja" lang="ja">ガソリンスタンド</span>
+        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+        <span class="sr">, mở Google Maps</span>
+      </a>
+      <a class="sign cell" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ">
+        <svg class="ico" aria-hidden="true"><use href="#i-tree"/></svg>
+        <span class="vi">Công viên</span>
+        <span class="ja" lang="ja">公園トイレ</span>
+        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+        <span class="sr">, mở Google Maps</span>
+      </a>
+      <a class="sign cell" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅">
+        <svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
+        <span class="vi">Ga tàu</span>
+        <span class="ja" lang="ja">駅</span>
+        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+        <span class="sr">, mở Google Maps</span>
+      </a>
+      <a class="sign cell" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅">
+        <svg class="ico" aria-hidden="true"><use href="#i-road"/></svg>
+        <span class="vi">Trạm dừng</span>
+        <span class="ja" lang="ja">道の駅</span>
+        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+        <span class="sr">, mở Google Maps</span>
+      </a>
+    </div>
+  </div>
+
+  <section aria-labelledby="hoi">
+    <h2 id="hoi">Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
+    <div class="phrases">
+
+      <article class="phrase">
+        <p class="ja-big" lang="ja">すみません、<wbr>トイレを<wbr>借りても<wbr>いいですか？</p>
+        <p class="romaji">Sumimasen, toire o karite mo ii desu ka?</p>
+        <p class="vi-mean">Xin lỗi, cho tôi dùng nhờ nhà vệ sinh được không ạ?</p>
+        <div class="actions">
+          <button type="button" class="btn btn-solid" data-act="show"><svg aria-hidden="true"><use href="#i-big"/></svg>Cho nhân viên xem</button>
+          <button type="button" class="btn btn-line" data-act="say"><svg aria-hidden="true"><use href="#i-sound"/></svg>Nghe</button>
+        </div>
+      </article>
+
+      <article class="phrase">
+        <p class="ja-big" lang="ja">何か<wbr>買いますので、<wbr>トイレを<wbr>お借りしても<wbr>いいですか？</p>
+        <p class="romaji">Nanika kaimasu node, toire o okarishite mo ii desu ka?</p>
+        <p class="vi-mean">Tôi sẽ mua một món, cho tôi dùng nhờ nhà vệ sinh được không ạ?</p>
+        <div class="actions">
+          <button type="button" class="btn btn-solid" data-act="show"><svg aria-hidden="true"><use href="#i-big"/></svg>Cho nhân viên xem</button>
+          <button type="button" class="btn btn-line" data-act="say"><svg aria-hidden="true"><use href="#i-sound"/></svg>Nghe</button>
+        </div>
+      </article>
+
+      <article class="phrase">
+        <p class="ja-big" lang="ja">トイレは<wbr>どこですか？</p>
+        <p class="romaji">Toire wa doko desu ka?</p>
+        <p class="vi-mean">Nhà vệ sinh ở đâu ạ?</p>
+        <div class="actions">
+          <button type="button" class="btn btn-solid" data-act="show"><svg aria-hidden="true"><use href="#i-big"/></svg>Cho nhân viên xem</button>
+          <button type="button" class="btn btn-line" data-act="say"><svg aria-hidden="true"><use href="#i-sound"/></svg>Nghe</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="notes">
+    <p>Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
+    <p>Trang này không đọc vị trí của bạn. Google Maps tự dùng vị trí nếu bạn cho phép.</p>
+  </div>
+
+  <section class="install" id="install" hidden>
+    <h2>Cài như một app</h2>
+    <p id="install-ios" hidden>Bấm nút Chia sẻ <svg class="inline" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-share"/></svg> ở thanh Safari, rồi chọn <strong>Thêm vào MH chính</strong>.</p>
+    <p>Mở bằng icon trên màn hình chính, câu tiếng Nhật xem được cả khi mất mạng.</p>
+    <button type="button" class="btn btn-solid" id="install-btn" hidden>Cài app lên màn hình chính</button>
+  </section>
+
+  <div class="more">
+    <button type="button" class="btn btn-line" id="share"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-share"/></svg>Gửi cho bạn bè</button>
+  </div>
+
+  <footer>By Trần Toản - 10/12/2026</footer>
+</main>
+
+<dialog id="stage" class="stage" aria-label="Câu tiếng Nhật cỡ lớn">
+  <div class="stage-body">
+    <p id="stage-ja" class="stage-ja" lang="ja"></p>
+    <p id="stage-ro" class="stage-ro"></p>
+  </div>
+  <div class="stage-actions">
+    <button type="button" class="btn btn-solid" id="stage-say"><svg aria-hidden="true"><use href="#i-sound"/></svg>Nghe</button>
+    <button type="button" class="btn btn-line" id="stage-close">Đóng</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* 1. Lối tắt trên Android: giữ icon app, chọn "Konbini gần nhất" thì mở Maps ngay */
+  try {
+    var go = new URLSearchParams(location.search).get('go');
+    if (go && navigator.onLine !== false) {
+      var target = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === go; })[0];
+      if (target) { location.replace(target.href); return; }
+    }
+  } catch (e) {}
+
+  /* 2. Báo khi mất mạng */
+  var off = $('#offline');
+  function syncNet() { off.hidden = navigator.onLine !== false; }
+  window.addEventListener('online', syncNet);
+  window.addEventListener('offline', syncNet);
+  syncNet();
+
+  /* 3. Nghe câu tiếng Nhật và phóng to cho nhân viên xem */
+  var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  function say(text) {
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = 0.85;
+      var voices = speechSynthesis.getVoices();
+      for (var i = 0; i < voices.length; i++) {
+        if (/^ja/i.test(String(voices[i].lang).replace('_', '-'))) { u.voice = voices[i]; break; }
+      }
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  if (!canSpeak) {
+    $$('[data-act="say"]').forEach(function (b) { b.hidden = true; });
+    $('#stage-say').hidden = true;
+  }
+
+  var stage = $('#stage'), stJa = $('#stage-ja'), stRo = $('#stage-ro');
+  function openStage(card) {
+    stJa.innerHTML = $('.ja-big', card).innerHTML; /* giữ chỗ ngắt dòng <wbr> */
+    stRo.textContent = $('.romaji', card).textContent;
+    if (typeof stage.showModal === 'function') { if (!stage.open) stage.showModal(); }
+    else { stage.setAttribute('open', ''); }
+  }
+  function closeStage() {
+    if (typeof stage.close === 'function') stage.close(); else stage.removeAttribute('open');
+  }
+  stage.addEventListener('close', function () { if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} } });
+  $('#stage-close').addEventListener('click', closeStage);
+  $('#stage-say').addEventListener('click', function () { say(stJa.textContent); });
+  $$('.phrase').forEach(function (card) {
+    $('[data-act="show"]', card).addEventListener('click', function () { openStage(card); });
+    $('[data-act="say"]', card).addEventListener('click', function () { say($('.ja-big', card).textContent); });
+  });
+
+  /* 4. Cài như app */
+  var inst = $('#install'), instBtn = $('#install-btn'), instIos = $('#install-ios'), deferred = null;
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!standalone) {
+    if (isIOS) { inst.hidden = false; instIos.hidden = false; }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      inst.hidden = false;
+      instBtn.hidden = false;
+    });
+    instBtn.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; inst.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function () { inst.hidden = true; });
+  }
+
+  /* 5. Gửi cho bạn bè */
+  var toastEl = $('#toast'), toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+  $('#share').addEventListener('click', function () {
+    var url = location.origin + location.pathname.replace(/index\.html$/, '');
+    var data = { title: 'WC gần đây', text: 'Tìm nhà vệ sinh gần nhất ở Nhật, có sẵn câu tiếng Nhật để hỏi mượn.', url: url };
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('Đã chép link'); }, function () { toast(url); });
+    } else { toast(url); }
+  });
+
+  /* 6. Lưu trang để mở lại tức thì và dùng khi mất mạng */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
