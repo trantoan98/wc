@@ -78,7 +78,7 @@ html[lang="ko"] body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto San
 html[lang="ja"] .ja,
 html[lang="ja"] .romaji,
 html[lang="ja"] .meaning,
-html[lang="ja"] .guide,
+html[lang="ja"] .guide-signs,
 html[lang="ja"] .stage-meaning{display:none!important}
 a,button,select{touch-action:manipulation}
 a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
@@ -217,6 +217,38 @@ html[lang="my"] .guide h3,html[lang="ne"] .guide h3,html[lang="zh-CN"] .guide h3
 .guide dt{font-size:1.08rem;font-weight:800}
 .guide dd{margin:0;font-size:.93rem}
 .guide .warn{color:var(--warn);font-weight:700}
+
+/* Toilet gần nhất từ dữ liệu OpenStreetMap lưu sẵn */
+.offline-wc{
+  margin-top:24px;padding:18px 18px 16px;border-radius:20px;
+  background:var(--surface);color:var(--fg);
+  border:2px solid var(--line);box-shadow:0 4px 0 var(--card-shadow);
+}
+.offline-wc h2{margin:0;font-size:1.15rem}
+.offline-wc .near-desc{margin:6px 0 12px;font-size:.9rem;color:var(--muted)}
+#near-wc-btn{width:100%}
+#near-wc-status{margin:10px 0 0;font-size:.86rem;color:var(--muted);min-height:1.2em}
+.near-wc-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}
+.near-wc-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 13px;border-radius:14px;text-decoration:none;
+  background:var(--bg);color:var(--fg);border:1.5px solid var(--line);
+  transition:border-color .12s ease;
+}
+.near-wc-item:hover,.near-wc-item:focus-visible{border-color:var(--blue)}
+.near-wc-main{flex:1;min-width:0}
+.near-wc-name{display:block;font-weight:800;font-size:.96rem;line-height:1.3;overflow-wrap:anywhere}
+.near-wc-meta{display:block;margin-top:2px;font-size:.83rem;color:var(--blue-text);font-weight:700;font-variant-numeric:tabular-nums}
+.near-wc-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.near-wc-badge{font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(10,79,156,.12);color:var(--blue-text)}
+.near-wc-go{flex:none;font-size:1.1rem;font-weight:900;color:var(--blue-text)}
+.osm-attr{margin:12px 0 0;font-size:.78rem;color:var(--muted);line-height:1.4}
+.osm-attr a{color:var(--blue-text);font-weight:700}
+
+/* Hướng dẫn cách dùng toilet Nhật */
+.howto-list{margin:8px 0 4px;padding-left:20px;display:grid;gap:9px}
+.howto-list li{font-size:.94rem;line-height:1.48;padding-left:2px}
+.howto-list li::marker{font-weight:800;color:var(--blue-text)}
 
 /* Thời tiết tại chỗ bạn đứng */
 .weather{
@@ -537,7 +569,31 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     <p data-i18n="privacy">Vị trí của bạn chỉ được dùng trên trình duyệt để xem thời tiết (qua Open-Meteo và BigDataCloud). Các nút tìm kiếm mở Google Maps để Maps tự dùng vị trí của bạn.</p>
   </div>
 
-  <details class="guide">
+  <section class="offline-wc" id="offline-wc" aria-labelledby="nearWcTitle">
+    <h2 id="nearWcTitle" data-i18n="nearWcTitle">Toilet gần nhất (dữ liệu OpenStreetMap)</h2>
+    <p class="near-desc" data-i18n="nearWcDesc">Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (hoạt động cả khi mất mạng sau khi đã lưu khu vực). Chạm vào mục để mở bản đồ.</p>
+    <button id="near-wc-btn" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-locate"/></svg><span data-i18n="nearWcBtn">Tìm toilet gần nhất</span></button>
+    <p id="near-wc-status" role="status" aria-live="polite"></p>
+    <ul id="near-wc-list" class="near-wc-list"></ul>
+    <p class="osm-attr"><span data-i18n="osmCreditPre">Dữ liệu toilet: © </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-i18n="osmCreditPost"> contributors (ODbL).</span> <span id="near-wc-updated"></span></p>
+  </section>
+
+  <details class="guide howto" id="howto">
+    <summary><span data-i18n="howtoTitle">Cách dùng toilet Nhật</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+    <div class="guide-body">
+      <ol class="howto-list">
+        <li data-i18n="hStep1">Giấy vệ sinh tan được trong nước: hãy thả thẳng vào bồn cầu (không bỏ vào thùng rác nhỏ cạnh bồn — thùng đó chỉ để đồ vệ sinh khác).</li>
+        <li data-i18n="hStep2">Toilet ngồi xổm (和式) hay ngồi bệt (洋式): với loại ngồi xổm, quay mặt về phía có gờ cong / ống xả phía trước.</li>
+        <li data-i18n="hStep3">Với bồn rửa tự động: phải ngồi lên bệ (có cảm biến) thì vòi rửa mới hoạt động. Bấm おしり (rửa sau) hoặc ビデ (rửa trước), chỉnh 水勢 (lực nước), xong bấm 止 (dừng).</li>
+        <li data-i18n="hStep4">Nút 音姫 / 流水音 (hoặc vẫy tay qua cảm biến): phát tiếng nước chảy để che âm thanh, giúp tiết kiệm nước thay vì xả nhiều lần.</li>
+        <li data-i18n="hStep5">Xả nước bằng nút 流す, 大 / 小 (xả mạnh/nhẹ), cần gạt trên két nước hoặc cảm biến vẫy tay. Cẩn thận đừng bấm nhầm 呼出 / 非常 (gọi khẩn cấp)!</li>
+        <li data-i18n="hStep6">Ở nhà dân, ryokan hoặc một số quán truyền thống: thay dép đi riêng trong nhà vệ sinh khi bước vào và để lại đúng chỗ khi bước ra.</li>
+        <li data-i18n="hStep7">Khi mượn toilet ở konbini/cửa hàng nên mua một món nhỏ; xả sạch trước khi ra ngoài và rửa tay bằng xà phòng.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="guide guide-signs">
     <summary><span data-i18n="guideTitle">Cách đọc nút bồn cầu và biển báo</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="guide-body">
       <h3 data-i18n="buttonsTitle">Nút trên bồn cầu</h3>
@@ -711,7 +767,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: 'Nghe',
       close: 'Đóng',
       notice: 'Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ.',
-      privacy: 'Vị trí hoặc địa chỉ bạn nhập chỉ được dùng trực tiếp trên trình duyệt để tìm quanh đó, chỉ đường (OpenStreetMap, Nominatim, Overpass, OSRM) và xem thời tiết (Open-Meteo, BigDataCloud).',
+      privacy: 'Quyền riêng tư: Trang chỉ lấy vị trí khi bạn bấm nút hoặc khi bạn đã cấp quyền trước đó. Dữ liệu toilet lưu sẵn từ OpenStreetMap được tải từ chính trang này (không gửi vị trí ra ngoài). Khi bạn xem thời tiết, vị trí gửi trực tiếp từ trình duyệt tới Open-Meteo và BigDataCloud; khi tìm địa chỉ/chỉ đường trực tuyến, truy vấn gửi tới OpenStreetMap (Nominatim/Overpass/OSRM); khi bấm mở Maps bên ngoài sẽ mở Google Maps riêng.',
       guideTitle: 'Cách đọc nút bồn cầu và biển báo',
       buttonsTitle: 'Nút trên bồn cầu',
       signsTitle: 'Biển báo',
@@ -767,7 +823,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: 'Gửi cho bạn bè',
       shareText: 'Tìm nhà vệ sinh gần nhất ở Nhật, có sẵn câu tiếng Nhật, hướng dẫn nút bồn cầu và thời tiết.',
       copied: 'Đã chép link',
-      created: 'Được tạo ra bởi Trần Quốc Toản'
+      created: 'Được tạo ra bởi Trần Quốc Toản',
+      weatherTapPrompt: 'Nhấn "Cập nhật vị trí" để xem thời tiết tại chỗ bạn đứng.',
+      nearWcTitle: 'Toilet gần nhất (dữ liệu OpenStreetMap)',
+      nearWcDesc: 'Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (dùng được cả khi mất mạng nếu khu vực đã lưu). Chạm vào mục để mở bản đồ.',
+      nearWcBtn: 'Tìm toilet gần nhất',
+      nearWcLoading: 'Đang tải dữ liệu toilet khu vực…',
+      nearWcFound: 'Hiển thị {n} toilet gần nhất ({region})',
+      nearWcOutOfRange: 'Vị trí hiện tại nằm ngoài phạm vi dữ liệu Nhật Bản đã lưu.',
+      nearWcNoData: 'Chưa tải được dữ liệu toilet khu vực này (hãy thử khi có mạng).',
+      nearWcUpdated: 'Cập nhật:',
+      osmCreditPre: 'Nguồn dữ liệu toilet: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: 'Miễn phí',
+      nearWcWheelchair: '♿ Xe lăn',
+      nearWcDiaper: '👶 Thay tã',
+      nearWcCust: 'Khách hàng',
+      howtoTitle: 'Cách dùng toilet Nhật',
+      hStep1: 'Giấy vệ sinh tan trong nước: thả thẳng vào bồn cầu, không bỏ vào thùng rác nhỏ (thùng đó chỉ để đồ vệ sinh khác).',
+      hStep2: 'Loại ngồi xổm (和式): quay mặt về phía gờ cong / đầu có ống nước phía trước.',
+      hStep3: 'Bồn rửa tự động: cần ngồi lên bệ (có cảm biến) thì vòi rửa mới chạy. Bấm おしり (rửa sau) hoặc ビデ (rửa trước), chỉnh 水勢 (lực nước), xong bấm 止 (dừng).',
+      hStep4: 'Bấm 音姫 / 流水音 (hoặc vẫy tay qua cảm biến) để phát tiếng nước che âm thanh thay vì xả nhiều lần.',
+      hStep5: 'Xả nước bằng nút 流す, 大 / 小 (lớn/nhỏ), cần gạt hoặc cảm biến vẫy tay. Đừng bấm nhầm 呼出 / 非常 (gọi khẩn cấp)!',
+      hStep6: 'Ở nhà dân, ryokan hay quán truyền thống: mang dép riêng của toilet khi vào và đặt lại bên trong khi bước ra.',
+      hStep7: 'Mượn toilet ở cửa hàng/konbini nên mua một món nhỏ; kiểm tra đã xả sạch và rửa tay sạch sẽ.',
+      dirN: 'Bắc',
+      dirNE: 'Đông Bắc',
+      dirE: 'Đông',
+      dirSE: 'Đông Nam',
+      dirS: 'Nam',
+      dirSW: 'Tây Nam',
+      dirW: 'Tây',
+      dirNW: 'Tây Bắc'
     },
     ja: {
       pageTitle: '近くのトイレ – 日本のトイレ・周辺施設検索',
@@ -802,7 +889,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: '音声',
       close: '閉じる',
       notice: 'すべての店舗でトイレを借りられるわけではありません。利用できた場合は、少額の商品を購入するとよいでしょう。',
-      privacy: '位置情報や入力した住所は、周辺検索・道順案内（OpenStreetMap・Nominatim・Overpass・OSRM）および天気表示（Open-Meteo・BigDataCloud）のためにブラウザー上でのみ利用されます。',
+      privacy: 'プライバシー：位置情報はボタンを押したとき、またはすでに許可されている場合のみ取得します。保存済みトイレデータ（OpenStreetMap）はこのサイトから読み込むため位置情報を外部送信しません。天気取得時はブラウザーからOpen-Meteo・BigDataCloudへ、オンライン検索・道順案内時はOpenStreetMap（Nominatim・Overpass・OSRM）へ直接送信されます。外部マップリンクはGoogleマップを開きます。',
       guideTitle: 'トイレのボタンと表示',
       buttonsTitle: 'トイレのボタン',
       signsTitle: '表示',
@@ -858,7 +945,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: '友だちに共有',
       shareText: '近くのコンビニやトイレをすぐ検索。日本語フレーズと現在地の天気付き。',
       copied: 'リンクをコピーしました',
-      created: '作成者：Trần Quốc Toản'
+      created: '作成者：Trần Quốc Toản',
+      weatherTapPrompt: '「位置情報を更新」を押すと現在地の天気を表示します。',
+      nearWcTitle: '最寄りのトイレ（OpenStreetMapデータ）',
+      nearWcDesc: 'ボタンを押して位置を取得し、近い順にトイレと距離・方角を表示します（一度読み込んだ地域はオフラインでも表示可）。タップするとマップを開きます。',
+      nearWcBtn: '最寄りのトイレを探す',
+      nearWcLoading: '地域のトイレデータを読み込み中…',
+      nearWcFound: '近い順に {n} 件表示（{region}）',
+      nearWcOutOfRange: '現在の位置は保存済みの日本地域データの範囲外です。',
+      nearWcNoData: 'トイレデータを読み込めませんでした（オンライン時にもう一度お試しください）。',
+      nearWcUpdated: '更新：',
+      osmCreditPre: 'データ出典：© ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: '無料',
+      nearWcWheelchair: '♿ 車いす対応',
+      nearWcDiaper: '👶 おむつ交換台',
+      nearWcCust: '利用者向け',
+      howtoTitle: '日本のトイレの使い方',
+      hStep1: 'トイレットペーパーは水に溶けるため、備え付けの小さなゴミ箱ではなく便器に流してください。',
+      hStep2: '和式トイレは、前方の段（金隠し）の方を向いてしゃがみます。',
+      hStep3: '温水洗浄便座は着座センサーがあるため座ってから「おしり」「ビデ」を押し、「水勢」で調整、「止」で停止します。',
+      hStep4: '「音姫／流水音」ボタン（またはセンサー）で音を流すと節水になります。',
+      hStep5: '「流す」「大／小」ボタン、レバー、またはセンサーで水を流します。「呼出／非常」は誤って押さないでください。',
+      hStep6: '自宅や旅館・一部の飲食店ではトイレ専用スリッパに履き替え、出るときはトイレ内に戻します。',
+      hStep7: 'コンビニ等で借りる際は少額の買い物を心がけ、流れたことを確認して手を洗いましょう。',
+      dirN: '北',
+      dirNE: '北東',
+      dirE: '東',
+      dirSE: '南東',
+      dirS: '南',
+      dirSW: '南西',
+      dirW: '西',
+      dirNW: '北西'
     },
     en: {
       pageTitle: 'Nearby Toilets – Japan Toilet & Utility Finder',
@@ -893,7 +1011,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: 'Listen',
       close: 'Close',
       notice: 'Not every store allows visitors to use its restroom, especially in busy urban areas. If you are allowed to use it, consider buying a small item.',
-      privacy: 'Your GPS location or entered address is used only in your browser for nearby search, directions (OpenStreetMap, Nominatim, Overpass, OSRM), and weather (Open-Meteo, BigDataCloud).',
+      privacy: 'Privacy: Your location is only requested when you tap a button or if you already granted permission earlier. Offline OpenStreetMap toilet data is downloaded directly from this site (your location is not sent out). Weather requests go directly to Open-Meteo and BigDataCloud; online search/directions go to OpenStreetMap (Nominatim/Overpass/OSRM); external links open Google Maps.',
       guideTitle: 'Toilet buttons and signs',
       buttonsTitle: 'Toilet buttons',
       signsTitle: 'Signs',
@@ -949,7 +1067,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: 'Share with friends',
       shareText: 'Find the nearest toilet in Japan, with Japanese phrases, button guide, and weather.',
       copied: 'Link copied',
-      created: 'Created by Trần Quốc Toản'
+      created: 'Created by Trần Quốc Toản',
+      weatherTapPrompt: 'Tap "Update location" to load weather where you are.',
+      nearWcTitle: 'Nearest toilets (OpenStreetMap data)',
+      nearWcDesc: 'Tap to get your location and list the closest toilets with distance and compass direction (works offline once the region is cached). Tap any item to open Maps.',
+      nearWcBtn: 'Find nearest toilets',
+      nearWcLoading: 'Loading regional toilet data…',
+      nearWcFound: 'Showing {n} nearest toilets ({region})',
+      nearWcOutOfRange: 'Your current location is outside the saved Japan data regions.',
+      nearWcNoData: 'Could not load toilet data for this region. Try again while online.',
+      nearWcUpdated: 'Updated:',
+      osmCreditPre: 'Toilet data: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: 'Free',
+      nearWcWheelchair: '♿ Wheelchair',
+      nearWcDiaper: '👶 Changing table',
+      nearWcCust: 'Customers',
+      howtoTitle: 'How to use Japanese toilets',
+      hStep1: 'Flush toilet paper directly into the bowl. Do not put it in the small bin (that bin is for sanitary products only).',
+      hStep2: 'On squat toilets (和式), face toward the curved hood/front wall.',
+      hStep3: 'For bidet seats (washlets), sit down first so the seat sensor activates. Press おしり (rear) or ビデ (front), adjust 水勢 (pressure), then press 止 (stop).',
+      hStep4: 'Press 音姫 / 流水音 (or wave over the sensor) to play a water sound for privacy instead of flushing repeatedly.',
+      hStep5: 'Flush with 流す, 大 / 小 (big/small), the tank lever, or a wave sensor. Do not press 呼出 / 非常 (emergency call) by mistake!',
+      hStep6: 'In homes, ryokan, or traditional restaurants, wear the toilet slippers inside and leave them there when you exit.',
+      hStep7: 'When using a shop or konbini toilet, consider buying a small item. Confirm it flushed and wash your hands.',
+      dirN: 'North',
+      dirNE: 'Northeast',
+      dirE: 'East',
+      dirSE: 'Southeast',
+      dirS: 'South',
+      dirSW: 'Southwest',
+      dirW: 'West',
+      dirNW: 'Northwest'
     },
     zh: {
       pageTitle: '附近厕所 – 日本找厕所与周边设施',
@@ -984,7 +1133,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: '朗读',
       close: '关闭',
       notice: '并非所有店铺都允许外借厕所，尤其是繁华市区。如果可以借用，建议顺便买点小东西。',
-      privacy: '您的位置或输入的地址仅在浏览器内用于附近搜索、路线导航（OpenStreetMap、Nominatim、Overpass、OSRM）及天气查询（Open-Meteo、BigDataCloud）。',
+      privacy: '隐私说明：仅在您点击按钮或此前已授权定位时才会读取位置。离线厕所数据（OpenStreetMap）直接从本站加载，不会上传您的位置。查询天气时浏览器会直接请求 Open-Meteo 与 BigDataCloud；在线搜索/导航会请求 OpenStreetMap（Nominatim/Overpass/OSRM）；外部链接将打开 Google 地图。',
       guideTitle: '马桶按钮与标识说明',
       buttonsTitle: '马桶按钮',
       signsTitle: '标识',
@@ -1040,7 +1189,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: '分享给朋友',
       shareText: '在日本快速找厕所，附日语常用语、马桶按钮说明和当前天气。',
       copied: '链接已复制',
-      created: '作者：Trần Quốc Toản'
+      created: '作者：Trần Quốc Toản',
+      weatherTapPrompt: '点击“更新位置”即可查看当前位置天气。',
+      nearWcTitle: '最近厕所（OpenStreetMap 数据）',
+      nearWcDesc: '点击按钮获取位置，按距离列出最近几个厕所及方向（该区域缓存后离线也可查看）。点击条目即可打开地图。',
+      nearWcBtn: '查找最近厕所',
+      nearWcLoading: '正在加载该区域厕所数据…',
+      nearWcFound: '显示最近的 {n} 个厕所（{region}）',
+      nearWcOutOfRange: '当前位置超出已保存的日本区域数据范围。',
+      nearWcNoData: '暂无法加载该区域数据，请联网后重试。',
+      nearWcUpdated: '更新：',
+      osmCreditPre: '数据来源：© ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: '免费',
+      nearWcWheelchair: '♿ 无障碍',
+      nearWcDiaper: '👶 婴儿台',
+      nearWcCust: '仅限顾客',
+      howtoTitle: '日本厕所使用方法',
+      hStep1: '日本卫生纸可溶于水，请直接丢入马桶冲走，不要放进旁边的小垃圾桶（仅用于丢弃卫生用品）。',
+      hStep2: '如遇蹲便器（和式），请面向前方弧形挡板蹲下使用。',
+      hStep3: '使用智能马桶圈时请先坐稳（有感应器），再按 おしり（臀洗）或 ビデ（妇洗），可用 水勢 调水压，最后按 止 停止。',
+      hStep4: '可按 音姫 / 流水音（或挥手感应）播放流水声遮挡声音，避免重复冲水。',
+      hStep5: '通过 流す、大 / 小、水箱拉杆或挥手感应冲水。切勿误按 呼出 / 非常（紧急呼叫按钮）！',
+      hStep6: '在民宅、旅馆或部分餐厅，进入洗手间请换穿专用拖鞋，出来时留在门内。',
+      hStep7: '在便利店等店铺借用厕所时建议顺便购买小件商品；离开前确认冲净并洗手。',
+      dirN: '北',
+      dirNE: '东北',
+      dirE: '东',
+      dirSE: '东南',
+      dirS: '南',
+      dirSW: '西南',
+      dirW: '西',
+      dirNW: '西北'
     },
     ko: {
       pageTitle: '근처 화장실 – 일본 화장실·편의시설 찾기',
@@ -1075,7 +1255,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: '듣기',
       close: '닫기',
       notice: '특히 번화가의 모든 매장이 화장실을 개방하는 것은 아닙니다. 이용하게 된다면 작은 물건을 하나 구매하는 것이 좋습니다.',
-      privacy: '위치 정보나 입력한 주소는 주변 검색, 길찾기(OpenStreetMap, Nominatim, Overpass, OSRM) 및 날씨 확인(Open-Meteo, BigDataCloud)을 위해 브라우저에서만 사용됩니다.',
+      privacy: '개인정보 안내: 사용자가 버튼을 누르거나 이전에 위치 권한을 허용한 경우에만 위치를 확인합니다. 오프라인 화장실 데이터(OpenStreetMap)는 이 사이트에서 직접 불러오며 위치를 외부로 전송하지 않습니다. 날씨 조회는 Open-Meteo/BigDataCloud로, 온라인 검색·길찾기는 OpenStreetMap(Nominatim/Overpass/OSRM)으로 직접 연결되며 외부 링크는 Google 지도를 엽니다.',
       guideTitle: '변기 버튼 및 표지판 안내',
       buttonsTitle: '변기 버튼',
       signsTitle: '표지판',
@@ -1131,7 +1311,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: '친구에게 공유하기',
       shareText: '일본에서 가장 가까운 화장실을 찾고, 일본어 문장·변기 버튼 안내·날씨까지 확인하세요.',
       copied: '링크가 복사되었습니다',
-      created: '제작: Trần Quốc Toản'
+      created: '제작: Trần Quốc Toản',
+      weatherTapPrompt: '“위치 업데이트” 버튼을 누르면 현재 날씨를 불러옵니다.',
+      nearWcTitle: '가장 가까운 화장실 (OpenStreetMap 데이터)',
+      nearWcDesc: '버튼을 눌러 현재 위치에서 가까운 화장실 몇 곳의 거리와 방향을 확인하세요(지역이 저장되면 오프라인에서도 볼 수 있습니다). 항목을 누르면 지도가 열립니다.',
+      nearWcBtn: '가까운 화장실 찾기',
+      nearWcLoading: '지역 화장실 데이터 불러오는 중…',
+      nearWcFound: '가까운 화장실 {n}곳 표시 ({region})',
+      nearWcOutOfRange: '현재 위치가 저장된 일본 지역 데이터 범위 밖입니다.',
+      nearWcNoData: '이 지역의 화장실 데이터를 불러오지 못했습니다. 온라인에서 다시 시도해 주세요.',
+      nearWcUpdated: '업데이트:',
+      osmCreditPre: '데이터 출처: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: '무료',
+      nearWcWheelchair: '♿ 휠체어',
+      nearWcDiaper: '👶 기저귀 교환대',
+      nearWcCust: '이용객 전용',
+      howtoTitle: '일본 화장실 이용 방법',
+      hStep1: '일본 화장지는 물에 녹으므로 작은 휴지통이 아닌 변기에 바로 넣고 내려주세요(휴지통은 위생용품 전용입니다).',
+      hStep2: '화식(좌변기가 아닌 쪼그려 앉는 변기, 和式)은 앞쪽의 둥근 턱을 향해 사용합니다.',
+      hStep3: '비데는 착좌 센서가 있어 앉은 상태에서 작동합니다. おしり(세정) 또는 ビデ(여성용)를 누르고 水勢로 수압을 조절한 뒤 止로 멈추세요.',
+      hStep4: '音姫 / 流水音 버튼(또는 센서)을 누르면 물소리가 재생되어 물을 아낄 수 있습니다.',
+      hStep5: '流す, 大 / 小 버튼, 레버 또는 손 감지 센서로 물을 내립니다. 呼出 / 非常(비상 호출) 버튼은 잘못 누르지 마세요!',
+      hStep6: '가정집, 료칸, 일부 식당에서는 화장실 전용 슬리퍼로 갈아신고 나올 때 안에 벗어둡니다.',
+      hStep7: '편의점이나 상점 화장실을 빌릴 때는 작은 물건을 구매하는 것이 매너입니다. 물이 잘 내려갔는지 확인하고 손을 씻으세요.',
+      dirN: '북쪽',
+      dirNE: '북동쪽',
+      dirE: '동쪽',
+      dirSE: '남동쪽',
+      dirS: '남쪽',
+      dirSW: '남서쪽',
+      dirW: '서쪽',
+      dirNW: '북서쪽'
     },
     fil: {
       pageTitle: 'Malapit na Banyo – Hanapin ang CR sa Japan',
@@ -1166,7 +1377,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: 'Pakinggan',
       close: 'Isara',
       notice: 'Hindi lahat ng tindahan ay nagpapagamit ng banyo, lalo na sa mataong lugar. Kung pinayagan ka, mainam na bumili ng maliit na bagay.',
-      privacy: 'Ginagamit lang sa browser ang GPS o inilagay na address para sa paghahanap, direksyon (OpenStreetMap, Nominatim, Overpass, OSRM), at panahon (Open-Meteo, BigDataCloud).',
+      privacy: 'Privacy: Kinukuha lang ang lokasyon kapag pinindot mo ang buton o kung dati ka nang nagbigay ng pahintulot. Ang offline na datos ng banyo (OpenStreetMap) ay galing mismo sa site na ito at hindi ipinapadala ang lokasyon mo. Direkta sa Open-Meteo at BigDataCloud ang panahon; sa OpenStreetMap (Nominatim/Overpass/OSRM) ang online na paghahanap/ruta; at Google Maps ang bubukas sa mga panlabas na link.',
       guideTitle: 'Gabay sa mga buton ng inidoro at karatula',
       buttonsTitle: 'Mga buton ng inidoro',
       signsTitle: 'Mga karatula',
@@ -1222,7 +1433,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: 'Ibahagi sa kaibigan',
       shareText: 'Hanapin ang pinakamalapit na banyo sa Japan, may pariralang Hapon, gabay sa inidoro, at panahon.',
       copied: 'Nakopya na ang link',
-      created: 'Ginawa ni Trần Quốc Toản'
+      created: 'Ginawa ni Trần Quốc Toản',
+      weatherTapPrompt: 'Pindutin ang “I-update ang lokasyon” para makita ang panahon.',
+      nearWcTitle: 'Pinakamalapit na banyo (datos ng OpenStreetMap)',
+      nearWcDesc: 'Pindutin para kunin ang lokasyon at ilista ang mga pinakamalapit na banyo na may distansya at direksyon (magagamit kahit offline kapag na-save na ang rehiyon). Pindutin para buksan sa Maps.',
+      nearWcBtn: 'Hanapin ang pinakamalapit na banyo',
+      nearWcLoading: 'Kinukuha ang datos ng banyo sa rehiyon…',
+      nearWcFound: 'Ipinapakita ang {n} pinakamalapit na banyo ({region})',
+      nearWcOutOfRange: 'Ang lokasyon mo ay nasa labas ng naka-save na rehiyon sa Japan.',
+      nearWcNoData: 'Hindi ma-load ang datos ng banyo. Subukan muli kapag may internet.',
+      nearWcUpdated: 'Na-update:',
+      osmCreditPre: 'Datos ng banyo: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: 'Libre',
+      nearWcWheelchair: '♿ Wheelchair',
+      nearWcDiaper: '👶 Changing table',
+      nearWcCust: 'Para sa customer',
+      howtoTitle: 'Paano gumamit ng banyo sa Japan',
+      hStep1: 'Direktang i-flush sa inidoro ang toilet paper. Huwag itapon sa maliit na basurahan (para lang iyon sa ibang gamit pang-hygiene).',
+      hStep2: 'Sa squat toilet (和式), humarap sa nakaumbok na harapan o dingding.',
+      hStep3: 'Sa bidet seat (washlet), umupo muna dahil may sensor ito. Pindutin ang おしり o ビデ, ayusin ang lakas sa 水勢, at 止 para ihinto.',
+      hStep4: 'Pindutin ang 音姫 / 流水音 (o iwagayway ang kamay sa sensor) para sa tunog ng tubig imbes na mag-flush nang paulit-ulit.',
+      hStep5: 'Mag-flush gamit ang 流す, 大 / 小, lever, o wave sensor. Huwag pindutin nang mali ang 呼出 / 非常 (emergency call)!',
+      hStep6: 'Sa bahay, ryokan, o ilang kainan, magsuot ng tsinelas na pambanyo sa loob at iwanan doon paglabas.',
+      hStep7: 'Kapag nakigamit ng banyo sa konbini o tindahan, bumili ng maliit na bagay. Siguraduhing na-flush at maghugas ng kamay.',
+      dirN: 'Hilaga',
+      dirNE: 'Hilagang-silangan',
+      dirE: 'Silangan',
+      dirSE: 'Timog-silangan',
+      dirS: 'Timog',
+      dirSW: 'Timog-kanluran',
+      dirW: 'Kanluran',
+      dirNW: 'Hilagang-kanluran'
     },
     ne: {
       pageTitle: 'नजिकको शौचालय – जापानमा ट्वाइलेट खोज्नुहोस्',
@@ -1257,7 +1499,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: 'सुन्नुहोस्',
       close: 'बन्द गर्नुहोस्',
       notice: 'सबै पसलले शौचालय प्रयोग गर्न दिँदैनन्, विशेषगरी भीडभाड भएको सहरमा। प्रयोग गर्न पाइएमा सानो सामान किन्नु राम्रो हुन्छ।',
-      privacy: 'तपाईंको स्थान वा ठेगाना नजिकको खोज, बाटो निर्देशन (OpenStreetMap, Nominatim, Overpass, OSRM) र मौसम (Open-Meteo, BigDataCloud) का लागि मात्र ब्राउजरमा प्रयोग हुन्छ।',
+      privacy: 'गोपनीयता: तपाईंले बटन थिच्दा वा पहिले नै अनुमति दिनुभएको छ भने मात्र स्थान लिइन्छ। अफलाइन शौचालय डाटा (OpenStreetMap) यही साइटबाट लोड हुन्छ र स्थान बाहिर पठाइँदैन। मौसमका लागि Open-Meteo र BigDataCloud, अनलाइन खोज/बाटोका लागि OpenStreetMap (Nominatim/Overpass/OSRM) प्रयोग हुन्छ; बाहिरी लिंकले Google Maps खोल्छ।',
       guideTitle: 'शौचालयका बटन र संकेतहरू',
       buttonsTitle: 'शौचालयका बटनहरू',
       signsTitle: 'संकेतहरू',
@@ -1313,7 +1555,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: 'साथीहरूलाई पठाउनुहोस्',
       shareText: 'जापानमा नजिकको शौचालय खोज्नुहोस् — जापानी वाक्य, बटन गाइड र मौसमसहित।',
       copied: 'लिंक कपी भयो',
-      created: 'निर्माता: Trần Quốc Toản'
+      created: 'निर्माता: Trần Quốc Toản',
+      weatherTapPrompt: 'मौसम हेर्न “स्थान अपडेट गर्नुहोस्” थिच्नुहोस्।',
+      nearWcTitle: 'नजिकका शौचालयहरू (OpenStreetMap डाटा)',
+      nearWcDesc: 'दूरी र दिशासहित नजिकैका शौचालयहरू हेर्न बटन थिच्नुहोस् (क्षेत्र सेभ भएपछि अफलाइनमा पनि चल्छ)। Maps खोल्न कुनै नाममा थिच्नुहोस्।',
+      nearWcBtn: 'नजिकको शौचालय खोज्नुहोस्',
+      nearWcLoading: 'क्षेत्रीय शौचालय डाटा लोड हुँदैछ…',
+      nearWcFound: 'नजिकैका {n} शौचालय देखाइँदैछ ({region})',
+      nearWcOutOfRange: 'तपाईंको हालको स्थान सेभ गरिएको जापान क्षेत्रबाहिर छ।',
+      nearWcNoData: 'शौचालय डाटा लोड गर्न सकिएन। इन्टरनेट हुँदा फेरि प्रयास गर्नुहोस्।',
+      nearWcUpdated: 'अपडेट:',
+      osmCreditPre: 'डाटा स्रोत: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: 'निःशुल्क',
+      nearWcWheelchair: '♿ ह्विलचेयर',
+      nearWcDiaper: '👶 डाइपर टेबल',
+      nearWcCust: 'ग्राहकका लागि',
+      howtoTitle: 'जापानी शौचालय कसरी प्रयोग गर्ने',
+      hStep1: 'ट्वाइलेट पेपर पानीमा घुल्छ, त्यसैले सानो डस्टबिनमा नफाली सिधै कमोडमा फ्लस गर्नुहोस्।',
+      hStep2: 'स्क्वाट ट्वाइलेट (和式) मा अगाडिको उठेको भागतिर फर्केर प्रयोग गर्नुहोस्।',
+      hStep3: 'वाशलेट/बिडेटका लागि पहिले सिटमा बस्नुहोस् (सेन्सर हुन्छ)। おしり वा ビデ थिच्नुहोस्, 水勢 ले दबाब मिलाउनुहोस् र 止 ले रोक्नुहोस्।',
+      hStep4: 'बारम्बार फ्लस गर्नुको सट्टा आवाजका लागि 音姫 / 流水音 बटन वा सेन्सर प्रयोग गर्नुहोस्।',
+      hStep5: '流す, 大 / 小 बटन, लिभर वा सेन्सरबाट फ्लस गर्नुहोस्। 呼出 / 非常 (आपतकालीन बटन) झुक्किएर नथिच्नुहोस्!',
+      hStep6: 'घर, र्योकान वा केही रेस्टुरेन्टमा भित्र पस्दा ट्वाइलेट चप्पल लगाउनुहोस् र निस्कँदा भित्रै छोड्नुहोस्।',
+      hStep7: 'कोन्बिनी वा पसलको शौचालय प्रयोग गर्दा सानो सामान किन्नु राम्रो हुन्छ। फ्लस भएको जाँच गरी साबुनले हात धुनुहोस्।',
+      dirN: 'उत्तर',
+      dirNE: 'उत्तर-पूर्व',
+      dirE: 'पूर्व',
+      dirSE: 'दक्षिण-पूर्व',
+      dirS: 'दक्षिण',
+      dirSW: 'दक्षिण-पश्चिम',
+      dirW: 'पश्चिम',
+      dirNW: 'उत्तर-पश्चिम'
     },
     id: {
       pageTitle: 'WC Terdekat – Cari Toilet di Jepang',
@@ -1348,7 +1621,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: 'Dengar',
       close: 'Tutup',
       notice: 'Tidak semua toko mengizinkan penggunaan toilet, terutama di area ramai. Jika diizinkan, sebaiknya beli satu barang kecil.',
-      privacy: 'Lokasi GPS atau alamat yang Anda masukkan hanya dipakai di browser untuk pencarian, rute (OpenStreetMap, Nominatim, Overpass, OSRM), dan cuaca (Open-Meteo, BigDataCloud).',
+      privacy: 'Privasi: Lokasi hanya diambil saat Anda menekan tombol atau jika izin sudah diberikan sebelumnya. Data toilet offline (OpenStreetMap) dimuat langsung dari situs ini tanpa mengirim lokasi keluar. Data cuaca dikirim langsung ke Open-Meteo dan BigDataCloud; pencarian/rute online ke OpenStreetMap (Nominatim/Overpass/OSRM); tautan eksternal membuka Google Maps.',
       guideTitle: 'Panduan tombol toilet & papan tanda',
       buttonsTitle: 'Tombol pada toilet',
       signsTitle: 'Papan tanda',
@@ -1404,7 +1677,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: 'Kirim ke teman',
       shareText: 'Cari toilet terdekat di Jepang, lengkap dengan frasa Jepang, panduan tombol, dan cuaca.',
       copied: 'Tautan disalin',
-      created: 'Dibuat oleh Trần Quốc Toản'
+      created: 'Dibuat oleh Trần Quốc Toản',
+      weatherTapPrompt: 'Ketuk “Perbarui lokasi” untuk memuat cuaca di tempat Anda.',
+      nearWcTitle: 'Toilet terdekat (data OpenStreetMap)',
+      nearWcDesc: 'Ketuk untuk mengambil lokasi dan melihat beberapa toilet terdekat beserta jarak & arah mata angin (tetap bisa dibuka offline setelah wilayah tersimpan). Ketuk item untuk membuka Maps.',
+      nearWcBtn: 'Cari toilet terdekat',
+      nearWcLoading: 'Memuat data toilet wilayah…',
+      nearWcFound: 'Menampilkan {n} toilet terdekat ({region})',
+      nearWcOutOfRange: 'Lokasi Anda saat ini berada di luar cakupan data wilayah Jepang yang tersimpan.',
+      nearWcNoData: 'Data toilet belum bisa dimuat. Coba lagi saat terhubung internet.',
+      nearWcUpdated: 'Diperbarui:',
+      osmCreditPre: 'Sumber data toilet: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: 'Gratis',
+      nearWcWheelchair: '♿ Kursi roda',
+      nearWcDiaper: '👶 Ganti popok',
+      nearWcCust: 'Pelanggan',
+      howtoTitle: 'Cara menggunakan toilet Jepang',
+      hStep1: 'Buang tisu toilet langsung ke dalam kloset agar ter-flush (jangan ke tempat sampah kecil karena khusus pembalut/sampah sanitasi).',
+      hStep2: 'Pada toilet jongkok (和式), menghadaplah ke bagian depan yang melengkung/bertudung.',
+      hStep3: 'Untuk bidet otomatis (washlet), duduklah dulu agar sensor aktif. Tekan おしり atau ビデ, atur 水勢, lalu tekan 止 untuk berhenti.',
+      hStep4: 'Tekan 音姫 / 流水音 (atau lambaikan tangan di sensor) untuk suara air privasi daripada menyiram berulang kali.',
+      hStep5: 'Siram dengan tombol 流す, 大 / 小, tuas tangki, atau sensor. Jangan sampai salah menekan 呼出 / 非常 (tombol darurat)!',
+      hStep6: 'Di rumah, ryokan, atau beberapa restoran, pakailah sandal khusus toilet di dalam dan tinggalkan lagi saat keluar.',
+      hStep7: 'Jika memakai toilet konbini/toko, sebaiknya beli barang kecil. Pastikan sudah tersiram bersih dan cuci tangan.',
+      dirN: 'Utara',
+      dirNE: 'Timur Laut',
+      dirE: 'Timur',
+      dirSE: 'Tenggara',
+      dirS: 'Selatan',
+      dirSW: 'Barat Daya',
+      dirW: 'Barat',
+      dirNW: 'Barat Laut'
     },
     my: {
       pageTitle: 'အနီးဆုံး အိမ်သာ – ဂျပန်တွင် အိမ်သာရှာရန်',
@@ -1439,7 +1743,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: 'နားထောင်ရန်',
       close: 'ပိတ်ရန်',
       notice: 'ဆိုင်တိုင်း အိမ်သာပေးမသုံးပါ (အထူးသဖြင့် မြို့လယ်တွင်)။ သုံးခွင့်ရပါက ပစ္စည်းသေးသေးတစ်ခု ဝယ်သင့်ပါသည်။',
-      privacy: 'သင့် GPS သို့မဟုတ် လိပ်စာကို အနီးနားရှာဖွေမှု၊ လမ်းညွှန် (OpenStreetMap, Nominatim, Overpass, OSRM) နှင့် ရာသီဥတု (Open-Meteo, BigDataCloud) အတွက်သာ ဘရောက်ဇာတွင် သုံးပါသည်။',
+      privacy: 'ကိုယ်ရေးအချက်အလက်: ခလုတ်နှိပ်မှသာ သို့မဟုတ် ခွင့်ပြုချက်ရှိပြီးမှသာ တည်နေရာကို ရယူပါသည်။ သိမ်းထားသော အိမ်သာဒေတာ (OpenStreetMap) ကို ဤဝဘ်ဆိုက်မှသာ ဖတ်ယူပြီး တည်နေရာကို ပြင်ပသို့ မပို့ပါ။ ရာသီဥတုအတွက် Open-Meteo/BigDataCloud၊ အွန်လိုင်းရှာဖွေမှု/လမ်းညွှန်အတွက် OpenStreetMap (Nominatim/Overpass/OSRM) ကိုသာ သုံးပြီး ပြင်ပလင့်ခ်များသည် Google Maps ကို ဖွင့်ပါသည်။',
       guideTitle: 'အိမ်သာခလုတ်နှင့် ဆိုင်းဘုတ်လမ်းညွှန်',
       buttonsTitle: 'အိမ်သာခလုတ်များ',
       signsTitle: 'ဆိုင်းဘုတ်များ',
@@ -1495,7 +1799,38 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: 'သူငယ်ချင်းထံ မျှဝေရန်',
       shareText: 'ဂျပန်တွင် အနီးဆုံးအိမ်သာရှာရန် — ဂျပန်စကား၊ ခလုတ်လမ်းညွှန်နှင့် ရာသီဥတုပါဝင်သည်။',
       copied: 'လင့်ခ် ကူးယူပြီးပါပြီ',
-      created: 'ဖန်တီးသူ: Trần Quốc Toản'
+      created: 'ဖန်တီးသူ: Trần Quốc Toản',
+      weatherTapPrompt: 'ရာသီဥတုကြည့်ရန် “တည်နေရာ အပ်ဒိတ်လုပ်ရန်” ကို နှိပ်ပါ။',
+      nearWcTitle: 'အနီးဆုံး အိမ်သာများ (OpenStreetMap ဒေတာ)',
+      nearWcDesc: 'ခလုတ်နှိပ်ပြီး အနီးဆုံး အိမ်သာများကို အကွာအဝေးနှင့် အရပ်မျက်နှာအလိုက် ကြည့်နိုင်သည် (ဒေသဖိုင်သိမ်းပြီးပါက အော့ဖ်လိုင်းသုံးနိုင်သည်)။ Maps ဖွင့်ရန် နှိပ်ပါ။',
+      nearWcBtn: 'အနီးဆုံး အိမ်သာရှာရန်',
+      nearWcLoading: 'ဒေသအလိုက် အိမ်သာဒေတာ ဖွင့်နေသည်…',
+      nearWcFound: 'အနီးဆုံး အိမ်သာ {n} ခု ပြထားသည် ({region})',
+      nearWcOutOfRange: 'လက်ရှိတည်နေရာသည် သိမ်းထားသော ဂျပန်ဒေသဒေတာ ပြင်ပတွင် ရှိသည်။',
+      nearWcNoData: 'အိမ်သာဒေတာ မရနိုင်သေးပါ။ အင်တာနက်ရှိချိန် ထပ်စမ်းပါ။',
+      nearWcUpdated: 'အပ်ဒိတ်:',
+      osmCreditPre: 'ဒေတာရင်းမြစ်: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: 'အခမဲ့',
+      nearWcWheelchair: '♿ ဘီးတပ်ကုလားထိုင်',
+      nearWcDiaper: '👶 ကလေးဒိုင်ပါစားပွဲ',
+      nearWcCust: 'ဖောက်သည်များသာ',
+      howtoTitle: 'ဂျပန်အိမ်သာ အသုံးပြုနည်း',
+      hStep1: 'အိမ်သာသုံးစက္ကူသည် ရေထဲပျော်ဝင်သဖြင့် အမှိုက်ပုံးသေးထဲ မထည့်ဘဲ အိမ်သာခွက်ထဲ တိုက်ရိုက်ချ၍ ရေဆွဲချပါ။',
+      hStep2: 'ဆောင့်ကြောင့်ထိုင် အိမ်သာ (和式) တွင် ရှေ့ဘက်အခုံးဘက်သို့ မျက်နှာမူ၍ အသုံးပြုပါ။',
+      hStep3: 'အလိုအလျောက်ရေဆေးခုံတွင် အာရုံခံကိရိယာရှိ၍ ထိုင်ပြီးမှ おしり သို့မဟုတ် ビデ နှိပ်ပါ၊ 水勢 ဖြင့်ချိန်ပြီး 止 ဖြင့်ရပ်ပါ။',
+      hStep4: 'အသံဖုံးရန် ရေခဏခဏမဆွဲဘဲ 音姫 / 流水音 ခလုတ် (သို့မဟုတ် အာရုံခံ) ကို သုံးနိုင်သည်။',
+      hStep5: '流す, 大 / 小 ခလုတ်၊ လီဗာ သို့မဟုတ် အာရုံခံဖြင့် ရေဆွဲပါ။ 呼出 / 非常 (အရေးပေါ်ခလုတ်) ကို မှားမနှိပ်ပါနှင့်!',
+      hStep6: 'အိမ်၊ ရိုကန် သို့မဟုတ် ဆိုင်အချို့တွင် အိမ်သာဖိနပ်သီးသန့် စီးဝင်ပြီး ထွက်ချိန်တွင် အထဲ၌ ပြန်ထားခဲ့ပါ။',
+      hStep7: 'ကွန်ဘီနီ/ဆိုင်တွင် အိမ်သာသုံးပါက ပစ္စည်းသေးသေးတစ်ခု ဝယ်သင့်ပါသည်။ သန့်ရှင်းအောင် ရေဆွဲပြီး လက်ဆေးပါ။',
+      dirN: 'မြောက်',
+      dirNE: 'အရှေ့မြောက်',
+      dirE: 'အရှေ့',
+      dirSE: 'အရှေ့တောင်',
+      dirS: 'တောင်',
+      dirSW: 'အနောက်တောင်',
+      dirW: 'အနောက်',
+      dirNW: 'အနောက်မြောက်'
     },
     'pt-BR': {
       pageTitle: 'Banheiro Próximo – Encontrar WC no Japão',
@@ -1530,7 +1865,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       listen: 'Ouvir',
       close: 'Fechar',
       notice: 'Nem toda loja permite usar o banheiro, principalmente no centro. Se permitirem, vale comprar algo pequeno.',
-      privacy: 'Sua localização ou endereço digitado é usado apenas no navegador para busca, rotas (OpenStreetMap, Nominatim, Overpass, OSRM) e clima (Open-Meteo, BigDataCloud).',
+      privacy: 'Privacidade: sua localização só é solicitada quando você toca em um botão ou se você já concedeu permissão antes. Os dados offline de banheiros (OpenStreetMap) são carregados deste próprio site sem enviar sua localização. O tempo consulta Open-Meteo e BigDataCloud; busca/rotas online consultam OpenStreetMap (Nominatim/Overpass/OSRM); links externos abrem o Google Maps.',
       guideTitle: 'Guia dos botões do vaso e placas',
       buttonsTitle: 'Botões do vaso',
       signsTitle: 'Placas',
@@ -1586,17 +1921,67 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       shareBtn: 'Enviar para amigos',
       shareText: 'Encontre o banheiro mais próximo no Japão, com frases em japonês, guia dos botões e tempo.',
       copied: 'Link copiado',
-      created: 'Criado por Trần Quốc Toản'
+      created: 'Criado por Trần Quốc Toản',
+      weatherTapPrompt: 'Toque em “Atualizar localização” para ver o clima onde você está.',
+      nearWcTitle: 'Banheiros mais próximos (dados OpenStreetMap)',
+      nearWcDesc: 'Toque para obter sua localização e listar os banheiros mais próximos com distância e direção (funciona offline após salvar a região). Toque em um item para abrir o Maps.',
+      nearWcBtn: 'Encontrar banheiros próximos',
+      nearWcLoading: 'Carregando dados de banheiros da região…',
+      nearWcFound: 'Mostrando {n} banheiros mais próximos ({region})',
+      nearWcOutOfRange: 'Sua localização está fora das regiões do Japão salvas.',
+      nearWcNoData: 'Não foi possível carregar os dados desta região. Tente novamente online.',
+      nearWcUpdated: 'Atualizado:',
+      osmCreditPre: 'Dados de banheiros: © ',
+      osmCreditPost: ' contributors (ODbL).',
+      nearWcFree: 'Grátis',
+      nearWcWheelchair: '♿ Cadeirante',
+      nearWcDiaper: '👶 Trocador',
+      nearWcCust: 'Clientes',
+      howtoTitle: 'Como usar banheiros no Japão',
+      hStep1: 'Jogue o papel higiênico direto no vaso para dar descarga — não no cestinho (ele é só para absorventes/itens de higiene).',
+      hStep2: 'No vaso de agachar (和式), fique de frente para a parte curva/frontal.',
+      hStep3: 'Nos assentos com bidê (washlet), sente primeiro para ativar o sensor. Aperte おしり ou ビデ, ajuste em 水勢 e pare com 止.',
+      hStep4: 'Use 音姫 / 流水音 (ou passe a mão no sensor) para som de água de privacidade sem gastar descargas extras.',
+      hStep5: 'Dê descarga com 流す, 大 / 小, a alavanca ou sensor de mão. Cuidado para não apertar 呼出 / 非常 (emergência)!',
+      hStep6: 'Em casas, ryokan ou alguns restaurantes, use o chinelo exclusivo do banheiro ao entrar e deixe-o lá dentro ao sair.',
+      hStep7: 'Ao usar o banheiro de uma konbini ou loja, vale comprar algo pequeno. Confira a descarga e lave as mãos.',
+      dirN: 'Norte',
+      dirNE: 'Nordeste',
+      dirE: 'Leste',
+      dirSE: 'Sudeste',
+      dirS: 'Sul',
+      dirSW: 'Sudoeste',
+      dirW: 'Oeste',
+      dirNW: 'Noroeste'
     }
   };
 
+  function detectBrowserLang() {
+    var raw = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    var map = {
+      vi: 'vi', ja: 'ja', en: 'en',
+      zh: 'zh', ko: 'ko',
+      fil: 'fil', tl: 'fil',
+      ne: 'ne', id: 'id', in: 'id',
+      my: 'my', pt: 'pt-BR'
+    };
+    for (var i = 0; i < raw.length; i++) {
+      var tag = String(raw[i] || '').toLowerCase().replace('_', '-');
+      if (!tag) continue;
+      if (tag === 'pt-br' && translations['pt-BR']) return 'pt-BR';
+      var base = tag.split('-')[0];
+      if (map[base] && translations[map[base]]) return map[base];
+    }
+    return 'vi';
+  }
   var currentLang = 'vi';
   try {
     var qLang = new URLSearchParams(location.search).get('lang');
     var saved = localStorage.getItem('wc-language');
     if (qLang && translations[qLang]) currentLang = qLang;
     else if (saved && translations[saved]) currentLang = saved;
-  } catch (e) {}
+    else currentLang = detectBrowserLang();
+  } catch (e) { currentLang = detectBrowserLang(); }
 
   function tr(key) {
     return (translations[currentLang] && translations[currentLang][key]) || translations.vi[key] || key;
@@ -1889,8 +2274,184 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       }
     });
   }
+  /* 9. Toilet gần nhất từ dữ liệu OpenStreetMap chia theo khu vực (lưu sẵn để xem khi mất mạng) */
+  var osmIndexPromise = null, regionDataCache = Object.create(null);
+  var lastNearOrigin = null, lastNearItems = null, lastNearRegion = null;
+  function loadOsmIndex() {
+    if (!osmIndexPromise) {
+      osmIndexPromise = fetch('data/index.json').then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).catch(function (e) { osmIndexPromise = null; throw e; });
+    }
+    return osmIndexPromise;
+  }
+  function distMeters(lat1, lon1, lat2, lon2) {
+    var R = 6371000, rad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function bearingInfo(lat1, lon1, lat2, lon2) {
+    var rad = Math.PI / 180, dLon = (lon2 - lon1) * rad;
+    var y = Math.sin(dLon) * Math.cos(lat2 * rad);
+    var x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) -
+            Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos(dLon);
+    var deg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    var idx = Math.round(deg / 45) % 8;
+    var keys = ['dirN', 'dirNE', 'dirE', 'dirSE', 'dirS', 'dirSW', 'dirW', 'dirNW'];
+    var arrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+    return { arrow: arrows[idx], key: keys[idx] };
+  }
+  function fmtNearDist(m) {
+    return m < 1000 ? Math.max(1, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km';
+  }
+  function matchRegions(regions, lat, lon) {
+    var pad = 0.2;
+    return regions.filter(function (r) {
+      var b = r.bounds;
+      return b && lat >= b[0] - pad && lat <= b[2] + pad && lon >= b[1] - pad && lon <= b[3] + pad;
+    });
+  }
+  function renderNearToilets(origin, items, regionMeta) {
+    var list = $('#near-wc-list');
+    var status = $('#near-wc-status');
+    var upd = $('#near-wc-updated');
+    list.textContent = '';
+    if (regionMeta && regionMeta.updated) upd.textContent = tr('nearWcUpdated') + ' ' + regionMeta.updated;
+    if (!items || !items.length) { status.textContent = tr('nearWcOutOfRange'); return; }
+    status.textContent = tr('nearWcFound').replace('{n}', String(items.length)).replace('{region}', regionMeta ? regionMeta.label : '');
+    items.forEach(function (it) {
+      var a = document.createElement('a');
+      a.className = 'near-wc-item';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(it.lat + ',' + it.lon);
+
+      var main = document.createElement('div'); main.className = 'near-wc-main';
+      var nm = document.createElement('span'); nm.className = 'near-wc-name';
+      nm.textContent = it.name || tr('publicToilet');
+      var meta = document.createElement('span'); meta.className = 'near-wc-meta';
+      var b = bearingInfo(origin.lat, origin.lon, it.lat, it.lon);
+      meta.textContent = fmtNearDist(it.dist) + ' · ' + b.arrow + ' ' + tr(b.key);
+      main.appendChild(nm); main.appendChild(meta);
+
+      var flags = it.flags || '';
+      var hasBadges = it.hours || flags;
+      if (hasBadges) {
+        var br = document.createElement('div'); br.className = 'near-wc-badges';
+        if (it.hours) {
+          var bh = document.createElement('span'); bh.className = 'near-wc-badge'; bh.textContent = it.hours; br.appendChild(bh);
+        }
+        if (flags.indexOf('w') >= 0) {
+          var bw = document.createElement('span'); bw.className = 'near-wc-badge'; bw.textContent = tr('nearWcWheelchair'); br.appendChild(bw);
+        }
+        if (flags.indexOf('f') >= 0) {
+          var bf = document.createElement('span'); bf.className = 'near-wc-badge'; bf.textContent = tr('nearWcFree'); br.appendChild(bf);
+        }
+        if (flags.indexOf('b') >= 0) {
+          var bb = document.createElement('span'); bb.className = 'near-wc-badge'; bb.textContent = tr('nearWcDiaper'); br.appendChild(bb);
+        }
+        if (flags.indexOf('c') >= 0) {
+          var bc = document.createElement('span'); bc.className = 'near-wc-badge'; bc.textContent = tr('nearWcCust'); br.appendChild(bc);
+        }
+        main.appendChild(br);
+      }
+      var go = document.createElement('span'); go.className = 'near-wc-go'; go.setAttribute('aria-hidden', 'true'); go.textContent = '↗';
+      a.appendChild(main); a.appendChild(go);
+      var li = document.createElement('li'); li.appendChild(a); list.appendChild(li);
+    });
+  }
+  function loadRegionJson(regionMeta) {
+    if (regionDataCache[regionMeta.id]) return Promise.resolve(regionDataCache[regionMeta.id]);
+    return fetch(regionMeta.file).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (d) {
+      regionDataCache[regionMeta.id] = d;
+      return d;
+    });
+  }
+  function findOfflineNearest(origin) {
+    var status = $('#near-wc-status');
+    status.textContent = tr('nearWcLoading');
+    loadOsmIndex().then(function (idx) {
+      var hits = matchRegions(idx.regions || [], origin.lat, origin.lon);
+      if (!hits.length) {
+        lastNearOrigin = origin; lastNearItems = []; lastNearRegion = null;
+        renderNearToilets(origin, [], null);
+        return;
+      }
+      return Promise.all(hits.map(function (rg) {
+        return loadRegionJson(rg).then(function (ds) { return { meta: rg, ds: ds }; }).catch(function () { return null; });
+      })).then(function (loaded) {
+        var good = loaded.filter(Boolean);
+        if (!good.length) throw new Error('all regions failed');
+        var candidates = [];
+        good.forEach(function (entry) {
+          (entry.ds.items || []).forEach(function (row) {
+            candidates.push({
+              lat: row[0], lon: row[1], name: row[2] || '', hours: row[3] || '', flags: row[4] || '',
+              dist: distMeters(origin.lat, origin.lon, row[0], row[1])
+            });
+          });
+        });
+        candidates.sort(function (a, b) { return a.dist - b.dist; });
+        var top = [];
+        for (var i = 0; i < candidates.length && top.length < 6; i++) {
+          var c = candidates[i];
+          var dup = false;
+          for (var j = 0; j < top.length; j++) {
+            var p = top[j];
+            var sep = distMeters(c.lat, c.lon, p.lat, p.lon);
+            if (sep < 15 && (!c.name || c.name === p.name)) { dup = true; break; }
+          }
+          if (!dup) top.push(c);
+        }
+        lastNearOrigin = origin; lastNearItems = top; lastNearRegion = good[0].meta;
+        renderNearToilets(origin, top, good[0].meta);
+      });
+    }).catch(function () {
+      status.textContent = tr('nearWcNoData');
+    });
+  }
+  function onNearWcClick() {
+    var active = window.WCMap ? WCMap.getActiveOrigin() : null;
+    if (active && active.isCustom) {
+      findOfflineNearest(active);
+      return;
+    }
+    if (!navigator.geolocation) { $('#near-wc-status').textContent = tr('noGeo'); return; }
+    $('#near-wc-status').textContent = tr('gettingLocation');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var lat = p.coords.latitude, lon = p.coords.longitude;
+      if (window.WCMap) WCMap.setGpsOrigin(lat, lon, '');
+      findOfflineNearest({ lat: lat, lon: lon });
+    }, function (e) {
+      $('#near-wc-status').textContent = tr(e && e.code === 1 ? 'denied' : 'locationError');
+    }, { timeout: 15000, maximumAge: 300000 });
+  }
+  $('#near-wc-btn').addEventListener('click', onNearWcClick);
+
+  // Re-render nearest toilets list when language changes
+  var origSetLang = setLanguage;
+  setLanguage = function (lang, persist) {
+    origSetLang(lang, persist);
+    if (lastNearOrigin && lastNearItems) renderNearToilets(lastNearOrigin, lastNearItems, lastNearRegion);
+  };
+
   setLanguage(currentLang, false);
-  getWeather();
+  // Chỉ tự lấy vị trí khi đã được cấp quyền từ trước (tránh hiện hộp thoại xin quyền ngay khi mở trang)
+  placeKey = 'weatherTapPrompt';
+  $('#place').textContent = tr(placeKey);
+  descKey = 'noData';
+  $('#desc').textContent = tr(descKey);
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+      if (st.state === 'granted') getWeather();
+    }).catch(function () {});
+  }
   if (pendingGo && window.WCMap) {
     var goTarget = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === pendingGo; })[0];
     if (goTarget) WCMap.openCategory(goTarget.getAttribute('data-cat'), goTarget.href);

@@ -1,9 +1,10 @@
 /* WC gần đây – service worker
- * - Mở trang từ bản đã lưu ngay lập tức, kể cả khi sóng yếu hoặc mất mạng.
- * - Bản mới được tải ngầm, lần mở sau sẽ thấy.
- * - Khi đổi icon, manifest hoặc giao diện chính: tăng số trong VERSION để máy người dùng tải lại.
+ * - Mở trang & dữ liệu từ bộ nhớ đệm ngay lập tức (xem được khi mất mạng / sóng yếu).
+ * - Luôn tải ngầm bản mới (stale-while-revalidate) cho cả giao diện lẫn dữ liệu JSON ở data/.
+ * - Khi kích hoạt: CHỈ xóa các cache bắt đầu bằng "wc-" không còn dùng.
  */
-const VERSION = 'wc-v3';
+const VERSION = 'wc-v4';
+const DATA_CACHE = 'wc-data-v1';
 const PAGE = 'index.html';
 const CORE = [
   './', PAGE, 'manifest.json', 'map.css', 'map.js', 'favicon.svg', 'favicon-32.png',
@@ -12,49 +13,62 @@ const CORE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
+    Promise.all([
+      caches.open(VERSION).then((cache) => cache.addAll(CORE)),
+      caches.open(DATA_CACHE).then((cache) => cache.add('data/index.json').catch(() => {}))
+    ]).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([VERSION, DATA_CACHE]);
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((k) => k.startsWith('wc-') && !keep.has(k))
+          .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
+
+function staleWhileRevalidate(event, cacheName, matchKey, fetchUrl, ignoreSearch) {
+  const refresh = caches.open(cacheName)
+    .then((cache) => fetch(fetchUrl, { cache: 'no-cache' }).then((res) => {
+      if (res && res.ok) cache.put(matchKey, res.clone());
+      return res;
+    }))
+    .catch(() => null);
+
+  event.waitUntil(refresh);
+  event.respondWith(
+    caches.open(cacheName)
+      .then((cache) => cache.match(matchKey, ignoreSearch ? { ignoreSearch: true } : undefined))
+      .then((hit) => hit || refresh.then((res) => res || Response.error()))
+  );
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Google Maps, thời tiết, font ngoài: để trình duyệt tự xử lý
+  if (url.origin !== self.location.origin) return; // Google Maps, thời tiết, OSM, font ngoài: để trình duyệt tự xử lý
 
   const scopePath = new URL(self.registration.scope).pathname;
-  const isPage = req.mode === 'navigate' && (url.pathname === scopePath || url.pathname === scopePath + PAGE);
-  if (isPage) {
-    // Trang chính (kể cả ?source=pwa, ?go=..., ?lang=...): trả bản đã lưu ngay, đồng thời tải bản mới cho lần sau.
-    const refresh = caches.open(VERSION)
-      .then((cache) => fetch(PAGE, { cache: 'no-cache' }).then((res) => {
-        if (res.ok) cache.put(PAGE, res.clone());
-        return res;
-      }))
-      .catch(() => null);
-    event.waitUntil(refresh);
-    event.respondWith(
-      caches.match(PAGE, { ignoreSearch: true }).then((hit) => hit || refresh.then((res) => res || Response.error()))
-    );
+
+  // 1. Trang chính (kể cả ?source=pwa, ?go=..., ?lang=...)
+  if (req.mode === 'navigate' && (url.pathname === scopePath || url.pathname === scopePath + PAGE)) {
+    staleWhileRevalidate(event, VERSION, PAGE, PAGE, true);
     return;
   }
 
-  // File tĩnh (icon, manifest...): lấy từ bộ nhớ, chưa có thì tải rồi lưu.
-  event.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(VERSION).then((cache) => cache.put(req, copy));
-      }
-      return res;
-    }))
-  );
+  // 2. Dữ liệu toilet theo khu vực (data/index.json, data/toilets/*.json)
+  if (url.pathname.startsWith(scopePath + 'data/')) {
+    staleWhileRevalidate(event, DATA_CACHE, req.url, req.url, false);
+    return;
+  }
+
+  // 3. Các file tĩnh cùng origin (map.css, map.js, manifest.json, icon...): trả bản cũ ngay & tải bản mới ở nền
+  staleWhileRevalidate(event, VERSION, req, req.url, false);
 });
