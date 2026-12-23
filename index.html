@@ -89,34 +89,34 @@
   <div class="wrap">
     <div class="top-row">
       <div class="brand">
-        <svg class="logo" aria-hidden="true"><use href="#i-wc"/></svg>
-        <h1 data-i18n="title">WC gần đây</h1>
+<svg class="logo" aria-hidden="true"><use href="#i-wc"/></svg>
+<h1 data-i18n="title">WC gần đây</h1>
       </div>
       <div class="header-controls">
-        <button type="button" id="theme-toggle" class="theme-quick-btn" aria-label="Theme">🌓</button>
-        <div class="lang-wrap">
-          <select id="language" aria-label="Language">
-            <option value="vi">🇻🇳 Tiếng Việt</option>
-            <option value="ja">🇯🇵 日本語</option>
-            <option value="en">🇬🇧 English</option>
-            <option value="zh">🇨🇳 中文（简体）</option>
-            <option value="ko">🇰🇷 한국어</option>
-            <option value="fil">🇵🇭 Filipino</option>
-            <option value="ne">🇳🇵 नेपाली</option>
-            <option value="id">🇮🇩 Bahasa Indonesia</option>
-            <option value="my">🇲🇲 မြန်မာ</option>
-            <option value="pt-BR">🇧🇷 Português (BR)</option>
-          </select>
-          <svg class="lang-chev" aria-hidden="true"><use href="#i-chev"/></svg>
-        </div>
+<button type="button" id="theme-toggle" class="theme-quick-btn" aria-label="Theme">🌓</button>
+<div class="lang-wrap">
+<select id="language" aria-label="Language">
+<option value="vi">🇻🇳 Tiếng Việt</option>
+<option value="ja">🇯🇵 日本語</option>
+<option value="en">🇬🇧 English</option>
+<option value="zh">🇨🇳 中文（简体）</option>
+<option value="ko">🇰🇷 한국어</option>
+<option value="fil">🇵🇭 Filipino</option>
+<option value="ne">🇳🇵 नेपाली</option>
+<option value="id">🇮🇩 Bahasa Indonesia</option>
+<option value="my">🇲🇲 မြန်မာ</option>
+<option value="pt-BR">🇧🇷 Português (BR)</option>
+</select>
+<svg class="lang-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+</div>
       </div>
     </div>
     <p class="intro" data-i18n="intro">Chạm một nút để tìm và chỉ đường ngay trong ứng dụng, quanh GPS hoặc địa chỉ bất kỳ.</p>
     <form id="addr-form" class="origin-bar" role="search">
       <div class="origin-input-wrap">
-        <svg aria-hidden="true"><use href="#i-pin"/></svg>
-        <input id="addr-input" type="search" autocomplete="street-address" enterkeyhint="search" placeholder="Nhập địa chỉ để tìm quanh đó (vd: 新宿駅, Shibuya)…">
-        <button type="button" id="addr-clear-btn" class="addr-clear-btn" title="Xóa địa chỉ" aria-label="Xóa địa chỉ" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+<svg aria-hidden="true"><use href="#i-pin"/></svg>
+<input id="addr-input" type="search" autocomplete="street-address" enterkeyhint="search" placeholder="Nhập địa chỉ để tìm quanh đó (vd: 新宿駅, Shibuya)…">
+<button type="button" id="addr-clear-btn" class="addr-clear-btn" title="Xóa địa chỉ" aria-label="Xóa địa chỉ" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <button type="submit" id="addr-search-btn" class="origin-btn origin-btn-search">Tìm</button>
       <button type="button" id="addr-cam-btn" class="origin-btn origin-btn-cam" title="Quét địa chỉ bằng camera" aria-label="Quét địa chỉ bằng camera"><svg aria-hidden="true"><use href="#i-camera"/></svg></button>
@@ -129,15 +129,15 @@
     <div id="offline" class="banner offline" role="status" hidden>
       <span class="banner-ico" aria-hidden="true">📡</span>
       <div>
-        <strong data-i18n="offlineTitle">Đang không có kết nối Internet</strong>
-        <span data-i18n="offlineBody">Bạn vẫn xem được câu tiếng Nhật, hướng dẫn toilet Nhật, dữ liệu toilet đã lưu, địa điểm yêu thích và lịch sử tìm kiếm.</span>
-        <a href="#hoi" data-i18n="offlineLink">Xem câu tiếng Nhật</a>
+<strong data-i18n="offlineTitle">Đang không có kết nối Internet</strong>
+<span data-i18n="offlineBody">Bạn vẫn xem được câu tiếng Nhật, hướng dẫn toilet Nhật, dữ liệu toilet đã lưu, địa điểm yêu thích và lịch sử tìm kiếm.</span>
+<a href="#hoi" data-i18n="offlineLink">Xem câu tiếng Nhật</a>
       </div>
     </div>
     <div id="update-banner" class="banner update" role="status" aria-live="polite" hidden>
       <span class="banner-ico" aria-hidden="true">✨</span>
       <div>
-        <strong data-i18n="updateAvailable">Đã có phiên bản mới của ứng dụng.</strong>
+<strong data-i18n="updateAvailable">Đã có phiên bản mới của ứng dụng.</strong>
       </div>
       <button type="button" id="update-btn" class="banner-btn" data-i18n="updateBtn">Cập nhật</button>
     </div>
@@ -148,305 +148,322 @@
   <div class="layout">
     <div class="col-primary">
       <div class="stack">
-        <a class="sign urgent" data-go="konbini" data-cat="konbini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
-          <span class="line" data-i18n="urgent">Gấp lắm!</span>
-          <span class="label" data-i18n="convenience">Cửa hàng tiện lợi gần nhất</span>
-          <span class="ja" lang="ja">コンビニ</span>
-          <svg class="shop" aria-hidden="true"><use href="#i-shop"/></svg>
-          <span class="go"><svg aria-hidden="true"><use href="#i-out"/></svg></span>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
+<a class="sign urgent" data-go="konbini" data-cat="konbini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
+<span class="line" data-i18n="urgent">Gấp lắm!</span>
+<span class="label" data-i18n="convenience">Cửa hàng tiện lợi gần nhất</span>
+<span class="ja" lang="ja">コンビニ</span>
+<svg class="shop" aria-hidden="true"><use href="#i-shop"/></svg>
+<span class="go"><svg aria-hidden="true"><use href="#i-out"/></svg></span>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
 
-        <a class="sign wide" data-go="cong-cong" data-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">
-          <svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
-          <span class="txt">
-            <span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
-            <span class="ja" lang="ja">公衆トイレ</span>
-          </span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
+<a class="sign wide" data-go="cong-cong" data-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">
+<svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
+<span class="txt">
+<span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
+<span class="ja" lang="ja">公衆トイレ</span>
+</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
       </div>
 
       <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
-        <h2 id="nearby-title">Địa điểm xung quanh tôi</h2>
-        <p id="nearby-sub" class="nearby-sub">Tìm gần nhất bằng GPS + OpenStreetMap theo quãng đường đi bộ thực tế, mở chỉ đường Google Maps Directions trực tiếp đến đúng tọa độ.</p>
-        <div id="nearby-tabs" class="nearby-tabs" role="tablist"></div>
-        <div class="nearby-cta-row">
-          <button type="button" id="nearby-find-btn" class="btn btn-solid nearby-find-btn">📍 Tìm gần nhất quanh GPS</button>
-          <button type="button" id="nearby-map-btn" class="btn btn-line nearby-map-btn" hidden>🗺️ Xem bản đồ &amp; ghim</button>
-        </div>
-        <div id="nearby-legend" class="nearby-legend"></div>
-        <div id="nearby-class-filters" class="sort-chips" hidden></div>
-        <div id="nearby-wc-filters" class="sort-chips wc-attr-filters" hidden></div>
-        <p id="nearby-status" class="nearby-status" role="status" aria-live="polite"></p>
-        <ul id="nearby-list" class="nearby-list"></ul>
-        <p id="nearby-source" class="osm-attr">Nguồn vị trí &amp; phân loại: © OpenStreetMap contributors (ODbL).</p>
+<h2 id="nearby-title">Địa điểm xung quanh tôi</h2>
+<p id="nearby-sub" class="nearby-sub">Tìm gần nhất bằng GPS + OpenStreetMap theo quãng đường đi bộ thực tế, mở chỉ đường Google Maps Directions trực tiếp đến đúng tọa độ.</p>
+<div id="nearby-tabs" class="nearby-tabs" role="tablist"></div>
+<div class="nearby-cta-row">
+<button type="button" id="nearby-find-btn" class="btn btn-solid nearby-find-btn">📍 Tìm gần nhất quanh GPS</button>
+<button type="button" id="nearby-map-btn" class="btn btn-line nearby-map-btn" hidden>🗺️ Xem bản đồ &amp; ghim</button>
+</div>
+<details id="nearby-legend-fold" class="legend-fold">
+<summary><span id="nearby-legend-summary">Phân loại điều kiện sử dụng</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div id="nearby-legend" class="nearby-legend"></div>
+</details>
+<div id="nearby-class-filters" class="sort-chips" hidden></div>
+<div id="nearby-wc-filters" class="sort-chips wc-attr-filters" hidden></div>
+<p id="nearby-status" class="nearby-status" role="status" aria-live="polite"></p>
+<ul id="nearby-list" class="nearby-list"></ul>
+<p id="nearby-source" class="osm-attr">Nguồn vị trí &amp; phân loại: © OpenStreetMap contributors (ODbL).</p>
       </section>
 
-      <section class="wc-modes" id="wc-modes" aria-labelledby="wcModesTitle">
-        <h2 id="wcModesTitle" data-i18n="wcModesTitle">Tìm WC chuyên biệt &amp; Bãi đỗ xe</h2>
-        <p class="sec-hint" data-i18n="wcModesHint">Chạm vào thẻ để tìm &amp; chỉ đường trong app, hoặc bấm nút Google Maps riêng bên dưới mỗi mục.</p>
-        <div class="wc-modes-grid">
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="publicToilet">
-              <svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
-              <span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
-              <span class="ja" lang="ja">公衆トイレ</span>
-              <span class="wc-mode-dist" data-dist-cat="all" hidden></span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="wheelchairToilet">
-              <svg class="ico" aria-hidden="true"><use href="#i-wheelchair"/></svg>
-              <span class="label" data-i18n="wheelchairToilet">WC người khuyết tật</span>
-              <span class="ja" lang="ja">多目的トイレ</span>
-              <span class="wc-mode-dist" data-dist-cat="w" hidden></span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="wheelchairToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの多目的トイレ+バリアフリートイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="ostomateToilet">
-              <svg class="ico" aria-hidden="true"><use href="#i-ostomate"/></svg>
-              <span class="label" data-i18n="ostomateToilet">WC túi hậu môn (Ostomate)</span>
-              <span class="ja" lang="ja">オストメイト対応<wbr>トイレ</span>
-              <span class="wc-mode-dist" data-dist-cat="o" hidden></span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="ostomateToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのオストメイト対応トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="babyToilet">
-              <svg class="ico" aria-hidden="true"><use href="#i-baby"/></svg>
-              <span class="label" data-i18n="babyToilet">WC thay tã trẻ em</span>
-              <span class="ja" lang="ja">おむつ交換台</span>
-              <span class="wc-mode-dist" data-dist-cat="b" hidden></span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="babyToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのおむつ交換台+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="stationToilet">
-              <svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
-              <span class="label" data-i18n="stationToilet">WC trong nhà ga</span>
-              <span class="ja" lang="ja">駅 トイレ</span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="stationToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="mallToilet">
-              <svg class="ico" aria-hidden="true"><use href="#i-mall"/></svg>
-              <span class="label" data-i18n="mallToilet">WC trung tâm thương mại</span>
-              <span class="ja" lang="ja">ショッピングモール<wbr> トイレ</span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="mallToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのショッピングモール+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="toilet24h">
-              <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
-              <span class="label" data-i18n="toilet24h">WC hoạt động 24 giờ</span>
-              <span class="ja" lang="ja">24時間 トイレ</span>
-              <span class="wc-mode-dist" data-dist-cat="24h" hidden></span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="toilet24h" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの24時間+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-          <div class="wc-mode-card">
-            <button type="button" class="wc-mode-main" data-cat="parking">
-              <svg class="ico" aria-hidden="true"><use href="#i-parking"/></svg>
-              <span class="label" data-i18n="parking">Bãi đỗ xe gần đây</span>
-              <span class="ja" lang="ja">駐車場</span>
-            </button>
-            <a class="wc-mode-gmaps" data-gmaps-cat="parking" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駐車場" data-i18n="gmapsBtn">Google Maps ↗</a>
-          </div>
-        </div>
-      </section>
+      <details class="guide home-fold" id="wc-modes">
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">♿</span><span data-i18n="wcModesTitle">Tìm WC chuyên biệt &amp; Bãi đỗ xe</span><span class="fold-count">8</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body">
+<p class="sec-hint" data-i18n="wcModesHint">Chạm vào thẻ để tìm &amp; chỉ đường trong app, hoặc bấm nút Google Maps riêng bên dưới mỗi mục.</p>
+<div class="wc-modes-grid">
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="publicToilet">
+<svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
+<span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
+<span class="ja" lang="ja">公衆トイレ</span>
+<span class="wc-mode-dist" data-dist-cat="all" hidden></span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="wheelchairToilet">
+<svg class="ico" aria-hidden="true"><use href="#i-wheelchair"/></svg>
+<span class="label" data-i18n="wheelchairToilet">WC người khuyết tật</span>
+<span class="ja" lang="ja">多目的トイレ</span>
+<span class="wc-mode-dist" data-dist-cat="w" hidden></span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="wheelchairToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの多目的トイレ+バリアフリートイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="ostomateToilet">
+<svg class="ico" aria-hidden="true"><use href="#i-ostomate"/></svg>
+<span class="label" data-i18n="ostomateToilet">WC túi hậu môn (Ostomate)</span>
+<span class="ja" lang="ja">オストメイト対応<wbr>トイレ</span>
+<span class="wc-mode-dist" data-dist-cat="o" hidden></span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="ostomateToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのオストメイト対応トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="babyToilet">
+<svg class="ico" aria-hidden="true"><use href="#i-baby"/></svg>
+<span class="label" data-i18n="babyToilet">WC thay tã trẻ em</span>
+<span class="ja" lang="ja">おむつ交換台</span>
+<span class="wc-mode-dist" data-dist-cat="b" hidden></span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="babyToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのおむつ交換台+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="stationToilet">
+<svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
+<span class="label" data-i18n="stationToilet">WC trong nhà ga</span>
+<span class="ja" lang="ja">駅 トイレ</span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="stationToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="mallToilet">
+<svg class="ico" aria-hidden="true"><use href="#i-mall"/></svg>
+<span class="label" data-i18n="mallToilet">WC trung tâm thương mại</span>
+<span class="ja" lang="ja">ショッピングモール<wbr> トイレ</span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="mallToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのショッピングモール+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="toilet24h">
+<svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
+<span class="label" data-i18n="toilet24h">WC hoạt động 24 giờ</span>
+<span class="ja" lang="ja">24時間 トイレ</span>
+<span class="wc-mode-dist" data-dist-cat="24h" hidden></span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="toilet24h" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの24時間+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+<div class="wc-mode-card">
+<button type="button" class="wc-mode-main" data-cat="parking">
+<svg class="ico" aria-hidden="true"><use href="#i-parking"/></svg>
+<span class="label" data-i18n="parking">Bãi đỗ xe gần đây</span>
+<span class="ja" lang="ja">駐車場</span>
+</button>
+<a class="wc-mode-gmaps" data-gmaps-cat="parking" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駐車場" data-i18n="gmapsBtn">Google Maps ↗</a>
+</div>
+</div>
+</div>
+      </details>
 
-      <h2 class="other-title" data-i18n="otherPlacesTitle">Địa điểm tiện ích khác</h2>
+      <details class="guide home-fold" id="fold-other">
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">🧭</span><span class="other-title" data-i18n="otherPlacesTitle">Địa điểm tiện ích khác</span><span class="fold-count">10</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body">
       <div class="grid" id="other-grid">
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー" data-cat="supermarket">
-          <svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>
-          <span class="label" data-i18n="supermarket">Siêu thị</span>
-          <span class="ja" lang="ja">スーパー</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター" data-cat="homeCenter">
-          <svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>
-          <span class="label" data-i18n="homeCenter">Home center</span>
-          <span class="ja" lang="ja">ホームセンター</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド" data-cat="gasStation">
-          <svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>
-          <span class="label" data-i18n="gasStation">Cây xăng</span>
-          <span class="ja" lang="ja">ガソリンスタンド</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ" data-cat="park">
-          <svg class="ico" aria-hidden="true"><use href="#i-tree"/></svg>
-          <span class="label" data-i18n="park">Công viên</span>
-          <span class="ja" lang="ja">公園トイレ</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅" data-cat="station">
-          <svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
-          <span class="label" data-i18n="station">Ga tàu</span>
-          <span class="ja" lang="ja">駅</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅" data-cat="roadside">
-          <svg class="ico" aria-hidden="true"><use href="#i-road"/></svg>
-          <span class="label" data-i18n="roadside">Trạm dừng</span>
-          <span class="ja" lang="ja">道の駅</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのドラッグストア" data-cat="drugstore">
-          <svg class="ico" aria-hidden="true"><use href="#i-pill"/></svg>
-          <span class="label" data-i18n="drugstore">Hiệu thuốc</span>
-          <span class="ja" lang="ja">ドラッグストア</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのATM" data-cat="atm">
-          <svg class="ico" aria-hidden="true"><use href="#i-atm"/></svg>
-          <span class="label" data-i18n="atm">Cây ATM</span>
-          <span class="ja" lang="ja">ATM</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコインランドリー" data-cat="laundry">
-          <svg class="ico" aria-hidden="true"><use href="#i-laundry"/></svg>
-          <span class="label" data-i18n="laundry">Giặt tự động</span>
-          <span class="ja" lang="ja">コインランドリー</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
-        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの病院" data-cat="hospital">
-          <svg class="ico" aria-hidden="true"><use href="#i-hospital"/></svg>
-          <span class="label" data-i18n="hospital">Bệnh viện</span>
-          <span class="ja" lang="ja">病院</span>
-          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-        </a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー" data-cat="supermarket">
+<svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>
+<span class="label" data-i18n="supermarket">Siêu thị</span>
+<span class="ja" lang="ja">スーパー</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター" data-cat="homeCenter">
+<svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>
+<span class="label" data-i18n="homeCenter">Home center</span>
+<span class="ja" lang="ja">ホームセンター</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド" data-cat="gasStation">
+<svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>
+<span class="label" data-i18n="gasStation">Cây xăng</span>
+<span class="ja" lang="ja">ガソリンスタンド</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ" data-cat="park">
+<svg class="ico" aria-hidden="true"><use href="#i-tree"/></svg>
+<span class="label" data-i18n="park">Công viên</span>
+<span class="ja" lang="ja">公園トイレ</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅" data-cat="station">
+<svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
+<span class="label" data-i18n="station">Ga tàu</span>
+<span class="ja" lang="ja">駅</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅" data-cat="roadside">
+<svg class="ico" aria-hidden="true"><use href="#i-road"/></svg>
+<span class="label" data-i18n="roadside">Trạm dừng</span>
+<span class="ja" lang="ja">道の駅</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのドラッグストア" data-cat="drugstore">
+<svg class="ico" aria-hidden="true"><use href="#i-pill"/></svg>
+<span class="label" data-i18n="drugstore">Hiệu thuốc</span>
+<span class="ja" lang="ja">ドラッグストア</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのATM" data-cat="atm">
+<svg class="ico" aria-hidden="true"><use href="#i-atm"/></svg>
+<span class="label" data-i18n="atm">Cây ATM</span>
+<span class="ja" lang="ja">ATM</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコインランドリー" data-cat="laundry">
+<svg class="ico" aria-hidden="true"><use href="#i-laundry"/></svg>
+<span class="label" data-i18n="laundry">Giặt tự động</span>
+<span class="ja" lang="ja">コインランドリー</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
+<a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの病院" data-cat="hospital">
+<svg class="ico" aria-hidden="true"><use href="#i-hospital"/></svg>
+<span class="label" data-i18n="hospital">Bệnh viện</span>
+<span class="ja" lang="ja">病院</span>
+<svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+<span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+</a>
       </div>
+</div>
+      </details>
+
+      <details class="guide home-fold offline-wc" id="offline-wc">
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">📡</span><span data-i18n="nearWcTitle">Toilet gần nhất (dữ liệu OpenStreetMap)</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body">
+<p class="near-desc" data-i18n="nearWcDesc">Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (hoạt động cả khi mất mạng sau khi đã lưu khu vực). Chạm vào mục để mở bản đồ.</p>
+<button id="near-wc-btn" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-locate"/></svg><span data-i18n="nearWcBtn">Tìm toilet gần nhất</span></button>
+<p id="near-wc-status" role="status" aria-live="polite"></p>
+<ul id="near-wc-list" class="near-wc-list"></ul>
+<p class="osm-attr"><span data-i18n="osmCreditPre">Dữ liệu toilet: © </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-i18n="osmCreditPost"> contributors (ODbL).</span> <span id="near-wc-updated"></span></p>
+</div>
+      </details>
     </div>
 
     <div class="col-secondary">
-      <section class="offline-wc panel-card" id="offline-wc" aria-labelledby="nearWcTitle">
-        <h2 id="nearWcTitle" data-i18n="nearWcTitle">Toilet gần nhất (dữ liệu OpenStreetMap)</h2>
-        <p class="near-desc" data-i18n="nearWcDesc">Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (hoạt động cả khi mất mạng sau khi đã lưu khu vực). Chạm vào mục để mở bản đồ.</p>
-        <button id="near-wc-btn" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-locate"/></svg><span data-i18n="nearWcBtn">Tìm toilet gần nhất</span></button>
-        <p id="near-wc-status" role="status" aria-live="polite"></p>
-        <ul id="near-wc-list" class="near-wc-list"></ul>
-        <p class="osm-attr"><span data-i18n="osmCreditPre">Dữ liệu toilet: © </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-i18n="osmCreditPost"> contributors (ODbL).</span> <span id="near-wc-updated"></span></p>
-      </section>
 
       <section class="phrases-sec" aria-labelledby="hoi">
-        <h2 id="hoi" data-i18n="askTitle">Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
-        <p class="tap-hint" data-i18n="tapHint">Chạm nút phóng to để đưa cho nhân viên xem, hoặc bấm nghe</p>
-        <div id="phrase-tabs" class="topic-tabs" role="tablist"></div>
-        <div id="phrases-list" class="phrases"></div>
+<h2 id="hoi" data-i18n="askTitle">Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
+<p class="tap-hint" data-i18n="tapHint">Chạm nút phóng to để đưa cho nhân viên xem, hoặc bấm nghe</p>
+<div id="phrase-tabs" class="topic-tabs" role="tablist"></div>
+<div id="phrases-list" class="phrases"></div>
       </section>
 
-      <div class="notes">
-        <p data-i18n="notice">Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
-        <p data-i18n="privacy">Vị trí của bạn chỉ được dùng trên trình duyệt để tìm điểm gần nhất, chỉ đường trong ứng dụng và xem thời tiết (qua OpenStreetMap, OSRM, Open-Meteo và BigDataCloud). Không lưu trên máy chủ riêng.</p>
-      </div>
+      <details class="guide home-fold notes-fold">
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">ℹ️</span><span data-i18n="notesTitle">Lưu ý &amp; Quyền riêng tư</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body notes">
+<p data-i18n="notice">Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
+<p data-i18n="privacy">Vị trí của bạn chỉ được dùng trên trình duyệt để tìm điểm gần nhất, chỉ đường trong ứng dụng và xem thời tiết (qua OpenStreetMap, OSRM, Open-Meteo và BigDataCloud). Không lưu trên máy chủ riêng.</p>
+</div>
+      </details>
 
       <details class="guide howto" id="howto">
-        <summary><span data-i18n="howtoTitle">Cách dùng toilet Nhật</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-        <div class="guide-body">
-          <ol class="howto-list">
-            <li data-i18n="hStep1">Giấy vệ sinh tan được trong nước: hãy thả thẳng vào bồn cầu (không bỏ vào thùng rác nhỏ cạnh bồn — thùng đó chỉ để đồ vệ sinh khác).</li>
-            <li data-i18n="hStep2">Toilet ngồi xổm (和式) hay ngồi bệt (洋式): với loại ngồi xổm, quay mặt về phía có gờ cong / ống xả phía trước.</li>
-            <li data-i18n="hStep3">Với bồn rửa tự động: phải ngồi lên bệ (có cảm biến) thì vòi rửa mới hoạt động. Bấm おしり (rửa sau) hoặc ビデ (rửa trước), chỉnh 水勢 (lực nước), xong bấm 止 (dừng).</li>
-            <li data-i18n="hStep4">Nút 音姫 / 流水音 (hoặc vẫy tay qua cảm biến): phát tiếng nước chảy để che âm thanh, giúp tiết kiệm nước thay vì xả nhiều lần.</li>
-            <li data-i18n="hStep5">Xả nước bằng nút 流す, 大 / 小 (xả mạnh/nhẹ), cần gạt trên két nước hoặc cảm biến vẫy tay. Cẩn thận đừng bấm nhầm 呼出 / 非常 (gọi khẩn cấp)!</li>
-            <li data-i18n="hStep6">Ở nhà dân, ryokan hoặc một số quán truyền thống: thay dép đi riêng trong nhà vệ sinh khi bước vào và để lại đúng chỗ khi bước ra.</li>
-            <li data-i18n="hStep7">Khi mượn toilet ở konbini/cửa hàng nên mua một món nhỏ; xả sạch trước khi ra ngoài và rửa tay bằng xà phòng.</li>
-          </ol>
-        </div>
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">📖</span><span data-i18n="howtoTitle">Cách dùng toilet Nhật</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body">
+<ol class="howto-list">
+<li data-i18n="hStep1">Giấy vệ sinh tan được trong nước: hãy thả thẳng vào bồn cầu (không bỏ vào thùng rác nhỏ cạnh bồn — thùng đó chỉ để đồ vệ sinh khác).</li>
+<li data-i18n="hStep2">Toilet ngồi xổm (和式) hay ngồi bệt (洋式): với loại ngồi xổm, quay mặt về phía có gờ cong / ống xả phía trước.</li>
+<li data-i18n="hStep3">Với bồn rửa tự động: phải ngồi lên bệ (có cảm biến) thì vòi rửa mới hoạt động. Bấm おしり (rửa sau) hoặc ビデ (rửa trước), chỉnh 水勢 (lực nước), xong bấm 止 (dừng).</li>
+<li data-i18n="hStep4">Nút 音姫 / 流水音 (hoặc vẫy tay qua cảm biến): phát tiếng nước chảy để che âm thanh, giúp tiết kiệm nước thay vì xả nhiều lần.</li>
+<li data-i18n="hStep5">Xả nước bằng nút 流す, 大 / 小 (xả mạnh/nhẹ), cần gạt trên két nước hoặc cảm biến vẫy tay. Cẩn thận đừng bấm nhầm 呼出 / 非常 (gọi khẩn cấp)!</li>
+<li data-i18n="hStep6">Ở nhà dân, ryokan hoặc một số quán truyền thống: thay dép đi riêng trong nhà vệ sinh khi bước vào và để lại đúng chỗ khi bước ra.</li>
+<li data-i18n="hStep7">Khi mượn toilet ở konbini/cửa hàng nên mua một món nhỏ; xả sạch trước khi ra ngoài và rửa tay bằng xà phòng.</li>
+</ol>
+</div>
       </details>
 
       <details class="guide guide-signs">
-        <summary><span data-i18n="guideTitle">Cách đọc nút bồn cầu và biển báo</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-        <div class="guide-body">
-          <h3 data-i18n="buttonsTitle">Nút trên bồn cầu</h3>
-          <dl>
-            <div class="warn"><dt lang="ja">呼出 / 非常</dt><dd data-i18n="gCall">Nút gọi khẩn cấp. Đừng bấm nhầm!</dd></div>
-            <div><dt lang="ja">流す</dt><dd data-i18n="gFlush">Xả nước</dd></div>
-            <div><dt lang="ja">大 / 小</dt><dd data-i18n="gBigSmall">Xả mạnh / xả nhẹ</dd></div>
-            <div><dt lang="ja">止</dt><dd data-i18n="gStop">Dừng vòi rửa</dd></div>
-            <div><dt lang="ja">おしり</dt><dd data-i18n="gRear">Rửa phía sau</dd></div>
-            <div><dt lang="ja">ビデ</dt><dd data-i18n="gBidet">Rửa cho nữ</dd></div>
-            <div><dt lang="ja">水勢</dt><dd data-i18n="gPressure">Chỉnh lực nước</dd></div>
-            <div><dt lang="ja">乾燥</dt><dd data-i18n="gDry">Sấy khô</dd></div>
-            <div><dt lang="ja">音姫 / 流水音</dt><dd data-i18n="gSound">Phát tiếng nước để che âm thanh</dd></div>
-          </dl>
-          <h3 data-i18n="signsTitle">Biển báo</h3>
-          <dl>
-            <div><dt lang="ja">男 / 女</dt><dd data-i18n="gGender">Nam / Nữ</dd></div>
-            <div><dt lang="ja">使用中 / 空き</dt><dd data-i18n="gBusy">Đang có người / Còn trống</dd></div>
-            <div><dt lang="ja">故障中</dt><dd data-i18n="gBroken">Đang hỏng</dd></div>
-          </dl>
-        </div>
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">🔘</span><span data-i18n="guideTitle">Cách đọc nút bồn cầu và biển báo</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body">
+<h3 data-i18n="buttonsTitle">Nút trên bồn cầu</h3>
+<dl>
+<div class="warn"><dt lang="ja">呼出 / 非常</dt><dd data-i18n="gCall">Nút gọi khẩn cấp. Đừng bấm nhầm!</dd></div>
+<div><dt lang="ja">流す</dt><dd data-i18n="gFlush">Xả nước</dd></div>
+<div><dt lang="ja">大 / 小</dt><dd data-i18n="gBigSmall">Xả mạnh / xả nhẹ</dd></div>
+<div><dt lang="ja">止</dt><dd data-i18n="gStop">Dừng vòi rửa</dd></div>
+<div><dt lang="ja">おしり</dt><dd data-i18n="gRear">Rửa phía sau</dd></div>
+<div><dt lang="ja">ビデ</dt><dd data-i18n="gBidet">Rửa cho nữ</dd></div>
+<div><dt lang="ja">水勢</dt><dd data-i18n="gPressure">Chỉnh lực nước</dd></div>
+<div><dt lang="ja">乾燥</dt><dd data-i18n="gDry">Sấy khô</dd></div>
+<div><dt lang="ja">音姫 / 流水音</dt><dd data-i18n="gSound">Phát tiếng nước để che âm thanh</dd></div>
+</dl>
+<h3 data-i18n="signsTitle">Biển báo</h3>
+<dl>
+<div><dt lang="ja">男 / 女</dt><dd data-i18n="gGender">Nam / Nữ</dd></div>
+<div><dt lang="ja">使用中 / 空き</dt><dd data-i18n="gBusy">Đang có người / Còn trống</dd></div>
+<div><dt lang="ja">故障中</dt><dd data-i18n="gBroken">Đang hỏng</dd></div>
+</dl>
+</div>
       </details>
 
-      <section class="weather panel-card" id="weather" aria-labelledby="weatherTitle">
-        <h2 id="weatherTitle" data-i18n="weatherTitle">Thời tiết tại chỗ bạn đứng</h2>
-        <div class="weather-save-row">
-          <p id="place">Đang xác định vị trí…</p>
-          <button type="button" id="weather-fav-btn" class="fav-btn" hidden aria-label="Save location">☆</button>
-        </div>
-        <div id="weather-alerts" class="weather-alerts" hidden></div>
-        <div class="now">
-          <div id="temp">--°</div>
-          <div class="txt">
-            <div id="icon" aria-hidden="true">⛅</div>
-            <div id="desc">Đang tải</div>
-          </div>
-        </div>
-        <p id="feel"></p>
-        <div class="stats-4">
-          <div><b id="rain">--</b><span data-i18n="rain">Lượng mưa</span></div>
-          <div><b id="wind">--</b><span data-i18n="wind">Gió</span></div>
-          <div><b id="hum">--</b><span data-i18n="humidity">Độ ẩm</span></div>
-          <div><b id="uv">--</b><span id="uv-label">UV</span></div>
-        </div>
-        <div id="rain-next" class="rain-next" hidden></div>
-        <div id="hourly-wrap" class="hourly-wrap" hidden>
-          <p id="hourly-title" class="hourly-title"></p>
-          <ul id="hourly" class="hourly-strip"></ul>
-        </div>
-        <p class="cap" data-i18n="forecast">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
-        <ul id="days"></ul>
-        <button id="refresh" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="refresh">Cập nhật vị trí</span></button>
-        <p id="status" role="status" aria-live="polite"></p>
-      </section>
+      <details class="guide home-fold weather" id="weather">
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">🌤️</span><span data-i18n="weatherTitle">Thời tiết tại chỗ bạn đứng</span><span id="weather-sum-badge" class="fold-meta" hidden></span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body">
+<div class="weather-save-row">
+<p id="place">Đang xác định vị trí…</p>
+<button type="button" id="weather-fav-btn" class="fav-btn" hidden aria-label="Save location">☆</button>
+</div>
+<div id="weather-alerts" class="weather-alerts" hidden></div>
+<div class="now">
+<div id="temp">--°</div>
+<div class="txt">
+<div id="icon" aria-hidden="true">⛅</div>
+<div id="desc">Đang tải</div>
+</div>
+</div>
+<p id="feel"></p>
+<div class="stats-4">
+<div><b id="rain">--</b><span data-i18n="rain">Lượng mưa</span></div>
+<div><b id="wind">--</b><span data-i18n="wind">Gió</span></div>
+<div><b id="hum">--</b><span data-i18n="humidity">Độ ẩm</span></div>
+<div><b id="uv">--</b><span id="uv-label">UV</span></div>
+</div>
+<div id="rain-next" class="rain-next" hidden></div>
+<div id="hourly-wrap" class="hourly-wrap" hidden>
+<p id="hourly-title" class="hourly-title"></p>
+<ul id="hourly" class="hourly-strip"></ul>
+</div>
+<p class="cap" data-i18n="forecast">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
+<ul id="days"></ul>
+<button id="refresh" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="refresh">Cập nhật vị trí</span></button>
+<p id="status" role="status" aria-live="polite"></p>
+</div>
+      </details>
 
       <details class="guide personal-panel" id="personal-panel">
-        <summary><span id="personal-title">Cá nhân &amp; Cài đặt</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-        <div class="guide-body" id="personal-body"></div>
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">⚙️</span><span id="personal-title">Cá nhân &amp; Cài đặt</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body" id="personal-body"></div>
       </details>
 
       <section class="install panel-card" id="install" hidden>
-        <h2 data-i18n="installTitle">Cài như một app</h2>
-        <p id="install-ios" hidden>
-          <span data-i18n="installIosPre">Bấm nút Chia sẻ</span>
-          <svg class="inline" aria-hidden="true"><use href="#i-share"/></svg>
-          <span data-i18n="installIosMid">ở thanh Safari, rồi chọn</span>
-          <strong data-i18n="installIosMenu">Thêm vào MH chính</strong><span data-i18n="installIosPost">.</span>
-        </p>
-        <p data-i18n="installDesc">Mở bằng icon trên màn hình chính, câu tiếng Nhật xem được cả khi mất mạng.</p>
-        <button type="button" class="btn btn-solid" id="install-btn" hidden data-i18n="installBtn">Cài app lên màn hình chính</button>
+<h2 data-i18n="installTitle">Cài như một app</h2>
+<p id="install-ios" hidden>
+<span data-i18n="installIosPre">Bấm nút Chia sẻ</span>
+<svg class="inline" aria-hidden="true"><use href="#i-share"/></svg>
+<span data-i18n="installIosMid">ở thanh Safari, rồi chọn</span>
+<strong data-i18n="installIosMenu">Thêm vào MH chính</strong><span data-i18n="installIosPost">.</span>
+</p>
+<p data-i18n="installDesc">Mở bằng icon trên màn hình chính, câu tiếng Nhật xem được cả khi mất mạng.</p>
+<button type="button" class="btn btn-solid" id="install-btn" hidden data-i18n="installBtn">Cài app lên màn hình chính</button>
       </section>
 
       <div class="more">
-        <button type="button" class="btn btn-line" id="share"><svg aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareBtn">Gửi cho bạn bè</span></button>
+<button type="button" class="btn btn-line" id="share"><svg aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareBtn">Gửi cho bạn bè</span></button>
       </div>
     </div>
   </div>
@@ -521,35 +538,35 @@
     <div class="cam-inner">
       <p id="cam-hint" class="cam-hint">Đưa biển địa chỉ, tên ga hoặc địa chỉ tiếng Nhật/Anh vào khung.</p>
       <div id="cam-view-wrap" class="cam-view-wrap" hidden>
-        <video id="cam-video" playsinline muted autoplay></video>
-        <div class="cam-frame" aria-hidden="true"></div>
+<video id="cam-video" playsinline muted autoplay></video>
+<div class="cam-frame" aria-hidden="true"></div>
       </div>
       <div id="cam-preview-wrap" class="cam-preview-wrap" hidden>
-        <img id="cam-preview-img" alt="Captured address preview">
+<img id="cam-preview-img" alt="Captured address preview">
       </div>
       <canvas id="cam-canvas" hidden></canvas>
       <p id="cam-msg" class="cam-msg" role="status" aria-live="polite" hidden></p>
       <div class="cam-controls">
-        <button type="button" id="cam-capture-btn" class="btn btn-solid cam-main-btn" hidden>📸 Chụp &amp; nhận diện</button>
-        <button type="button" id="cam-retake-btn" class="btn btn-line" hidden>↻ Chụp lại</button>
-        <label class="btn btn-line cam-upload-btn" for="cam-file-input">
-          <span id="cam-upload-text">🖼️ Chọn ảnh / Chụp bằng app Camera</span>
-          <input id="cam-file-input" type="file" accept="image/*" capture="environment" class="sr">
-        </label>
+<button type="button" id="cam-capture-btn" class="btn btn-solid cam-main-btn" hidden>📸 Chụp &amp; nhận diện</button>
+<button type="button" id="cam-retake-btn" class="btn btn-line" hidden>↻ Chụp lại</button>
+<label class="btn btn-line cam-upload-btn" for="cam-file-input">
+<span id="cam-upload-text">🖼️ Chọn ảnh / Chụp bằng app Camera</span>
+<input id="cam-file-input" type="file" accept="image/*" capture="environment" class="sr">
+</label>
       </div>
       <div id="cam-progress-wrap" class="cam-progress-wrap" hidden>
-        <p id="cam-progress-text"></p>
-        <div class="cam-progress-track"><div id="cam-progress-bar" class="cam-progress-bar"></div></div>
+<p id="cam-progress-text"></p>
+<div class="cam-progress-track"><div id="cam-progress-bar" class="cam-progress-bar"></div></div>
       </div>
       <div id="cam-result-box" class="cam-result-box" hidden>
-        <label id="cam-result-label" for="cam-result-input">Địa chỉ nhận diện (có thể chỉnh sửa):</label>
-        <div class="addr-input-box" id="cam-result-wrap">
-          <input id="cam-result-input" type="text" autocomplete="off" enterkeyhint="search">
-          <button type="button" id="cam-result-clear" class="addr-clear-btn" title="Xóa địa chỉ" aria-label="Xóa địa chỉ" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-        </div>
-        <p id="cam-cand-label" class="cam-cand-label" hidden>Gợi ý dòng địa chỉ:</p>
-        <div id="cam-cand-list" class="cam-cand-list"></div>
-        <button type="button" id="cam-search-btn" class="btn btn-solid cam-search-btn">🔍 Tìm WC gần địa chỉ này</button>
+<label id="cam-result-label" for="cam-result-input">Địa chỉ nhận diện (có thể chỉnh sửa):</label>
+<div class="addr-input-box" id="cam-result-wrap">
+<input id="cam-result-input" type="text" autocomplete="off" enterkeyhint="search">
+<button type="button" id="cam-result-clear" class="addr-clear-btn" title="Xóa địa chỉ" aria-label="Xóa địa chỉ" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+</div>
+<p id="cam-cand-label" class="cam-cand-label" hidden>Gợi ý dòng địa chỉ:</p>
+<div id="cam-cand-list" class="cam-cand-list"></div>
+<button type="button" id="cam-search-btn" class="btn btn-solid cam-search-btn">🔍 Tìm WC gần địa chỉ này</button>
       </div>
       <p id="cam-privacy" class="cam-privacy">Ảnh được xử lý ngay trên trình duyệt của bạn, không tải lên máy chủ.</p>
     </div>

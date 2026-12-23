@@ -168,7 +168,8 @@
     "storageErr": "기기 저장소에 저장할 수 없습니다.",
     "ariaMoveUp": "위로 이동",
     "ariaMoveDown": "아래로 이동",
-    "wcNearby": "주변 화장실"
+    "wcNearby": "주변 화장실",
+    "notesTitle": "안내 및 개인정보"
   },
   "map": {
     "addrPlaceholder": "주소 입력 (영어, 한자, 가나, 로마자)…",

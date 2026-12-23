@@ -168,7 +168,8 @@
     "storageErr": "Could not save to device storage.",
     "ariaMoveUp": "Move up",
     "ariaMoveDown": "Move down",
-    "wcNearby": "Nearby Toilets"
+    "wcNearby": "Nearby Toilets",
+    "notesTitle": "Notes & Privacy"
   },
   "map": {
     "addrPlaceholder": "Enter address (English, Kanji, Kana, Romaji)…",

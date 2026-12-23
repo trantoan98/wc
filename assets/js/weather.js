@@ -227,6 +227,8 @@
     $id('icon').textContent = pair[0];
     $id('desc').textContent = tr(pair[1]);
     $id('temp').textContent = Math.round(c.temperature_2m) + '°';
+    var sumBadge = $id('weather-sum-badge');
+    if (sumBadge) { sumBadge.textContent = pair[0] + ' ' + Math.round(c.temperature_2m) + '°'; sumBadge.hidden = false; }
     $id('feel').textContent = tr('feels') + ' ' + Math.round(c.apparent_temperature) + '°C';
     $id('rain').textContent = c.precipitation + ' mm';
     $id('wind').textContent = Math.round(c.wind_speed_10m) + ' km/h';

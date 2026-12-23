@@ -168,7 +168,8 @@
     "storageErr": "Tidak dapat menyimpan ke penyimpanan perangkat.",
     "ariaMoveUp": "Pindah ke atas",
     "ariaMoveDown": "Pindah ke bawah",
-    "wcNearby": "WC di sekitar"
+    "wcNearby": "WC di sekitar",
+    "notesTitle": "Catatan & Privasi"
   },
   "map": {
     "addrPlaceholder": "Masukkan alamat (Inggris, Kanji, Kana, Romaji)…",

@@ -168,7 +168,8 @@
     "storageErr": "端末に保存できませんでした。",
     "ariaMoveUp": "上へ移動",
     "ariaMoveDown": "下へ移動",
-    "wcNearby": "周辺のトイレ"
+    "wcNearby": "周辺のトイレ",
+    "notesTitle": "注意事項・プライバシー"
   },
   "map": {
     "addrPlaceholder": "住所・駅名（漢字・ひらがな・カタカナ・英語・ローマ字）…",

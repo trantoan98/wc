@@ -168,7 +168,8 @@
     "storageErr": "Hindi ma-save sa storage ng device.",
     "ariaMoveUp": "Ilipat pataas",
     "ariaMoveDown": "Ilipat pababa",
-    "wcNearby": "Mga WC sa paligid"
+    "wcNearby": "Mga WC sa paligid",
+    "notesTitle": "Paalala at Privacy"
   },
   "map": {
     "addrPlaceholder": "Ilagay ang address (English, Kanji, Kana, Romaji)…",

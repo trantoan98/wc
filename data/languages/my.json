@@ -168,7 +168,8 @@
     "storageErr": "စက်သိုလှောင်မှုတွင် သိမ်းဆည်း၍မရပါ။",
     "ariaMoveUp": "အပေါ်သို့ရွှေ့",
     "ariaMoveDown": "အောက်သို့ရွှေ့",
-    "wcNearby": "အနီးနားအိမ်သာများ"
+    "wcNearby": "အနီးနားအိမ်သာများ",
+    "notesTitle": "မှတ်ချက်နှင့် ကိုယ်ရေးလုံခြုံမှု"
   },
   "map": {
     "addrPlaceholder": "လိပ်စာထည့်ပါ (English, Kanji, Kana, Romaji)…",

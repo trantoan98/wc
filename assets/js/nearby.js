@@ -309,6 +309,7 @@
     if (!el.list || !opts) return;
     var tabDef = currentTabDef();
     el.list.textContent = '';
+    if (el.legendFold) el.legendFold.hidden = !tabDef.isWc;
     if (el.legend) el.legend.hidden = !tabDef.isWc;
 
     var activeOrg = window.WCMaps ? WCMaps.getActiveOrigin() : null;
@@ -493,6 +494,7 @@
     el.title.textContent = nt('title');
     el.sub.textContent = nt('subtitle');
     el.source.textContent = nt('sourceNote');
+    if (el.legendSummary) el.legendSummary.textContent = String(nt('legendTitle')).replace(/[:：]\s*$/, '');
     renderTabs();
     renderLegend();
     renderResults();
@@ -505,6 +507,8 @@
     el.tabs = document.getElementById('nearby-tabs');
     el.findBtn = document.getElementById('nearby-find-btn');
     el.openMapBtn = document.getElementById('nearby-map-btn');
+    el.legendFold = document.getElementById('nearby-legend-fold');
+    el.legendSummary = document.getElementById('nearby-legend-summary');
     el.legend = document.getElementById('nearby-legend');
     el.classFilters = document.getElementById('nearby-class-filters');
     el.wcFilters = document.getElementById('nearby-wc-filters');

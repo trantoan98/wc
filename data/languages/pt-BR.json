@@ -168,7 +168,8 @@
     "storageErr": "Não foi possível salvar no armazenamento do dispositivo.",
     "ariaMoveUp": "Mover para cima",
     "ariaMoveDown": "Mover para baixo",
-    "wcNearby": "Banheiros próximos"
+    "wcNearby": "Banheiros próximos",
+    "notesTitle": "Avisos e Privacidade"
   },
   "map": {
     "addrPlaceholder": "Digite o endereço (Inglês, Kanji, Kana, Romaji)…",

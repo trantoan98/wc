@@ -168,7 +168,8 @@
     "storageErr": "无法保存到设备存储。",
     "ariaMoveUp": "上移",
     "ariaMoveDown": "下移",
-    "wcNearby": "附近厕所"
+    "wcNearby": "附近厕所",
+    "notesTitle": "注意事项与隐私"
   },
   "map": {
     "addrPlaceholder": "输入地址（英语、日文、假名、罗马字）…",

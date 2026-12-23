@@ -168,7 +168,8 @@
     "storageErr": "Không lưu được vào bộ nhớ thiết bị.",
     "ariaMoveUp": "Di chuyển lên",
     "ariaMoveDown": "Di chuyển xuống",
-    "wcNearby": "WC xung quanh tôi"
+    "wcNearby": "WC xung quanh tôi",
+    "notesTitle": "Lưu ý & Quyền riêng tư"
   },
   "map": {
     "addrPlaceholder": "Nhập địa chỉ (Anh, Nhật, Hiragana, Katakana, Romaji)…",

@@ -182,6 +182,8 @@
         grid.appendChild(a);
       });
       var anyVisible = cfg.order.some(function (id) { return !cfg.hidden[id]; });
+      var otherFold = document.getElementById('fold-other');
+      if (otherFold) otherFold.hidden = !anyVisible;
       var otherTitle = document.querySelector('.other-title');
       if (otherTitle) otherTitle.hidden = !anyVisible;
       grid.hidden = !anyVisible;
