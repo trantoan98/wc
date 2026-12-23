@@ -78,6 +78,12 @@ def build_flags(tags):
         flags.append("w")
     if tags.get("fee") == "no":
         flags.append("f")
+    elif tags.get("fee") == "yes":
+        flags.append("x")
+    if tags.get("male") == "yes" or tags.get("toilets:male") == "yes":
+        flags.append("m")
+    if tags.get("female") == "yes" or tags.get("toilets:female") == "yes":
+        flags.append("e")
     access = str(tags.get("access") or "").strip().lower()
     t_access = str(tags.get("toilets:access") or "").strip().lower()
     if access == "customers" or t_access == "customers":
@@ -87,6 +93,14 @@ def build_flags(tags):
     if tags.get("changing_table") == "yes" or tags.get("diaper") == "yes":
         flags.append("b")
     name_txt = str(tags.get("name") or "") + " " + str(tags.get("description") or "") + " " + str(tags.get("name:en") or "")
+    if (
+        tags.get("unisex") == "yes"
+        or tags.get("toilets:unisex") == "yes"
+        or tags.get("multipurpose") == "yes"
+        or any(k in name_txt for k in ("多目的", "だれでも", "みんなの", "ユニバーサル"))
+        or "multipurpose" in name_txt.lower()
+    ):
+        flags.append("u")
     if (
         tags.get("toilets:ostomate") == "yes"
         or tags.get("ostomate") == "yes"

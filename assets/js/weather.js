@@ -37,7 +37,6 @@
       localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
         data: lastWeather,
         place: lastPlace,
-        coords: lastCoords,
         updatedAt: updatedAt ? updatedAt.toISOString() : new Date().toISOString()
       }));
     } catch (e) {}
@@ -309,7 +308,7 @@
       var uvLbl = $id('uv-label'); if (uvLbl) uvLbl.textContent = wt('uvLabel');
       var cached = loadWeatherCache();
       if (cached) {
-        lastCoords = cached.coords || null;
+        lastCoords = null;
         lastPlace = cached.place || null;
         updatedAt = cached.updatedAt ? new Date(cached.updatedAt) : null;
         if (lastPlace) placeNameText(lastPlace); else $id('place').textContent = tr(placeKey);

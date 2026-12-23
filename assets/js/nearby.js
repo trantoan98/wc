@@ -1,4 +1,4 @@
-/* Unified "Địa điểm xung quanh tôi" module: GPS + OSM + OSRM walking distance + Google Maps Directions + 3-tier WC access classifier */
+/* Unified "Địa điểm xung quanh tôi" module: GPS + OSM + OSRM walking distance + Google Maps Directions + 3-tier classifier + 8 WC filters + full honest card metadata */
 (function (root) {
   'use strict';
 
@@ -23,6 +23,16 @@
     { cat: 'gasStation', ico: '⛽', key: 'tabGas',     mode: 'driving', isWc: false },
     { cat: 'atm',        ico: '🏧', key: 'tabAtm',     mode: 'walking', isWc: false },
     { cat: 'parking',    ico: '🅿️', key: 'tabParking', mode: 'driving', isWc: false }
+  ];
+  var WC_FILTERS = [
+    { id: 'all',        ico: '',   key: 'filterAll' },
+    { id: 'free',       ico: '🆓', key: 'filterFree' },
+    { id: 'paid',       ico: '💴', key: 'filterPaid' },
+    { id: '24h',        ico: '🕒', key: 'filter24h' },
+    { id: 'wheelchair', ico: '♿', key: 'filterWheelchair' },
+    { id: 'male',       ico: '🚹', key: 'filterMale' },
+    { id: 'female',     ico: '🚺', key: 'filterFemale' },
+    { id: 'unisex',     ico: '🚻', key: 'filterUnisex' }
   ];
 
   function classifyToilet(info) {
@@ -52,6 +62,19 @@
     return !!WC_CATS[catKey];
   }
 
+  function matchesWcFilter(it, filterId) {
+    if (!filterId || filterId === 'all') return true;
+    if (!it) return false;
+    if (filterId === 'free') return it.feeStatus === 'free';
+    if (filterId === 'paid') return it.feeStatus === 'paid';
+    if (filterId === '24h') return !!it.is24h;
+    if (filterId === 'wheelchair') return it.wheelchairStatus === 'yes' || !!it.isWheelchair;
+    if (filterId === 'male') return !!it.isMale;
+    if (filterId === 'female') return !!it.isFemale;
+    if (filterId === 'unisex') return !!it.isUnisex;
+    return true;
+  }
+
   function buildGmapsDirectionsUrl(origin, dest, mode) {
     var travel = mode === 'driving' ? 'driving' : 'walking';
     var url = 'https://www.google.com/maps/dir/?api=1';
@@ -62,11 +85,72 @@
     return url;
   }
 
+  function sourceLabel(src, trNearby) {
+    if (src === 'overpass') return trNearby('srcOverpass');
+    if (src === 'nominatim') return trNearby('srcNominatim');
+    if (src === 'local') return trNearby('srcLocal');
+    return 'OpenStreetMap';
+  }
+
+  function buildMetaList(it, isWc, trNearby, fmtDistFn, fmtDurFn, dirStr) {
+    var dl = document.createElement('dl');
+    dl.className = 'meta-grid';
+    function addRow(labelKey, valText, cls) {
+      var wrap = document.createElement('div');
+      wrap.className = 'meta-row' + (cls ? ' ' + cls : '');
+      var dt = document.createElement('dt');
+      dt.textContent = trNearby(labelKey);
+      var dd = document.createElement('dd');
+      dd.textContent = valText;
+      wrap.appendChild(dt);
+      wrap.appendChild(dd);
+      dl.appendChild(wrap);
+    }
+    var isWalk = it.walkDist != null && isFinite(it.walkDist);
+    var distM = isWalk ? it.walkDist : it.dist;
+    var durS = isWalk && it.walkDur != null && isFinite(it.walkDur) ? it.walkDur : (distM / 75) * 60;
+
+    addRow('metaAddr', it.sub ? it.sub : trNearby('noAddrValue'), 'meta-wide');
+    addRow(
+      'metaWalkDist',
+      (isWalk ? '🚶 ' : '') + fmtDistFn(distM) + (isWalk ? '' : (' (' + trNearby('straightNote') + ')')) + (dirStr ? (' · ' + dirStr) : ''),
+      'meta-num'
+    );
+    addRow(
+      'metaWalkTime',
+      '~' + fmtDurFn(durS) + (isWalk ? '' : (' (' + trNearby('estTimeNote') + ')')),
+      'meta-num'
+    );
+    if (isWc) {
+      var feeTxt = it.feeStatus === 'free'
+        ? trNearby('feeFree')
+        : (it.feeStatus === 'paid' ? (trNearby('feePaid') + (it.feeCharge ? (' (' + it.feeCharge + ')') : '')) : trNearby('unknownValue'));
+      addRow('metaFee', feeTxt);
+    }
+    var hoursTxt = it.openingHours === '24/7'
+      ? trNearby('hours24h')
+      : (it.openingHours ? String(it.openingHours) : trNearby('unknownValue'));
+    addRow('metaHours', hoursTxt);
+    if (isWc) {
+      var wcTxt = (it.wheelchairStatus === 'yes' || it.isWheelchair)
+        ? ('♿ ' + trNearby('wcYes'))
+        : (it.wheelchairStatus === 'limited' ? trNearby('wcLimited')
+          : (it.wheelchairStatus === 'no' ? trNearby('wcNo') : trNearby('unknownValue')));
+      addRow('metaWheelchair', wcTxt);
+    }
+    addRow('metaSource', sourceLabel(it.dataSource, trNearby), 'meta-wide meta-src');
+    return dl;
+  }
+
   var api = {
     classifyToilet: classifyToilet,
     isWcCategory: isWcCategory,
+    matchesWcFilter: matchesWcFilter,
     buildGmapsDirectionsUrl: buildGmapsDirectionsUrl,
-    HUB_TABS: HUB_TABS
+    buildMetaList: buildMetaList,
+    sourceLabel: sourceLabel,
+    HUB_TABS: HUB_TABS,
+    WC_FILTERS: WC_FILTERS
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -78,10 +162,12 @@
   var el = {};
   var activeTab = 'wcNearby';
   var activeClassFilter = 'all'; // all | public | customers | unknown
+  var activeWcFilter = 'all';    // all | free | paid | 24h | wheelchair | male | female | unisex
   var lastOrigin = null;
   var lastItems = [];
   var lastWalkSorted = false;
   var lastRadius = 0;
+  var lastApiState = null;
   var reqId = 0;
   var hasSearched = false;
 
@@ -130,6 +216,7 @@
         if (activeTab === tb.cat && hasSearched) return;
         activeTab = tb.cat;
         activeClassFilter = 'all';
+        activeWcFilter = 'all';
         renderTabs();
         var activeOrg = window.WCMaps ? WCMaps.getActiveOrigin() : null;
         if (hasSearched || activeOrg) runSearch(false);
@@ -193,6 +280,31 @@
     el.classFilters.hidden = false;
   }
 
+  function renderWcFilters(tabDef) {
+    if (!el.wcFilters) return;
+    el.wcFilters.textContent = '';
+    if (!tabDef.isWc || !lastItems.length) { el.wcFilters.hidden = true; return; }
+    var classPool = activeClassFilter !== 'all'
+      ? lastItems.filter(function (it) { return (it.accessClass || 'unknown') === activeClassFilter; })
+      : lastItems;
+    WC_FILTERS.forEach(function (wf) {
+      var cnt = wf.id === 'all'
+        ? classPool.length
+        : classPool.filter(function (it) { return matchesWcFilter(it, wf.id); }).length;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sort-chip' + (activeWcFilter === wf.id ? ' active' : '');
+      b.setAttribute('aria-pressed', activeWcFilter === wf.id ? 'true' : 'false');
+      b.textContent = (wf.ico ? wf.ico + ' ' : '') + nt(wf.key) + ' (' + cnt + ')';
+      b.addEventListener('click', function () {
+        activeWcFilter = wf.id === activeWcFilter && wf.id !== 'all' ? 'all' : wf.id;
+        renderResults();
+      });
+      el.wcFilters.appendChild(b);
+    });
+    el.wcFilters.hidden = false;
+  }
+
   function renderResults() {
     if (!el.list || !opts) return;
     var tabDef = currentTabDef();
@@ -205,25 +317,48 @@
 
     if (!hasSearched) {
       if (el.classFilters) el.classFilters.hidden = true;
+      if (el.wcFilters) el.wcFilters.hidden = true;
       if (el.status) el.status.textContent = nt('emptyPrompt');
       return;
     }
 
     renderClassFilters(tabDef);
-    var shown = tabDef.isWc && activeClassFilter !== 'all'
-      ? lastItems.filter(function (it) { return (it.accessClass || 'unknown') === activeClassFilter; })
-      : lastItems;
-    shown = shown.slice(0, 10);
+    renderWcFilters(tabDef);
+    var shown = lastItems.filter(function (it) {
+      if (tabDef.isWc && activeClassFilter !== 'all' && (it.accessClass || 'unknown') !== activeClassFilter) return false;
+      if (tabDef.isWc && activeWcFilter !== 'all' && !matchesWcFilter(it, activeWcFilter)) return false;
+      return true;
+    }).slice(0, 10);
 
+    var apiBusy = !!(lastApiState && (lastApiState.rateLimited || lastApiState.overloaded));
     if (el.status) {
       if (!lastItems.length) {
-        el.status.textContent = nt('emptyNone');
+        el.status.textContent = apiBusy ? nt('apiOverloaded') : nt('emptyNone');
       } else if (!shown.length) {
         el.status.textContent = nt('emptyFilter');
       } else {
         var sortTxt = lastWalkSorted ? ('🚶 ' + nt('walkSorted')) : nt('straightSorted');
-        el.status.textContent = mt('foundCount', { n: shown.length }) + (lastRadius ? (' · ' + mt('radiusLabel', { r: fmtDist(lastRadius) })) : '') + ' · ' + sortTxt;
+        var statusTxt = mt('foundCount', { n: shown.length }) + (lastRadius ? (' · ' + mt('radiusLabel', { r: fmtDist(lastRadius) })) : '') + ' · ' + sortTxt;
+        if (apiBusy && (!lastApiState || !lastApiState.hadLiveOverpass)) statusTxt += ' · ' + nt('apiPartialNote');
+        el.status.textContent = statusTxt;
       }
+    }
+
+    if (lastItems.length && !shown.length) {
+      var resetLi = document.createElement('li');
+      resetLi.className = 'nearby-empty-filter';
+      var resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'btn btn-line';
+      resetBtn.textContent = mt('showAllBtn');
+      resetBtn.addEventListener('click', function () {
+        activeClassFilter = 'all';
+        activeWcFilter = 'all';
+        renderResults();
+      });
+      resetLi.appendChild(resetBtn);
+      el.list.appendChild(resetLi);
+      return;
     }
 
     shown.forEach(function (it, idx) {
@@ -253,13 +388,6 @@
       }
       main.appendChild(titleRow);
 
-      if (it.sub) {
-        var sub = document.createElement('p');
-        sub.className = 'res-sub';
-        sub.textContent = it.sub;
-        main.appendChild(sub);
-      }
-
       var bRow = document.createElement('div');
       bRow.className = 'res-badges';
       if (tabDef.isWc) {
@@ -278,15 +406,9 @@
       });
       if (bRow.children.length) main.appendChild(bRow);
 
-      var isWalk = it.walkDist != null && isFinite(it.walkDist);
-      var distM = isWalk ? it.walkDist : it.dist;
-      var durS = isWalk && it.walkDur != null && isFinite(it.walkDur) ? it.walkDur : (distM / 75) * 60;
-      var meta = document.createElement('p');
-      meta.className = 'nearby-dist-line';
-      meta.textContent = (isWalk ? '🚶 ' : '') + fmtDist(distM) + ' · ~' + fmtDur(durS) + (isWalk ? (' ' + mt('walkDistTag')) : '') + ' · ' + dirLabel(it.dirDeg);
-      main.appendChild(meta);
       top.appendChild(main);
       li.appendChild(top);
+      li.appendChild(buildMetaList(it, tabDef.isWc, nt, fmtDist, fmtDur, dirLabel(it.dirDeg)));
 
       var acts = document.createElement('div');
       acts.className = 'nearby-card-actions';
@@ -336,6 +458,7 @@
     if (!window.WCMaps || !WCMaps.searchNearbyWithWalk) return;
     var rid = ++reqId;
     hasSearched = true;
+    lastApiState = null;
     el.status.textContent = nt('loading');
     el.findBtn.classList.add('is-loading');
 
@@ -353,6 +476,7 @@
         lastItems = partial.items || [];
         lastRadius = partial.radius || 0;
         lastWalkSorted = !!partial.walkSorted;
+        if (partial.apiState) lastApiState = partial.apiState;
         renderResults();
       });
     }).catch(function (e) {
@@ -383,6 +507,7 @@
     el.openMapBtn = document.getElementById('nearby-map-btn');
     el.legend = document.getElementById('nearby-legend');
     el.classFilters = document.getElementById('nearby-class-filters');
+    el.wcFilters = document.getElementById('nearby-wc-filters');
     el.status = document.getElementById('nearby-status');
     el.list = document.getElementById('nearby-list');
     el.source = document.getElementById('nearby-source');

@@ -4,7 +4,7 @@
  * - Khi kích hoạt: CHỈ xóa các cache bắt đầu bằng "wc-" không còn dùng.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v13';
+const VERSION = 'wc-v14';
 const DATA_CACHE = 'wc-data-v1';
 const PAGE = 'index.html';
 const CORE = [

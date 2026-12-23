@@ -21,6 +21,8 @@
   var MAX_RESULTS = 15;
   var MAX_CANDIDATES = 25;
   var WALK_TABLE_CAP = 30;
+  var CACHE_TTL_MS = 10 * 60 * 1000;
+  var OVERPASS_COOLDOWN_MS = 5 * 60 * 1000;
 
   var CATS = {};
   var quickStations = [];
@@ -30,11 +32,12 @@
   var leafletPromise = null;
   var map = null, markersLayer = null, routeLayer = null, gpsDotMarker = null, watchId = null;
   var currentCat = null, currentFallbackUrl = '', allCandidates = [], currentResults = [], currentRadius = 0, currentRadiusIdx = 0, selectedIdx = -1;
-  var activeFilter = 'all', activeClassFilter = 'all', walkSortState = 'idle'; // idle | loading | walk | straight
+  var activeFilter = 'all', activeClassFilter = 'all', walkSortState = 'idle', lastApiState = null; // idle | loading | walk | straight
   var viewMode = 'list', currentRouteDest = null, currentRouteOrigin = null, travelMode = 'walk';
   var lastRouteData = null, lastRouteStraight = false;
   var searchReqId = 0, routeReqId = 0, walkReqId = 0;
-  var searchCache = Object.create(null), routeCache = Object.create(null), walkCache = Object.create(null), markerRefs = [];
+  var searchCache = Object.create(null), inflightSearch = Object.create(null), overpassDownUntil = Object.create(null);
+  var routeCache = Object.create(null), walkCache = Object.create(null), markerRefs = [];
   var el = {};
 
   function mt(key, vars) {
@@ -427,9 +430,17 @@
         lon: it.lon,
         badges: it.badges ? it.badges.slice() : [],
         is24h: !!it.is24h,
-        isWheelchair: !!it.isWheelchair,
+        openingHours: it.openingHours || '',
+        feeStatus: it.feeStatus || 'unknown',
+        feeCharge: it.feeCharge || '',
+        wheelchairStatus: it.wheelchairStatus || (it.isWheelchair ? 'yes' : 'unknown'),
+        isWheelchair: !!it.isWheelchair || it.wheelchairStatus === 'yes',
+        isMale: !!it.isMale,
+        isFemale: !!it.isFemale,
+        isUnisex: !!it.isUnisex,
         isNamed: !!it.isNamed,
         accessClass: it.accessClass || 'unknown',
+        dataSource: it.dataSource || 'unknown',
         dist: d,
         dirDeg: bearingDeg(lat, lon, it.lat, it.lon),
         walkDist: null,
@@ -439,7 +450,12 @@
   }
   function itemRichness(it) {
     var accBonus = it.accessClass === 'public' ? 3 : (it.accessClass === 'customers' ? 2 : 0);
-    return (it.isNamed ? 4 : 0) + (it.sub ? 2 : 0) + (it.badges ? it.badges.length : 0) + accBonus;
+    var srcBonus = it.dataSource === 'overpass' ? 4 : (it.dataSource === 'nominatim' ? 1 : 0);
+    var metaBonus = (it.feeStatus && it.feeStatus !== 'unknown' ? 1 : 0) +
+      (it.openingHours ? 1 : 0) +
+      (it.wheelchairStatus && it.wheelchairStatus !== 'unknown' ? 1 : 0) +
+      (it.isMale || it.isFemale || it.isUnisex ? 1 : 0);
+    return (it.isNamed ? 4 : 0) + (it.sub ? 2 : 0) + (it.badges ? it.badges.length : 0) + accBonus + srcBonus + metaBonus;
   }
   function dedupeAndSort(items, limit) {
     items.sort(function (a, b) { return a.dist - b.dist; });
@@ -506,16 +522,37 @@
     if (iLat == null || iLon == null) return null;
     var rawName = cleanName(t.name || t['name:en'] || t.brand || t['brand:en'] || '');
     var name = rawName || fallbackPlaceName(catKey, t);
-    var subParts = [t.branch, t['addr:suburb'] || t['addr:neighbourhood'], t['addr:street'], t.operator].filter(Boolean);
+    var addrFull = cleanName(t['addr:full'] || '');
+    var addrParts = [t['addr:province'], t['addr:city'], t['addr:suburb'] || t['addr:neighbourhood'] || t['addr:quarter'], t['addr:block_number'], t['addr:street'], t['addr:housenumber']].filter(Boolean);
+    var subText = addrFull || cleanName(addrParts.slice(0, 4).join(', ')) || cleanName([t.branch, t.operator].filter(Boolean).join(', '));
     var badges = [];
-    var is24h = t.opening_hours === '24/7';
-    var isWheelchair = t.wheelchair === 'yes';
+    var openingHours = cleanName(t.opening_hours || '');
+    var is24h = openingHours === '24/7';
+    var wcRaw = String(t.wheelchair || '').trim().toLowerCase();
+    var wheelchairStatus = (wcRaw === 'yes' || wcRaw === 'limited' || wcRaw === 'no') ? wcRaw : 'unknown';
+    var isWheelchair = wheelchairStatus === 'yes';
+    var feeRaw = String(t.fee || '').trim().toLowerCase();
+    var feeStatus = feeRaw === 'no' ? 'free' : (feeRaw === 'yes' ? 'paid' : 'unknown');
+    var feeCharge = cleanName(t.charge || '');
+    var isMale = String(t.male || '').toLowerCase() === 'yes' || String(t['toilets:male'] || '').toLowerCase() === 'yes';
+    var isFemale = String(t.female || '').toLowerCase() === 'yes' || String(t['toilets:female'] || '').toLowerCase() === 'yes';
+    var isUnisex = String(t.unisex || '').toLowerCase() === 'yes' || String(t['toilets:unisex'] || '').toLowerCase() === 'yes' ||
+      String(t.multipurpose || '').toLowerCase() === 'yes' ||
+      /(多目的|だれでも|みんなの|ユニバーサル|multipurpose)/i.test(rawName + ' ' + String(t.description || '')) ||
+      String(t['toilets:ostomate'] || '').toLowerCase() === 'yes' ||
+      (isWheelchair && (String(t.changing_table || '').toLowerCase() === 'yes' || String(t.diaper || '').toLowerCase() === 'yes'));
     if (is24h) badges.push(mt('badge24h'));
-    else if (t.opening_hours) badges.push(String(t.opening_hours).slice(0, 22));
     if (isWheelchair) badges.push(mt('badgeWheelchair'));
-    if (t.fee === 'no') badges.push(mt('badgeFree'));
+    if (feeStatus === 'free') badges.push(mt('badgeFree'));
     var accessClass = window.WCNearby ? WCNearby.classifyToilet({ tags: t, catKey: catKey }) : 'unknown';
-    return { name: name, isNamed: !!rawName, sub: cleanName(subParts.slice(0, 2).join(', ')), lat: iLat, lon: iLon, badges: badges, is24h: is24h, isWheelchair: isWheelchair, accessClass: accessClass };
+    return {
+      name: name, isNamed: !!rawName, sub: subText, lat: iLat, lon: iLon,
+      badges: badges, is24h: is24h, openingHours: openingHours,
+      feeStatus: feeStatus, feeCharge: feeCharge,
+      wheelchairStatus: wheelchairStatus, isWheelchair: isWheelchair,
+      isMale: isMale, isFemale: isFemale, isUnisex: isUnisex,
+      accessClass: accessClass, dataSource: 'overpass'
+    };
   }
 
   function queryOverpass(catKey, lat, lon, radius) {
@@ -531,18 +568,33 @@
       q = '[out:json][timeout:6];(' + parts + ');out center 250;';
     }
     var body = 'data=' + encodeURIComponent(q);
-    var idx = 0;
+    var now = Date.now();
+    var eps = OVERPASS_URLS.filter(function (ep) { return !overpassDownUntil[ep] || overpassDownUntil[ep] <= now; });
+    if (!eps.length) {
+      return Promise.resolve({ items: [], ok: false, rateLimited: false, overloaded: true });
+    }
+    var idx = 0, rateLimited = false, overloaded = false;
     function tryNext() {
-      if (idx >= OVERPASS_URLS.length) return Promise.reject(new Error('overpass unavailable'));
-      var ep = OVERPASS_URLS[idx++];
-      return fetchWithTimeout(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body }, 3000)
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (json) {
-          if (!json || !Array.isArray(json.elements)) throw new Error('bad json');
-          var list = []; json.elements.forEach(function (it) { var m = formatOverpassItem(it, catKey); if (m) list.push(m); });
-          return list;
+      if (idx >= eps.length) {
+        return Promise.resolve({ items: [], ok: false, rateLimited: rateLimited, overloaded: overloaded || true });
+      }
+      var ep = eps[idx++];
+      return fetchWithTimeout(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body }, 2400)
+        .then(function (r) {
+          if (r.status === 429) { rateLimited = true; overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS; throw new Error('429'); }
+          if (!r.ok) { if (r.status >= 500) overloaded = true; overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS; throw new Error(String(r.status)); }
+          return r.json();
         })
-        .catch(tryNext);
+        .then(function (json) {
+          if (!json || !Array.isArray(json.elements)) { overloaded = true; overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS; throw new Error('bad json'); }
+          var list = []; json.elements.forEach(function (it) { var m = formatOverpassItem(it, catKey); if (m) list.push(m); });
+          return { items: list, ok: true, rateLimited: false, overloaded: false };
+        })
+        .catch(function () {
+          overloaded = true;
+          overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS;
+          return tryNext();
+        });
     }
     return tryNext();
   }
@@ -551,33 +603,46 @@
     var dLat = radius / 111320, dLon = radius / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
     var vb = [(lon - dLon).toFixed(5), (lat + dLat).toFixed(5), (lon + dLon).toFixed(5), (lat - dLat).toFixed(5)].join(',');
     var url = NOMINATIM_URL + '?format=jsonv2&limit=50&bounded=1&addressdetails=1&viewbox=' + vb + '&accept-language=' + encodeURIComponent(langPref) + '&q=' + encodeURIComponent(qStr);
-    return fetchWithTimeout(url, null, 8500)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (rows) {
-        if (!Array.isArray(rows)) return [];
-        var acc = window.WCNearby ? WCNearby.classifyToilet({ catKey: catKey }) : 'unknown';
-        return rows.map(function (row) {
-          var rLat = parseFloat(row.lat), rLon = parseFloat(row.lon), addr = row.address || {};
-          var rawName = cleanName(row.name || '');
-          return {
-            name: rawName || fallbackPlaceName(catKey),
-            isNamed: !!rawName,
-            sub: cleanName([addr.road, addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district].filter(Boolean).join(', ')),
-            lat: rLat, lon: rLon, badges: [], is24h: false, isWheelchair: false, accessClass: acc
-          };
+    return fetchWithTimeout(url, null, 6500)
+      .then(function (r) {
+        if (r.status === 429) return { items: [], ok: false, rateLimited: true, overloaded: true };
+        if (!r.ok) return { items: [], ok: false, rateLimited: false, overloaded: r.status >= 500 };
+        return r.json().then(function (rows) {
+          if (!Array.isArray(rows)) return { items: [], ok: false, rateLimited: false, overloaded: true };
+          var acc = window.WCNearby ? WCNearby.classifyToilet({ catKey: catKey }) : 'unknown';
+          var mapped = rows.map(function (row) {
+            var rLat = parseFloat(row.lat), rLon = parseFloat(row.lon), addr = row.address || {};
+            var rawName = cleanName(row.name || '');
+            return {
+              name: rawName || fallbackPlaceName(catKey),
+              isNamed: !!rawName,
+              sub: cleanName([addr.road, addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district].filter(Boolean).join(', ')),
+              lat: rLat, lon: rLon, badges: [], is24h: false, openingHours: '',
+              feeStatus: 'unknown', feeCharge: '',
+              wheelchairStatus: 'unknown', isWheelchair: false,
+              isMale: false, isFemale: false, isUnisex: false,
+              accessClass: acc, dataSource: 'nominatim'
+            };
+          });
+          return { items: mapped, ok: true, rateLimited: false, overloaded: false };
         });
-      });
+      })
+      .catch(function () { return { items: [], ok: false, rateLimited: false, overloaded: true }; });
   }
 
   function queryNominatimPlaces(catKey, lat, lon, radius) {
+    // Do not fall back to unfiltered [amenity=toilets] for specialized WC categories (would mislabel ordinary toilets).
+    if (catKey === 'wheelchairToilet' || catKey === 'babyToilet' || catKey === 'toilet24h' || catKey === 'ostomateToilet') {
+      return Promise.resolve({ items: [], ok: true, rateLimited: false, overloaded: false });
+    }
     var cat = CATS[catKey];
     var langPref = ((opts.getLangMeta() && opts.getLangMeta().geoLang) || 'en') + ',ja,en';
-    return fetchNomQuery(cat.nom, catKey, lat, lon, radius, langPref).then(function (items) {
-      if (items.length || !cat.ja || cat.nom === cat.ja) return items;
+    return fetchNomQuery(cat.nom, catKey, lat, lon, radius, langPref).then(function (res) {
+      if (res.items.length || res.rateLimited || !cat.ja || cat.nom === cat.ja) return res;
       if (catKey === 'konbini' || catKey === 'gasStation' || catKey === 'atm' || catKey === 'parking') {
-        return fetchNomQuery(cat.ja, catKey, lat, lon, radius, langPref).catch(function () { return []; });
+        return fetchNomQuery(cat.ja, catKey, lat, lon, radius, langPref);
       }
-      return items;
+      return res;
     });
   }
 
@@ -623,62 +688,107 @@
       if (!cat.local || !opts.findLocalToilets) return Promise.resolve([]);
       return opts.findLocalToilets(cat.local, lat, lon, r, MAX_CANDIDATES).then(function (rows) {
         return rows.map(function (row) {
+          var fl = String(row.flags || '');
           var badges = [];
-          var is24h = row.hours === '24/7';
-          var isWheelchair = !!(row.flags && row.flags.indexOf('w') >= 0);
+          var openingHours = cleanName(row.hours || '');
+          var is24h = openingHours === '24/7';
+          var isWheelchair = fl.indexOf('w') >= 0;
+          var feeStatus = fl.indexOf('f') >= 0 ? 'free' : (fl.indexOf('x') >= 0 ? 'paid' : 'unknown');
+          var isMale = fl.indexOf('m') >= 0;
+          var isFemale = fl.indexOf('e') >= 0;
+          var isUnisex = fl.indexOf('u') >= 0 || fl.indexOf('o') >= 0 || (isWheelchair && fl.indexOf('b') >= 0);
           if (is24h) badges.push(mt('badge24h'));
-          else if (row.hours) badges.push(row.hours);
           if (isWheelchair) badges.push(mt('badgeWheelchair'));
-          if (row.flags && row.flags.indexOf('f') >= 0) badges.push(mt('badgeFree'));
+          if (feeStatus === 'free') badges.push(mt('badgeFree'));
           var rawName = cleanName(row.name || '');
-          var accessClass = window.WCNearby ? WCNearby.classifyToilet({ flags: row.flags || '', catKey: catKey }) : 'unknown';
-          return { name: rawName || fallbackPlaceName(catKey), isNamed: !!rawName, sub: '', lat: row.lat, lon: row.lon, badges: badges, is24h: is24h, isWheelchair: isWheelchair, accessClass: accessClass };
+          var accessClass = window.WCNearby ? WCNearby.classifyToilet({ flags: fl, catKey: catKey }) : 'unknown';
+          return {
+            name: rawName || fallbackPlaceName(catKey), isNamed: !!rawName, sub: '',
+            lat: row.lat, lon: row.lon, badges: badges,
+            is24h: is24h, openingHours: openingHours,
+            feeStatus: feeStatus, feeCharge: '',
+            wheelchairStatus: isWheelchair ? 'yes' : 'unknown', isWheelchair: isWheelchair,
+            isMale: isMale, isFemale: isFemale, isUnisex: isUnisex,
+            accessClass: accessClass, dataSource: 'local'
+          };
         });
       }).catch(function () { return []; });
     }
-    function cacheItems(cacheKey, list) {
-      searchCache[cacheKey] = list.map(function (it) {
-        return { name: it.name, isNamed: it.isNamed, sub: it.sub, lat: it.lat, lon: it.lon, badges: it.badges, is24h: it.is24h, isWheelchair: it.isWheelchair, accessClass: it.accessClass };
-      });
+    function cacheItems(cacheKey, list, apiState) {
+      searchCache[cacheKey] = {
+        ts: Date.now(),
+        apiState: apiState,
+        items: list.map(function (it) {
+          return {
+            name: it.name, isNamed: it.isNamed, sub: it.sub, lat: it.lat, lon: it.lon,
+            badges: it.badges, is24h: it.is24h, openingHours: it.openingHours || '',
+            feeStatus: it.feeStatus || 'unknown', feeCharge: it.feeCharge || '',
+            wheelchairStatus: it.wheelchairStatus || 'unknown', isWheelchair: !!it.isWheelchair,
+            isMale: !!it.isMale, isFemale: !!it.isFemale, isUnisex: !!it.isUnisex,
+            accessClass: it.accessClass, dataSource: it.dataSource || 'unknown'
+          };
+        })
+      };
     }
     function tryRadiusIdx(idx) {
       var r = radii[Math.min(idx, radii.length - 1)];
       var cacheKey = catKey + ':' + lat.toFixed(3) + ',' + lon.toFixed(3) + ':' + r;
-      if (searchCache[cacheKey]) {
-        var fresh = mergeNearbyCandidates(catKey, attachFreshMetrics(searchCache[cacheKey], lat, lon));
-        return Promise.resolve({ items: fresh, radius: r, radiusIdx: idx });
+      var cached = searchCache[cacheKey];
+      if (cached && cached.ts && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+        var fresh = mergeNearbyCandidates(catKey, attachFreshMetrics(cached.items, lat, lon));
+        return Promise.resolve({ items: fresh, radius: r, radiusIdx: idx, apiState: cached.apiState || null });
       }
       if (navigator.onLine === false) {
         return queryLocalFallback(r).then(function (localRows) {
           var sorted = mergeNearbyCandidates(catKey, attachFreshMetrics(localRows, lat, lon));
-          return { items: sorted, radius: r, radiusIdx: idx };
+          return { items: sorted, radius: r, radiusIdx: idx, apiState: { rateLimited: false, overloaded: false, hadLiveOverpass: false } };
         });
       }
-      var ovP = queryOverpass(catKey, lat, lon, r).catch(function () { return []; });
+      if (inflightSearch[cacheKey]) {
+        return inflightSearch[cacheKey].then(function (res) {
+          return { items: mergeNearbyCandidates(catKey, attachFreshMetrics(res.items, lat, lon)), radius: res.radius, radiusIdx: res.radiusIdx, apiState: res.apiState };
+        });
+      }
+      var ovP = queryOverpass(catKey, lat, lon, r);
       var locP = cat.local ? queryLocalFallback(r) : Promise.resolve([]);
       // Always fetch Nominatim convenience stores in parallel for konbini and wcNearby so slow/blocked Overpass or dense local toilets never hide nearby konbini.
       var nomKonbiniP = (catKey === 'konbini' || catKey === 'wcNearby')
-        ? queryNominatimPlaces('konbini', lat, lon, r).catch(function () { return []; })
-        : Promise.resolve([]);
-      return Promise.all([ovP, locP, nomKonbiniP]).then(function (triple) {
-        var combined = triple[0].concat(triple[1]).concat(triple[2]);
+        ? queryNominatimPlaces('konbini', lat, lon, r)
+        : Promise.resolve({ items: [], ok: true, rateLimited: false, overloaded: false });
+
+      var p = Promise.all([ovP, locP, nomKonbiniP]).then(function (triple) {
+        var ovRes = triple[0], locRows = triple[1], nkRes = triple[2];
+        var apiState = {
+          rateLimited: !!(ovRes.rateLimited || nkRes.rateLimited),
+          overloaded: !!(ovRes.overloaded || nkRes.overloaded),
+          hadLiveOverpass: !!(ovRes.ok && ovRes.items.length)
+        };
+        var combined = ovRes.items.concat(locRows).concat(nkRes.items);
         var merged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined, lat, lon));
         var hasKonbiniOrEnough = catKey === 'konbini' ? merged.length >= 1 : merged.length >= 3;
         if (hasKonbiniOrEnough) {
-          cacheItems(cacheKey, merged);
-          return { items: merged, radius: r, radiusIdx: idx };
+          cacheItems(cacheKey, merged, apiState);
+          return { items: merged, radius: r, radiusIdx: idx, apiState: apiState };
         }
-        if (catKey === 'konbini') return { items: merged, radius: r, radiusIdx: idx };
-        return queryNominatimPlaces(catKey, lat, lon, r).catch(function () { return []; }).then(function (nomRows) {
-          var finalMerged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined.concat(nomRows), lat, lon));
-          if (finalMerged.length) cacheItems(cacheKey, finalMerged);
-          return { items: finalMerged, radius: r, radiusIdx: idx };
+        if (catKey === 'konbini' || apiState.rateLimited) {
+          return { items: merged, radius: r, radiusIdx: idx, apiState: apiState };
+        }
+        return queryNominatimPlaces(catKey, lat, lon, r).then(function (nomRes) {
+          apiState.rateLimited = apiState.rateLimited || !!nomRes.rateLimited;
+          apiState.overloaded = apiState.overloaded || !!nomRes.overloaded;
+          var finalMerged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined.concat(nomRes.items), lat, lon));
+          if (finalMerged.length) cacheItems(cacheKey, finalMerged, apiState);
+          return { items: finalMerged, radius: r, radiusIdx: idx, apiState: apiState };
         });
       });
+      inflightSearch[cacheKey] = p;
+      p.then(function () { delete inflightSearch[cacheKey]; }, function () { delete inflightSearch[cacheKey]; });
+      return p;
     }
     var initial = startRadiusIdx != null ? startRadiusIdx : 0;
     function step(idx) {
       return tryRadiusIdx(idx).then(function (res) {
+        if (res.apiState && res.apiState.rateLimited) return res;
         if (res.items.length >= 5 || idx >= radii.length - 1 || startRadiusIdx != null) return res;
         return step(idx + 1);
       });
@@ -795,8 +905,12 @@
 
   function getVisibleResults() {
     var list = allCandidates.slice();
-    if (activeFilter === '24h') list = list.filter(function (it) { return it.is24h; });
-    else if (activeFilter === 'wheelchair') list = list.filter(function (it) { return it.isWheelchair; });
+    if (activeFilter !== 'all') {
+      list = list.filter(function (it) {
+        if (window.WCNearby && WCNearby.matchesWcFilter) return WCNearby.matchesWcFilter(it, activeFilter);
+        return activeFilter === '24h' ? it.is24h : (activeFilter === 'wheelchair' ? it.isWheelchair : true);
+      });
+    }
     if (activeClassFilter !== 'all') list = list.filter(function (it) { return (it.accessClass || 'unknown') === activeClassFilter; });
     return sortItemsNearest(list).slice(0, MAX_RESULTS);
   }
@@ -819,51 +933,64 @@
 
     currentResults = getVisibleResults();
     var isWcCat = window.WCNearby && WCNearby.isWcCategory(currentCat);
-    var has24h = allCandidates.some(function (it) { return it.is24h; });
-    var hasWc = allCandidates.some(function (it) { return it.isWheelchair; });
+    var apiBusy = !!(lastApiState && (lastApiState.rateLimited || lastApiState.overloaded));
     var radii = (CATS[currentCat] && CATS[currentCat].radii) || [1200, 3000, 8000];
     var canExpand = currentRadiusIdx < radii.length - 1;
+    var ntNearby = function (k) { return opts.trSection('nearby', k); };
 
     if (!allCandidates.length) {
       var empty = document.createElement('div'); empty.className = 'sheet-empty';
-      var p = document.createElement('p'); p.textContent = mt('noPlacesFound');
+      var p = document.createElement('p'); p.textContent = apiBusy ? ntNearby('apiOverloaded') : mt('noPlacesFound');
       var retry = document.createElement('button'); retry.type = 'button'; retry.className = 'btn btn-solid'; retry.textContent = mt('retryBtn');
       retry.addEventListener('click', function () { loadNearby(currentCat, true); });
       empty.appendChild(p); empty.appendChild(retry); empty.appendChild(makeGmapsLink(currentFallbackUrl));
       el.body.appendChild(empty); return;
     }
 
-    if (isWcCat || has24h || hasWc || activeFilter !== 'all' || activeClassFilter !== 'all') {
-      var chips = document.createElement('div'); chips.className = 'sort-chips';
-      var defs = [{ kind: 'filter', id: 'all', label: mt('filterAll') }];
-      if (isWcCat) {
-        var cPub = allCandidates.filter(function (x) { return x.accessClass === 'public'; }).length;
-        var cCus = allCandidates.filter(function (x) { return x.accessClass === 'customers'; }).length;
-        var cUnk = allCandidates.filter(function (x) { return !x.accessClass || x.accessClass === 'unknown'; }).length;
-        if (cPub || activeClassFilter === 'public') defs.push({ kind: 'class', id: 'public', label: '🟢 ' + opts.trSection('nearby', 'classPublicShort') + ' (' + cPub + ')' });
-        if (cCus || activeClassFilter === 'customers') defs.push({ kind: 'class', id: 'customers', label: '🟠 ' + opts.trSection('nearby', 'classCustomersShort') + ' (' + cCus + ')' });
-        if (cUnk || activeClassFilter === 'unknown') defs.push({ kind: 'class', id: 'unknown', label: '⚪ ' + opts.trSection('nearby', 'classUnknownShort') + ' (' + cUnk + ')' });
-      }
-      if (has24h || activeFilter === '24h') defs.push({ kind: 'filter', id: '24h', label: mt('filter24h') });
-      if (hasWc || activeFilter === 'wheelchair') defs.push({ kind: 'filter', id: 'wheelchair', label: mt('filterWheelchair') });
-      defs.forEach(function (df) {
-        var isOn = df.kind === 'class' ? activeClassFilter === df.id : (df.id === 'all' ? (activeFilter === 'all' && activeClassFilter === 'all') : activeFilter === df.id);
-        var b = document.createElement('button');
-        b.type = 'button';
+    if (isWcCat) {
+      var cChips = document.createElement('div'); cChips.className = 'sort-chips';
+      var cPub = allCandidates.filter(function (x) { return x.accessClass === 'public'; }).length;
+      var cCus = allCandidates.filter(function (x) { return x.accessClass === 'customers'; }).length;
+      var cUnk = allCandidates.filter(function (x) { return !x.accessClass || x.accessClass === 'unknown'; }).length;
+      [
+        { id: 'all', label: ntNearby('classAll') + ' (' + allCandidates.length + ')' },
+        { id: 'public', label: '🟢 ' + ntNearby('classPublicShort') + ' (' + cPub + ')' },
+        { id: 'customers', label: '🟠 ' + ntNearby('classCustomersShort') + ' (' + cCus + ')' },
+        { id: 'unknown', label: '⚪ ' + ntNearby('classUnknownShort') + ' (' + cUnk + ')' }
+      ].forEach(function (df) {
+        var isOn = activeClassFilter === df.id;
+        var b = document.createElement('button'); b.type = 'button';
         b.className = 'sort-chip' + (isOn ? ' active' : '');
         b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
         b.textContent = df.label;
         b.addEventListener('click', function () {
-          if (df.kind === 'class') { activeClassFilter = activeClassFilter === df.id ? 'all' : df.id; }
-          else if (df.id === 'all') { activeFilter = 'all'; activeClassFilter = 'all'; }
-          else { activeFilter = activeFilter === df.id ? 'all' : df.id; }
-          selectedIdx = -1;
-          renderResultsList();
+          activeClassFilter = activeClassFilter === df.id && df.id !== 'all' ? 'all' : df.id;
+          selectedIdx = -1; renderResultsList();
           if (map && window.L) plotResults(origin, currentResults, -1);
         });
-        chips.appendChild(b);
+        cChips.appendChild(b);
       });
-      el.body.appendChild(chips);
+      el.body.appendChild(cChips);
+
+      var wChips = document.createElement('div'); wChips.className = 'sort-chips wc-attr-filters';
+      var classPool = activeClassFilter !== 'all'
+        ? allCandidates.filter(function (x) { return (x.accessClass || 'unknown') === activeClassFilter; })
+        : allCandidates;
+      (WCNearby.WC_FILTERS || []).forEach(function (wf) {
+        var cnt = wf.id === 'all' ? classPool.length : classPool.filter(function (it) { return WCNearby.matchesWcFilter(it, wf.id); }).length;
+        var isOn = activeFilter === wf.id;
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'sort-chip' + (isOn ? ' active' : '');
+        b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        b.textContent = (wf.ico ? wf.ico + ' ' : '') + ntNearby(wf.key) + ' (' + cnt + ')';
+        b.addEventListener('click', function () {
+          activeFilter = activeFilter === wf.id && wf.id !== 'all' ? 'all' : wf.id;
+          selectedIdx = -1; renderResultsList();
+          if (map && window.L) plotResults(origin, currentResults, -1);
+        });
+        wChips.appendChild(b);
+      });
+      el.body.appendChild(wChips);
     }
 
     var metaRow = document.createElement('div'); metaRow.className = 'res-meta';
@@ -871,9 +998,11 @@
     var sp1 = document.createElement('span'); sp1.textContent = mt('foundCount', { n: currentResults.length }) + ' · ' + mt('radiusLabel', { r: fmtDist(currentRadius) });
     metaLeft.appendChild(sp1);
     var spSort = document.createElement('span'); spSort.className = 'res-sort-note';
-    spSort.textContent = walkSortState === 'walk' ? ('🚶 ' + mt('sortedByWalk'))
+    var sortNote = walkSortState === 'walk' ? ('🚶 ' + mt('sortedByWalk'))
       : walkSortState === 'loading' ? mt('sortWalkLoading')
       : mt('sortedByStraight');
+    if (apiBusy && (!lastApiState || !lastApiState.hadLiveOverpass)) sortNote += ' · ' + ntNearby('apiPartialNote');
+    spSort.textContent = sortNote;
     metaLeft.appendChild(spSort);
     metaRow.appendChild(metaLeft);
     if (!origin.isCustom && navigator.geolocation) {
@@ -914,7 +1043,6 @@
         titleRow.appendChild(nearPill);
       }
       info.appendChild(titleRow);
-      if (it.sub) { var sub = document.createElement('p'); sub.className = 'res-sub'; sub.textContent = it.sub; info.appendChild(sub); }
       if (isWcCat || (it.badges && it.badges.length)) {
         var br = document.createElement('div'); br.className = 'res-badges';
         if (isWcCat && window.WCNearby) {
@@ -925,9 +1053,10 @@
         (it.badges || []).forEach(function (b) { var s = document.createElement('span'); s.className = 'res-badge'; s.textContent = b; br.appendChild(s); });
         info.appendChild(br);
       }
+      if (window.WCNearby && WCNearby.buildMetaList) {
+        info.appendChild(WCNearby.buildMetaList(it, isWcCat, ntNearby, fmtDist, fmtDur, compassDir(it.dirDeg != null ? it.dirDeg : 0)));
+      }
       var dRow = document.createElement('div'); dRow.className = 'res-dist-row';
-      var distEl = document.createElement('span'); distEl.className = 'res-dist';
-      distEl.textContent = formatItemDistMeta(it);
       var grp = document.createElement('div'); grp.className = 'res-actions';
       if (window.WCFavorites) {
         var rFav = document.createElement('button'); rFav.type = 'button';
@@ -958,7 +1087,7 @@
       var dirBtn = document.createElement('button'); dirBtn.type = 'button'; dirBtn.className = 'res-dir-btn'; dirBtn.textContent = '🧭 ' + mt('directionsBtn');
       dirBtn.addEventListener('click', function (ev) { ev.stopPropagation(); startRoute(origin, it); });
       grp.appendChild(dirBtn);
-      dRow.appendChild(distEl); dRow.appendChild(grp); info.appendChild(dRow);
+      dRow.appendChild(grp); info.appendChild(dRow);
       li.appendChild(rank); li.appendChild(info);
       li.addEventListener('click', function () { highlightResult(idx, true); });
       ul.appendChild(li);
@@ -1140,6 +1269,7 @@
       if (rid !== searchReqId) return;
       var L = pair[0], res = pair[1];
       allCandidates = res.items || [];
+      lastApiState = res.apiState || null;
       currentRadius = res.radius || 1200;
       currentRadiusIdx = res.radiusIdx != null ? res.radiusIdx : 0;
       currentResults = getVisibleResults();
@@ -1188,7 +1318,7 @@
     var cleanLabel = curOrg && curOrg.isCustom ? String(curOrg.label || '').replace(/\s*\([^)]*\)\s*$/, '').trim() : '';
     var gQuery = (cleanLabel ? cleanLabel + ' ' : '') + '近くの' + CATS[catKey].ja;
     currentFallbackUrl = fallbackUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(gQuery));
-    allCandidates = []; currentResults = []; selectedIdx = -1; currentRadiusIdx = 0; walkSortState = 'idle';
+    allCandidates = []; currentResults = []; selectedIdx = -1; currentRadiusIdx = 0; walkSortState = 'idle'; lastApiState = null;
     openSheet();
     el.sheetTitle.textContent = opts.trCore(CATS[catKey].labelKey);
     if (window.WCFavorites) WCFavorites.addHistory({ type: 'cat', cat: catKey, label: opts.trCore(CATS[catKey].labelKey) });
@@ -1203,7 +1333,8 @@
     if (!CATS[catKey] || !origin) return Promise.resolve();
     return findNearby(catKey, origin.lat, origin.lon).then(function (res) {
       var list = res.items || [];
-      if (onUpdate) onUpdate({ items: list.slice(), radius: res.radius, walkSorted: false });
+      var st = res.apiState || null;
+      if (onUpdate) onUpdate({ items: list.slice(), radius: res.radius, walkSorted: false, apiState: st });
       if (navigator.onLine === false || !list.length) return;
       return fetchWalkTable(origin, list).then(function (table) {
         if (!table) return;
@@ -1218,7 +1349,7 @@
           }
         }
         sortItemsNearest(list);
-        if (onUpdate) onUpdate({ items: list.slice(), radius: res.radius, walkSorted: anyWalk });
+        if (onUpdate) onUpdate({ items: list.slice(), radius: res.radius, walkSorted: anyWalk, apiState: st });
       }).catch(function () {});
     });
   }

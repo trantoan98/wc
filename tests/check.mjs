@@ -451,6 +451,44 @@ test('Address search and wcNearby always include nearby convenience stores with 
   assert.match(maps, /fetchNomQuery\(cat\.ja,/);
 });
 
+// 21. 8 WC filters, honest metadata, privacy & API overload handling
+test('8 WC filters, full honest metadata, TTL cache, Overpass cooldown, and GPS privacy checks pass', () => {
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const maps = read('assets/js/maps.js');
+  const weather = read('assets/js/weather.js');
+  const py = read('scripts/build_toilets.py');
+
+  assert.deepEqual(nb.WC_FILTERS.map((f) => f.id), ['all', 'free', 'paid', '24h', 'wheelchair', 'male', 'female', 'unisex']);
+  assert.equal(nb.matchesWcFilter({ feeStatus: 'free' }, 'free'), true);
+  assert.equal(nb.matchesWcFilter({ feeStatus: 'unknown' }, 'free'), false);
+  assert.equal(nb.matchesWcFilter({ feeStatus: 'paid' }, 'paid'), true);
+  assert.equal(nb.matchesWcFilter({ feeStatus: 'unknown' }, 'paid'), false);
+  assert.equal(nb.matchesWcFilter({ is24h: true }, '24h'), true);
+  assert.equal(nb.matchesWcFilter({ is24h: false }, '24h'), false);
+  assert.equal(nb.matchesWcFilter({ wheelchairStatus: 'yes' }, 'wheelchair'), true);
+  assert.equal(nb.matchesWcFilter({ wheelchairStatus: 'limited' }, 'wheelchair'), false);
+  assert.equal(nb.matchesWcFilter({ isMale: true }, 'male'), true);
+  assert.equal(nb.matchesWcFilter({ isMale: false }, 'male'), false);
+  assert.equal(nb.matchesWcFilter({ isFemale: true }, 'female'), true);
+  assert.equal(nb.matchesWcFilter({ isUnisex: true }, 'unisex'), true);
+  assert.equal(typeof nb.buildMetaList, 'function');
+
+  assert.match(maps, /CACHE_TTL_MS/);
+  assert.match(maps, /inflightSearch/);
+  assert.match(maps, /overpassDownUntil/);
+  assert.match(maps, /rateLimited/);
+  assert.match(maps, /dataSource:\s*'overpass'/);
+  assert.match(maps, /dataSource:\s*'nominatim'/);
+  assert.match(maps, /dataSource:\s*'local'/);
+  assert.doesNotMatch(weather, /coords:\s*lastCoords/);
+  assert.match(py, /flags\.append\("x"\)/);
+  assert.match(py, /flags\.append\("m"\)/);
+  assert.match(py, /flags\.append\("e"\)/);
+  assert.match(py, /flags\.append\("u"\)/);
+  assert.doesNotMatch(maps, /đang mở|open now/i);
+  assert.doesNotMatch(read('assets/js/nearby.js'), /đang mở|open now/i);
+});
+
 if (process.exitCode) {
   console.error(`\nChecks finished with failures (${passed} passed).`);
 } else {
