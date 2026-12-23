@@ -648,6 +648,7 @@
     "filterWashlet": "비데/워시렛",
     "extraSeated": "양변기",
     "extraSquat": "화식",
-    "extraWashlet": "워시렛"
+    "extraWashlet": "워시렛",
+    "srcQlever": "OpenStreetMap (QLever)"
   }
 }

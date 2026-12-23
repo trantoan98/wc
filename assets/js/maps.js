@@ -709,7 +709,7 @@
       var empty = document.createElement('div'); empty.className = 'sheet-empty';
       var p = document.createElement('p'); p.textContent = apiBusy ? nt('apiOverloaded') : mt('noPlacesFound');
       var retry = document.createElement('button'); retry.type = 'button'; retry.className = 'btn btn-solid'; retry.textContent = mt('retryBtn');
-      retry.addEventListener('click', function () { loadNearby(currentCat, true); });
+      retry.addEventListener('click', function () { loadNearby(currentCat, true, null, true); });
       empty.appendChild(p); empty.appendChild(retry); empty.appendChild(makeGmapsLink(currentFallbackUrl));
       el.body.appendChild(empty); return;
     }
@@ -768,7 +768,7 @@
     var sortNote = walkSortState === 'walk' ? ('🚶 ' + mt('sortedByWalk'))
       : walkSortState === 'loading' ? mt('sortWalkLoading')
       : mt('sortedByStraight');
-    if (apiBusy && (!lastApiState || !lastApiState.hadLiveOverpass)) sortNote += ' · ' + nt('apiPartialNote');
+    if (apiBusy && (!lastApiState || (!lastApiState.hadLiveOverpass && !lastApiState.hadLiveBackup))) sortNote += ' · ' + nt('apiPartialNote');
     spSort.textContent = sortNote;
     metaLeft.appendChild(spSort);
     metaRow.appendChild(metaLeft);
@@ -777,7 +777,7 @@
       refGps.textContent = mt('refreshGpsBtn');
       refGps.addEventListener('click', function () {
         refGps.disabled = true;
-        requestGpsOnce(true).then(function () { loadNearby(currentCat, true); }).catch(function (e) {
+        requestGpsOnce(true).then(function () { loadNearby(currentCat, true, null, true); }).catch(function (e) {
           refGps.disabled = false;
           if (opts && opts.toast) opts.toast(opts.trCore(e && e.code === 1 ? 'denied' : 'locationError'));
         });
@@ -1308,7 +1308,7 @@
     });
   }
 
-  function loadNearby(catKey, forceShowList, explicitRadiusIdx) {
+  function loadNearby(catKey, forceShowList, explicitRadiusIdx, forceFresh) {
     var rid = ++searchReqId;
     var wrid = ++walkReqId;
     currentCat = catKey;
@@ -1322,7 +1322,7 @@
     el.body.textContent = '';
     Promise.all([
       ensureMap().catch(function () { return null; }),
-      pv() ? pv().findNearby(catKey, origin.lat, origin.lon, explicitRadiusIdx).catch(function () { return { items: [], radius: (CATS[catKey].radii || [1200])[0], radiusIdx: 0 }; }) : Promise.resolve({ items: [], radius: 1200, radiusIdx: 0 })
+      pv() ? pv().findNearby(catKey, origin.lat, origin.lon, explicitRadiusIdx, { forceFresh: !!forceFresh }).catch(function () { return { items: [], radius: (CATS[catKey].radii || [1200])[0], radiusIdx: 0 }; }) : Promise.resolve({ items: [], radius: 1200, radiusIdx: 0 })
     ]).then(function (pair) {
       if (rid !== searchReqId) return;
       var L = pair[0], res = pair[1];
@@ -1387,8 +1387,8 @@
       .catch(function () { if (el.sheet.open && currentCat === catKey) renderNeedOriginPrompt(); });
   }
 
-  function searchNearbyWithWalk(catKey, origin, onUpdate) {
-    return pv() ? pv().searchNearbyWithWalk(catKey, origin, onUpdate) : Promise.resolve();
+  function searchNearbyWithWalk(catKey, origin, onUpdate, searchOpts) {
+    return pv() ? pv().searchNearbyWithWalk(catKey, origin, onUpdate, searchOpts) : Promise.resolve();
   }
 
   function openRouteTo(origin, dest, mode) {

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v21';
+  var APP_VERSION = 'wc-v22';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',

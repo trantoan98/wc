@@ -648,6 +648,7 @@
     "filterWashlet": "Washlet (rửa tự động)",
     "extraSeated": "Ngồi bệt",
     "extraSquat": "Ngồi xổm (和式)",
-    "extraWashlet": "Washlet"
+    "extraWashlet": "Washlet",
+    "srcQlever": "OpenStreetMap (QLever)"
   }
 }

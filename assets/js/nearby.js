@@ -114,6 +114,7 @@
 
   function sourceLabel(src, trNearby) {
     if (src === 'overpass') return trNearby('srcOverpass');
+    if (src === 'qlever') return trNearby('srcQlever');
     if (src === 'nominatim') return trNearby('srcNominatim');
     if (src === 'local') return trNearby('srcLocal');
     return 'OpenStreetMap';
@@ -408,7 +409,7 @@
       } else {
         var sortTxt = lastWalkSorted ? ('🚶 ' + nt('walkSorted')) : nt('straightSorted');
         var statusTxt = mt('foundCount', { n: shown.length }) + (lastRadius ? (' · ' + mt('radiusLabel', { r: fmtDist(lastRadius) })) : '') + ' · ' + sortTxt;
-        if (apiBusy && (!lastApiState || !lastApiState.hadLiveOverpass)) statusTxt += ' · ' + nt('apiPartialNote');
+        if (apiBusy && (!lastApiState || (!lastApiState.hadLiveOverpass && !lastApiState.hadLiveBackup))) statusTxt += ' · ' + nt('apiPartialNote');
         el.status.textContent = statusTxt;
       }
     }
@@ -615,7 +616,7 @@
         lastWalkSorted = !!partial.walkSorted;
         if (partial.apiState) lastApiState = partial.apiState;
         renderResults();
-      });
+      }, { forceFresh: !!forceFreshGps });
     }).catch(function (e) {
       if (rid !== reqId) return;
       var key = e && e.message === 'nogeo' ? 'noGeo' : (e && e.code === 1 ? 'denied' : 'locationError');

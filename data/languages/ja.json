@@ -648,6 +648,7 @@
     "filterWashlet": "ウォシュレット",
     "extraSeated": "洋式",
     "extraSquat": "和式",
-    "extraWashlet": "ウォシュレット"
+    "extraWashlet": "ウォシュレット",
+    "srcQlever": "OpenStreetMap (QLever)"
   }
 }

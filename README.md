@@ -51,7 +51,7 @@ wc/
 │       ├── hours.js            # Parser opening_hours OSM theo giờ Nhật (Asia/Tokyo)
 │       ├── stations.js         # Tra cứu 597 ga tàu lớn tại Nhật 100% offline (Kanji/Kana/Romaji/Anh)
 │       ├── geocode.js          # Geocoding đa nguồn (Offline stations, Zipcloud, GSI, Nominatim, Photon)
-│       ├── providers.js        # Overpass failover (kèm seated/squat/Washlet), Nominatim, local fallback, OSRM/Valhalla & clustering
+│       ├── providers.js        # Overpass đa máy chủ (bbox nhanh) + QLever OSM Planet dự phòng, Nominatim, local fallback, OSRM/Valhalla & clustering
 │       ├── voice-nav.js        # Dẫn đường giọng nói, chuông Web Audio, cài đặt tốc độ/âm lượng/tên đường & Wake Lock
 │       ├── nearby.js           # Module Địa điểm xung quanh tôi (thu gọn/mở rộng), phân loại 3 mức & bộ lọc
 │       ├── maps.js             # UI bản đồ Leaflet, cụm marker, chỉ đường 4 chế độ + cài đặt giọng nói, ghim, chia sẻ

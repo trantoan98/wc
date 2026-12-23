@@ -648,6 +648,7 @@
     "filterWashlet": "Washlet / ducha",
     "extraSeated": "Assento",
     "extraSquat": "Agachamento (和式)",
-    "extraWashlet": "Washlet"
+    "extraWashlet": "Washlet",
+    "srcQlever": "OpenStreetMap (QLever)"
   }
 }

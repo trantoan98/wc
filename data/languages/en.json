@@ -648,6 +648,7 @@
     "filterWashlet": "Washlet / bidet",
     "extraSeated": "Seated",
     "extraSquat": "Squat (和式)",
-    "extraWashlet": "Washlet"
+    "extraWashlet": "Washlet",
+    "srcQlever": "OpenStreetMap (QLever)"
   }
 }

@@ -648,6 +648,7 @@
     "filterWashlet": "智能马桶盖 (Washlet)",
     "extraSeated": "坐便",
     "extraSquat": "蹲便 (和式)",
-    "extraWashlet": "Washlet"
+    "extraWashlet": "Washlet",
+    "srcQlever": "OpenStreetMap (QLever)"
   }
 }

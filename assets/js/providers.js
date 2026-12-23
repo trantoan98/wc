@@ -3,10 +3,13 @@
   'use strict';
 
   var OVERPASS_URLS = [
+    'https://overpass.private.coffee/api/interpreter',
+    'https://ovp.dresel.systems/api-as/interpreter',
+    'https://maps.vk.com/osm/tools/overpass/api/interpreter',
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter'
+    'https://overpass.kumi.systems/api/interpreter'
   ];
+  var QLEVER_URL = 'https://qlever.dev/api/osm-planet';
   var NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
   var OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/';
   var OSRM_FOOT_TABLE = 'https://routing.openstreetmap.de/routed-foot/table/v1/foot/';
@@ -17,14 +20,21 @@
 
   var MAX_CANDIDATES = 25;
   var WALK_TABLE_CAP = 30;
-  var OVERPASS_TIMEOUT_MS = 6500;
+  var OVERPASS_TIMEOUT_MS = 8500;
+  var QLEVER_TIMEOUT_MS = 7500;
+  var HEDGE_DELAY_MS = 3200;
   var CACHE_TTL_MS = 10 * 60 * 1000;
-  var OVERPASS_COOLDOWN_MS = 5 * 60 * 1000;
+  var DEGRADED_CACHE_TTL_MS = 25 * 1000;
+  var OVERPASS_COOLDOWN_MS = 45 * 1000;
+  var OVERPASS_429_COOLDOWN_MS = 2 * 60 * 1000;
+  var QLEVER_COOLDOWN_MS = 60 * 1000;
   var CACHE_CAPS = { search: 40, walk: 60, route: 40 };
 
   var searchCache = Object.create(null);
   var inflightSearch = Object.create(null);
   var overpassDownUntil = Object.create(null);
+  var lastGoodOverpassUrl = null;
+  var qleverDownUntil = 0;
   var routeCache = Object.create(null);
   var walkCache = Object.create(null);
 
@@ -58,12 +68,26 @@
     return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
   }
 
-  function fetchWithTimeout(url, fetchOpts, timeoutMs) {
+  function fetchWithTimeout(url, fetchOpts, timeoutMs, externalSignal) {
     if (typeof AbortController !== 'function') return fetch(url, fetchOpts);
     var ctrl = new AbortController();
+    var onExtAbort = function () { ctrl.abort(); };
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        ctrl.abort();
+      } else if (typeof externalSignal.addEventListener === 'function') {
+        externalSignal.addEventListener('abort', onExtAbort, { once: true });
+      }
+    }
     var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+    function cleanup() {
+      clearTimeout(timer);
+      if (externalSignal && typeof externalSignal.removeEventListener === 'function') {
+        externalSignal.removeEventListener('abort', onExtAbort);
+      }
+    }
     return fetch(url, Object.assign({}, fetchOpts || {}, { signal: ctrl.signal }))
-      .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+      .then(function (r) { cleanup(); return r; }, function (e) { cleanup(); throw e; });
   }
 
   function mt(key) { return (opts && opts.trSection && opts.trSection('map', key)) || key; }
@@ -204,54 +228,311 @@
     };
   }
 
-  function queryOverpass(catKey, lat, lon, radius) {
+  function computeBbox(lat, lon, radius) {
+    var dLat = radius / 111320;
+    var dLon = radius / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+    return [
+      (lat - dLat).toFixed(5),
+      (lon - dLon).toFixed(5),
+      (lat + dLat).toFixed(5),
+      (lon + dLon).toFixed(5)
+    ].join(',');
+  }
+
+  function inAsia(lat, lon) {
+    return lat >= -15 && lat <= 80 && lon >= 25 && lon <= 180;
+  }
+
+  function buildOverpassQuery(catKey, lat, lon, radius) {
     var cat = CATS[catKey];
-    var q;
-    if (cat.unionSplit && cat.ov.length >= 5) {
-      q = '[out:json][timeout:8];' +
-        '(' + cat.ov[0] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.t;.t out center 160;' +
-        '(' + cat.ov[1] + '(around:' + radius + ',' + lat + ',' + lon + ');' + cat.ov[2] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.i;.i out center 120;' +
-        '(' + cat.ov[3] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.s;.s out center 80;' +
-        '(' + cat.ov[4] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.r;.r out center 40;';
-    } else if (cat.unionSplit && cat.ov.length === 3) {
-      q = '[out:json][timeout:8];' +
-        '(' + cat.ov[0] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.t;.t out center 180;' +
-        '(' + cat.ov[1] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.s;.s out center 80;' +
-        '(' + cat.ov[2] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.r;.r out center 40;';
-    } else {
-      var parts = cat.ov.map(function (sel) { return sel + '(around:' + radius + ',' + lat + ',' + lon + ');'; }).join('');
-      q = '[out:json][timeout:6];(' + parts + ');out center 250;';
+    var bbox = computeBbox(lat, lon, radius);
+    if (cat && cat.unionSplit && cat.ov && cat.ov.length >= 5) {
+      // Fast bbox exact-tag query: avoids slow (around:...) distance scans, regex scans, and thousands of untagged cafes/restaurants
+      return '[out:json][timeout:8][bbox:' + bbox + '];' +
+        '(nwr["amenity"="toilets"];)->.t;.t out center 160;' +
+        '(nwr["toilets"="yes"];nwr["toilets:access"="customers"];nwr["toilets:access"="yes"];nwr["toilets:access"="public"];nwr["toilets:access"="permissive"];)->.i;.i out center 120;' +
+        '(nwr["shop"="convenience"];nwr["shop"="supermarket"];)->.s;.s out center 80;';
     }
-    var body = 'data=' + encodeURIComponent(q);
+    if (cat && cat.unionSplit && cat.ov && cat.ov.length === 3) {
+      return '[out:json][timeout:8][bbox:' + bbox + '];' +
+        '(' + cat.ov[0] + ';)->.t;.t out center 180;' +
+        '(' + cat.ov[1] + ';)->.s;.s out center 80;' +
+        '(' + cat.ov[2] + ';)->.r;.r out center 40;';
+    }
+    var parts = ((cat && cat.ov) || []).map(function (sel) { return sel + ';'; }).join('');
+    return '[out:json][timeout:8][bbox:' + bbox + '];(' + parts + ');out center 250;';
+  }
+
+  function getOrderedOverpassMirrors(lat, lon) {
     var now = Date.now();
-    var eps = OVERPASS_URLS.filter(function (ep) { return !overpassDownUntil[ep] || overpassDownUntil[ep] <= now; });
+    var asia = inAsia(lat, lon);
+    var eps = OVERPASS_URLS.filter(function (ep) {
+      if (!asia && ep.indexOf('/api-as/') >= 0) return false;
+      return !overpassDownUntil[ep] || overpassDownUntil[ep] <= now;
+    });
+    if (lastGoodOverpassUrl) {
+      var idx = eps.indexOf(lastGoodOverpassUrl);
+      if (idx > 0) {
+        eps.splice(idx, 1);
+        eps.unshift(lastGoodOverpassUrl);
+      }
+    }
+    return eps;
+  }
+
+  function queryOverpass(catKey, lat, lon, radius, externalSignal) {
+    var q = buildOverpassQuery(catKey, lat, lon, radius);
+    var body = 'data=' + encodeURIComponent(q);
+    var eps = getOrderedOverpassMirrors(lat, lon);
     if (!eps.length) {
-      return Promise.resolve({ items: [], ok: false, rateLimited: false, overloaded: true });
+      return Promise.resolve({ items: [], ok: false, rateLimited: false, overloaded: true, source: null });
     }
     var idx = 0, rateLimited = false, overloaded = false;
     function tryNext() {
+      if (externalSignal && externalSignal.aborted) {
+        return Promise.resolve({ items: [], ok: false, aborted: true, rateLimited: false, overloaded: false, source: null });
+      }
       if (idx >= eps.length) {
-        return Promise.resolve({ items: [], ok: false, rateLimited: rateLimited, overloaded: overloaded || true });
+        return Promise.resolve({ items: [], ok: false, rateLimited: rateLimited, overloaded: overloaded || true, source: null });
       }
       var ep = eps[idx++];
-      return fetchWithTimeout(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body }, OVERPASS_TIMEOUT_MS)
+      return fetchWithTimeout(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body }, OVERPASS_TIMEOUT_MS, externalSignal)
         .then(function (r) {
-          if (r.status === 429) { rateLimited = true; overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS; throw new Error('429'); }
+          if (r.status === 429) { rateLimited = true; overpassDownUntil[ep] = Date.now() + OVERPASS_429_COOLDOWN_MS; throw new Error('429'); }
           if (!r.ok) { if (r.status >= 500) overloaded = true; overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS; throw new Error(String(r.status)); }
           return r.json();
         })
         .then(function (json) {
           if (!json || !Array.isArray(json.elements)) { overloaded = true; overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS; throw new Error('bad json'); }
+          lastGoodOverpassUrl = ep;
           var list = []; json.elements.forEach(function (it) { var m = formatOverpassItem(it, catKey); if (m) list.push(m); });
-          return { items: list, ok: true, rateLimited: false, overloaded: false };
+          return { items: list, ok: true, rateLimited: false, overloaded: false, source: 'overpass' };
         })
         .catch(function () {
+          if (externalSignal && externalSignal.aborted) {
+            return { items: [], ok: false, aborted: true, rateLimited: false, overloaded: false, source: null };
+          }
           overloaded = true;
-          overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS;
+          if (!overpassDownUntil[ep] || overpassDownUntil[ep] < Date.now() + 1000) {
+            overpassDownUntil[ep] = Date.now() + OVERPASS_COOLDOWN_MS;
+          }
           return tryNext();
         });
     }
     return tryNext();
+  }
+
+  var QLEVER_CLAUSES = {
+    wcNearby: '{ ?osm osmkey:amenity "toilets" } UNION { ?osm osmkey:toilets "yes" } UNION { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:access> "customers" } UNION { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:access> "yes" } UNION { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:access> "public" } UNION { ?osm osmkey:shop "convenience" } UNION { ?osm osmkey:shop "supermarket" }',
+    konbini: '?osm osmkey:shop "convenience" .',
+    publicToilet: '{ ?osm osmkey:amenity "toilets" } UNION { ?osm osmkey:toilets "yes" ; <https://www.openstreetmap.org/wiki/Key:toilets:access> "yes" } UNION { ?osm osmkey:toilets "yes" ; <https://www.openstreetmap.org/wiki/Key:toilets:access> "public" } UNION { ?osm osmkey:toilets "yes" ; <https://www.openstreetmap.org/wiki/Key:toilets:access> "permissive" }',
+    wheelchairToilet: '{ ?osm osmkey:amenity "toilets" ; osmkey:wheelchair "yes" } UNION { ?osm osmkey:amenity "toilets" ; <https://www.openstreetmap.org/wiki/Key:toilets:wheelchair> "yes" }',
+    ostomateToilet: '{ ?osm osmkey:amenity "toilets" ; <https://www.openstreetmap.org/wiki/Key:toilets:ostomate> "yes" } UNION { ?osm osmkey:amenity "toilets" ; <https://www.openstreetmap.org/wiki/Key:toilets:ostomy> "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:ostomate "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:ostomy "yes" }',
+    babyToilet: '{ ?osm osmkey:amenity "toilets" ; osmkey:changing_table "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:diaper "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:baby_feeding "yes" }',
+    stationToilet: '?osm osmkey:railway "station" .',
+    mallToilet: '{ ?osm osmkey:shop "mall" } UNION { ?osm osmkey:shop "department_store" }',
+    toilet24h: '?osm osmkey:amenity "toilets" ; osmkey:opening_hours "24/7" .',
+    parking: '?osm osmkey:amenity "parking" .',
+    supermarket: '?osm osmkey:shop "supermarket" .',
+    homeCenter: '{ ?osm osmkey:shop "doityourself" } UNION { ?osm osmkey:shop "hardware" }',
+    gasStation: '?osm osmkey:amenity "fuel" .',
+    park: '?osm osmkey:leisure "park" .',
+    station: '?osm osmkey:railway "station" .',
+    roadside: '{ ?osm osmkey:highway "rest_area" } UNION { ?osm osmkey:highway "services" }',
+    drugstore: '{ ?osm osmkey:shop "chemist" } UNION { ?osm osmkey:shop "drugstore" } UNION { ?osm osmkey:amenity "pharmacy" }',
+    atm: '?osm osmkey:amenity "atm" .',
+    laundry: '?osm osmkey:shop "laundry" .',
+    hospital: '{ ?osm osmkey:amenity "hospital" } UNION { ?osm osmkey:amenity "clinic" }'
+  };
+
+  var QLEVER_WC_CATS = {
+    wcNearby: 1, publicToilet: 1, wheelchairToilet: 1, ostomateToilet: 1,
+    babyToilet: 1, stationToilet: 1, mallToilet: 1, toilet24h: 1, konbini: 1, supermarket: 1
+  };
+
+  function buildQleverQuery(catKey, lat, lon, radius) {
+    var clauses = QLEVER_CLAUSES[catKey];
+    if (!clauses) return null;
+    var km = Math.max(0.2, Number(radius || 1000) / 1000).toFixed(3);
+    var pt = 'POINT(' + Number(lon).toFixed(5) + ' ' + Number(lat).toFixed(5) + ')';
+    var isWc = !!QLEVER_WC_CATS[catKey];
+    var vars = isWc
+      ? '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?toilets ?access ?taccess ?oh ?wc ?twc ?fee ?tfee ?level ?floor ?pos ?bidet ?washlet ?hseat ?male ?female ?unisex ?ostomate ?ostomy ?nursing ?paper ?hw ?indoor ?addr ?desc'
+      : '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?oh ?addr ?op';
+    var optsBlock = isWc
+      ? 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:toilets ?toilets } OPTIONAL { ?osm osmkey:access ?access } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:access> ?taccess } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm osmkey:wheelchair ?wc } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:wheelchair> ?twc } OPTIONAL { ?osm osmkey:fee ?fee } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:fee> ?tfee } OPTIONAL { ?osm osmkey:level ?level } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:floor> ?floor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:position> ?pos } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:bidet> ?bidet } OPTIONAL { ?osm osmkey:washlet ?washlet } OPTIONAL { ?osm osmkey:heated_seat ?hseat } OPTIONAL { ?osm osmkey:male ?male } OPTIONAL { ?osm osmkey:female ?female } OPTIONAL { ?osm osmkey:unisex ?unisex } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomate> ?ostomate } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomy> ?ostomy } OPTIONAL { ?osm osmkey:baby_feeding ?nursing } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:paper_supplied> ?paper } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:handwashing> ?hw } OPTIONAL { ?osm osmkey:indoor ?indoor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:description ?desc }'
+      : 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:operator ?op }';
+    return 'PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>\n' +
+      'PREFIX geo: <http://www.opengis.net/ont/geosparql#>\n' +
+      'PREFIX geof: <http://www.opengis.net/def/function/geosparql/>\n' +
+      'SELECT ' + vars + ' WHERE { ' + clauses + ' ?osm geo:hasGeometry/geo:asWKT ?g . ' +
+      'FILTER(geof:distance(?g, "' + pt + '"^^geo:wktLiteral) <= ' + km + ') ' +
+      optsBlock + ' } ORDER BY ?dist LIMIT 80';
+  }
+
+  function parseWktPoint(wkt) {
+    var m = String(wkt || '').match(/POINT\s*\(\s*([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)\s*\)/i);
+    if (!m) return null;
+    var lon = parseFloat(m[1]), lat = parseFloat(m[2]);
+    return (isFinite(lat) && isFinite(lon)) ? { lat: lat, lon: lon } : null;
+  }
+
+  function parseQleverRow(row, catKey) {
+    if (!row || !row.loc || !row.loc.value) return null;
+    var pt = parseWktPoint(row.loc.value);
+    if (!pt) return null;
+    var val = function (k) { return row[k] && row[k].value != null ? String(row[k].value) : ''; };
+    var tags = {};
+    var map = [
+      ['name', 'name'], ['brand', 'brand'], ['amenity', 'amenity'], ['shop', 'shop'],
+      ['toilets', 'toilets'], ['access', 'access'], ['taccess', 'toilets:access'],
+      ['oh', 'opening_hours'], ['wc', 'wheelchair'], ['twc', 'toilets:wheelchair'],
+      ['fee', 'fee'], ['tfee', 'toilets:fee'], ['level', 'level'], ['floor', 'addr:floor'],
+      ['pos', 'toilets:position'], ['bidet', 'toilets:bidet'], ['washlet', 'washlet'],
+      ['hseat', 'heated_seat'], ['male', 'male'], ['female', 'female'], ['unisex', 'unisex'],
+      ['ostomate', 'toilets:ostomate'], ['ostomy', 'toilets:ostomy'], ['nursing', 'baby_feeding'],
+      ['paper', 'toilets:paper_supplied'], ['hw', 'toilets:handwashing'], ['indoor', 'indoor'],
+      ['addr', 'addr:full'], ['desc', 'description'], ['op', 'operator']
+    ];
+    for (var i = 0; i < map.length; i++) {
+      var v = val(map[i][0]);
+      if (v) tags[map[i][1]] = v;
+    }
+    var osmUri = val('osm');
+    var om = osmUri.match(/\/(node|way|relation)\/(\d+)$/);
+    var item = formatOverpassItem({
+      type: om ? om[1] : '',
+      id: om ? Number(om[2]) : null,
+      lat: pt.lat,
+      lon: pt.lon,
+      tags: tags
+    }, catKey);
+    if (item) item.dataSource = 'qlever';
+    return item;
+  }
+
+  function queryQlever(catKey, lat, lon, radius, externalSignal) {
+    var sparql = buildQleverQuery(catKey, lat, lon, radius);
+    if (!sparql) return Promise.resolve({ items: [], ok: false, rateLimited: false, overloaded: false, source: null });
+    if (qleverDownUntil && qleverDownUntil > Date.now()) {
+      return Promise.resolve({ items: [], ok: false, rateLimited: false, overloaded: true, source: null });
+    }
+    var url = QLEVER_URL + '?query=' + encodeURIComponent(sparql);
+    return fetchWithTimeout(url, { headers: { Accept: 'application/sparql-results+json' } }, QLEVER_TIMEOUT_MS, externalSignal)
+      .then(function (r) {
+        if (r.status === 429) { qleverDownUntil = Date.now() + OVERPASS_429_COOLDOWN_MS; return { items: [], ok: false, rateLimited: true, overloaded: true, source: null }; }
+        if (!r.ok) { qleverDownUntil = Date.now() + QLEVER_COOLDOWN_MS; return { items: [], ok: false, rateLimited: false, overloaded: r.status >= 500, source: null }; }
+        return r.json().then(function (json) {
+          var bindings = json && json.results && Array.isArray(json.results.bindings) ? json.results.bindings : null;
+          if (!bindings) { qleverDownUntil = Date.now() + QLEVER_COOLDOWN_MS; return { items: [], ok: false, rateLimited: false, overloaded: true, source: null }; }
+          var seen = Object.create(null);
+          var list = [];
+          for (var i = 0; i < bindings.length; i++) {
+            var b = bindings[i];
+            var key = b.osm && b.osm.value ? b.osm.value : String(i);
+            if (seen[key]) continue;
+            seen[key] = 1;
+            var mapped = parseQleverRow(b, catKey);
+            if (mapped) list.push(mapped);
+          }
+          return { items: list, ok: true, rateLimited: false, overloaded: false, source: 'qlever' };
+        });
+      })
+      .catch(function () {
+        if (externalSignal && externalSignal.aborted) {
+          return { items: [], ok: false, aborted: true, rateLimited: false, overloaded: false, source: null };
+        }
+        qleverDownUntil = Date.now() + QLEVER_COOLDOWN_MS;
+        return { items: [], ok: false, rateLimited: false, overloaded: true, source: null };
+      });
+  }
+
+  function queryLiveOsm(catKey, lat, lon, radius) {
+    var eligible = getOrderedOverpassMirrors(lat, lon);
+    if (!eligible.length) {
+      return queryQlever(catKey, lat, lon, radius).then(function (qRes) {
+        if (qRes.ok) {
+          return { items: qRes.items, ok: true, rateLimited: false, overloaded: false, hadLiveOverpass: false, hadLiveBackup: true, source: 'qlever' };
+        }
+        return { items: [], ok: false, rateLimited: !!qRes.rateLimited, overloaded: true, hadLiveOverpass: false, hadLiveBackup: false, source: null };
+      });
+    }
+
+    return new Promise(function (resolve) {
+      var settled = false;
+      var ovDone = false;
+      var ovResult = null;
+      var qStarted = false;
+      var qDone = false;
+      var qResult = null;
+      var ovCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var qCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var hedgeTimer = null;
+
+      function finish(res) {
+        if (settled) return;
+        settled = true;
+        if (hedgeTimer !== null) { clearTimeout(hedgeTimer); hedgeTimer = null; }
+        resolve(res);
+      }
+
+      function tryResolveBothFailed() {
+        if (!ovDone || !qDone) return;
+        if (qResult && qResult.ok) {
+          finish({ items: qResult.items, ok: true, rateLimited: false, overloaded: false, hadLiveOverpass: false, hadLiveBackup: true, source: 'qlever' });
+          return;
+        }
+        finish({
+          items: [],
+          ok: false,
+          rateLimited: !!((ovResult && ovResult.rateLimited) || (qResult && qResult.rateLimited)),
+          overloaded: true,
+          hadLiveOverpass: false,
+          hadLiveBackup: false,
+          source: null
+        });
+      }
+
+      function launchQlever() {
+        if (qStarted || settled) return;
+        qStarted = true;
+        queryQlever(catKey, lat, lon, radius, qCtrl ? qCtrl.signal : null).then(function (res) {
+          qDone = true;
+          qResult = res;
+          if (settled) return;
+          if (res.ok && (res.items.length > 0 || ovDone)) {
+            if (ovCtrl && !ovDone) { try { ovCtrl.abort(); } catch (e) {} }
+            finish({ items: res.items, ok: true, rateLimited: false, overloaded: false, hadLiveOverpass: false, hadLiveBackup: true, source: 'qlever' });
+            return;
+          }
+          tryResolveBothFailed();
+        });
+      }
+
+      if (HEDGE_DELAY_MS > 0 && QLEVER_CLAUSES[catKey] && (!qleverDownUntil || qleverDownUntil <= Date.now())) {
+        hedgeTimer = setTimeout(function () {
+          hedgeTimer = null;
+          if (!settled && !ovDone) launchQlever();
+        }, HEDGE_DELAY_MS);
+      }
+
+      queryOverpass(catKey, lat, lon, radius, ovCtrl ? ovCtrl.signal : null).then(function (res) {
+        ovDone = true;
+        ovResult = res;
+        if (hedgeTimer !== null) { clearTimeout(hedgeTimer); hedgeTimer = null; }
+        if (settled) return;
+        if (res.ok) {
+          if (qCtrl && qStarted && !qDone) { try { qCtrl.abort(); } catch (e) {} }
+          finish({ items: res.items, ok: true, rateLimited: false, overloaded: false, hadLiveOverpass: true, hadLiveBackup: false, source: 'overpass' });
+          return;
+        }
+        if (!qStarted) {
+          launchQlever();
+        } else {
+          tryResolveBothFailed();
+        }
+      });
+    });
   }
 
   function fetchNomQuery(qStr, catKey, lat, lon, radius, langPref) {
@@ -501,7 +782,7 @@
 
   function itemRichness(it) {
     var accBonus = it.accessClass === 'public' ? 3 : (it.accessClass === 'customers' ? 2 : 0);
-    var srcBonus = it.dataSource === 'overpass' ? 4 : (it.dataSource === 'nominatim' ? 1 : 0);
+    var srcBonus = (it.dataSource === 'overpass' || it.dataSource === 'qlever') ? 4 : (it.dataSource === 'nominatim' ? 1 : 0);
     var metaBonus = (it.feeStatus && it.feeStatus !== 'unknown' ? 1 : 0) +
       (it.openingHours ? 1 : 0) +
       (it.wheelchairStatus && it.wheelchairStatus !== 'unknown' ? 1 : 0) +
@@ -577,8 +858,9 @@
     return out;
   }
 
-  function findNearby(catKey, lat, lon, startRadiusIdx) {
+  function findNearby(catKey, lat, lon, startRadiusIdx, findOpts) {
     var cat = CATS[catKey], radii = (cat && cat.radii) || [1200, 3000, 8000];
+    var forceFresh = !!(findOpts && findOpts.forceFresh);
     function queryLocalFallback(r) {
       if (!cat || !cat.local || !opts || !opts.findLocalToilets) return Promise.resolve([]);
       return opts.findLocalToilets(cat.local, lat, lon, r, MAX_CANDIDATES).then(function (rows) {
@@ -658,50 +940,63 @@
       var r = radii[Math.min(idx, radii.length - 1)];
       var cacheKey = catKey + ':' + lat.toFixed(3) + ',' + lon.toFixed(3) + ':' + r;
       var cached = searchCache[cacheKey];
-      if (cached && cached.ts && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+      var cachedLive = !!(cached && cached.apiState && (cached.apiState.hadLiveOverpass || cached.apiState.hadLiveBackup));
+      var ttl = cachedLive ? CACHE_TTL_MS : DEGRADED_CACHE_TTL_MS;
+      if (!forceFresh && cached && cached.ts && (Date.now() - cached.ts) < ttl) {
         var fresh = mergeNearbyCandidates(catKey, attachFreshMetrics(cached.items, lat, lon));
         return Promise.resolve({ items: fresh, radius: r, radiusIdx: idx, apiState: cached.apiState || null });
       }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         return queryLocalFallback(r).then(function (localRows) {
           var sorted = mergeNearbyCandidates(catKey, attachFreshMetrics(localRows, lat, lon));
-          return { items: sorted, radius: r, radiusIdx: idx, apiState: { rateLimited: false, overloaded: false, hadLiveOverpass: false } };
+          return { items: sorted, radius: r, radiusIdx: idx, apiState: { rateLimited: false, overloaded: false, hadLiveOverpass: false, hadLiveBackup: false, liveSource: null } };
         });
       }
-      if (inflightSearch[cacheKey]) {
+      if (!forceFresh && inflightSearch[cacheKey]) {
         return inflightSearch[cacheKey].then(function (res) {
           return { items: mergeNearbyCandidates(catKey, attachFreshMetrics(res.items, lat, lon)), radius: res.radius, radiusIdx: res.radiusIdx, apiState: res.apiState };
         });
       }
-      var ovP = queryOverpass(catKey, lat, lon, r);
+      var liveP = queryLiveOsm(catKey, lat, lon, r);
       var locP = cat && cat.local ? queryLocalFallback(r) : Promise.resolve([]);
-      var nomKonbiniP = (catKey === 'konbini' || catKey === 'wcNearby')
-        ? queryNominatimPlaces('konbini', lat, lon, r)
-        : Promise.resolve({ items: [], ok: true, rateLimited: false, overloaded: false });
 
-      var p = Promise.all([ovP, locP, nomKonbiniP]).then(function (triple) {
-        var ovRes = triple[0], locRows = triple[1], nkRes = triple[2];
-        var apiState = {
-          rateLimited: !!(ovRes.rateLimited || nkRes.rateLimited),
-          overloaded: !!(ovRes.overloaded || nkRes.overloaded),
-          hadLiveOverpass: !!(ovRes.ok && ovRes.items.length)
-        };
-        var combined = ovRes.items.concat(locRows).concat(nkRes.items);
-        var merged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined, lat, lon));
-        var hasKonbiniOrEnough = catKey === 'konbini' ? merged.length >= 1 : merged.length >= 3;
-        if (hasKonbiniOrEnough) {
-          cacheItems(cacheKey, merged, apiState);
-          return { items: merged, radius: r, radiusIdx: idx, apiState: apiState };
-        }
-        if (catKey === 'konbini' || apiState.rateLimited) {
-          return { items: merged, radius: r, radiusIdx: idx, apiState: apiState };
-        }
-        return queryNominatimPlaces(catKey, lat, lon, r).then(function (nomRes) {
-          apiState.rateLimited = apiState.rateLimited || !!nomRes.rateLimited;
-          apiState.overloaded = apiState.overloaded || !!nomRes.overloaded;
-          var finalMerged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined.concat(nomRes.items), lat, lon));
-          if (finalMerged.length) cacheItems(cacheKey, finalMerged, apiState);
-          return { items: finalMerged, radius: r, radiusIdx: idx, apiState: apiState };
+      var p = Promise.all([liveP, locP]).then(function (pair) {
+        var liveRes = pair[0], locRows = pair[1];
+        var hasLiveCust = liveRes.items.some(function (it) { return it.accessClass === 'customers'; });
+        var nomKonbiniP = (catKey === 'konbini' || catKey === 'wcNearby')
+          ? ((!liveRes.ok || !hasLiveCust)
+            ? queryNominatimPlaces('konbini', lat, lon, r)
+            : Promise.resolve({ items: [], ok: true, rateLimited: false, overloaded: false }))
+          : Promise.resolve({ items: [], ok: true, rateLimited: false, overloaded: false });
+
+        return nomKonbiniP.then(function (nkRes) {
+          var hasLive = !!(liveRes.hadLiveOverpass || liveRes.hadLiveBackup);
+          var apiState = {
+            rateLimited: !!(liveRes.rateLimited || (!hasLive && nkRes.rateLimited)),
+            overloaded: hasLive ? false : !!(liveRes.overloaded || nkRes.overloaded),
+            hadLiveOverpass: !!liveRes.hadLiveOverpass,
+            hadLiveBackup: !!liveRes.hadLiveBackup,
+            liveSource: liveRes.source || null
+          };
+          var combined = liveRes.items.concat(locRows).concat(nkRes.items);
+          var merged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined, lat, lon));
+          var hasKonbiniOrEnough = catKey === 'konbini' ? merged.length >= 1 : merged.length >= 3;
+          if (hasKonbiniOrEnough) {
+            cacheItems(cacheKey, merged, apiState);
+            return { items: merged, radius: r, radiusIdx: idx, apiState: apiState };
+          }
+          if (catKey === 'konbini' || apiState.rateLimited) {
+            return { items: merged, radius: r, radiusIdx: idx, apiState: apiState };
+          }
+          return queryNominatimPlaces(catKey, lat, lon, r).then(function (nomRes) {
+            if (!hasLive) {
+              apiState.rateLimited = apiState.rateLimited || !!nomRes.rateLimited;
+              apiState.overloaded = apiState.overloaded || !!nomRes.overloaded;
+            }
+            var finalMerged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined.concat(nomRes.items), lat, lon));
+            if (finalMerged.length) cacheItems(cacheKey, finalMerged, apiState);
+            return { items: finalMerged, radius: r, radiusIdx: idx, apiState: apiState };
+          });
         });
       });
       inflightSearch[cacheKey] = p;
@@ -719,9 +1014,9 @@
     return step(initial);
   }
 
-  function searchNearbyWithWalk(catKey, origin, onUpdate) {
+  function searchNearbyWithWalk(catKey, origin, onUpdate, searchOpts) {
     if (!CATS[catKey] || !origin) return Promise.resolve();
-    return findNearby(catKey, origin.lat, origin.lon).then(function (res) {
+    return findNearby(catKey, origin.lat, origin.lon, null, searchOpts).then(function (res) {
       var list = res.items || [];
       var st = res.apiState || null;
       if (onUpdate) onUpdate({ items: list.slice(), radius: res.radius, walkSorted: false, apiState: st });
@@ -807,6 +1102,8 @@
     searchCache = Object.create(null);
     inflightSearch = Object.create(null);
     overpassDownUntil = Object.create(null);
+    lastGoodOverpassUrl = null;
+    qleverDownUntil = 0;
     routeCache = Object.create(null);
     walkCache = Object.create(null);
   }
@@ -822,7 +1119,13 @@
     detectGateStatus: detectGateStatus,
     evalHoursInfo: evalHoursInfo,
     formatOverpassItem: formatOverpassItem,
+    buildOverpassQuery: buildOverpassQuery,
+    getOrderedOverpassMirrors: getOrderedOverpassMirrors,
     queryOverpass: queryOverpass,
+    buildQleverQuery: buildQleverQuery,
+    parseQleverRow: parseQleverRow,
+    queryQlever: queryQlever,
+    queryLiveOsm: queryLiveOsm,
     queryNominatimPlaces: queryNominatimPlaces,
     fetchWalkTable: fetchWalkTable,
     fetchOsrm: fetchOsrm,
@@ -837,7 +1140,10 @@
     putBounded: putBounded,
     resetState: resetState,
     OVERPASS_URLS: OVERPASS_URLS,
+    QLEVER_URL: QLEVER_URL,
     OVERPASS_TIMEOUT_MS: OVERPASS_TIMEOUT_MS,
+    DEGRADED_CACHE_TTL_MS: DEGRADED_CACHE_TTL_MS,
+    HEDGE_DELAY_MS: HEDGE_DELAY_MS,
     OSRM_BIKE: OSRM_BIKE,
     VALHALLA_URL: VALHALLA_URL,
     WALK_TABLE_CAP: WALK_TABLE_CAP,

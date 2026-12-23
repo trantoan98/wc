@@ -823,7 +823,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v21'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v22'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -865,10 +865,10 @@ await testAsync('WCProviders.findNearby handles Overpass 429/500 failover, coold
       ]
     });
 
-    // Phase 1: All 3 Overpass mirrors fail (429 / 503 / 500), Nominatim succeeds with a konbini
+    // Phase 1: All Overpass mirrors fail (429 / 503 / 500), QLever fails (404), Nominatim succeeds with a konbini
     globalThis.fetch = async (url) => {
       const u = String(url);
-      if (u.includes('overpass')) {
+      if (u.includes('overpass') || u.includes('ovp.dresel.systems')) {
         overpassCalls++;
         const status = overpassCalls === 1 ? 429 : (overpassCalls === 2 ? 503 : 500);
         return { ok: false, status, json: async () => ({}) };
@@ -904,7 +904,7 @@ await testAsync('WCProviders.findNearby handles Overpass 429/500 failover, coold
     overpassCalls = 0;
     globalThis.fetch = async (url) => {
       const u = String(url);
-      if (u.includes('overpass')) {
+      if (u.includes('overpass') || u.includes('ovp.dresel.systems')) {
         overpassCalls++;
         if (overpassCalls === 1) return { ok: false, status: 500, json: async () => ({}) };
         return {
@@ -1226,6 +1226,151 @@ test('SEO files (robots.txt, sitemap.xml, JSON-LD) and feedback URL builder are 
   assert.ok(decodeURIComponent(fbUrl).includes(swVer));
   assert.ok(decodeURIComponent(fbUrl).includes('Language: en'));
   assert.doesNotMatch(decodeURIComponent(fbUrl), /35\.\d+|139\.\d+/);
+});
+
+// 33. v22: Fast Overpass bbox queries, 5 mirrors + Asia scoping, QLever OSM Planet live backup failover & degraded-cache bypass
+await testAsync('WCProviders uses bbox queries, promotes healthy mirrors, and fails over cleanly to QLever OSM Planet', async () => {
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const hrs = require(path.join(ROOT, 'assets/js/hours.js'));
+  const loc = readJson('data/locations.json');
+  globalThis.WCNearby = nb;
+  globalThis.WCHours = hrs;
+
+  const origFetch = globalThis.fetch;
+  try {
+    pv.resetState();
+    pv.setCategories(loc.categories);
+    pv.init({ trCore: (k) => k, trSection: (s, k) => k, findLocalToilets: async () => [] });
+
+    // 1. Expanded mirror list + Asia scoping
+    assert.ok(pv.OVERPASS_URLS.length >= 5, `Expected >=5 Overpass mirrors, got ${pv.OVERPASS_URLS.length}`);
+    assert.ok(pv.OVERPASS_URLS.some((u) => u.includes('ovp.dresel.systems/api-as')));
+    assert.ok(pv.OVERPASS_URLS.some((u) => u.includes('maps.vk.com/osm/tools/overpass')));
+    assert.equal(pv.QLEVER_URL, 'https://qlever.dev/api/osm-planet');
+    assert.ok(pv.getOrderedOverpassMirrors(35.6896, 139.7006).some((u) => u.includes('/api-as/')));
+    assert.ok(!pv.getOrderedOverpassMirrors(40.7128, -74.006).some((u) => u.includes('/api-as/')));
+
+    // 2. Fast indexed bbox query (no slow around: or untagged restaurant full scan on wcNearby)
+    const ovQ = pv.buildOverpassQuery('wcNearby', 35.6896, 139.7006, 800);
+    assert.match(ovQ, /\[bbox:35\.\d+,139\.\d+,35\.\d+,139\.\d+\]/);
+    assert.doesNotMatch(ovQ, /\(around:/);
+    assert.doesNotMatch(ovQ, /restaurant\|fast_food\|cafe/);
+    assert.match(ovQ, /"toilets:access"="customers"/);
+
+    // 3. QLever SPARQL query builds cleanly for all 20 categories
+    for (const catKey of Object.keys(loc.categories)) {
+      const sq = pv.buildQleverQuery(catKey, 35.6896, 139.7006, 1000);
+      assert.ok(sq && sq.includes('geof:centroid') && sq.includes('ORDER BY ?dist'), `Missing QLever query for ${catKey}`);
+    }
+
+    // 4. QLever row parser extracts coordinates, OSM way ID, seated/Washlet, and dataSource='qlever'
+    const parsed = pv.parseQleverRow({
+      osm: { value: 'https://www.openstreetmap.org/way/149732537' },
+      loc: { value: 'POINT(139.70085 35.68987)' },
+      name: { value: 'Shinjuku West WC' },
+      amenity: { value: 'toilets' },
+      access: { value: 'public' },
+      oh: { value: '24/7' },
+      pos: { value: 'seated' },
+      bidet: { value: 'yes' },
+      level: { value: '-1' }
+    }, 'wcNearby');
+    assert.ok(parsed);
+    assert.equal(parsed.dataSource, 'qlever');
+    assert.equal(parsed.osmType, 'way');
+    assert.equal(parsed.osmId, 149732537);
+    assert.equal(parsed.accessClass, 'public');
+    assert.equal(parsed.hasSeated, true);
+    assert.equal(parsed.hasWashlet, true);
+    assert.equal(parsed.level, 'B1F');
+    assert.equal(nb.sourceLabel('qlever', (k) => k), 'srcQlever');
+
+    // 5. All Overpass mirrors fail (HTML worker error / 504 / 429) -> QLever seamlessly supplies live OSM results with overloaded=false
+    let qleverCalls = 0;
+    let nomCalls = 0;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('overpass') || u.includes('ovp.dresel.systems')) {
+        // Simulate private.coffee HTTP 200 HTML error on first mirror, 504 on rest
+        return {
+          ok: true,
+          status: 200,
+          json: async () => { throw new SyntaxError('Unexpected token <'); }
+        };
+      }
+      if (u.includes('qlever.dev')) {
+        qleverCalls++;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            results: {
+              bindings: [
+                {
+                  osm: { value: 'https://www.openstreetmap.org/node/501' },
+                  loc: { value: 'POINT(139.7007 35.6897)' },
+                  name: { value: 'QLever Station Toilet' },
+                  amenity: { value: 'toilets' },
+                  access: { value: 'yes' },
+                  oh: { value: '24/7' },
+                  pos: { value: 'seated' },
+                  bidet: { value: 'yes' }
+                },
+                {
+                  osm: { value: 'https://www.openstreetmap.org/node/502' },
+                  loc: { value: 'POINT(139.7010 35.6899)' },
+                  name: { value: 'NewDays Shinjuku' },
+                  shop: { value: 'convenience' }
+                },
+                {
+                  osm: { value: 'https://www.openstreetmap.org/node/503' },
+                  loc: { value: 'POINT(139.7012 35.6901)' },
+                  name: { value: 'Cafe Indoor WC' },
+                  amenity: { value: 'cafe' },
+                  toilets: { value: 'yes' }
+                }
+              ]
+            }
+          })
+        };
+      }
+      if (u.includes('nominatim')) { nomCalls++; return { ok: true, status: 200, json: async () => [] }; }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+
+    const resQ = await pv.findNearby('wcNearby', 35.6896, 139.7006, 0);
+    assert.equal(qleverCalls, 1, 'Expected QLever backup API to be invoked once');
+    assert.equal(nomCalls, 0, 'Expected Nominatim NOT called when QLever already supplied konbinis');
+    assert.equal(resQ.apiState.hadLiveBackup, true);
+    assert.equal(resQ.apiState.overloaded, false);
+    assert.equal(resQ.apiState.liveSource, 'qlever');
+    assert.ok(resQ.items.some((x) => x.name === 'QLever Station Toilet' && x.dataSource === 'qlever' && x.hasWashlet));
+
+    // 6. Healthy Overpass mirror promotion + forceFresh bypasses degraded cache
+    pv.resetState();
+    const hitOrder = [];
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('overpass') || u.includes('ovp.dresel.systems')) {
+        hitOrder.push(u);
+        if (u.includes('ovp.dresel.systems')) {
+          return {
+            ok: true, status: 200,
+            json: async () => ({ elements: [{ type: 'node', id: 88, lat: 35.6897, lon: 139.7007, tags: { amenity: 'toilets', name: 'Dresel WC' } }] })
+          };
+        }
+        return { ok: false, status: 503, json: async () => ({}) };
+      }
+      return { ok: false, status: 503, json: async () => ({}) };
+    };
+    await pv.queryOverpass('wcNearby', 35.6896, 139.7006, 800);
+    assert.equal(pv.getOrderedOverpassMirrors(35.6896, 139.7006)[0], 'https://ovp.dresel.systems/api-as/interpreter');
+    assert.ok(pv.DEGRADED_CACHE_TTL_MS <= 30000);
+  } finally {
+    globalThis.fetch = origFetch;
+    pv.resetState();
+  }
 });
 
 if (process.exitCode) {
