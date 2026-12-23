@@ -170,7 +170,7 @@
     "ariaMoveDown": "Pindah ke bawah"
   },
   "map": {
-    "addrPlaceholder": "Masukkan alamat untuk cari sekitar (mis. Shinjuku)…",
+    "addrPlaceholder": "Masukkan alamat (Inggris, Kanji, Kana, Romaji)…",
     "addrSearchBtn": "Cari",
     "useGpsBtn": "Pakai GPS",
     "searchingAddr": "Mencari alamat…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "Tidak ada lokasi yang cocok dengan filter di radius ini.",
     "showAllBtn": "Tampilkan semua",
-    "expandRadiusBtn": "Perluas radius"
+    "expandRadiusBtn": "Perluas radius",
+    "findWcHereBtn": "🚻 Cari WC terdekat"
   },
   "weather": {
     "hourlyTitle": "Prakiraan 24 jam ke depan",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "“Permisi, saya terkunci di dalam!”"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "Pindai alamat dengan kamera",
+    "title": "Pindai alamat kamera",
+    "hint": "Arahkan papan alamat, nama stasiun, atau teks Jepang/Inggris ke dalam bingkai.",
+    "capture": "Ambil & baca",
+    "upload": "Pilih foto / Buka aplikasi Kamera",
+    "retry": "Ulangi",
+    "close": "Tutup",
+    "loadingEngine": "Memuat mesin OCR (Jepang + Inggris)…",
+    "reading": "Membaca alamat dari gambar…",
+    "resultLabel": "Alamat terdeteksi (bisa diedit):",
+    "candidatesLabel": "Pilihan baris:",
+    "searchBtn": "Cari WC dekat alamat ini",
+    "noText": "Teks tidak terbaca. Dekatkan kamera dengan cahaya cukup atau ketik manual.",
+    "permDenied": "Izin kamera ditolak. Gunakan tombol di bawah untuk mengambil/memilih foto.",
+    "noCam": "Kamera langsung tidak tersedia. Gunakan tombol di bawah untuk unggah/foto.",
+    "offlineErr": "Perlu internet saat pertama kali mengunduh model OCR.",
+    "ocrErr": "Gagal mengenali teks. Silakan coba lagi.",
+    "privacy": "Gambar diproses lokal di browser Anda dan tidak diunggah ke server."
+  }
 }

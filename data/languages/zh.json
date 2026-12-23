@@ -170,7 +170,7 @@
     "ariaMoveDown": "下移"
   },
   "map": {
-    "addrPlaceholder": "输入任意地址搜索周边（如：新宿站、涩谷）…",
+    "addrPlaceholder": "输入地址（英语、日文、假名、罗马字）…",
     "addrSearchBtn": "搜索",
     "useGpsBtn": "使用 GPS",
     "searchingAddr": "正在搜索地址…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "当前范围内没有符合筛选条件的地点。",
     "showAllBtn": "显示全部",
-    "expandRadiusBtn": "扩大范围"
+    "expandRadiusBtn": "扩大范围",
+    "findWcHereBtn": "🚻 查找附近厕所"
   },
   "weather": {
     "hourlyTitle": "未来 24 小时预报",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "“不好意思，我被反锁在里面了！”"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "用相机扫描地址",
+    "title": "相机识别地址",
+    "hint": "将门牌、站名或日文/英文地址放入框内。",
+    "capture": "拍照并识别",
+    "upload": "选择照片 / 打开相机",
+    "retry": "重拍",
+    "close": "关闭",
+    "loadingEngine": "正在加载文字识别引擎（日文+英文）…",
+    "reading": "正在识别图片中的地址…",
+    "resultLabel": "识别结果（可编辑）：",
+    "candidatesLabel": "候选地址：",
+    "searchBtn": "查找此地址附近的厕所",
+    "noText": "未识别到文字。请靠近拍清楚或手动输入。",
+    "permDenied": "未获相机权限，可使用下方按钮拍照或选图。",
+    "noCam": "当前浏览器不支持实时相机，请使用下方按钮拍照或选图。",
+    "offlineErr": "首次使用需联网下载文字识别模型。",
+    "ocrErr": "识别失败，请重试。",
+    "privacy": "图片仅在本地浏览器处理，不会上传到服务器。"
+  }
 }

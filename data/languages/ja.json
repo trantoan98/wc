@@ -170,7 +170,7 @@
     "ariaMoveDown": "下へ移動"
   },
   "map": {
-    "addrPlaceholder": "住所や駅名を入力して周辺検索（例：新宿駅）…",
+    "addrPlaceholder": "住所・駅名（漢字・ひらがな・カタカナ・英語・ローマ字）…",
     "addrSearchBtn": "検索",
     "useGpsBtn": "現在地(GPS)",
     "searchingAddr": "住所を検索中…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "この範囲に条件に合う場所がありません。",
     "showAllBtn": "すべて表示",
-    "expandRadiusBtn": "範囲を広げる"
+    "expandRadiusBtn": "範囲を広げる",
+    "findWcHereBtn": "🚻 近くのトイレ"
   },
   "weather": {
     "hourlyTitle": "24時間予報",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "「すみません、中に閉じ込められました！」"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "カメラで住所を読み取る",
+    "title": "カメラで住所スキャン",
+    "hint": "住所プレート・駅名・看板を枠に合わせてください。",
+    "capture": "撮影して読み取る",
+    "upload": "写真を選ぶ / カメラアプリで撮影",
+    "retry": "撮り直す",
+    "close": "閉じる",
+    "loadingEngine": "文字認識エンジンを読み込み中（日本語・英語）…",
+    "reading": "画像内の住所を読み取り中…",
+    "resultLabel": "認識された住所（編集できます）:",
+    "candidatesLabel": "候補:",
+    "searchBtn": "この住所の近くのトイレを探す",
+    "noText": "文字を認識できませんでした。明るく近づけて撮り直すか手入力してください。",
+    "permDenied": "カメラの権限がありません。下のボタンから写真を選べます。",
+    "noCam": "ライブカメラ非対応です。下のボタンから撮影・選択してください。",
+    "offlineErr": "初回は文字認識データの取得にインターネット接続が必要です。",
+    "ocrErr": "読み取りエラーが発生しました。もう一度お試しください。",
+    "privacy": "画像は端末内でのみ処理され、サーバーに送信されません。"
+  }
 }

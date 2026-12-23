@@ -81,6 +81,7 @@
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
   <symbol id="i-parking" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M9.5 16.5v-9h3.4a2.8 2.8 0 0 1 0 5.6H9.5"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3.4"/></symbol>
 </svg>
 
 <header class="top">
@@ -116,6 +117,7 @@
         <input id="addr-input" type="search" autocomplete="street-address" enterkeyhint="search" placeholder="Nhập địa chỉ để tìm quanh đó (vd: 新宿駅, Shibuya)…">
       </div>
       <button type="submit" id="addr-search-btn" class="origin-btn origin-btn-search">Tìm</button>
+      <button type="button" id="addr-cam-btn" class="origin-btn origin-btn-cam" title="Quét địa chỉ bằng camera" aria-label="Quét địa chỉ bằng camera"><svg aria-hidden="true"><use href="#i-camera"/></svg></button>
       <button type="button" id="addr-gps-btn" class="origin-btn origin-btn-gps" title="Dùng GPS hiện tại" aria-label="Dùng GPS hiện tại"><svg aria-hidden="true"><use href="#i-locate"/></svg></button>
     </form>
     <div id="quick-stations" class="quick-stations" aria-label="Quick stations"></div>
@@ -490,11 +492,56 @@
   </div>
 </dialog>
 
+<dialog id="cam-sheet" class="cam-sheet" aria-labelledby="cam-title">
+  <div class="map-head">
+    <div class="map-head-info">
+      <h2 id="cam-title">Quét địa chỉ bằng camera</h2>
+    </div>
+    <button type="button" id="cam-close" class="map-close">Đóng</button>
+  </div>
+  <div class="cam-body">
+    <div class="cam-inner">
+      <p id="cam-hint" class="cam-hint">Đưa biển địa chỉ, tên ga hoặc địa chỉ tiếng Nhật/Anh vào khung.</p>
+      <div id="cam-view-wrap" class="cam-view-wrap" hidden>
+        <video id="cam-video" playsinline muted autoplay></video>
+        <div class="cam-frame" aria-hidden="true"></div>
+      </div>
+      <div id="cam-preview-wrap" class="cam-preview-wrap" hidden>
+        <img id="cam-preview-img" alt="Captured address preview">
+      </div>
+      <canvas id="cam-canvas" hidden></canvas>
+      <p id="cam-msg" class="cam-msg" role="status" aria-live="polite" hidden></p>
+      <div class="cam-controls">
+        <button type="button" id="cam-capture-btn" class="btn btn-solid cam-main-btn" hidden>📸 Chụp &amp; nhận diện</button>
+        <button type="button" id="cam-retake-btn" class="btn btn-line" hidden>↻ Chụp lại</button>
+        <label class="btn btn-line cam-upload-btn" for="cam-file-input">
+          <span id="cam-upload-text">🖼️ Chọn ảnh / Chụp bằng app Camera</span>
+          <input id="cam-file-input" type="file" accept="image/*" capture="environment" class="sr">
+        </label>
+      </div>
+      <div id="cam-progress-wrap" class="cam-progress-wrap" hidden>
+        <p id="cam-progress-text"></p>
+        <div class="cam-progress-track"><div id="cam-progress-bar" class="cam-progress-bar"></div></div>
+      </div>
+      <div id="cam-result-box" class="cam-result-box" hidden>
+        <label id="cam-result-label" for="cam-result-input">Địa chỉ nhận diện (có thể chỉnh sửa):</label>
+        <input id="cam-result-input" type="text" autocomplete="off" enterkeyhint="search">
+        <p id="cam-cand-label" class="cam-cand-label" hidden>Gợi ý dòng địa chỉ:</p>
+        <div id="cam-cand-list" class="cam-cand-list"></div>
+        <button type="button" id="cam-search-btn" class="btn btn-solid cam-search-btn">🔍 Tìm WC gần địa chỉ này</button>
+      </div>
+      <p id="cam-privacy" class="cam-privacy">Ảnh được xử lý ngay trên trình duyệt của bạn, không tải lên máy chủ.</p>
+    </div>
+  </div>
+</dialog>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script defer src="assets/js/favorites.js"></script>
 <script defer src="assets/js/speech.js"></script>
 <script defer src="assets/js/weather.js"></script>
+<script defer src="assets/js/jp-addr.js"></script>
+<script defer src="assets/js/camera.js"></script>
 <script defer src="assets/js/maps.js"></script>
 <script defer src="assets/js/app.js"></script>
 </body>

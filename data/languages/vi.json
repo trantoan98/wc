@@ -170,7 +170,7 @@
     "ariaMoveDown": "Di chuyển xuống"
   },
   "map": {
-    "addrPlaceholder": "Nhập địa chỉ để tìm quanh đó (vd: 新宿駅, Shibuya)…",
+    "addrPlaceholder": "Nhập địa chỉ (Anh, Nhật, Hiragana, Katakana, Romaji)…",
     "addrSearchBtn": "Tìm",
     "useGpsBtn": "Dùng GPS hiện tại",
     "searchingAddr": "Đang tìm địa chỉ…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "Không có địa điểm khớp bộ lọc trong bán kính này.",
     "showAllBtn": "Hiện tất cả",
-    "expandRadiusBtn": "Mở rộng bán kính"
+    "expandRadiusBtn": "Mở rộng bán kính",
+    "findWcHereBtn": "🚻 Tìm WC gần đây"
   },
   "weather": {
     "hourlyTitle": "Dự báo 24 giờ tới",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "“Xin lỗi, tôi bị kẹt cửa ở bên trong rồi ạ!”"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "Quét địa chỉ bằng camera",
+    "title": "Quét địa chỉ bằng camera",
+    "hint": "Đưa biển địa chỉ, tên ga hoặc địa chỉ tiếng Nhật/Anh vào khung.",
+    "capture": "Chụp & nhận diện",
+    "upload": "Chọn ảnh / Chụp bằng app Camera",
+    "retry": "Chụp lại",
+    "close": "Đóng",
+    "loadingEngine": "Đang tải bộ nhận diện chữ (Nhật + Anh)…",
+    "reading": "Đang đọc địa chỉ trong ảnh…",
+    "resultLabel": "Địa chỉ nhận diện (có thể chỉnh sửa):",
+    "candidatesLabel": "Gợi ý dòng địa chỉ:",
+    "searchBtn": "Tìm WC gần địa chỉ này",
+    "noText": "Chưa nhận diện được chữ. Hãy chụp gần, rõ nét và đủ sáng hơn hoặc nhập tay.",
+    "permDenied": "Chưa được cấp quyền camera. Bạn có thể bấm nút bên dưới để chụp/chọn ảnh.",
+    "noCam": "Thiết bị/trình duyệt chưa hỗ trợ camera trực tiếp. Hãy dùng nút chụp/chọn ảnh bên dưới.",
+    "offlineErr": "Cần kết nối mạng lần đầu để tải bộ nhận diện chữ OCR.",
+    "ocrErr": "Lỗi nhận diện chữ. Vui lòng thử lại.",
+    "privacy": "Ảnh được xử lý ngay trên trình duyệt của bạn, không tải lên máy chủ."
+  }
 }

@@ -170,7 +170,7 @@
     "ariaMoveDown": "아래로 이동"
   },
   "map": {
-    "addrPlaceholder": "주변을 검색할 주소·역 입력 (예: 新宿駅, 시부야)…",
+    "addrPlaceholder": "주소 입력 (영어, 한자, 가나, 로마자)…",
     "addrSearchBtn": "검색",
     "useGpsBtn": "GPS 사용",
     "searchingAddr": "주소 검색 중…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "현재 반경에 조건과 일치하는 장소가 없습니다.",
     "showAllBtn": "전체 보기",
-    "expandRadiusBtn": "반경 넓히기"
+    "expandRadiusBtn": "반경 넓히기",
+    "findWcHereBtn": "🚻 근처 화장실 찾기"
   },
   "weather": {
     "hourlyTitle": "향후 24시간 예보",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "“실례지만 안에 갇혔습니다!”"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "카메라로 주소 스캔",
+    "title": "카메라 주소 인식",
+    "hint": "주소 표지판, 역 이름 또는 일본어/영어 주소를 프레임 안에 맞추세요.",
+    "capture": "촬영 및 인식",
+    "upload": "사진 선택 / 카메라 앱 열기",
+    "retry": "다시 찍기",
+    "close": "닫기",
+    "loadingEngine": "문자 인식 엔진 불러오는 중(일본어+영어)…",
+    "reading": "이미지에서 주소 읽는 중…",
+    "resultLabel": "인식된 주소(수정 가능):",
+    "candidatesLabel": "감지된 후보:",
+    "searchBtn": "이 주소 근처 화장실 찾기",
+    "noText": "글자를 인식하지 못했습니다. 가까이에서 밝게 찍거나 직접 입력하세요.",
+    "permDenied": "카메라 권한이 없습니다. 아래 버튼으로 사진을 선택하세요.",
+    "noCam": "실시간 카메라를 지원하지 않습니다. 아래 버튼으로 사진을 촬영/선택하세요.",
+    "offlineErr": "처음 사용 시 OCR 모델 다운로드를 위해 인터넷이 필요합니다.",
+    "ocrErr": "인식 오류가 발생했습니다. 다시 시도해 주세요.",
+    "privacy": "이미지는 기기 브라우저에서만 처리되며 서버로 전송되지 않습니다."
+  }
 }

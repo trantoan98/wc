@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LANGS = ['vi', 'ja', 'en', 'zh', 'ko', 'fil', 'ne', 'id', 'my', 'pt-BR'];
@@ -9,6 +11,8 @@ const JS_FILES = [
   'assets/js/favorites.js',
   'assets/js/speech.js',
   'assets/js/weather.js',
+  'assets/js/jp-addr.js',
+  'assets/js/camera.js',
   'assets/js/maps.js',
   'assets/js/app.js',
   'sw.js'
@@ -101,6 +105,8 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/favorites.js',
     'assets/js/speech.js',
     'assets/js/weather.js',
+    'assets/js/jp-addr.js',
+    'assets/js/camera.js',
     'assets/js/maps.js',
     'assets/js/app.js'
   ]);
@@ -109,6 +115,8 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
   assert.match(html, /class="thumb-nav"/);
   assert.match(html, /id="offline"\s+class="banner offline"/);
   assert.match(html, /id="weather"/);
+  assert.match(html, /id="cam-sheet"/);
+  assert.match(html, /id="addr-cam-btn"/);
   assert.match(html, /https:\/\/trantoan98\.github\.io\/wc\/assets\/icons\/og-image\.png/);
 });
 
@@ -126,13 +134,13 @@ test('All SVG <use> and JS icon references match defined <symbol> IDs', () => {
   for (const id of used) {
     assert.ok(defined.has(id), `Undefined SVG symbol: #${id}`);
   }
-  assert.ok(defined.size >= 27, `Expected >=27 SVG symbols, found ${defined.size}`);
+  assert.ok(defined.size >= 28, `Expected >=28 SVG symbols, found ${defined.size}`);
 });
 
 // 7. Language packs key parity & phrase schema
 test('All 10 language JSON packs have complete key parity and 19 matching phrases', () => {
   const vi = readJson('data/languages/vi.json');
-  const reqSections = ['meta', 'days', 'core', 'map', 'weather', 'personal', 'phrasesUi', 'phrases'];
+  const reqSections = ['meta', 'days', 'core', 'map', 'camera', 'weather', 'personal', 'phrasesUi', 'phrases'];
   const sortKeys = (o) => Object.keys(o).sort();
 
   assert.equal(vi.days.length, 7);
@@ -146,7 +154,7 @@ test('All 10 language JSON packs have complete key parity and 19 matching phrase
     for (const s of reqSections) assert.ok(s in pack, `${lang} missing section ${s}`);
     assert.deepEqual(sortKeys(pack.meta), sortKeys(vi.meta), `${lang}.meta mismatch`);
     assert.equal(pack.days.length, 7, `${lang}.days length != 7`);
-    for (const sec of ['core', 'map', 'weather', 'personal', 'phrasesUi']) {
+    for (const sec of ['core', 'map', 'camera', 'weather', 'personal', 'phrasesUi']) {
       assert.deepEqual(sortKeys(pack[sec]), sortKeys(vi[sec]), `${lang}.${sec} keys mismatch`);
       for (const [k, v] of Object.entries(pack[sec])) {
         assert.ok(typeof v === 'string' && v.trim().length > 0, `${lang}.${sec}.${k} is empty`);
@@ -343,6 +351,49 @@ test('Nearest-first sorting merges data, uses walking distance table, and sorts 
   for (let i = 1; i < sorted.length; i++) {
     assert.ok(sorted[i].d >= sorted[i - 1].d, 'Distances must be strictly non-decreasing');
   }
+});
+
+// 18. Multi-script Japanese address converter & OCR address extractor
+test('WCJpAddr handles English, Hiragana, Katakana, Kanji, Romaji, postal codes, and OCR noise', () => {
+  const jp = require(path.join(ROOT, 'assets/js/jp-addr.js'));
+  const css = read('assets/css/style.css');
+  const cam = read('assets/js/camera.js');
+  const maps = read('assets/js/maps.js');
+
+  assert.equal(jp.kataToHira('シンジュクエキ'), 'しんじゅくえき');
+  assert.equal(jp.hiraToKata('しんじゅく'), 'シンジュク');
+  assert.equal(jp.romajiToHira('shinjuku-eki'), 'しんじゅくえき');
+  assert.equal(jp.romajiToHira('roppongi'), 'ろっぽんぎ');
+  assert.equal(jp.romajiToHira('tokyo eki'), 'とうきょうえき');
+  assert.equal(jp.hiraToRomaji('しんじゅくえき'), 'shinjukueki');
+  assert.equal(jp.extractPostalCode('〒１６０ー００２３ 東京都'), '1600023');
+
+  const vEn = jp.buildQueryVariants('Shinjuku Station');
+  assert.ok(vEn.gsi.includes('しんじゅくえき'), `Expected しんじゅくえき in ${JSON.stringify(vEn)}`);
+  assert.ok(vEn.gsi.every((g) => !/[A-Za-z]/.test(g)), `GSI queries should stay pure Kanji/Kana: ${JSON.stringify(vEn.gsi)}`);
+  assert.ok(vEn.nominatim.includes('Shinjuku駅'), `Expected Shinjuku駅 in ${JSON.stringify(vEn)}`);
+
+  const vHira = jp.buildQueryVariants('しんじゅくえき');
+  assert.ok(vHira.gsi.includes('しんじゅくえき') && vHira.gsi.includes('シンジュクエキ'));
+  assert.ok(vHira.nominatim.includes('shinjuku station'), `Expected shinjuku station in ${JSON.stringify(vHira.nominatim)}`);
+
+  const vKata = jp.buildQueryVariants('シンジュクエキ');
+  assert.ok(vKata.gsi.includes('しんじゅくえき'));
+
+  const vKanji = jp.buildQueryVariants('東京都新宿区西新宿２−８−１');
+  assert.ok(vKanji.gsi.includes('東京都新宿区西新宿2-8-1'));
+  assert.ok(vKanji.nominatim.includes('東京都新宿区西新宿'), `Expected banchi-stripped variant in ${JSON.stringify(vKanji.nominatim)}`);
+
+  const cands = jp.extractAddressCandidates('TEL: 03-5321-1111\n東 京 都 新 宿 区\n西 新 宿 2 - 8 - 1\n〒163-8001');
+  assert.ok(cands.includes('〒163-8001'), `Expected postal code candidate in ${JSON.stringify(cands)}`);
+  assert.ok(cands.some((c) => c.includes('東京都新宿区') && c.includes('西新宿2-8-1')), `Expected joined Kanji address in ${JSON.stringify(cands)}`);
+
+  assert.match(maps, /msearch\.gsi\.go\.jp/);
+  assert.match(maps, /photon\.komoot\.io/);
+  assert.match(maps, /zipcloud\.ibsnet\.co\.jp/);
+  assert.match(cam, /tesseract\.js@5/);
+  assert.match(cam, /jpn\+eng/);
+  assert.match(css, /#cam-result-input\{[^}]*font-size:1rem/);
 });
 
 if (process.exitCode) {

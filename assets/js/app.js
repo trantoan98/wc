@@ -81,6 +81,7 @@
     ensureScriptFont(meta);
 
     if (window.WCMaps) WCMaps.onLanguageChange();
+    if (window.WCCamera) WCCamera.onLanguageChange();
     if (window.WCSpeech) WCSpeech.onLanguageChange();
     if (window.WCWeather) WCWeather.onLanguageChange();
     if (window.WCFavorites) WCFavorites.onLanguageChange();
@@ -437,6 +438,16 @@
             if (t) WCMaps.openCategory(t.getAttribute('data-cat'), t.href);
             pendingGo = null;
           }
+        }
+      });
+    }
+    if (window.WCCamera) {
+      WCCamera.init({
+        trSection: trSection,
+        onRecognized: function (text) {
+          var input = $('#addr-input');
+          if (input) input.value = text;
+          if (window.WCMaps && WCMaps.searchAddress) WCMaps.searchAddress(text, null, null, { openWc: true });
         }
       });
     }

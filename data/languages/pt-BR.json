@@ -170,7 +170,7 @@
     "ariaMoveDown": "Mover para baixo"
   },
   "map": {
-    "addrPlaceholder": "Digite um endereço para buscar perto (ex.: Shinjuku)…",
+    "addrPlaceholder": "Digite o endereço (Inglês, Kanji, Kana, Romaji)…",
     "addrSearchBtn": "Buscar",
     "useGpsBtn": "Usar GPS",
     "searchingAddr": "Buscando endereço…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "Nenhum local corresponde ao filtro neste raio.",
     "showAllBtn": "Mostrar todos",
-    "expandRadiusBtn": "Ampliar raio"
+    "expandRadiusBtn": "Ampliar raio",
+    "findWcHereBtn": "🚻 Buscar WC próximo"
   },
   "weather": {
     "hourlyTitle": "Próximas 24 horas",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "“Com licença, fiquei trancado(a) aqui dentro!”"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "Escanear endereço com câmera",
+    "title": "Escanear endereço",
+    "hint": "Enquadre a placa de endereço, estação ou texto em japonês/inglês.",
+    "capture": "Capturar e ler",
+    "upload": "Escolher foto / Abrir câmera",
+    "retry": "Tirar outra",
+    "close": "Fechar",
+    "loadingEngine": "Carregando leitor OCR (Japonês + Inglês)…",
+    "reading": "Lendo endereço da imagem…",
+    "resultLabel": "Endereço reconhecido (editável):",
+    "candidatesLabel": "Linhas detectadas:",
+    "searchBtn": "Buscar WC perto deste endereço",
+    "noText": "Nenhum texto detectado. Aproxime com boa luz ou digite manualmente.",
+    "permDenied": "Permissão da câmera negada. Use o botão abaixo para tirar ou escolher uma foto.",
+    "noCam": "Câmera ao vivo indisponível. Use o botão abaixo para enviar uma foto.",
+    "offlineErr": "Internet necessária na primeira vez para baixar o modelo OCR.",
+    "ocrErr": "Erro no OCR. Tente novamente.",
+    "privacy": "As imagens são processadas localmente no navegador e nunca enviadas."
+  }
 }

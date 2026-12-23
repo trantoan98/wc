@@ -170,7 +170,7 @@
     "ariaMoveDown": "Ilipat pababa"
   },
   "map": {
-    "addrPlaceholder": "Maglagay ng address para maghanap (hal. Shinjuku)…",
+    "addrPlaceholder": "Ilagay ang address (English, Kanji, Kana, Romaji)…",
     "addrSearchBtn": "Hanapin",
     "useGpsBtn": "Gamitin GPS",
     "searchingAddr": "Hinahanap ang address…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "Walang lugar na tumugma sa filter sa radius na ito.",
     "showAllBtn": "Ipakita lahat",
-    "expandRadiusBtn": "Palawakin ang radius"
+    "expandRadiusBtn": "Palawakin ang radius",
+    "findWcHereBtn": "🚻 Hanapin pinakamalapit na WC"
   },
   "weather": {
     "hourlyTitle": "Susunod na 24 oras",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "“Pasensya na po, na-lock po ako sa loob!”"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "I-scan ang address gamit ang camera",
+    "title": "I-scan ang address",
+    "hint": "Ilagay sa frame ang karatula ng address, istasyon, o tekstong Japanese/English.",
+    "capture": "Kunan at basahin",
+    "upload": "Pumili ng larawan / Buksan ang Camera",
+    "retry": "Ulitin",
+    "close": "Isara",
+    "loadingEngine": "Nilo-load ang OCR engine (Japanese + English)…",
+    "reading": "Binabasa ang address sa larawan…",
+    "resultLabel": "Nakilalang address (pwedeng i-edit):",
+    "candidatesLabel": "Mga nakitang linya:",
+    "searchBtn": "Hanapin ang WC malapit dito",
+    "noText": "Walang nabasang teksto. Lumapit, dagdagan ang liwanag, o i-type na lang.",
+    "permDenied": "Walang pahintulot sa camera. Gamitin ang button sa ibaba para kumuha ng larawan.",
+    "noCam": "Hindi available ang live camera. Gamitin ang button sa ibaba.",
+    "offlineErr": "Kailangan ng internet sa unang paggamit para ma-download ang OCR model.",
+    "ocrErr": "May error sa OCR. Pakisubukan muli.",
+    "privacy": "Sa browser lang pinoproseso ang larawan at hindi ina-upload."
+  }
 }

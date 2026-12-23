@@ -170,7 +170,7 @@
     "ariaMoveDown": "Move down"
   },
   "map": {
-    "addrPlaceholder": "Enter any address to search nearby (e.g. Shinjuku)…",
+    "addrPlaceholder": "Enter address (English, Kanji, Kana, Romaji)…",
     "addrSearchBtn": "Search",
     "useGpsBtn": "Use GPS",
     "searchingAddr": "Searching address…",
@@ -240,7 +240,8 @@
     "gmapsShort": "Maps ↗",
     "noFilterMatch": "No places match this filter in the current radius.",
     "showAllBtn": "Show all",
-    "expandRadiusBtn": "Expand radius"
+    "expandRadiusBtn": "Expand radius",
+    "findWcHereBtn": "🚻 Find nearest WC"
   },
   "weather": {
     "hourlyTitle": "Next 24 hours",
@@ -438,5 +439,25 @@
       "ro": "Sumimasen, naka ni tojikomeraremashita!",
       "meaning": "“Excuse me, I am locked inside!”"
     }
-  ]
+  ],
+  "camera": {
+    "btnLabel": "Scan address with camera",
+    "title": "Scan address with camera",
+    "hint": "Place the address plate, station sign, or Japanese/English text inside the frame.",
+    "capture": "Capture & read",
+    "upload": "Choose photo / Open Camera app",
+    "retry": "Retake",
+    "close": "Close",
+    "loadingEngine": "Loading OCR engine (Japanese + English)…",
+    "reading": "Reading address from image…",
+    "resultLabel": "Recognized address (editable):",
+    "candidatesLabel": "Detected lines:",
+    "searchBtn": "Find WC near this address",
+    "noText": "No text detected. Move closer with better lighting or type it manually.",
+    "permDenied": "Camera permission denied. Use the button below to capture or pick a photo.",
+    "noCam": "Live camera unavailable on this browser. Use the button below to upload/take a photo.",
+    "offlineErr": "Internet is needed once to download the OCR language model.",
+    "ocrErr": "OCR error occurred. Please try again.",
+    "privacy": "Images are processed locally in your browser and never uploaded."
+  }
 }
