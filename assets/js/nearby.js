@@ -317,6 +317,7 @@
     if (el.openMapBtn) { el.openMapBtn.textContent = '🗺️ ' + nt('openMapBtn'); el.openMapBtn.hidden = !hasSearched && !activeOrg; }
 
     if (!hasSearched) {
+      if (el.filtersFold) el.filtersFold.hidden = true;
       if (el.classFilters) el.classFilters.hidden = true;
       if (el.wcFilters) el.wcFilters.hidden = true;
       if (el.status) el.status.textContent = nt('emptyPrompt');
@@ -325,6 +326,14 @@
 
     renderClassFilters(tabDef);
     renderWcFilters(tabDef);
+    if (el.filtersFold) {
+      el.filtersFold.hidden = !tabDef.isWc || !lastItems.length;
+      if (el.filtersSummary) {
+        var baseLbl = String(nt('filterTitle')).replace(/[:：]\s*$/, '');
+        var activeCount = (activeClassFilter !== 'all' ? 1 : 0) + (activeWcFilter !== 'all' ? 1 : 0);
+        el.filtersSummary.textContent = '🎛️ ' + baseLbl + (activeCount ? (' (' + activeCount + ')') : '');
+      }
+    }
     var shown = lastItems.filter(function (it) {
       if (tabDef.isWc && activeClassFilter !== 'all' && (it.accessClass || 'unknown') !== activeClassFilter) return false;
       if (tabDef.isWc && activeWcFilter !== 'all' && !matchesWcFilter(it, activeWcFilter)) return false;
@@ -510,6 +519,8 @@
     el.legendFold = document.getElementById('nearby-legend-fold');
     el.legendSummary = document.getElementById('nearby-legend-summary');
     el.legend = document.getElementById('nearby-legend');
+    el.filtersFold = document.getElementById('nearby-filters-fold');
+    el.filtersSummary = document.getElementById('nearby-filters-summary');
     el.classFilters = document.getElementById('nearby-class-filters');
     el.wcFilters = document.getElementById('nearby-wc-filters');
     el.status = document.getElementById('nearby-status');

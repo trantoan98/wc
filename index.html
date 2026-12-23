@@ -111,6 +111,14 @@
 </div>
       </div>
     </div>
+    <nav class="app-tabs" id="app-tabs" aria-label="Views">
+      <button type="button" data-nav="wc" class="active"><span aria-hidden="true">🚻</span> <span data-i18n="navWc">WC</span></button>
+      <button type="button" data-nav="map"><span aria-hidden="true">🗺️</span> <span data-i18n="navMap">Bản đồ</span></button>
+      <button type="button" data-nav="phrases"><span aria-hidden="true">💬</span> <span data-i18n="navPhrases">Câu Nhật</span></button>
+      <button type="button" data-nav="weather"><span aria-hidden="true">🌤️</span> <span data-i18n="navWeather">Thời tiết</span></button>
+      <button type="button" data-nav="personal"><span aria-hidden="true">⭐</span> <span data-i18n="navPersonal">Cá nhân</span></button>
+    </nav>
+    <div id="header-search-wrap" class="header-search-wrap">
     <p class="intro" data-i18n="intro">Chạm một nút để tìm và chỉ đường ngay trong ứng dụng, quanh GPS hoặc địa chỉ bất kỳ.</p>
     <form id="addr-form" class="origin-bar" role="search">
       <div class="origin-input-wrap">
@@ -126,6 +134,7 @@
     <div id="origin-status" class="origin-status"></div>
     <p id="addr-msg" class="addr-msg" role="status" aria-live="polite" hidden></p>
     <ul id="addr-choices" class="addr-choices" hidden></ul>
+    </div>
     <div id="offline" class="banner offline" role="status" hidden>
       <span class="banner-ico" aria-hidden="true">📡</span>
       <div>
@@ -145,9 +154,8 @@
 </header>
 
 <main class="wrap">
-  <div class="layout">
-    <div class="col-primary">
-      <div class="stack">
+  <section class="tab-panel is-active" id="panel-wc" data-panel="wc">
+    <div class="hero-pair">
 <a class="sign urgent" data-go="konbini" data-cat="konbini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
 <span class="line" data-i18n="urgent">Gấp lắm!</span>
 <span class="label" data-i18n="convenience">Cửa hàng tiện lợi gần nhất</span>
@@ -166,26 +174,35 @@
 <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
 <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
 </a>
-      </div>
+    </div>
 
-      <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
-<h2 id="nearby-title">Địa điểm xung quanh tôi</h2>
-<p id="nearby-sub" class="nearby-sub">Tìm gần nhất bằng GPS + OpenStreetMap theo quãng đường đi bộ thực tế, mở chỉ đường Google Maps Directions trực tiếp đến đúng tọa độ.</p>
-<div id="nearby-tabs" class="nearby-tabs" role="tablist"></div>
-<div class="nearby-cta-row">
-<button type="button" id="nearby-find-btn" class="btn btn-solid nearby-find-btn">📍 Tìm gần nhất quanh GPS</button>
-<button type="button" id="nearby-map-btn" class="btn btn-line nearby-map-btn" hidden>🗺️ Xem bản đồ &amp; ghim</button>
-</div>
-<details id="nearby-legend-fold" class="legend-fold">
-<summary><span id="nearby-legend-summary">Phân loại điều kiện sử dụng</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-<div id="nearby-legend" class="nearby-legend"></div>
-</details>
-<div id="nearby-class-filters" class="sort-chips" hidden></div>
-<div id="nearby-wc-filters" class="sort-chips wc-attr-filters" hidden></div>
-<p id="nearby-status" class="nearby-status" role="status" aria-live="polite"></p>
-<ul id="nearby-list" class="nearby-list"></ul>
-<p id="nearby-source" class="osm-attr">Nguồn vị trí &amp; phân loại: © OpenStreetMap contributors (ODbL).</p>
-      </section>
+    <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
+      <div class="nearby-head">
+        <h2 id="nearby-title">Địa điểm xung quanh tôi</h2>
+        <details id="nearby-legend-fold" class="legend-fold-inline">
+          <summary><span id="nearby-legend-summary">Phân loại</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <div class="legend-pop">
+            <p id="nearby-sub" class="nearby-sub">Tìm gần nhất bằng GPS + OpenStreetMap theo quãng đường đi bộ thực tế, mở chỉ đường Google Maps Directions trực tiếp đến đúng tọa độ.</p>
+            <div id="nearby-legend" class="nearby-legend"></div>
+          </div>
+        </details>
+      </div>
+      <div id="nearby-tabs" class="nearby-tabs" role="tablist"></div>
+      <div class="nearby-cta-row">
+        <button type="button" id="nearby-find-btn" class="btn btn-solid nearby-find-btn">📍 Tìm gần nhất quanh GPS</button>
+        <button type="button" id="nearby-map-btn" class="btn btn-line nearby-map-btn" hidden>🗺️ Xem bản đồ</button>
+      </div>
+      <details id="nearby-filters-fold" class="filters-fold" hidden>
+        <summary><span id="nearby-filters-summary">Bộ lọc</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <div class="filters-fold-body">
+          <div id="nearby-class-filters" class="sort-chips" hidden></div>
+          <div id="nearby-wc-filters" class="sort-chips wc-attr-filters" hidden></div>
+        </div>
+      </details>
+      <p id="nearby-status" class="nearby-status" role="status" aria-live="polite"></p>
+      <ul id="nearby-list" class="nearby-list"></ul>
+      <p id="nearby-source" class="osm-attr">Nguồn vị trí &amp; phân loại: © OpenStreetMap contributors (ODbL).</p>
+    </section>
 
       <details class="guide home-fold" id="wc-modes">
 <summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">♿</span><span data-i18n="wcModesTitle">Tìm WC chuyên biệt &amp; Bãi đỗ xe</span><span class="fold-count">8</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
@@ -353,24 +370,15 @@
 <p class="osm-attr"><span data-i18n="osmCreditPre">Dữ liệu toilet: © </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-i18n="osmCreditPost"> contributors (ODbL).</span> <span id="near-wc-updated"></span></p>
 </div>
       </details>
-    </div>
+    </section>
 
-    <div class="col-secondary">
-
+    <section class="tab-panel" id="panel-phrases" data-panel="phrases" hidden>
       <section class="phrases-sec" aria-labelledby="hoi">
 <h2 id="hoi" data-i18n="askTitle">Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
 <p class="tap-hint" data-i18n="tapHint">Chạm nút phóng to để đưa cho nhân viên xem, hoặc bấm nghe</p>
 <div id="phrase-tabs" class="topic-tabs" role="tablist"></div>
 <div id="phrases-list" class="phrases"></div>
       </section>
-
-      <details class="guide home-fold notes-fold">
-<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">ℹ️</span><span data-i18n="notesTitle">Lưu ý &amp; Quyền riêng tư</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-<div class="guide-body notes">
-<p data-i18n="notice">Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
-<p data-i18n="privacy">Vị trí của bạn chỉ được dùng trên trình duyệt để tìm điểm gần nhất, chỉ đường trong ứng dụng và xem thời tiết (qua OpenStreetMap, OSRM, Open-Meteo và BigDataCloud). Không lưu trên máy chủ riêng.</p>
-</div>
-      </details>
 
       <details class="guide howto" id="howto">
 <summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">📖</span><span data-i18n="howtoTitle">Cách dùng toilet Nhật</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
@@ -410,8 +418,10 @@
 </dl>
 </div>
       </details>
+    </section>
 
-      <details class="guide home-fold weather" id="weather">
+    <section class="tab-panel" id="panel-weather" data-panel="weather" hidden>
+      <details class="guide home-fold weather" id="weather" open>
 <summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">🌤️</span><span data-i18n="weatherTitle">Thời tiết tại chỗ bạn đứng</span><span id="weather-sum-badge" class="fold-meta" hidden></span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
 <div class="guide-body">
 <div class="weather-save-row">
@@ -444,10 +454,20 @@
 <p id="status" role="status" aria-live="polite"></p>
 </div>
       </details>
+    </section>
 
-      <details class="guide personal-panel" id="personal-panel">
+    <section class="tab-panel" id="panel-personal" data-panel="personal" hidden>
+      <details class="guide personal-panel" id="personal-panel" open>
 <summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">⚙️</span><span id="personal-title">Cá nhân &amp; Cài đặt</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
 <div class="guide-body" id="personal-body"></div>
+      </details>
+
+      <details class="guide home-fold notes-fold">
+<summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">ℹ️</span><span data-i18n="notesTitle">Lưu ý &amp; Quyền riêng tư</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+<div class="guide-body notes">
+<p data-i18n="notice">Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
+<p data-i18n="privacy">Vị trí của bạn chỉ được dùng trên trình duyệt để tìm điểm gần nhất, chỉ đường trong ứng dụng và xem thời tiết (qua OpenStreetMap, OSRM, Open-Meteo và BigDataCloud). Không lưu trên máy chủ riêng.</p>
+</div>
       </details>
 
       <section class="install panel-card" id="install" hidden>
@@ -465,8 +485,7 @@
       <div class="more">
 <button type="button" class="btn btn-line" id="share"><svg aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareBtn">Gửi cho bạn bè</span></button>
       </div>
-    </div>
-  </div>
+    </section>
 
   <footer>
     <div data-i18n="created">Được tạo ra bởi Trần Quốc Toản</div>

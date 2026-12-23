@@ -247,20 +247,45 @@
   window.addEventListener('offline', syncNet);
   syncNet();
 
-  /* Bottom one-hand thumb nav */
-  $$('.thumb-nav button').forEach(function (btn) {
+  /* 4-tab shell synced across bottom mobile thumb-nav and top tablet/desktop app-tabs */
+  var currentTab = 'wc';
+  function switchTab(tab, opts) {
+    if (tab !== 'wc' && tab !== 'phrases' && tab !== 'weather' && tab !== 'personal') tab = 'wc';
+    currentTab = tab;
+    $$('[data-panel]').forEach(function (sec) {
+      var active = sec.getAttribute('data-panel') === tab;
+      sec.hidden = !active;
+      sec.classList.toggle('is-active', active);
+    });
+    var searchWrap = $('#header-search-wrap');
+    if (searchWrap) searchWrap.hidden = tab !== 'wc';
+    $$('.thumb-nav button, .app-tabs button').forEach(function (b) {
+      var on = b.getAttribute('data-nav') === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (tab === 'weather') { var w = $('#weather'); if (w) w.open = true; }
+    if (tab === 'personal') { var p = $('#personal-panel'); if (p) p.open = true; }
+    if (!(opts && opts.noScroll)) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $$('.thumb-nav button, .app-tabs button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var act = btn.getAttribute('data-nav');
-      if (act === 'wc') window.scrollTo({ top: 0, behavior: 'smooth' });
-      else if (act === 'map') { if (window.WCMaps) WCMaps.openCategory('wcNearby'); }
-      else if (act === 'phrases') { var h = $('#hoi'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      else if (act === 'weather') { var w = $('#weather'); if (w) { w.open = true; w.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
-      else if (act === 'personal') {
-        var p = $('#personal-panel');
-        if (p) { p.open = true; p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      }
+      if (act === 'map') { if (window.WCMaps) WCMaps.openCategory('wcNearby'); }
+      else switchTab(act);
     });
   });
+  var offlineLink = $('#offline a[href="#hoi"]');
+  if (offlineLink) {
+    offlineLink.addEventListener('click', function (e) { e.preventDefault(); switchTab('phrases'); });
+  }
+  (function initTabFromHash() {
+    var h = (location.hash || '').toLowerCase();
+    if (h === '#hoi' || h === '#howto') switchTab('phrases', { noScroll: true });
+    else if (h === '#weather') switchTab('weather', { noScroll: true });
+    else if (h === '#personal-panel') switchTab('personal', { noScroll: true });
+    else switchTab('wc', { noScroll: true });
+  })();
 
   /* PWA install & Share */
   var inst = $('#install'), instBtn = $('#install-btn'), instIos = $('#install-ios'), deferred = null;
@@ -374,6 +399,7 @@
         setLanguage: loadLanguage,
         onResetAutoLang: function () { loadLanguage(detectBrowserLang(), false); },
         onSelectPlace: function (pl) {
+          switchTab('wc');
           if (window.WCMaps) WCMaps.setCustomOrigin(pl);
           else if (window.WCWeather) { WCWeather.setCustomActive(true); WCWeather.loadAt(pl.lat, pl.lon, pl.label); }
         },
@@ -400,7 +426,7 @@
         trCore: trCore,
         trSection: trSection,
         toast: toast,
-        onGoPhrases: function () { var h = $('#hoi'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+        onGoPhrases: function () { switchTab('phrases'); },
         onGpsCoords: updateModeDistances,
         findLocalToilets: function (filterMode, lat, lon, radius, limit) {
           return loadLocalToiletRows(lat, lon).then(function (rows) {
@@ -453,6 +479,7 @@
       WCCamera.init({
         trSection: trSection,
         onRecognized: function (text) {
+          switchTab('wc');
           var input = $('#addr-input');
           if (input) input.value = text;
           if (window.WCMaps && WCMaps.searchAddress) WCMaps.searchAddress(text, null, null, { openWc: true });
