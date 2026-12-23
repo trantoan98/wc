@@ -227,7 +227,20 @@
     "dirSW": "Southwest",
     "dirW": "West",
     "dirNW": "Northwest",
-    "addrSetToast": "Search location updated"
+    "addrSetToast": "Search location updated",
+    "nearestBadge": "Nearest",
+    "sortedByWalk": "Sorted by walking distance",
+    "sortedByStraight": "Sorted by straight-line distance",
+    "sortWalkLoading": "Calculating walking distance…",
+    "filterAll": "Nearest",
+    "filter24h": "24h open",
+    "filterWheelchair": "♿ Accessible",
+    "refreshGpsBtn": "↻ Refresh GPS",
+    "walkDistTag": "walk",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "No places match this filter in the current radius.",
+    "showAllBtn": "Show all",
+    "expandRadiusBtn": "Expand radius"
   },
   "weather": {
     "hourlyTitle": "Next 24 hours",

@@ -227,7 +227,20 @@
     "dirSW": "दक्षिण-पश्चिम",
     "dirW": "पश्चिम",
     "dirNW": "उत्तर-पश्चिम",
-    "addrSetToast": "खोज स्थान अपडेट भयो"
+    "addrSetToast": "खोज स्थान अपडेट भयो",
+    "nearestBadge": "सबैभन्दा नजिक",
+    "sortedByWalk": "हिँड्ने दूरी अनुसार",
+    "sortedByStraight": "सीधा दूरी अनुसार",
+    "sortWalkLoading": "हिँड्ने दूरी गणना हुँदैछ…",
+    "filterAll": "नजिक",
+    "filter24h": "२४ घण्टा",
+    "filterWheelchair": "♿ अपाङ्गमैत्री",
+    "refreshGpsBtn": "↻ GPS ताजा",
+    "walkDistTag": "पैदल",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "यस दायरामा फिल्टर मिल्ने ठाउँ भेटिएन।",
+    "showAllBtn": "सबै देखाउनुहोस्",
+    "expandRadiusBtn": "दायरा बढाउनुहोस्"
   },
   "weather": {
     "hourlyTitle": "आगामी २४ घण्टाको पूर्वानुमान",

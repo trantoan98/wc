@@ -227,7 +227,20 @@
     "dirSW": "南西",
     "dirW": "西",
     "dirNW": "北西",
-    "addrSetToast": "検索場所を設定しました"
+    "addrSetToast": "検索場所を設定しました",
+    "nearestBadge": "最寄り",
+    "sortedByWalk": "徒歩距離順",
+    "sortedByStraight": "直線距離順",
+    "sortWalkLoading": "徒歩距離を計算中…",
+    "filterAll": "近い順",
+    "filter24h": "24時間",
+    "filterWheelchair": "♿ 多目的",
+    "refreshGpsBtn": "↻ GPS更新",
+    "walkDistTag": "徒歩",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "この範囲に条件に合う場所がありません。",
+    "showAllBtn": "すべて表示",
+    "expandRadiusBtn": "範囲を広げる"
   },
   "weather": {
     "hourlyTitle": "24時間予報",

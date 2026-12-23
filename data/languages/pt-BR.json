@@ -227,7 +227,20 @@
     "dirSW": "Sudoeste",
     "dirW": "Oeste",
     "dirNW": "Noroeste",
-    "addrSetToast": "Local de busca atualizado"
+    "addrSetToast": "Local de busca atualizado",
+    "nearestBadge": "Mais próximo",
+    "sortedByWalk": "Ordenado por distância a pé",
+    "sortedByStraight": "Ordenado em linha reta",
+    "sortWalkLoading": "Calculando distância a pé…",
+    "filterAll": "Mais próximo",
+    "filter24h": "24h",
+    "filterWheelchair": "♿ Acessível",
+    "refreshGpsBtn": "↻ Atualizar GPS",
+    "walkDistTag": "a pé",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "Nenhum local corresponde ao filtro neste raio.",
+    "showAllBtn": "Mostrar todos",
+    "expandRadiusBtn": "Ampliar raio"
   },
   "weather": {
     "hourlyTitle": "Próximas 24 horas",

@@ -227,7 +227,20 @@
     "dirSW": "西南",
     "dirW": "西",
     "dirNW": "西北",
-    "addrSetToast": "已更新搜索位置"
+    "addrSetToast": "已更新搜索位置",
+    "nearestBadge": "最近",
+    "sortedByWalk": "按步行距离排序",
+    "sortedByStraight": "按直线距离排序",
+    "sortWalkLoading": "正在计算步行距离…",
+    "filterAll": "最近",
+    "filter24h": "24小时",
+    "filterWheelchair": "♿ 无障碍",
+    "refreshGpsBtn": "↻ 更新GPS",
+    "walkDistTag": "步行",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "当前范围内没有符合筛选条件的地点。",
+    "showAllBtn": "显示全部",
+    "expandRadiusBtn": "扩大范围"
   },
   "weather": {
     "hourlyTitle": "未来 24 小时预报",

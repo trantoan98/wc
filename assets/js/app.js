@@ -174,17 +174,19 @@
     if (regionMeta && regionMeta.updated) upd.textContent = trCore('nearWcUpdated') + ' ' + regionMeta.updated;
     if (!items || !items.length) { status.textContent = trCore('nearWcOutOfRange'); return; }
     status.textContent = trCore('nearWcFound').replace('{n}', String(items.length)).replace('{region}', regionMeta ? regionMeta.label : '');
-    items.forEach(function (it) {
-      var a = document.createElement('a'); a.className = 'near-wc-item'; a.target = '_blank'; a.rel = 'noopener';
-      a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(it.lat + ',' + it.lon);
+    items.forEach(function (it, idx) {
+      var a = document.createElement('a'); a.className = 'near-wc-item' + (idx === 0 ? ' is-nearest' : ''); a.target = '_blank'; a.rel = 'noopener';
+      a.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(origin.lat + ',' + origin.lon) + '&destination=' + encodeURIComponent(it.lat + ',' + it.lon) + '&travelmode=walking';
+      var rank = document.createElement('span'); rank.className = 'near-wc-rank' + (idx === 0 ? ' first' : ''); rank.textContent = String(idx + 1);
       var main = document.createElement('div'); main.className = 'near-wc-main';
       var nm = document.createElement('span'); nm.className = 'near-wc-name'; nm.textContent = it.name || trCore('publicToilet');
       var b = bearingInfo(origin.lat, origin.lon, it.lat, it.lon);
       var meta = document.createElement('span'); meta.className = 'near-wc-meta'; meta.textContent = fmtNearDist(it.dist) + ' · ' + b.arrow + ' ' + trCore(b.key);
       main.appendChild(nm); main.appendChild(meta);
       var flags = it.flags || '';
-      if (it.hours || flags) {
+      if (idx === 0 || it.hours || flags) {
         var br = document.createElement('div'); br.className = 'near-wc-badges';
+        if (idx === 0) { var bn = document.createElement('span'); bn.className = 'near-wc-badge nearest'; bn.textContent = trSection('map', 'nearestBadge'); br.appendChild(bn); }
         if (it.hours) { var bh = document.createElement('span'); bh.className = 'near-wc-badge'; bh.textContent = it.hours; br.appendChild(bh); }
         if (flags.indexOf('w') >= 0) { var bw = document.createElement('span'); bw.className = 'near-wc-badge'; bw.textContent = trCore('nearWcWheelchair'); br.appendChild(bw); }
         if (flags.indexOf('f') >= 0) { var bf = document.createElement('span'); bf.className = 'near-wc-badge'; bf.textContent = trCore('nearWcFree'); br.appendChild(bf); }
@@ -193,7 +195,7 @@
         main.appendChild(br);
       }
       var go = document.createElement('span'); go.className = 'near-wc-go'; go.setAttribute('aria-hidden', 'true'); go.textContent = '↗';
-      a.appendChild(main); a.appendChild(go);
+      a.appendChild(rank); a.appendChild(main); a.appendChild(go);
       var li = document.createElement('li'); li.appendChild(a); list.appendChild(li);
     });
   }
@@ -217,7 +219,7 @@
         });
         candidates.sort(function (a, b) { return a.dist - b.dist; });
         var top = [];
-        for (var i = 0; i < candidates.length && top.length < 6; i++) {
+        for (var i = 0; i < candidates.length && top.length < 10; i++) {
           var c = candidates[i], dup = false;
           for (var j = 0; j < top.length; j++) {
             if (distMeters(c.lat, c.lon, top[j].lat, top[j].lon) < 15 && (!c.name || c.name === top[j].name)) { dup = true; break; }
@@ -291,14 +293,18 @@
     if (active && active.isCustom) { findOfflineNearest(active); return; }
     if (!navigator.geolocation) { $('#near-wc-status').textContent = trCore('noGeo'); return; }
     $('#near-wc-status').textContent = trCore('gettingLocation');
-    navigator.geolocation.getCurrentPosition(function (p) {
+    function onPos(p) {
       var lat = p.coords.latitude, lon = p.coords.longitude;
       if (window.WCMaps) WCMaps.setGpsOrigin(lat, lon, '');
       updateModeDistances({ lat: lat, lon: lon });
       findOfflineNearest({ lat: lat, lon: lon });
-    }, function (e) {
-      $('#near-wc-status').textContent = trCore(e && e.code === 1 ? 'denied' : 'locationError');
-    }, { timeout: 15000, maximumAge: 300000 });
+    }
+    navigator.geolocation.getCurrentPosition(onPos, function (e) {
+      if (e && e.code === 1) { $('#near-wc-status').textContent = trCore('denied'); return; }
+      navigator.geolocation.getCurrentPosition(onPos, function (e2) {
+        $('#near-wc-status').textContent = trCore(e2 && e2.code === 1 ? 'denied' : 'locationError');
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 180000 });
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
   });
 
   /* Service Worker registration & safe interactive update flow */

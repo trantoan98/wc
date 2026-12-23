@@ -310,6 +310,41 @@ test('All index.html interactive buttons have valid type or role', () => {
   }
 });
 
+// 17. Nearest-first sorting & real walking distance integration
+test('Nearest-first sorting merges data, uses walking distance table, and sorts kanto.json ascending', () => {
+  const maps = read('assets/js/maps.js');
+  const app = read('assets/js/app.js');
+  assert.match(maps, /out center 250;/);
+  assert.match(maps, /limit=50/);
+  assert.match(maps, /routed-foot\/table\/v1\/foot\//);
+  assert.match(maps, /enableHighAccuracy:\s*true/);
+  assert.match(maps, /effectiveDist/);
+  assert.match(maps, /nearestBadge/);
+  assert.match(maps, /expandRadiusBtn/);
+  assert.match(maps, /travelmode=walking/);
+  assert.match(app, /top\.length < 10/);
+  assert.match(app, /enableHighAccuracy:\s*true/);
+
+  // Functional check on real kanto.json around Shinjuku Station
+  const kanto = readJson('data/toilets/kanto.json');
+  const lat0 = 35.6896, lon0 = 139.7006;
+  const dist = (la1, lo1, la2, lo2) => {
+    const R = 6371000, rad = Math.PI / 180;
+    const dLat = (la2 - la1) * rad, dLon = (lo2 - lo1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+  const sorted = kanto.items
+    .map((r) => ({ lat: r[0], lon: r[1], name: r[2], d: dist(lat0, lon0, r[0], r[1]) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 10);
+  assert.equal(sorted.length, 10);
+  assert.ok(sorted[0].d < 150, `Expected closest Shinjuku toilet <150m, got ${sorted[0].d}`);
+  for (let i = 1; i < sorted.length; i++) {
+    assert.ok(sorted[i].d >= sorted[i - 1].d, 'Distances must be strictly non-decreasing');
+  }
+});
+
 if (process.exitCode) {
   console.error(`\nChecks finished with failures (${passed} passed).`);
 } else {

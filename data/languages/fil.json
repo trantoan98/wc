@@ -227,7 +227,20 @@
     "dirSW": "Timog-kanluran",
     "dirW": "Kanluran",
     "dirNW": "Hilagang-kanluran",
-    "addrSetToast": "Na-update ang lokasyon"
+    "addrSetToast": "Na-update ang lokasyon",
+    "nearestBadge": "Pinakamalapit",
+    "sortedByWalk": "Nakaayos ayon sa lakad",
+    "sortedByStraight": "Nakaayos ayon sa tuwid na distansya",
+    "sortWalkLoading": "Kinukuwenta ang distansya ng lakad…",
+    "filterAll": "Pinakamalapit",
+    "filter24h": "Bukas 24h",
+    "filterWheelchair": "♿ PWD",
+    "refreshGpsBtn": "↻ I-refresh GPS",
+    "walkDistTag": "lakad",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "Walang lugar na tumugma sa filter sa radius na ito.",
+    "showAllBtn": "Ipakita lahat",
+    "expandRadiusBtn": "Palawakin ang radius"
   },
   "weather": {
     "hourlyTitle": "Susunod na 24 oras",

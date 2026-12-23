@@ -227,7 +227,20 @@
     "dirSW": "Tây Nam",
     "dirW": "Tây",
     "dirNW": "Tây Bắc",
-    "addrSetToast": "Đã đặt điểm tìm kiếm"
+    "addrSetToast": "Đã đặt điểm tìm kiếm",
+    "nearestBadge": "Gần nhất",
+    "sortedByWalk": "Xếp theo quãng đường đi bộ",
+    "sortedByStraight": "Xếp theo đường thẳng",
+    "sortWalkLoading": "Đang tính quãng đường đi bộ…",
+    "filterAll": "Gần nhất",
+    "filter24h": "Mở 24h",
+    "filterWheelchair": "♿ Xe lăn",
+    "refreshGpsBtn": "↻ Cập nhật GPS",
+    "walkDistTag": "đi bộ",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "Không có địa điểm khớp bộ lọc trong bán kính này.",
+    "showAllBtn": "Hiện tất cả",
+    "expandRadiusBtn": "Mở rộng bán kính"
   },
   "weather": {
     "hourlyTitle": "Dự báo 24 giờ tới",

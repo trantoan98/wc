@@ -227,7 +227,20 @@
     "dirSW": "Barat Daya",
     "dirW": "Barat",
     "dirNW": "Barat Laut",
-    "addrSetToast": "Lokasi pencarian diperbarui"
+    "addrSetToast": "Lokasi pencarian diperbarui",
+    "nearestBadge": "Terdekat",
+    "sortedByWalk": "Urut jarak jalan kaki",
+    "sortedByStraight": "Urut garis lurus",
+    "sortWalkLoading": "Menghitung jarak jalan kaki…",
+    "filterAll": "Terdekat",
+    "filter24h": "Buka 24j",
+    "filterWheelchair": "♿ Aksesibel",
+    "refreshGpsBtn": "↻ Segarkan GPS",
+    "walkDistTag": "jalan",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "Tidak ada lokasi yang cocok dengan filter di radius ini.",
+    "showAllBtn": "Tampilkan semua",
+    "expandRadiusBtn": "Perluas radius"
   },
   "weather": {
     "hourlyTitle": "Prakiraan 24 jam ke depan",

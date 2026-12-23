@@ -227,7 +227,20 @@
     "dirSW": "남서쪽",
     "dirW": "서쪽",
     "dirNW": "북서쪽",
-    "addrSetToast": "검색 위치가 설정되었습니다"
+    "addrSetToast": "검색 위치가 설정되었습니다",
+    "nearestBadge": "가장 가까움",
+    "sortedByWalk": "도보 거리순",
+    "sortedByStraight": "직선 거리순",
+    "sortWalkLoading": "도보 거리 계산 중…",
+    "filterAll": "가까운 순",
+    "filter24h": "24시간",
+    "filterWheelchair": "♿ 휠체어",
+    "refreshGpsBtn": "↻ GPS 새로고침",
+    "walkDistTag": "도보",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "현재 반경에 조건과 일치하는 장소가 없습니다.",
+    "showAllBtn": "전체 보기",
+    "expandRadiusBtn": "반경 넓히기"
   },
   "weather": {
     "hourlyTitle": "향후 24시간 예보",

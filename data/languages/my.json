@@ -227,7 +227,20 @@
     "dirSW": "အနောက်တောင်",
     "dirW": "အနောက်",
     "dirNW": "အနောက်မြောက်",
-    "addrSetToast": "ရှာဖွေမည့်နေရာ ပြောင်းပြီးပါပြီ"
+    "addrSetToast": "ရှာဖွေမည့်နေရာ ပြောင်းပြီးပါပြီ",
+    "nearestBadge": "အနီးဆုံး",
+    "sortedByWalk": "လမ်းလျှောက်အကွာအဝေးအလိုက်",
+    "sortedByStraight": "တည့်တည့်အကွာအဝေးအလိုက်",
+    "sortWalkLoading": "လမ်းလျှောက်အကွာအဝေး တွက်နေသည်…",
+    "filterAll": "အနီးဆုံး",
+    "filter24h": "၂၄နာရီ",
+    "filterWheelchair": "♿ ဘီးတပ်ကုလားထိုင်",
+    "refreshGpsBtn": "↻ GPS ပြန်ယူ",
+    "walkDistTag": "လမ်းလျှောက်",
+    "gmapsShort": "Maps ↗",
+    "noFilterMatch": "ဤအကွာအဝေးတွင် စစ်ထုတ်မှုနှင့်ကိုက်ညီသောနေရာ မရှိပါ။",
+    "showAllBtn": "အားလုံးပြ",
+    "expandRadiusBtn": "အကွာအဝေးချဲ့မည်"
   },
   "weather": {
     "hourlyTitle": "လာမည့် ၂၄ နာရီ ခန့်မှန်းချက်",
