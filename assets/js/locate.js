@@ -37,7 +37,8 @@
       var uLat = parseFloat(gMap[1]), uLon = parseFloat(gMap[2]);
       if (validCoord(uLat, uLon)) return { lat: uLat, lon: uLon };
     }
-    var plain = s.match(/^(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})$/);
+    var plain = s.match(/^(-?\d{1,2}\.\d{2,})\s*[,;]\s*(-?\d{1,3}\.\d{2,})$/) ||
+      s.match(/^(-?\d{1,2}\.\d{3,})\s+(-?\d{1,3}\.\d{3,})$/);
     if (plain) {
       var pLat = parseFloat(plain[1]), pLon = parseFloat(plain[2]);
       if (validCoord(pLat, pLon)) return { lat: pLat, lon: pLon };
@@ -155,8 +156,12 @@
     function handleEvent(e) {
       var info = extractHeadingInfo(e);
       if (!info) return false;
-      lastSmoothHeading = smoothAngle(lastSmoothHeading, info.heading, 0.35);
-      onHeading(lastSmoothHeading, { absolute: info.absolute, raw: info.heading });
+      if (info.absolute) {
+        lastSmoothHeading = smoothAngle(lastSmoothHeading, info.heading, 0.35);
+        onHeading(lastSmoothHeading, { absolute: true, raw: info.heading });
+      } else {
+        onHeading(info.heading, { absolute: false, raw: info.heading });
+      }
       return true;
     }
     function bind() {

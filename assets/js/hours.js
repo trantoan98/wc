@@ -19,28 +19,36 @@
       .trim();
   }
 
-  function getTokyoNow(nowDate) {
-    var d = nowDate instanceof Date ? nowDate : new Date();
-    try {
-      var fmt = new Intl.DateTimeFormat('en-US', {
+  var TOKYO_FMT = null;
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+      TOKYO_FMT = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Tokyo',
         weekday: 'short',
         hour: '2-digit',
         minute: '2-digit',
         hour12: false
       });
-      var parts = fmt.formatToParts(d);
-      var wd = '', hh = NaN, mm = NaN;
-      for (var i = 0; i < parts.length; i++) {
-        if (parts[i].type === 'weekday') wd = parts[i].value;
-        else if (parts[i].type === 'hour') hh = parseInt(parts[i].value, 10);
-        else if (parts[i].type === 'minute') mm = parseInt(parts[i].value, 10);
-      }
-      if (wd in WEEKDAY_SHORT && isFinite(hh) && isFinite(mm)) {
-        if (hh === 24) hh = 0;
-        return { dayIdx: WEEKDAY_SHORT[wd], mins: hh * 60 + mm };
-      }
-    } catch (e) {}
+    }
+  } catch (e) {}
+
+  function getTokyoNow(nowDate) {
+    var d = nowDate instanceof Date ? nowDate : new Date();
+    if (TOKYO_FMT) {
+      try {
+        var parts = TOKYO_FMT.formatToParts(d);
+        var wd = '', hh = NaN, mm = NaN;
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === 'weekday') wd = parts[i].value;
+          else if (parts[i].type === 'hour') hh = parseInt(parts[i].value, 10);
+          else if (parts[i].type === 'minute') mm = parseInt(parts[i].value, 10);
+        }
+        if (wd in WEEKDAY_SHORT && isFinite(hh) && isFinite(mm)) {
+          if (hh === 24) hh = 0;
+          return { dayIdx: WEEKDAY_SHORT[wd], mins: hh * 60 + mm };
+        }
+      } catch (e) {}
+    }
     var jst = new Date(d.getTime() + 9 * 3600000);
     var jsDay = jst.getUTCDay(); // 0=Sun..6=Sat
     return {

@@ -266,10 +266,13 @@
     }
   }
 
+  var addrReqId = 0;
+
   function searchAddress(query, targetMsgEl, targetListEl, searchOpts) {
     syncAddrClearBtn();
     var raw = String(query || '').trim();
     if (!raw) return;
+    var reqId = ++addrReqId;
     var msgBox = targetMsgEl || el.addrMsg;
     var listBox = targetListEl || el.addrChoices;
     if (window.WCLocate && WCLocate.parseDirectCoords) {
@@ -289,6 +292,7 @@
     var langPref = ((opts.getLangMeta() && opts.getLangMeta().geoLang) || 'en') + ',ja,en';
 
     WCGeocode.search(raw, { langPref: langPref, refGps: originGps, offlineOnly: isOffline }).then(function (rows) {
+      if (reqId !== addrReqId) return;
       if (!rows.length) { msgBox.textContent = isOffline ? mt('offlineMapMsg') : mt('addrNotFound'); return; }
       if (rows.length === 1) { msgBox.hidden = true; selectCustomAddress(rows[0], searchOpts); return; }
       msgBox.textContent = mt('pickAddr');
@@ -302,8 +306,12 @@
         li.appendChild(btn); listBox.appendChild(li);
       });
       listBox.hidden = false;
-    }).catch(function () { msgBox.textContent = isOffline ? mt('offlineMapMsg') : mt('addrError'); })
-      .then(function () { if (el.addrSearchBtn) el.addrSearchBtn.classList.remove('is-loading'); });
+    }).catch(function () {
+      if (reqId !== addrReqId) return;
+      msgBox.textContent = isOffline ? mt('offlineMapMsg') : mt('addrError');
+    }).then(function () {
+      if (reqId === addrReqId && el.addrSearchBtn) el.addrSearchBtn.classList.remove('is-loading');
+    });
   }
 
   function requestGpsOnce(forceFresh) {
@@ -361,6 +369,7 @@
 
   function stopFollowGps() {
     if (watchId !== null && navigator.geolocation) { try { navigator.geolocation.clearWatch(watchId); } catch (e) {} watchId = null; }
+    if (gpsDotMarker && map) { try { map.removeLayer(gpsDotMarker); } catch (e) {} gpsDotMarker = null; }
     if (window.WCLocate && WCLocate.stopCompass) WCLocate.stopCompass();
     if (window.WCVoiceNav && WCVoiceNav.stop) WCVoiceNav.stop();
     compassActive = false; routeCompassHeading = null; routeCompassArrow = null;
@@ -1126,7 +1135,15 @@
           cmpBtn.classList.remove('on'); cmpTxt.textContent = nt('compassBtn'); cmpArrow.style.transform = '';
           return;
         }
-        WCLocate.startCompass(function (heading) {
+        var warnedNoMag = false;
+        WCLocate.startCompass(function (heading, info) {
+          if (info && !info.absolute) {
+            if (!warnedNoMag) {
+              warnedNoMag = true;
+              if (opts && opts.toast) opts.toast(nt('compassNoMag'));
+            }
+            return;
+          }
           routeCompassHeading = heading;
           updateRouteCompassArrow();
         }).then(function () {

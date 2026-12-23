@@ -38,9 +38,13 @@
       u.lang = 'ja-JP';
       u.rate = 0.85;
       var voices = speechSynthesis.getVoices();
+      var exactJa = null, fallbackJa = null;
       for (var i = 0; i < voices.length; i++) {
-        if (/^ja/i.test(String(voices[i].lang).replace('_', '-'))) { u.voice = voices[i]; break; }
+        var vl = String(voices[i].lang || '').replace('_', '-').toLowerCase();
+        if (vl === 'ja-jp') { exactJa = voices[i]; break; }
+        if (!fallbackJa && vl.indexOf('ja') === 0) fallbackJa = voices[i];
       }
+      if (exactJa || fallbackJa) u.voice = exactJa || fallbackJa;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -59,16 +63,16 @@
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      if (opts.toast) opts.toast(ui('copiedPhrase'), 'ok');
+      if (opts && opts.toast) opts.toast(ui('copiedPhrase'), 'ok');
     } catch (e) {
-      if (opts.toast) opts.toast(text);
+      if (opts && opts.toast) opts.toast(text);
     }
   }
 
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        if (opts.toast) opts.toast(ui('copiedPhrase'), 'ok');
+        if (opts && opts.toast) opts.toast(ui('copiedPhrase'), 'ok');
       }, function () { fallbackCopy(text); });
     } else { fallbackCopy(text); }
   }

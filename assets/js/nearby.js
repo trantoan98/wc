@@ -244,7 +244,7 @@
   }
   function dirLabel(deg) {
     var keys = ['dirN', 'dirNE', 'dirE', 'dirSE', 'dirS', 'dirSW', 'dirW', 'dirNW'];
-    return mt(keys[Math.round((deg || 0) / 45) % 8]);
+    return mt(keys[Math.round(((deg || 0) + 360) % 360 / 45) % 8]);
   }
   function currentTabDef() {
     for (var i = 0; i < HUB_TABS.length; i++) if (HUB_TABS[i].cat === activeTab) return HUB_TABS[i];
@@ -591,7 +591,7 @@
     }
   }
 
-  function runSearch(forceFreshGps) {
+  function runSearch(forceFreshGps, forceFreshApi) {
     if (!window.WCMaps || !WCMaps.searchNearbyWithWalk) return;
     var rid = ++reqId;
     hasSearched = true;
@@ -601,9 +601,9 @@
     el.findBtn.classList.add('is-loading');
 
     var activeOrg = WCMaps.getActiveOrigin();
-    var originPromise = (activeOrg && activeOrg.isCustom && !forceFreshGps)
+    var originPromise = (activeOrg && !forceFreshGps)
       ? Promise.resolve(activeOrg)
-      : (activeOrg && !forceFreshGps ? Promise.resolve(activeOrg) : WCMaps.requestGps(forceFreshGps));
+      : WCMaps.requestGps(forceFreshGps);
 
     originPromise.then(function (origin) {
       if (rid !== reqId) return;
@@ -616,7 +616,7 @@
         lastWalkSorted = !!partial.walkSorted;
         if (partial.apiState) lastApiState = partial.apiState;
         renderResults();
-      }, { forceFresh: !!forceFreshGps });
+      }, { forceFresh: !!(forceFreshGps || forceFreshApi) });
     }).catch(function (e) {
       if (rid !== reqId) return;
       var key = e && e.message === 'nogeo' ? 'noGeo' : (e && e.code === 1 ? 'denied' : 'locationError');
@@ -660,7 +660,7 @@
 
     el.findBtn.addEventListener('click', function () {
       var active = window.WCMaps ? WCMaps.getActiveOrigin() : null;
-      runSearch(!(active && active.isCustom));
+      runSearch(!(active && active.isCustom), true);
     });
     el.openMapBtn.addEventListener('click', function () {
       if (window.WCMaps) WCMaps.openCategory(activeTab);

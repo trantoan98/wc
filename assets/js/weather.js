@@ -176,10 +176,14 @@
       else if (appT >= 31 || (realT >= 30 && hum >= 60)) addAlert('heat', '🌡️', wt('heatWarnTitle'), wt('heatWarnBody', { t: appT }));
       else if (appT >= 28) addAlert('caution', '💧', wt('heatCautionTitle'), wt('heatCautionBody', { t: appT }));
 
-      var snowSum = c.snowfall || 0;
-      var hasSnow = isSnowCode(c.weather_code) || snowSum > 0;
+      var curSnow = c.snowfall || 0;
+      var snowSum = curSnow;
+      var hasSnow = isSnowCode(c.weather_code) || curSnow > 0;
       if (startIdx >= 0 && Array.isArray(H.time)) {
-        for (var s = startIdx; s < Math.min(startIdx + 12, H.time.length); s++) {
+        var firstHrSnow = (H.snowfall && H.snowfall[startIdx]) || 0;
+        snowSum = Math.max(curSnow, firstHrSnow);
+        if (firstHrSnow > 0 || (H.weather_code && isSnowCode(H.weather_code[startIdx]))) hasSnow = true;
+        for (var s = startIdx + 1; s < Math.min(startIdx + 12, H.time.length); s++) {
           var sAmt = (H.snowfall && H.snowfall[s]) || 0;
           snowSum += sAmt;
           if (sAmt > 0 || (H.weather_code && isSnowCode(H.weather_code[s]))) hasSnow = true;
@@ -388,7 +392,7 @@
       lastPlace = { locality: labelOverride, coords: lat.toFixed(2) + ', ' + lon.toFixed(2), lang: opts.getLang() };
       placeNameText(lastPlace);
     } else placeName(lat, lon);
-    loadNeighborWeather(lat, lon, prefHint || labelOverride || (lastPlace && lastPlace.principalSubdivision));
+    loadNeighborWeather(lat, lon, prefHint || labelOverride || null);
     msg('loadingWeather');
     var btn = $id('refresh');
     if (btn) btn.classList.add('is-loading');

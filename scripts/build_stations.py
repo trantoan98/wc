@@ -5,6 +5,7 @@ Fetches the top major railway & subway stations across Japan (ordered by Wikidat
 with Kanji, English, Hiragana/Katakana reading, and exact coordinates so station lookup works 100% offline.
 """
 
+import argparse
 import datetime
 import json
 import pathlib
@@ -88,9 +89,13 @@ def fetch_stations():
     return rows
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Build offline Japan train station index from Wikidata (CC0).")
+    parser.add_argument("--out", default="data/stations.json", help="Output JSON path (default: data/stations.json)")
+    args = parser.parse_args(argv)
     rows = fetch_stations()
-    out_path = pathlib.Path("data/stations.json")
+    out_path = pathlib.Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "updated": datetime.date.today().isoformat(),
         "source": "Wikidata (CC0)",

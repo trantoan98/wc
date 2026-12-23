@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v23';
+  var APP_VERSION = 'wc-v24';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -53,19 +53,38 @@
   var opts = null;
   var panelBody = null;
   var quickThemeBtn = null;
+  var memCache = Object.create(null);
 
   function pt(key) {
     return (opts && opts.trSection('personal', key)) || key;
   }
+  function invalidateMemCache(key) {
+    if (key) delete memCache[key];
+    else memCache = Object.create(null);
+  }
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', function (ev) { invalidateMemCache(ev && ev.key); });
+  }
   function loadJson(key, fallback) {
-    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw == null) { delete memCache[key]; return fallback; }
+      var hit = memCache[key];
+      if (hit && hit.raw === raw) return hit.val;
+      var parsed = JSON.parse(raw);
+      memCache[key] = { raw: raw, val: parsed };
+      return parsed;
+    } catch (e) { return fallback; }
   }
   function saveJson(key, val) {
     try {
-      localStorage.setItem(key, JSON.stringify(val));
+      var raw = JSON.stringify(val);
+      localStorage.setItem(key, raw);
+      memCache[key] = { raw: raw, val: val };
       requestPersistStorage();
       return true;
     } catch (e) {
+      invalidateMemCache(key);
       if (opts && opts.toast && opts.trCore) opts.toast(opts.trCore('storageErr'));
       return false;
     }
@@ -293,6 +312,7 @@
     box.appendChild(h); box.appendChild(sub); box.appendChild(tagRow); box.appendChild(ta); box.appendChild(acts);
     dlg.appendChild(box);
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg) closeDlg(); });
+    dlg.addEventListener('close', closeDlg);
     function closeDlg() {
       try { if (dlg.open && typeof dlg.close === 'function') dlg.close(); } catch (e) {}
       if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
@@ -603,6 +623,7 @@
     rLayout.textContent = pt('resetLayout');
     rLayout.addEventListener('click', function () {
       try { localStorage.removeItem(KEYS.homeCfg); } catch (e) {}
+      invalidateMemCache(KEYS.homeCfg);
       applyHomeCfg(); renderPanel();
       if (opts.toast) opts.toast(pt('layoutResetToast'), 'ok');
     });
@@ -613,6 +634,7 @@
       [KEYS.favPlaces, KEYS.placeNotes, KEYS.history, KEYS.favPhrases, KEYS.homeCfg, KEYS.theme, KEYS.lastWeather, 'wc-voice-settings'].forEach(function (k) {
         try { localStorage.removeItem(k); } catch (e) {}
       });
+      invalidateMemCache();
       if (typeof window !== 'undefined' && window.WCVoiceNav && window.WCVoiceNav.loadSettings) window.WCVoiceNav.loadSettings();
       applyTheme('auto'); applyHomeCfg(); renderPanel();
       if (opts.onDataCleared) opts.onDataCleared();

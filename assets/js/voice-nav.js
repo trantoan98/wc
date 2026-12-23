@@ -96,7 +96,9 @@
       if (!curLoc || !nxtLoc) break;
       var dCur = haversine(gps.lat, gps.lon, curLoc[1], curLoc[0]);
       var dNxt = haversine(gps.lat, gps.lon, nxtLoc[1], nxtLoc[0]);
-      if ((state.spokenNow[state.stepIdx] && dCur > th.now * 1.4 && dNxt < dCur) || (dCur < 12 && dNxt < 45)) {
+      var segLen = haversine(curLoc[1], curLoc[0], nxtLoc[1], nxtLoc[0]);
+      var movingTowardNext = dNxt < dCur || (segLen > 20 && dNxt < segLen - 10);
+      if ((state.spokenNow[state.stepIdx] && dCur > th.now * 1.35 && movingTowardNext) || (dCur < 12 && dNxt < 45)) {
         state.stepIdx++;
       } else {
         break;
@@ -212,27 +214,39 @@
     if (!settings.chime) return false;
     var ctx = getAudioCtx();
     if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return false;
+    var notes = CHIME_PATTERNS[kind] || CHIME_PATTERNS.prep;
+    var volScale = clamp(settings.volume, 0.2, 1.0, 1.0);
+    function schedule() {
+      try {
+        var base = ctx.currentTime + 0.01;
+        for (var i = 0; i < notes.length; i++) {
+          (function (n) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = kind === 'now' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(n.f, base + n.t);
+            var peak = Math.min(0.45, n.g * volScale);
+            gain.gain.setValueAtTime(0.0001, base + n.t);
+            gain.gain.linearRampToValueAtTime(peak, base + n.t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, base + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.onended = function () {
+              try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+            };
+            osc.start(base + n.t);
+            osc.stop(base + n.t + n.d + 0.02);
+          })(notes[i]);
+        }
+      } catch (e) {}
+    }
     try {
       if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-        ctx.resume().catch(function () {});
-      }
-      var notes = CHIME_PATTERNS[kind] || CHIME_PATTERNS.prep;
-      var base = ctx.currentTime + 0.01;
-      var volScale = clamp(settings.volume, 0.2, 1.0, 1.0);
-      for (var i = 0; i < notes.length; i++) {
-        var n = notes[i];
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = kind === 'now' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(n.f, base + n.t);
-        var peak = Math.min(0.45, n.g * volScale);
-        gain.gain.setValueAtTime(0.0001, base + n.t);
-        gain.gain.linearRampToValueAtTime(peak, base + n.t + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, base + n.t + n.d);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(base + n.t);
-        osc.stop(base + n.t + n.d + 0.02);
+        var resP = ctx.resume();
+        if (resP && typeof resP.then === 'function') resP.then(schedule).catch(function () {});
+        else schedule();
+      } else {
+        schedule();
       }
       return true;
     } catch (e) {

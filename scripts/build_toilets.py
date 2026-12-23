@@ -188,6 +188,22 @@ def build_flags(tags):
         or str(tags.get("location") or "").strip().lower() in {"indoor", "underground"}
     ):
         flags.append("d")
+    # Seated / squat / Washlet (electronic bidet) indicators
+    pos_tokens = [x.strip() for x in str(tags.get("toilets:position") or "").lower().split(";") if x.strip()]
+    if "seated" in pos_tokens or str(tags.get("toilets:seated") or "").strip().lower() == "yes":
+        flags.append("s")
+    if "squat" in pos_tokens or str(tags.get("toilets:squat") or "").strip().lower() == "yes":
+        flags.append("q")
+    washlet_vals = {"yes", "electronic", "electric"}
+    if (
+        any(str(tags.get(k) or "").strip().lower() in washlet_vals for k in (
+            "toilets:bidet", "bidet", "washlet", "toilets:washlet",
+            "toilets:warm_water", "heated_seat", "toilets:heated_seat",
+        ))
+        or any(k in name_txt for k in ("ウォシュレット", "シャワートイレ", "温水洗浄便座"))
+        or "washlet" in name_low
+    ):
+        flags.append("j")
     return "".join(flags)
 
 
@@ -225,8 +241,9 @@ def parse_source(path):
     def add_candidate(item):
         if not item:
             return
-        # Deduplicate points within ~1.1m grid (or ~11m if unnamed)
-        key = (round(item[0], 4), round(item[1], 4), item[2])
+        # Deduplicate points on the same floor level within ~11m grid (preserve stacked multi-floor station WCs)
+        lvl = item[5] if len(item) >= 6 else ""
+        key = (round(item[0], 4), round(item[1], 4), item[2], lvl)
         if key in seen:
             return
         seen.add(key)
@@ -309,8 +326,9 @@ def write_tiles(out_dir, all_items, today, step=TILE_STEP):
     buckets = {}
     seen = set()
     for item in all_items:
-        # Deduplicate across regional overlap borders
-        dkey = (round(item[0], 4), round(item[1], 4), item[2])
+        # Deduplicate across regional overlap borders while keeping distinct floor levels
+        lvl = item[5] if len(item) >= 6 else ""
+        dkey = (round(item[0], 4), round(item[1], 4), item[2], lvl)
         if dkey in seen:
             continue
         seen.add(dkey)

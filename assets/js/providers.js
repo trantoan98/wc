@@ -922,6 +922,9 @@
           var paperStatus = fl.indexOf('r') >= 0 ? 'yes' : 'unknown';
           var handwashStatus = fl.indexOf('h') >= 0 ? 'yes' : 'unknown';
           var isIndoor = fl.indexOf('d') >= 0;
+          var hasSeated = fl.indexOf('s') >= 0;
+          var hasSquat = fl.indexOf('q') >= 0;
+          var hasWashlet = fl.indexOf('j') >= 0;
 
           if (hasIndoorToilet) badges.push('🚻 ' + nt('indoorWcBadge'));
           if (level) badges.push('🏢 ' + level);
@@ -930,6 +933,8 @@
           if (is24h) badges.push(mt('badge24h'));
           if (isWheelchair) badges.push(mt('badgeWheelchair'));
           if (feeStatus === 'free') badges.push(mt('badgeFree'));
+          if (hasSeated) badges.push('🚽 ' + nt('extraSeated'));
+          if (hasWashlet) badges.push('💦 ' + nt('extraWashlet'));
 
           var rawName = cleanName(row.name || '');
           var nb = (typeof window !== 'undefined' && window.WCNearby) || (typeof root !== 'undefined' && root.WCNearby);
@@ -945,7 +950,7 @@
             hasIndoorToilet: hasIndoorToilet,
             level: level, gateStatus: gateStatus,
             hasNursing: hasNursing, paperStatus: paperStatus, handwashStatus: handwashStatus, isIndoor: isIndoor,
-            hasSeated: false, hasSquat: false, hasWashlet: false,
+            hasSeated: hasSeated, hasSquat: hasSquat, hasWashlet: hasWashlet,
             osmType: '', osmId: null,
             accessClass: accessClass, dataSource: 'local'
           };
@@ -1137,6 +1142,10 @@
     });
   }
 
+  function clearSearchCache() {
+    searchCache = Object.create(null);
+  }
+
   function resetState() {
     searchCache = Object.create(null);
     inflightSearch = Object.create(null);
@@ -1177,6 +1186,7 @@
     rankUrgentCandidates: rankUrgentCandidates,
     clusterPoints: clusterPoints,
     putBounded: putBounded,
+    clearSearchCache: clearSearchCache,
     resetState: resetState,
     OVERPASS_URLS: OVERPASS_URLS,
     QLEVER_URL: QLEVER_URL,

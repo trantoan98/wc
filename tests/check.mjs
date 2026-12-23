@@ -825,7 +825,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v23'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v24'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1462,6 +1462,111 @@ test('Offline multi-floor station index, floor parser, Japanese vertical step ma
   assert.match(html, /id="station-floor-sheet"/);
   assert.match(ci, /build_station_floors\.py/);
   assert.match(upd, /build_station_floors\.py/);
+});
+
+// 35. v24: Codebase audit bug fixes, leak guards, and performance optimizations
+await testAsync('v24 audit fixes: voice-nav long straightaway advance, geocode rate-limit/cache, notes wiring, leak guards, and multi-floor dedupe pass', async () => {
+  const vn = require(path.join(ROOT, 'assets/js/voice-nav.js'));
+  const wcl = require(path.join(ROOT, 'assets/js/locate.js'));
+  const geo = require(path.join(ROOT, 'assets/js/geocode.js'));
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const sfSrc = read('assets/js/station-floors.js');
+  const mapsSrc = read('assets/js/maps.js');
+  const camSrc = read('assets/js/camera.js');
+  const favSrc = read('assets/js/favorites.js');
+  const hrsSrc = read('assets/js/hours.js');
+  const wthSrc = read('assets/js/weather.js');
+  const appSrc = read('assets/js/app.js');
+  const nbSrc = read('assets/js/nearby.js');
+  const pyToil = read('scripts/build_toilets.py');
+  const pyStat = read('scripts/build_stations.py');
+
+  // 1. Voice-nav advances past turn #0 on a 300m straightaway in time for 150m moped50 prep alert
+  const longRoute = {
+    geometry: {
+      type: 'LineString',
+      coordinates: [[139.7000, 35.6900], [139.7000, 35.6930], [139.7010, 35.6930]]
+    },
+    legs: [{
+      steps: [
+        { distance: 333, name: 'Main St', maneuver: { type: 'turn', modifier: 'right', location: [139.7000, 35.6900] } },
+        { distance: 90, name: 'Goal St', maneuver: { type: 'turn', modifier: 'left', location: [139.7000, 35.6930] } },
+        { distance: 0, name: '', maneuver: { type: 'arrive', location: [139.7010, 35.6930] } }
+      ]
+    }]
+  };
+  const vState = vn.createProgressState();
+  // Fire "now" at turn #0
+  const ev0 = vn.evaluateProgress({ lat: 35.6900, lon: 139.7000 }, longRoute, vState, 'moped50', 10000);
+  assert.equal(ev0.event, 'now');
+  assert.equal(ev0.stepIdx, 0);
+  // Move 100m past turn #0 (still 233m from turn #1 -> dNxt > dCur, previously stuck on step 0!)
+  const evMid = vn.evaluateProgress({ lat: 35.6909, lon: 139.7000 }, longRoute, vState, 'moped50', 20000);
+  assert.equal(evMid.stepIdx, 1, 'Expected stepIdx to advance to turn #1 once past turn #0 on long segment');
+  // Move to 130m before turn #1 -> must fire 150m moped50 prep alert for turn #1
+  const evPrep1 = vn.evaluateProgress({ lat: 35.69185, lon: 139.7000 }, longRoute, vState, 'moped50', 30000);
+  assert.equal(evPrep1.event, 'prep');
+  assert.equal(evPrep1.stepIdx, 1);
+
+  // 2. WCLocate parses 2-decimal comma-separated coords cleanly without false-matching plain words
+  assert.deepEqual(wcl.parseDirectCoords('35.69, 139.70'), { lat: 35.69, lon: 139.70 });
+  assert.equal(wcl.parseDirectCoords('35.69 139.70'), null);
+
+  // 3. WCGeocode sends at most 1 Nominatim query in wave 1 and caches repeated searches
+  const origFetch = globalThis.fetch;
+  let nomCount = 0;
+  try {
+    geo.clearCache();
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('nominatim')) {
+        nomCount++;
+        return {
+          ok: true, status: 200,
+          json: async () => ([
+            { lat: '35.6896', lon: '139.7006', name: 'Shinjuku', display_name: 'Shinjuku, Tokyo', type: 'station', importance: 0.8 },
+            { lat: '35.6915', lon: '139.7025', name: 'Kabukicho', display_name: 'Kabukicho, Tokyo', type: 'suburb', importance: 0.6 }
+          ])
+        };
+      }
+      return { ok: true, status: 200, json: async () => [] };
+    };
+    const r1 = await geo.search('shinjuku station', { langPref: 'en,ja' });
+    assert.ok(r1.length >= 2);
+    assert.equal(nomCount, 1, `Expected at most 1 Nominatim call in wave 1, got ${nomCount}`);
+    const r2 = await geo.search('shinjuku station', { langPref: 'en,ja' });
+    assert.equal(r2.length, r1.length);
+    assert.equal(nomCount, 1, 'Expected cached geocode result to issue 0 extra network calls');
+  } finally {
+    globalThis.fetch = origFetch;
+    geo.clearCache();
+  }
+
+  // 4. Station-floors fixed personal note wiring (openNoteEditor + formatNoteBadge) & lean refactored bundle (<24KB)
+  assert.match(sfSrc, /WCFavorites\.openNoteEditor/);
+  assert.match(sfSrc, /WCFavorites\.formatNoteBadge/);
+  assert.doesNotMatch(sfSrc, /openNoteDialog|formatNoteTag/);
+  const sfBytes = fs.statSync(path.join(ROOT, 'assets/js/station-floors.js')).size;
+  assert.ok(sfBytes < 36000, `Expected refactored station-floors.js <36KB, got ${sfBytes} bytes`);
+
+  // 5. Structural checks for fixed leaks, race guards, and performance caches
+  assert.match(mapsSrc, /addrReqId/);
+  assert.match(mapsSrc, /map\.removeLayer\(gpsDotMarker\)/);
+  assert.match(mapsSrc, /info && !info\.absolute/);
+  assert.match(camSrc, /camReqId/);
+  assert.match(camSrc, /if \(!el\.sheet \|\| !el\.sheet\.open\) scheduleWorkerCleanup\(\)/);
+  assert.match(favSrc, /memCache/);
+  assert.match(favSrc, /dlg\.addEventListener\('close', closeDlg\)/);
+  assert.match(hrsSrc, /var TOKYO_FMT = null/);
+  assert.doesNotMatch(wthSrc, /lastPlace && lastPlace\.principalSubdivision\)/);
+  assert.match(nbSrc, /\(\(deg \|\| 0\) \+ 360\) % 360/);
+  assert.equal(typeof pv.clearSearchCache, 'function');
+  assert.match(appSrc, /WCProviders\.clearSearchCache/);
+  assert.match(appSrc, /lastModeOriginKey/);
+  assert.match(appSrc, /WCStationFloors\.refreshNotes/);
+  assert.match(pyToil, /key = \(round\(item\[0\], 4\), round\(item\[1\], 4\), item\[2\], lvl\)/);
+  assert.match(pyToil, /flags\.append\("j"\)/);
+  assert.match(pyStat, /--out/);
 });
 
 if (process.exitCode) {

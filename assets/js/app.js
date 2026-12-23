@@ -89,6 +89,7 @@
     if (packBtn) packBtn.textContent = '📥 ' + trSection('nearby', 'offlinePackBtn');
     ensureScriptFont(meta);
 
+    if (window.WCProviders && WCProviders.clearSearchCache) WCProviders.clearSearchCache();
     if (window.WCNearby) WCNearby.onLanguageChange();
     if (window.WCMaps) WCMaps.onLanguageChange();
     if (window.WCEmergency) WCEmergency.onLanguageChange();
@@ -238,8 +239,12 @@
       if (btn) btn.disabled = false;
     });
   }
+  var lastModeOriginKey = '';
   function updateModeDistances(origin) {
-    if (!origin) return;
+    if (!origin || !isFinite(origin.lat) || !isFinite(origin.lon)) return;
+    var oKey = origin.lat.toFixed(3) + ',' + origin.lon.toFixed(3);
+    if (oKey === lastModeOriginKey) return;
+    lastModeOriginKey = oKey;
     loadLocalToiletRows(origin.lat, origin.lon, 8000).then(function (rows) {
       if (!rows.length) return;
       var best = { all: Infinity, w: Infinity, o: Infinity, b: Infinity, '24h': Infinity };
@@ -508,6 +513,7 @@
           if (window.WCSpeech) WCSpeech.onLanguageChange();
           if (window.WCWeather) WCWeather.syncFavBtn();
           if (window.WCNearby && WCNearby.refreshNotes) WCNearby.refreshNotes();
+          if (window.WCStationFloors && WCStationFloors.refreshNotes) WCStationFloors.refreshNotes();
         }
       });
     }

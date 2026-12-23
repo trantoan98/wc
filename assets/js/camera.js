@@ -12,6 +12,7 @@
   var workerPromise = null;
   var workerIdleTimer = null;
   var stream = null;
+  var camReqId = 0;
   var el = {};
   var busy = false;
 
@@ -99,21 +100,21 @@
     var ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(source, sx, sy, sw, sh, 0, 0, dw, dh);
 
-    // Light grayscale + contrast stretch to sharpen street plates & station signs
+    // Light grayscale + contrast stretch to sharpen street plates & station signs (single luminance pass)
     try {
       var img = ctx.getImageData(0, 0, dw, dh);
       var d = img.data;
       var minL = 255, maxL = 0;
       for (var i = 0; i < d.length; i += 4) {
-        var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        var lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0;
+        d[i] = lum;
         if (lum < minL) minL = lum;
         if (lum > maxL) maxL = lum;
       }
-      var range = Math.max(40, maxL - minL);
+      var invRange = 255 / Math.max(40, maxL - minL);
       for (var j = 0; j < d.length; j += 4) {
-        var l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
-        var v = ((l - minL) * 255) / range;
-        v = v < 0 ? 0 : v > 255 ? 255 : v;
+        var v = ((d[j] - minL) * invRange) | 0;
+        v = v < 0 ? 0 : (v > 255 ? 255 : v);
         d[j] = d[j + 1] = d[j + 2] = v;
       }
       ctx.putImageData(img, 0, 0);
@@ -122,6 +123,7 @@
   }
 
   function stopStream() {
+    camReqId++;
     if (stream) {
       try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       stream = null;
@@ -146,11 +148,12 @@
       return;
     }
     stopStream();
+    var myReq = ++camReqId;
     navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false
     }).then(function (s) {
-      if (!el.sheet.open) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      if (myReq !== camReqId || !el.sheet.open) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = s;
       el.video.srcObject = s;
       var p = el.video.play();
@@ -158,6 +161,7 @@
       el.viewWrap.hidden = false;
       el.captureBtn.hidden = false;
     }).catch(function (err) {
+      if (myReq !== camReqId) return;
       el.viewWrap.hidden = true;
       el.captureBtn.hidden = true;
       el.msg.textContent = ct(err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') ? 'permDenied' : 'noCam');
@@ -237,6 +241,7 @@
       .then(function () {
         busy = false;
         el.captureBtn.disabled = false;
+        if (!el.sheet || !el.sheet.open) scheduleWorkerCleanup();
       });
   }
 

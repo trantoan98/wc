@@ -123,6 +123,19 @@
     return out;
   }
 
+  var GEO_CACHE_TTL_MS = 10 * 60 * 1000;
+  var GEO_CACHE_CAP = 30;
+  var geoCache = Object.create(null);
+
+  function putGeoCache(key, items) {
+    if (key in geoCache) delete geoCache[key];
+    geoCache[key] = { ts: Date.now(), items: items };
+    var keys = Object.keys(geoCache);
+    while (keys.length > GEO_CACHE_CAP) delete geoCache[keys.shift()];
+  }
+
+  function clearCache() { geoCache = Object.create(null); }
+
   function search(raw, options) {
     var cfg = options || {};
     var langPref = cfg.langPref || 'en,ja';
@@ -130,11 +143,20 @@
     var stMod = cfg.stations || (typeof window !== 'undefined' ? window.WCStations : null);
     var variants = jp ? jp.buildQueryVariants(raw) : { normalized: raw, postalCode: null, nominatim: [raw], gsi: [raw], photon: [raw] };
     var wantStation = /(駅|えき|エキ|\bstation\b|\beki\b)/i.test(variants.normalized);
+    var isOff = !!(cfg.offlineOnly || (typeof navigator !== 'undefined' && navigator.onLine === false));
+
+    var cacheKey = (isOff ? 'off:' : 'on:') + langPref + ':' + String(variants.normalized || raw).toLowerCase();
+    var hit = geoCache[cacheKey];
+    if (hit && (Date.now() - hit.ts) < GEO_CACHE_TTL_MS) {
+      return Promise.resolve(hit.items.slice());
+    }
 
     var offlineStP = (stMod && stMod.search) ? stMod.search(raw, 6).catch(function () { return []; }) : Promise.resolve([]);
-    if (cfg.offlineOnly || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    if (isOff) {
       return offlineStP.then(function (stHits) {
-        return rankAndDedupeGeo(stHits, true, cfg.refGps || null);
+        var ranked = rankAndDedupeGeo(stHits, true, cfg.refGps || null);
+        if (ranked.length) putGeoCache(cacheKey, ranked);
+        return ranked;
       });
     }
 
@@ -147,17 +169,20 @@
       if (zipAddr) {
         tasks.push(geocodeGsi(zipAddr));
         tasks.push(geocodeNominatim(zipAddr, langPref));
+      } else {
+        // Wave 1: at most 1 Nominatim request (respecting 1 req/s policy) + up to 2 GSI Japan requests
+        variants.gsi.slice(0, 2).forEach(function (vq) { tasks.push(geocodeGsi(vq)); });
+        if (variants.nominatim[0]) tasks.push(geocodeNominatim(variants.nominatim[0], langPref));
       }
-      variants.gsi.slice(0, 2).forEach(function (vq) { tasks.push(geocodeGsi(vq)); });
-      variants.nominatim.slice(0, 3).forEach(function (vq) { tasks.push(geocodeNominatim(vq, langPref)); });
 
       return Promise.all(tasks).then(function (sets) {
         var all = stHits.slice();
         sets.forEach(function (s) { if (Array.isArray(s)) all = all.concat(s); });
         if (all.length >= 2) return all;
         var extra = [];
-        variants.gsi.slice(2).forEach(function (vq) { extra.push(geocodeGsi(vq)); });
-        variants.nominatim.slice(3).forEach(function (vq) { extra.push(geocodeNominatim(vq, langPref)); });
+        variants.gsi.slice(zipAddr ? 0 : 2, 4).forEach(function (vq) { extra.push(geocodeGsi(vq)); });
+        if (variants.nominatim[1]) extra.push(geocodeNominatim(variants.nominatim[1], langPref));
+        else if (zipAddr && variants.nominatim[0]) extra.push(geocodeNominatim(variants.nominatim[0], langPref));
         if (variants.photon[0]) extra.push(geocodePhoton(variants.photon[0]));
         if (!extra.length) return all;
         return Promise.all(extra).then(function (exSets) {
@@ -166,7 +191,9 @@
         });
       });
     }).then(function (all) {
-      return rankAndDedupeGeo(all, wantStation, cfg.refGps || null);
+      var ranked = rankAndDedupeGeo(all, wantStation, cfg.refGps || null);
+      if (ranked.length) putGeoCache(cacheKey, ranked);
+      return ranked;
     });
   }
 
@@ -177,7 +204,8 @@
     geocodeGsi: geocodeGsi,
     geocodePhoton: geocodePhoton,
     rankAndDedupeGeo: rankAndDedupeGeo,
-    search: search
+    search: search,
+    clearCache: clearCache
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
