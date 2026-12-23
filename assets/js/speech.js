@@ -210,12 +210,16 @@
       renderList();
     },
     onLanguageChange: function () {
-      if (activePhrase && stage.open) {
+      if (activePhrase && activePhrase.id && stage.open) {
         var found = getPhrases().find(function (p) { return p.id === activePhrase.id; });
         if (found) { activePhrase = found; stMean.textContent = opts.getLang() === 'ja' ? '' : (found.meaning || ''); }
       }
       renderTabs();
       renderList();
+    },
+    showCard: function (ja, ro, meaning) {
+      if (!stage) return;
+      openStage({ id: null, ja: ja, ro: ro || '', meaning: meaning || '' });
     },
     copyText: copyText,
     say: say

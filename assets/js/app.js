@@ -91,6 +91,7 @@
 
     if (window.WCNearby) WCNearby.onLanguageChange();
     if (window.WCMaps) WCMaps.onLanguageChange();
+    if (window.WCEmergency) WCEmergency.onLanguageChange();
     if (window.WCCamera) WCCamera.onLanguageChange();
     if (window.WCSpeech) WCSpeech.onLanguageChange();
     if (window.WCWeather) WCWeather.onLanguageChange();
@@ -114,7 +115,7 @@
       .then(function (res) { setBusy(false); return res; });
   }
 
-  /* Offline nearest toilets: prefers compact 0.5-deg grid tiles (data/tiles/*.json), falls back to regional files */
+  /* Offline nearest toilets: prefers compact 0.25-deg grid tiles (data/tiles/*.json), falls back to regional files */
   function loadOsmIndex() {
     if (!osmIndexPromise) {
       osmIndexPromise = fetch('data/index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -142,8 +143,9 @@
   }
   function matchTileKeys(idx, lat, lon, radiusM) {
     if (!idx || !idx.tiles || !idx.tileStep) return [];
-    var step = Number(idx.tileStep) || 0.5;
-    var padDeg = Math.max(0.06, ((radiusM || 10000) / 111320) + 0.02);
+    var step = Number(idx.tileStep) || 0.25;
+    var dec = idx.tileDecimals != null ? Number(idx.tileDecimals) : (step < 0.5 ? 2 : 1);
+    var padDeg = Math.max(0.005, ((radiusM || 10000) / 111320) + 0.004);
     var minLa = Math.floor((lat - padDeg) / step) * step;
     var maxLa = Math.floor((lat + padDeg) / step) * step;
     var minLo = Math.floor((lon - padDeg * 1.3) / step) * step;
@@ -151,7 +153,7 @@
     var keys = [];
     for (var la = minLa; la <= maxLa + 1e-6; la += step) {
       for (var lo = minLo; lo <= maxLo + 1e-6; lo += step) {
-        var k = la.toFixed(1) + '_' + lo.toFixed(1);
+        var k = la.toFixed(dec) + '_' + lo.toFixed(dec);
         if (idx.tiles[k]) keys.push(k);
       }
     }
@@ -513,6 +515,13 @@
         trCore: trCore,
         trSection: trSection,
         getPhrases: getPhrases,
+        toast: toast
+      });
+    }
+    if (window.WCEmergency) {
+      WCEmergency.init({
+        trCore: trCore,
+        trSection: trSection,
         toast: toast
       });
     }

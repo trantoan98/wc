@@ -15,10 +15,12 @@ const JS_FILES = [
   'assets/js/camera.js',
   'assets/js/locate.js',
   'assets/js/hours.js',
+  'assets/js/stations.js',
   'assets/js/geocode.js',
   'assets/js/providers.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
+  'assets/js/emergency.js',
   'assets/js/app.js',
   'sw.js'
 ];
@@ -27,6 +29,17 @@ let passed = 0;
 function test(name, fn) {
   try {
     fn();
+    console.log(`PASS  ${name}`);
+    passed++;
+  } catch (err) {
+    console.error(`FAIL  ${name}\n      ${err.message}`);
+    process.exitCode = 1;
+  }
+}
+
+async function testAsync(name, fn) {
+  try {
+    await fn();
     console.log(`PASS  ${name}`);
     passed++;
   } catch (err) {
@@ -58,7 +71,7 @@ test('Modular directory structure matches spec and obsolete files removed', () =
   for (const old of ['map.css', 'map.js', 'phrases.js', 'personal.css', 'personal.js', 'weather.js', 'icon-192.png', 'icon-512.png', 'og-image.png']) {
     assert.ok(!exists(old), `Obsolete root file still exists: ${old}`);
   }
-  for (const req of ['index.html', 'manifest.json', 'sw.js', 'assets/css/style.css', 'data/locations.json', 'data/index.json']) {
+  for (const req of ['index.html', 'manifest.json', 'sw.js', 'assets/css/style.css', 'data/locations.json', 'data/index.json', 'data/stations.json']) {
     assert.ok(exists(req), `Missing required file: ${req}`);
   }
   const htmlSize = fs.statSync(path.join(ROOT, 'index.html')).size;
@@ -114,10 +127,12 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/camera.js',
     'assets/js/locate.js',
     'assets/js/hours.js',
+    'assets/js/stations.js',
     'assets/js/geocode.js',
     'assets/js/providers.js',
     'assets/js/nearby.js',
     'assets/js/maps.js',
+    'assets/js/emergency.js',
     'assets/js/app.js'
   ]);
   assert.match(html, /id="loading-bar"/);
@@ -226,12 +241,19 @@ test('data/index.json and all 8 region toilet JSON files are valid', () => {
     assert.ok(sample[0] >= 20 && sample[0] <= 46 && sample[1] >= 122 && sample[1] <= 154);
   }
   assert.equal(sum, idx.total, `Total mismatch: ${sum} != ${idx.total}`);
-  assert.equal(idx.tileStep, 0.5, 'Expected tileStep=0.5 in data/index.json');
-  assert.ok(idx.tiles && Object.keys(idx.tiles).length >= 200, `Expected >=200 grid tiles, got ${idx.tiles ? Object.keys(idx.tiles).length : 0}`);
-  const sampleTileKey = '35.5_139.5';
+  assert.equal(idx.tileStep, 0.25, 'Expected tileStep=0.25 in data/index.json');
+  assert.equal(idx.tileDecimals, 2, 'Expected tileDecimals=2 in data/index.json');
+  assert.ok(idx.tiles && Object.keys(idx.tiles).length >= 800, `Expected >=800 grid tiles, got ${idx.tiles ? Object.keys(idx.tiles).length : 0}`);
+  const sampleTileKey = '35.50_139.50';
   assert.ok(idx.tiles[sampleTileKey] > 1000, `Expected dense Tokyo tile ${sampleTileKey}`);
   const sampleTile = readJson(`${idx.tilesDir}/${sampleTileKey}.json`);
   assert.equal(sampleTile.items.length, idx.tiles[sampleTileKey]);
+
+  const stations = readJson('data/stations.json');
+  assert.ok(Array.isArray(stations.items) && stations.items.length >= 500, `Expected >=500 offline Japan stations, got ${stations.items ? stations.items.length : 0}`);
+  for (const st of stations.items) {
+    assert.ok(st[0] >= 20 && st[0] <= 46 && st[1] >= 122 && st[1] <= 154 && st[2], `Invalid station entry: ${JSON.stringify(st)}`);
+  }
 });
 
 // 11. Security & DOM safety check (no innerHTML with untrusted data)
@@ -711,6 +733,216 @@ test('JSON backup roundtrip, emergency compass mode, place share deep-links, and
   assert.match(app, /downloadOfflineArea/);
   assert.match(sw, /TILE_CACHE\s*=\s*'wc-tiles-v1'/);
   assert.match(sw, /tile\.openstreetmap\.org/);
+});
+
+// 26. Offline Japan station search, pixel clustering, extended quick filters & live emergency GPS metrics
+test('WCStations offline search, WCProviders.clusterPoints, QUICK_FILTERS, and WCEmergency live metrics work', () => {
+  const jp = require(path.join(ROOT, 'assets/js/jp-addr.js'));
+  const st = require(path.join(ROOT, 'assets/js/stations.js'));
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const emg = require(path.join(ROOT, 'assets/js/emergency.js'));
+  globalThis.WCJpAddr = jp;
+  globalThis.WCProviders = pv;
+
+  const stData = readJson('data/stations.json');
+  st.setData(stData.items);
+
+  const rKanji = st.searchSync('新宿');
+  assert.ok(rKanji.length >= 1 && rKanji[0].title.includes('新宿駅'), `Expected 新宿駅 first, got ${JSON.stringify(rKanji[0])}`);
+  const rEn = st.searchSync('Shinjuku Station');
+  assert.ok(rEn.length >= 1 && rEn[0].title.includes('新宿駅'));
+  const rMacron = st.searchSync('kyoto');
+  assert.ok(rMacron.length >= 1 && rMacron[0].title.includes('京都駅'), `Expected 京都駅 for kyoto, got ${JSON.stringify(rMacron[0])}`);
+  const rHyphen = st.searchSync('shin-osaka');
+  assert.ok(rHyphen.length >= 1 && rHyphen[0].title.includes('新大阪駅'), `Expected 新大阪駅 for shin-osaka, got ${JSON.stringify(rHyphen[0])}`);
+  const rHira = st.searchSync('しぶや');
+  assert.ok(rHira.length >= 1 && rHira[0].title.includes('渋谷駅'), `Expected 渋谷駅 for しぶや, got ${JSON.stringify(rHira[0])}`);
+  const rKata = st.searchSync('シブヤ');
+  assert.ok(rKata.length >= 1 && rKata[0].title.includes('渋谷駅'));
+
+  // Pixel clustering merges dense pins at zoom 14, splits all at zoom 16
+  const dense = [
+    { lat: 35.6896, lon: 139.7006, name: 'A' },
+    { lat: 35.6897, lon: 139.7007, name: 'B' },
+    { lat: 35.6898, lon: 139.7008, name: 'C' },
+    { lat: 35.7100, lon: 139.7200, name: 'Far' }
+  ];
+  const cl14 = pv.clusterPoints(dense, 14);
+  assert.ok(cl14.some((g) => g.type === 'cluster' && g.count === 3), `Expected cluster of 3 at zoom 14: ${JSON.stringify(cl14)}`);
+  assert.ok(cl14.some((g) => g.type === 'point' && g.item.name === 'Far'));
+  const cl16 = pv.clusterPoints(dense, 16);
+  assert.equal(cl16.length, 4);
+  assert.ok(cl16.every((g) => g.type === 'point'));
+
+  // Extended quick filters
+  assert.deepEqual(nb.QUICK_FILTERS.map((f) => f.id), ['openOsm', 'gateInside', 'gateOutside', 'nursing', 'ostomate']);
+  assert.equal(nb.matchesWcFilter({ hoursConfidence: 'high', hoursState: 'open' }, 'openOsm'), true);
+  assert.equal(nb.matchesWcFilter({ hoursConfidence: 'low', hoursState: 'unknown' }, 'openOsm'), false);
+  assert.equal(nb.matchesWcFilter({ is24h: true, hoursConfidence: 'low', hoursState: 'unknown' }, 'openOsm'), true);
+  assert.equal(nb.matchesWcFilter({ gateStatus: 'inside' }, 'gateInside'), true);
+  assert.equal(nb.matchesWcFilter({ gateStatus: 'outside' }, 'gateOutside'), true);
+  assert.equal(nb.matchesWcFilter({ hasNursing: true }, 'nursing'), true);
+  assert.equal(nb.matchesWcFilter({ isOstomate: true }, 'ostomate'), true);
+
+  // Emergency live GPS countdown switches from initial walkDist to live straight distance after moving >20m
+  const initOrg = { lat: 35.6896, lon: 139.7006 };
+  const dest = { lat: 35.6914, lon: 139.7006, walkDist: 240, walkDur: 192 };
+  const mStill = emg.computeLiveMetrics(initOrg, initOrg, dest);
+  assert.equal(mStill.isWalk, true);
+  assert.equal(mStill.distM, 240);
+  const movedOrg = { lat: 35.6908, lon: 139.7006 }; // ~133m closer
+  const mMoved = emg.computeLiveMetrics(movedOrg, initOrg, dest);
+  assert.equal(mMoved.isWalk, false);
+  assert.ok(mMoved.distM < 100, `Expected live remaining distance <100m, got ${mMoved.distM}`);
+  assert.equal(emg.CARE_CARDS.length, 3);
+});
+
+// 27. Bug-fix regressions: weather race/timeout/privacy, camera worker cleanup, sw Cache-First tiles, shared view, cache manager
+test('v19 bug-fix regressions and new UI controls are intact', () => {
+  const weather = read('assets/js/weather.js');
+  const cam = read('assets/js/camera.js');
+  const sw = read('sw.js');
+  const maps = read('assets/js/maps.js');
+  const fav = read('assets/js/favorites.js');
+  const html = read('index.html');
+  const emg = read('assets/js/emergency.js');
+
+  assert.match(weather, /weatherReqId/);
+  assert.match(weather, /fetchWithTimeout/);
+  const saveFnMatch = weather.match(/function\s+saveWeatherCache\(\)[\s\S]*?\n  \}/);
+  assert.ok(saveFnMatch, 'Expected saveWeatherCache function in weather.js');
+  assert.doesNotMatch(saveFnMatch[0], /coords/);
+
+  assert.match(cam, /terminateWorker/);
+  assert.match(cam, /scheduleWorkerCleanup/);
+  assert.match(cam, /pagehide/);
+  assert.doesNotMatch(cam, /function\s+showLiveView/);
+
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v19'/);
+  assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
+  assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
+  assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
+
+  assert.match(maps, /function\s+renderSharedTargetView/);
+  assert.match(maps, /function\s+updateRouteCompassArrow/);
+  assert.match(maps, /function\s+renderClusterMarkers/);
+  assert.match(maps, /rerouteBtn/);
+  assert.match(maps, /map-search-area-btn/);
+  assert.match(emg, /openEmergencyMode/);
+  assert.match(fav, /wc-tiles-v1/);
+  assert.match(fav, /clearMapCacheBtn/);
+  assert.match(fav, /clearWcCacheBtn/);
+  assert.match(html, /id="care-strip"/);
+  assert.match(html, /id="map-search-area-btn"/);
+});
+
+// 28. Real async mock-fetch behavioral test: Overpass 429/500 failover -> cooldown -> Nominatim + local merge & mirror recovery
+await testAsync('WCProviders.findNearby handles Overpass 429/500 failover, cooldown, fallback merge, and mirror recovery', async () => {
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const hrs = require(path.join(ROOT, 'assets/js/hours.js'));
+  const loc = readJson('data/locations.json');
+  globalThis.WCNearby = nb;
+  globalThis.WCHours = hrs;
+
+  const origFetch = globalThis.fetch;
+  let overpassCalls = 0;
+  let nomCalls = 0;
+
+  try {
+    pv.resetState();
+    pv.setCategories(loc.categories);
+    pv.init({
+      trCore: (k) => k,
+      trSection: (s, k) => k,
+      findLocalToilets: async () => [
+        { lat: 35.6897, lon: 139.7007, name: 'Shinjuku Local WC', hours: '24/7', flags: 'wpf', level: 'B1F' }
+      ]
+    });
+
+    // Phase 1: All 3 Overpass mirrors fail (429 / 503 / 500), Nominatim succeeds with a konbini
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('overpass')) {
+        overpassCalls++;
+        const status = overpassCalls === 1 ? 429 : (overpassCalls === 2 ? 503 : 500);
+        return { ok: false, status, json: async () => ({}) };
+      }
+      if (u.includes('nominatim')) {
+        nomCalls++;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ([
+            { lat: '35.6899', lon: '139.7010', name: 'Seven-Eleven Shinjuku', display_name: 'Seven-Eleven Shinjuku, Tokyo', class: 'shop', type: 'convenience' }
+          ])
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+
+    const res1 = await pv.findNearby('wcNearby', 35.6896, 139.7006, 0);
+    assert.equal(overpassCalls, pv.OVERPASS_URLS.length, `Expected all ${pv.OVERPASS_URLS.length} Overpass mirrors tried, got ${overpassCalls}`);
+    assert.equal(res1.apiState.rateLimited, true);
+    assert.equal(res1.apiState.overloaded, true);
+    assert.equal(res1.apiState.hadLiveOverpass, false);
+    assert.ok(res1.items.some((x) => x.name === 'Shinjuku Local WC' && x.dataSource === 'local'));
+    assert.ok(res1.items.some((x) => x.name === 'Seven-Eleven Shinjuku' && x.accessClass === 'customers'));
+
+    // Phase 2: Cooldown prevents hitting down Overpass mirrors again on a fresh nearby coordinate
+    const prevOvCalls = overpassCalls;
+    await pv.findNearby('wcNearby', 35.6950, 139.7050, 0);
+    assert.equal(overpassCalls, prevOvCalls, 'Expected 0 Overpass requests while mirrors are in cooldown');
+
+    // Phase 3: Reset state -> Mirror #1 returns 500, Mirror #2 succeeds with indoor customer ostomate toilet
+    pv.resetState();
+    overpassCalls = 0;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.includes('overpass')) {
+        overpassCalls++;
+        if (overpassCalls === 1) return { ok: false, status: 500, json: async () => ({}) };
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            elements: [
+              {
+                type: 'node',
+                id: 999001,
+                lat: 35.6897,
+                lon: 139.7005,
+                tags: {
+                  name: 'FamilyMart Shinjuku',
+                  shop: 'convenience',
+                  toilets: 'yes',
+                  'toilets:access': 'customers',
+                  'toilets:ostomy': 'yes',
+                  opening_hours: '24/7'
+                }
+              }
+            ]
+          })
+        };
+      }
+      if (u.includes('nominatim')) return { ok: true, status: 200, json: async () => [] };
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+
+    const res3 = await pv.findNearby('wcNearby', 35.6896, 139.7006, 0);
+    assert.equal(overpassCalls, 2, 'Expected failover to succeed on Overpass mirror #2');
+    assert.equal(res3.apiState.hadLiveOverpass, true);
+    const fm = res3.items.find((x) => x.name === 'FamilyMart Shinjuku');
+    assert.ok(fm, 'Expected FamilyMart Shinjuku from mirror #2');
+    assert.equal(fm.accessClass, 'customers');
+    assert.equal(fm.isOstomate, true);
+    assert.equal(fm.hasIndoorToilet, true);
+    assert.ok(nomCalls >= 1);
+  } finally {
+    globalThis.fetch = origFetch;
+    pv.resetState();
+  }
 });
 
 if (process.exitCode) {

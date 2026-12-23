@@ -303,7 +303,13 @@
     "importBtn": "Import JSON",
     "exportOk": "Backup file downloaded!",
     "importOk": "Backup restored!",
-    "importErr": "Invalid JSON backup file."
+    "importErr": "Invalid JSON backup file.",
+    "cacheTitle": "Offline cache manager",
+    "cacheLoading": "Checking cached offline data…",
+    "cacheSummary": "Cached: {wc} WC tiles · {map} map tiles",
+    "clearMapCacheBtn": "Clear map cache",
+    "clearWcCacheBtn": "Clear WC tiles",
+    "cacheClearedToast": "Offline cache cleared!"
   },
   "phrasesUi": {
     "tabAll": "All",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "Next option",
     "offlinePackBtn": "Save area for offline",
     "offlinePackLoading": "Caching nearby area tiles...",
-    "offlinePackDone": "Saved {tiles} area tiles ({n} toilets) for offline use!"
+    "offlinePackDone": "Saved {tiles} area tiles ({n} toilets) for offline use!",
+    "filterOpenOsm": "Within OSM hours",
+    "filterGateInside": "Inside gate",
+    "filterGateOutside": "Outside gate",
+    "filterNursing": "Nursing room",
+    "filterOstomate": "Ostomate",
+    "careWheelchair": "Wheelchair",
+    "careWheelchairCard": "“Excuse me, where is the accessible / multipurpose restroom?”",
+    "careBaby": "Baby & Care",
+    "careBabyCard": "“Excuse me, is there a diaper changing table or nursing room?”",
+    "careOstomate": "Ostomate",
+    "careOstomateCard": "“Excuse me, is there an ostomate-accessible restroom? It is urgent.”",
+    "urgentCardMeaning": "“Excuse me, it is urgent. Please tell me the nearest restroom!”",
+    "showHelpCardBtn": "Show Japanese card",
+    "searchAreaBtn": "Search this area",
+    "rerouteBtn": "Reroute",
+    "sharedTitle": "Shared location",
+    "sharedRouteBtn": "Route from my location",
+    "sharedAroundBtn": "Find more WCs nearby"
   }
 }

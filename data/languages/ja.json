@@ -303,7 +303,13 @@
     "importBtn": "JSONを読み込む",
     "exportOk": "バックアップファイルを保存しました！",
     "importOk": "バックアップを復元しました！",
-    "importErr": "無効なバックアップファイルです。"
+    "importErr": "無効なバックアップファイルです。",
+    "cacheTitle": "オフラインキャッシュ管理",
+    "cacheLoading": "キャッシュ容量を確認中…",
+    "cacheSummary": "保存済み：WCタイル {wc}件 ・ 地図タイル {map}件",
+    "clearMapCacheBtn": "地図キャッシュ削除",
+    "clearWcCacheBtn": "WCキャッシュ削除",
+    "cacheClearedToast": "キャッシュを削除しました"
   },
   "phrasesUi": {
     "tabAll": "すべて",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "次の候補",
     "offlinePackBtn": "周辺をオフライン保存",
     "offlinePackLoading": "周辺タイルデータを保存中...",
-    "offlinePackDone": "{tiles}エリア（{n}件のトイレ）をオフライン保存しました！"
+    "offlinePackDone": "{tiles}エリア（{n}件のトイレ）をオフライン保存しました！",
+    "filterOpenOsm": "OSM営業時間内",
+    "filterGateInside": "改札内",
+    "filterGateOutside": "改札外",
+    "filterNursing": "授乳室あり",
+    "filterOstomate": "オストメイト",
+    "careWheelchair": "車いす",
+    "careWheelchairCard": "「すみません、多目的トイレはどこですか？」",
+    "careBaby": "授乳・おむつ",
+    "careBabyCard": "「すみません、おむつ交換台や授乳室はありますか？」",
+    "careOstomate": "オストメイト",
+    "careOstomateCard": "「すみません、オストメイト対応トイレはありますか？急いでいます。」",
+    "urgentCardMeaning": "「すみません、急いでいます。一番近いトイレを教えてください。」",
+    "showHelpCardBtn": "日本語カード表示",
+    "searchAreaBtn": "このエリアを検索",
+    "rerouteBtn": "再ルート",
+    "sharedTitle": "共有された場所",
+    "sharedRouteBtn": "現在地からルート案内",
+    "sharedAroundBtn": "この周辺のトイレを探す"
   }
 }

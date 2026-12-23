@@ -303,7 +303,13 @@
     "importBtn": "Impor JSON",
     "exportOk": "File cadangan diunduh!",
     "importOk": "Cadangan dipulihkan!",
-    "importErr": "File cadangan JSON tidak valid."
+    "importErr": "File cadangan JSON tidak valid.",
+    "cacheTitle": "Kelola cache offline",
+    "cacheLoading": "Memeriksa penyimpanan offline…",
+    "cacheSummary": "Tersimpan: {wc} ubin WC · {map} ubin peta",
+    "clearMapCacheBtn": "Hapus cache peta",
+    "clearWcCacheBtn": "Hapus cache WC",
+    "cacheClearedToast": "Cache offline berhasil dibersihkan!"
   },
   "phrasesUi": {
     "tabAll": "Semua",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "Pilihan berikutnya",
     "offlinePackBtn": "Simpan area untuk offline",
     "offlinePackLoading": "Mengunduh ubin area offline...",
-    "offlinePackDone": "Tersimpan {tiles} ubin area ({n} toilet) untuk offline!"
+    "offlinePackDone": "Tersimpan {tiles} ubin area ({n} toilet) untuk offline!",
+    "filterOpenOsm": "Dalam jam OSM",
+    "filterGateInside": "Dalam gerbang",
+    "filterGateOutside": "Luar gerbang",
+    "filterNursing": "Ruang menyusui",
+    "filterOstomate": "Ostomate",
+    "careWheelchair": "Kursi roda",
+    "careWheelchairCard": "“Permisi, di mana toilet ramah kursi roda / serbaguna?”",
+    "careBaby": "Ibu & Bayi",
+    "careBabyCard": "“Permisi, apakah ada meja ganti popok atau ruang menyusui?”",
+    "careOstomate": "Ostomate",
+    "careOstomateCard": "“Permisi, apakah ada toilet khusus ostomate? Saya sedang terburu-buru.”",
+    "urgentCardMeaning": "“Permisi, saya sangat terburu-buru. Tolong tunjukkan toilet terdekat!”",
+    "showHelpCardBtn": "Tampilkan kartu Jepang",
+    "searchAreaBtn": "Cari di area ini",
+    "rerouteBtn": "Hitung ulang",
+    "sharedTitle": "Lokasi dibagikan",
+    "sharedRouteBtn": "Rute dari lokasi saya",
+    "sharedAroundBtn": "Cari WC lain di sekitar sini"
   }
 }

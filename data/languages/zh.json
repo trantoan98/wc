@@ -303,7 +303,13 @@
     "importBtn": "导入 JSON",
     "exportOk": "备份文件已下载！",
     "importOk": "已恢复备份数据！",
-    "importErr": "无效的 JSON 备份文件。"
+    "importErr": "无效的 JSON 备份文件。",
+    "cacheTitle": "离线缓存管理",
+    "cacheLoading": "正在检查离线缓存…",
+    "cacheSummary": "已缓存：{wc} 个厕所区块 · {map} 张地图瓦片",
+    "clearMapCacheBtn": "清除地图缓存",
+    "clearWcCacheBtn": "清除厕所缓存",
+    "cacheClearedToast": "已清除离线缓存！"
   },
   "phrasesUi": {
     "tabAll": "全部",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "换一个",
     "offlinePackBtn": "离线保存附近区域",
     "offlinePackLoading": "正在缓存附近区域数据...",
-    "offlinePackDone": "已离线保存 {tiles} 个区块（{n} 个洗手间）！"
+    "offlinePackDone": "已离线保存 {tiles} 个区块（{n} 个洗手间）！",
+    "filterOpenOsm": "在OSM营业时间内",
+    "filterGateInside": "检票口内",
+    "filterGateOutside": "检票口外",
+    "filterNursing": "哺乳室",
+    "filterOstomate": "造口专用",
+    "careWheelchair": "轮椅",
+    "careWheelchairCard": "“请问无障碍／多功能洗手间在哪里？”",
+    "careBaby": "母婴・尿布",
+    "careBabyCard": "“请问这里有婴儿尿布台或哺乳室吗？”",
+    "careOstomate": "造口专用",
+    "careOstomateCard": "“请问这里有造口专用洗手间（Ostomate）吗？我很着急。”",
+    "urgentCardMeaning": "“不好意思，我很着急，请告诉我最近的洗手间在哪里！”",
+    "showHelpCardBtn": "显示日语卡片",
+    "searchAreaBtn": "搜索此区域",
+    "rerouteBtn": "重新规划",
+    "sharedTitle": "分享的位置",
+    "sharedRouteBtn": "从当前位置导航",
+    "sharedAroundBtn": "查找附近更多洗手间"
   }
 }

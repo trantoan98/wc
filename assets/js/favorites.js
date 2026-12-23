@@ -406,6 +406,60 @@
     bkRow.appendChild(expBtn); bkRow.appendChild(impBtn); bkRow.appendChild(fileIn);
     secBk.appendChild(bkRow);
     panelBody.appendChild(secBk);
+
+    /* 7. Offline Cache Storage Manager */
+    if (typeof caches !== 'undefined') {
+      var secCache = document.createElement('div'); secCache.className = 'personal-sec';
+      var hCache = document.createElement('h3'); hCache.textContent = pt('cacheTitle');
+      secCache.appendChild(hCache);
+      var cStat = document.createElement('p'); cStat.className = 'p-empty'; cStat.textContent = pt('cacheLoading');
+      secCache.appendChild(cStat);
+
+      function refreshCacheStats() {
+        Promise.all([
+          caches.open('wc-data-v1').then(function (c) { return c.keys(); }).catch(function () { return []; }),
+          caches.open('wc-tiles-v1').then(function (c) { return c.keys(); }).catch(function () { return []; }),
+          (navigator.storage && navigator.storage.estimate) ? navigator.storage.estimate().catch(function () { return null; }) : Promise.resolve(null)
+        ]).then(function (triple) {
+          var dataKeys = triple[0] || [], mapKeys = triple[1] || [], est = triple[2];
+          var wcTileCnt = dataKeys.filter(function (req) {
+            return /\/data\/(?:tiles|toilets)\//.test(req.url || '');
+          }).length;
+          var mbTxt = (est && isFinite(est.usage)) ? (' · ~' + (est.usage / (1024 * 1024)).toFixed(1) + ' MB') : '';
+          cStat.textContent = pt('cacheSummary')
+            .replace('{wc}', String(wcTileCnt))
+            .replace('{map}', String(mapKeys.length)) + mbTxt;
+        }).catch(function () { cStat.textContent = ''; });
+      }
+      refreshCacheStats();
+
+      var cRow = document.createElement('div'); cRow.className = 'p-reset-row';
+      var clrMapBtn = document.createElement('button'); clrMapBtn.type = 'button'; clrMapBtn.className = 'btn btn-line';
+      clrMapBtn.textContent = '🧹 ' + pt('clearMapCacheBtn');
+      clrMapBtn.addEventListener('click', function () {
+        caches.delete('wc-tiles-v1').then(function () {
+          refreshCacheStats();
+          if (opts && opts.toast) opts.toast(pt('cacheClearedToast'), 'ok');
+        }).catch(function () {});
+      });
+      var clrWcBtn = document.createElement('button'); clrWcBtn.type = 'button'; clrWcBtn.className = 'btn btn-line';
+      clrWcBtn.textContent = '🗑️ ' + pt('clearWcCacheBtn');
+      clrWcBtn.addEventListener('click', function () {
+        caches.open('wc-data-v1').then(function (c) {
+          return c.keys().then(function (keys) {
+            return Promise.all(keys.filter(function (req) {
+              return /\/data\/(?:tiles|toilets)\//.test(req.url || '');
+            }).map(function (req) { return c.delete(req); }));
+          });
+        }).then(function () {
+          refreshCacheStats();
+          if (opts && opts.toast) opts.toast(pt('cacheClearedToast'), 'ok');
+        }).catch(function () {});
+      });
+      cRow.appendChild(clrMapBtn); cRow.appendChild(clrWcBtn);
+      secCache.appendChild(cRow);
+      panelBody.appendChild(secCache);
+    }
   }
 
   var VALID_LANGS = ['vi', 'ja', 'en', 'zh', 'ko', 'fil', 'ne', 'id', 'my', 'pt-BR'];

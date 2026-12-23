@@ -303,7 +303,13 @@
     "importBtn": "JSON 가져오기",
     "exportOk": "백업 파일을 다운로드했습니다!",
     "importOk": "백업을 복원했습니다!",
-    "importErr": "올바르지 않은 백업 파일입니다."
+    "importErr": "올바르지 않은 백업 파일입니다.",
+    "cacheTitle": "오프라인 캐시 관리",
+    "cacheLoading": "오프라인 캐시 확인 중…",
+    "cacheSummary": "저장됨: 화장실 타일 {wc}개 · 지도 타일 {map}개",
+    "clearMapCacheBtn": "지도 캐시 삭제",
+    "clearWcCacheBtn": "화장실 캐시 삭제",
+    "cacheClearedToast": "오프라인 캐시를 삭제했습니다!"
   },
   "phrasesUi": {
     "tabAll": "전체",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "다음 장소",
     "offlinePackBtn": "주변 오프라인 저장",
     "offlinePackLoading": "주변 구역 데이터 저장 중...",
-    "offlinePackDone": "{tiles}개 구역(화장실 {n}곳)을 오프라인 저장했습니다!"
+    "offlinePackDone": "{tiles}개 구역(화장실 {n}곳)을 오프라인 저장했습니다!",
+    "filterOpenOsm": "OSM 영업시간 내",
+    "filterGateInside": "개찰구 안",
+    "filterGateOutside": "개찰구 밖",
+    "filterNursing": "수유실",
+    "filterOstomate": "오스토메이트",
+    "careWheelchair": "휠체어",
+    "careWheelchairCard": "“실례합니다, 장애인용(다목적) 화장실은 어디인가요?”",
+    "careBaby": "수유·기저귀",
+    "careBabyCard": "“실례합니다, 기저귀 교환대나 수유실이 있나요?”",
+    "careOstomate": "오스토메이트",
+    "careOstomateCard": "“실례합니다, 오스토메이트 대응 화장실이 있나요? 급합니다.”",
+    "urgentCardMeaning": "“실례합니다, 급합니다. 가장 가까운 화장실을 알려주세요!”",
+    "showHelpCardBtn": "일본어 카드 보기",
+    "searchAreaBtn": "이 지역에서 검색",
+    "rerouteBtn": "경로 재탐색",
+    "sharedTitle": "공유된 위치",
+    "sharedRouteBtn": "내 위치에서 길찾기",
+    "sharedAroundBtn": "이 주변 화장실 더 찾기"
   }
 }

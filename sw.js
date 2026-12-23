@@ -1,11 +1,11 @@
 /* WC gần đây – service worker
  * - Mở trang, tài nguyên, Leaflet cục bộ & dữ liệu từ bộ nhớ đệm ngay lập tức (xem được khi mất mạng / sóng yếu).
- * - Khi cài đặt bản mới: tải mới hoàn toàn (cache: 'reload') tất cả tài nguyên CORE và toàn bộ 10 gói ngôn ngữ.
+ * - Khi cài đặt bản mới: tải mới hoàn toàn (cache: 'reload') tất cả tài nguyên CORE và toàn bộ 10 gói ngôn ngữ + danh sách ga offline.
  * - Khi kích hoạt: CHỈ xóa các cache bắt đầu bằng "wc-" không còn dùng.
- * - Lưu đệm giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến.
+ * - Lưu đệm Cache-First giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến và tôn trọng OSM Tile Usage Policy.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v18';
+const VERSION = 'wc-v19';
 const DATA_CACHE = 'wc-data-v1';
 const TILE_CACHE = 'wc-tiles-v1';
 const MAX_MAP_TILES = 120;
@@ -29,10 +29,12 @@ const CORE = [
   'assets/js/camera.js',
   'assets/js/locate.js',
   'assets/js/hours.js',
+  'assets/js/stations.js',
   'assets/js/geocode.js',
   'assets/js/providers.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
+  'assets/js/emergency.js',
   'assets/js/app.js',
   'assets/icons/favicon.svg',
   'assets/icons/favicon-32.png',
@@ -44,6 +46,7 @@ const CORE = [
 const CORE_DATA = [
   'data/index.json',
   'data/locations.json',
+  'data/stations.json',
   'data/languages/vi.json',
   'data/languages/ja.json',
   'data/languages/en.json',
@@ -131,19 +134,18 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Bounded offline cache for OpenStreetMap map tiles
+  // Bounded offline cache for OpenStreetMap map tiles (strict Cache-First per OSM Tile Usage Policy)
   if (url.hostname === 'tile.openstreetmap.org') {
     event.respondWith(
       caches.open(TILE_CACHE).then((cache) =>
         cache.match(req).then((hit) => {
-          const net = fetch(req).then((res) => {
+          if (hit) return hit;
+          return fetch(req).then((res) => {
             if (res && (res.ok || res.type === 'opaque')) {
               cache.put(req, res.clone()).then(() => trimTileCache(cache)).catch(() => {});
             }
             return res;
-          }).catch(() => null);
-          if (hit) { event.waitUntil(net); return hit; }
-          return net.then((res) => res || Response.error());
+          }).catch(() => Response.error());
         })
       )
     );
@@ -160,7 +162,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Dữ liệu JSON khu vực, lưới 0.5° (data/tiles/**), cấu hình địa điểm & gói ngôn ngữ (data/**)
+  // 2. Dữ liệu JSON khu vực, lưới 0.25° (data/tiles/**), ga offline, cấu hình địa điểm & gói ngôn ngữ (data/**)
   if (url.pathname.startsWith(scopePath + 'data/')) {
     staleWhileRevalidate(event, DATA_CACHE, req.url, req.url, false);
     return;

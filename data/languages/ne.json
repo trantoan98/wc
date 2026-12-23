@@ -303,7 +303,13 @@
     "importBtn": "JSON आयात",
     "exportOk": "ब्याकअप फाइल डाउनलोड भयो!",
     "importOk": "ब्याकअप रिस्टोर भयो!",
-    "importErr": "अमान्य JSON ब्याकअप फाइल।"
+    "importErr": "अमान्य JSON ब्याकअप फाइल।",
+    "cacheTitle": "अफलाइन क्यास व्यवस्थापन",
+    "cacheLoading": "अफलाइन क्यास जाँच हुँदैछ…",
+    "cacheSummary": "सुरक्षित: {wc} शौचालय टाइल · {map} नक्सा टाइल",
+    "clearMapCacheBtn": "नक्सा क्यास खाली गर्नुहोस्",
+    "clearWcCacheBtn": "शौचालय क्यास खाली गर्नुहोस्",
+    "cacheClearedToast": "अफलाइन क्यास खाली गरियो!"
   },
   "phrasesUi": {
     "tabAll": "सबै",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "अर्को विकल्प",
     "offlinePackBtn": "यो क्षेत्र अफलाइन सेभ गर्नुहोस्",
     "offlinePackLoading": "अफलाइन डेटा डाउनलोड हुँदैछ...",
-    "offlinePackDone": "{tiles} क्षेत्र टाइल ({n} शौचालय) अफलाइन सेभ भयो!"
+    "offlinePackDone": "{tiles} क्षेत्र टाइल ({n} शौचालय) अफलाइन सेभ भयो!",
+    "filterOpenOsm": "OSM समयभित्र",
+    "filterGateInside": "गेट भित्र",
+    "filterGateOutside": "गेट बाहिर",
+    "filterNursing": "स्तनपान कक्ष",
+    "filterOstomate": "ओस्टोमेट",
+    "careWheelchair": "ह्वीलचेयर",
+    "careWheelchairCard": "“माफ गर्नुहोस्, अपाङ्गमैत्री (बहुउद्देश्यीय) शौचालय कहाँ छ?”",
+    "careBaby": "शिशु हेरचाह",
+    "careBabyCard": "“माफ गर्नुहोस्, यहाँ डायपर बदल्ने ठाउँ वा स्तनपान कक्ष छ?”",
+    "careOstomate": "ओस्टोमेट",
+    "careOstomateCard": "“माफ गर्नुहोस्, यहाँ ओस्टोमेट सुविधा भएको शौचालय छ? मलाई हतार छ।”",
+    "urgentCardMeaning": "“माफ गर्नुहोस्, मलाई धेरै हतार छ। सबैभन्दा नजिकको शौचालय देखाइदिनुहोस्!”",
+    "showHelpCardBtn": "जापानी कार्ड देखाउनुहोस्",
+    "searchAreaBtn": "यस क्षेत्रमा खोज्नुहोस्",
+    "rerouteBtn": "पुनः मार्ग",
+    "sharedTitle": "साझा गरिएको स्थान",
+    "sharedRouteBtn": "मेरो स्थानबाट मार्ग",
+    "sharedAroundBtn": "यहाँ वरपर थप शौचालय खोज्नुहोस्"
   }
 }

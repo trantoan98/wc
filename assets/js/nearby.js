@@ -34,6 +34,13 @@
     { id: 'female',     ico: '🚺', key: 'filterFemale' },
     { id: 'unisex',     ico: '🚻', key: 'filterUnisex' }
   ];
+  var QUICK_FILTERS = [
+    { id: 'openOsm',     ico: '🟢', key: 'filterOpenOsm' },
+    { id: 'gateInside',  ico: '🎫', key: 'filterGateInside' },
+    { id: 'gateOutside', ico: '🚶', key: 'filterGateOutside' },
+    { id: 'nursing',     ico: '🤱', key: 'filterNursing' },
+    { id: 'ostomate',    ico: '🏥', key: 'filterOstomate' }
+  ];
 
   function classifyToilet(info) {
     var tags = (info && info.tags) || {};
@@ -79,6 +86,11 @@
     if (filterId === 'male') return !!it.isMale;
     if (filterId === 'female') return !!it.isFemale;
     if (filterId === 'unisex') return !!it.isUnisex;
+    if (filterId === 'openOsm') return !!it.is24h || (it.hoursConfidence === 'high' && it.hoursState === 'open');
+    if (filterId === 'gateInside') return it.gateStatus === 'inside';
+    if (filterId === 'gateOutside') return it.gateStatus === 'outside';
+    if (filterId === 'nursing') return !!it.hasNursing;
+    if (filterId === 'ostomate') return !!it.isOstomate;
     return true;
   }
 
@@ -174,7 +186,8 @@
     buildMetaList: buildMetaList,
     sourceLabel: sourceLabel,
     HUB_TABS: HUB_TABS,
-    WC_FILTERS: WC_FILTERS
+    WC_FILTERS: WC_FILTERS,
+    QUICK_FILTERS: QUICK_FILTERS
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -186,7 +199,7 @@
   var el = {};
   var activeTab = 'wcNearby';
   var activeClassFilter = 'all'; // all | public | customers | unknown
-  var activeWcFilter = 'all';    // all | free | paid | 24h | wheelchair | male | female | unisex
+  var activeWcFilter = 'all';    // all | free | paid | 24h | wheelchair | male | female | unisex | openOsm | gateInside | gateOutside | nursing | ostomate
   var lastOrigin = null;
   var lastItems = [];
   var lastWalkSorted = false;
@@ -311,7 +324,7 @@
     var classPool = activeClassFilter !== 'all'
       ? lastItems.filter(function (it) { return (it.accessClass || 'unknown') === activeClassFilter; })
       : lastItems;
-    WC_FILTERS.forEach(function (wf) {
+    WC_FILTERS.concat(QUICK_FILTERS).forEach(function (wf) {
       var cnt = wf.id === 'all'
         ? classPool.length
         : classPool.filter(function (it) { return matchesWcFilter(it, wf.id); }).length;

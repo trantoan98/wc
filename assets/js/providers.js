@@ -143,10 +143,16 @@
     var hasIndoorToilet = t.amenity !== 'toilets' && (String(t.toilets || '').toLowerCase() === 'yes' || !!t['toilets:access']);
     var isMale = String(t.male || '').toLowerCase() === 'yes' || String(t['toilets:male'] || '').toLowerCase() === 'yes';
     var isFemale = String(t.female || '').toLowerCase() === 'yes' || String(t['toilets:female'] || '').toLowerCase() === 'yes';
+    var isOstomate = String(t['toilets:ostomate'] || '').toLowerCase() === 'yes' ||
+      String(t['toilets:ostomy'] || '').toLowerCase() === 'yes' ||
+      String(t.ostomate || '').toLowerCase() === 'yes' ||
+      String(t.ostomy || '').toLowerCase() === 'yes' ||
+      String(t['toilets:disposal'] || '').toLowerCase() === 'ostomy' ||
+      /(オストメイト|ostomate)/i.test(rawName + ' ' + String(t.description || ''));
     var isUnisex = String(t.unisex || '').toLowerCase() === 'yes' || String(t['toilets:unisex'] || '').toLowerCase() === 'yes' ||
       String(t.multipurpose || '').toLowerCase() === 'yes' ||
       /(多目的|だれでも|みんなの|ユニバーサル|multipurpose)/i.test(rawName + ' ' + String(t.description || '')) ||
-      String(t['toilets:ostomate'] || '').toLowerCase() === 'yes' ||
+      isOstomate ||
       (isWheelchair && (String(t.changing_table || '').toLowerCase() === 'yes' || String(t.diaper || '').toLowerCase() === 'yes' || String(t['toilets:changing_table'] || '').toLowerCase() === 'yes'));
     var level = formatLevel(t['addr:floor'] || t.level || t['toilets:level'] || '');
     var gateStatus = detectGateStatus(t, '');
@@ -175,7 +181,7 @@
       hoursState: hInfo.hoursState, hoursConfidence: hInfo.hoursConfidence,
       feeStatus: feeStatus, feeCharge: feeCharge,
       wheelchairStatus: wheelchairStatus, isWheelchair: isWheelchair,
-      isMale: isMale, isFemale: isFemale, isUnisex: isUnisex,
+      isMale: isMale, isFemale: isFemale, isUnisex: isUnisex, isOstomate: isOstomate,
       hasIndoorToilet: hasIndoorToilet,
       level: level, gateStatus: gateStatus,
       hasNursing: hasNursing, paperStatus: paperStatus, handwashStatus: handwashStatus, isIndoor: isIndoor,
@@ -353,6 +359,7 @@
         isMale: !!it.isMale,
         isFemale: !!it.isFemale,
         isUnisex: !!it.isUnisex,
+        isOstomate: !!it.isOstomate,
         hasIndoorToilet: !!it.hasIndoorToilet,
         level: it.level || '',
         gateStatus: it.gateStatus || '',
@@ -395,6 +402,7 @@
     if (!winner.level && loser.level) winner.level = loser.level;
     if (!winner.gateStatus && loser.gateStatus) winner.gateStatus = loser.gateStatus;
     if (!winner.hasNursing && loser.hasNursing) winner.hasNursing = true;
+    if (!winner.isOstomate && loser.isOstomate) winner.isOstomate = true;
     if (winner.feeStatus === 'unknown' && loser.feeStatus !== 'unknown') winner.feeStatus = loser.feeStatus;
     if (winner.wheelchairStatus === 'unknown' && loser.wheelchairStatus !== 'unknown') {
       winner.wheelchairStatus = loser.wheelchairStatus;
@@ -461,7 +469,8 @@
           var feeStatus = fl.indexOf('f') >= 0 ? 'free' : (fl.indexOf('x') >= 0 ? 'paid' : 'unknown');
           var isMale = fl.indexOf('m') >= 0;
           var isFemale = fl.indexOf('e') >= 0;
-          var isUnisex = fl.indexOf('u') >= 0 || fl.indexOf('o') >= 0 || (isWheelchair && fl.indexOf('b') >= 0);
+          var isOstomate = fl.indexOf('o') >= 0;
+          var isUnisex = fl.indexOf('u') >= 0 || isOstomate || (isWheelchair && fl.indexOf('b') >= 0);
           var hasIndoorToilet = fl.indexOf('i') >= 0;
           var level = formatLevel(row.level || '');
           var gateStatus = detectGateStatus({ name: row.name }, fl);
@@ -488,7 +497,7 @@
             hoursState: hInfo.hoursState, hoursConfidence: hInfo.hoursConfidence,
             feeStatus: feeStatus, feeCharge: '',
             wheelchairStatus: isWheelchair ? 'yes' : 'unknown', isWheelchair: isWheelchair,
-            isMale: isMale, isFemale: isFemale, isUnisex: isUnisex,
+            isMale: isMale, isFemale: isFemale, isUnisex: isUnisex, isOstomate: isOstomate,
             hasIndoorToilet: hasIndoorToilet,
             level: level, gateStatus: gateStatus,
             hasNursing: hasNursing, paperStatus: paperStatus, handwashStatus: handwashStatus, isIndoor: isIndoor,
@@ -509,7 +518,7 @@
             hoursState: it.hoursState || 'unknown', hoursConfidence: it.hoursConfidence || 'low',
             feeStatus: it.feeStatus || 'unknown', feeCharge: it.feeCharge || '',
             wheelchairStatus: it.wheelchairStatus || 'unknown', isWheelchair: !!it.isWheelchair,
-            isMale: !!it.isMale, isFemale: !!it.isFemale, isUnisex: !!it.isUnisex,
+            isMale: !!it.isMale, isFemale: !!it.isFemale, isUnisex: !!it.isUnisex, isOstomate: !!it.isOstomate,
             hasIndoorToilet: !!it.hasIndoorToilet,
             level: it.level || '', gateStatus: it.gateStatus || '',
             hasNursing: !!it.hasNursing, paperStatus: it.paperStatus || 'unknown',
@@ -630,6 +639,53 @@
     });
   }
 
+  // Zero-dependency screen-pixel radius clusterer for dense urban stations (disabled at zoom >= 16)
+  function clusterPoints(items, zoom) {
+    var list = Array.isArray(items) ? items : [];
+    var z = typeof zoom === 'number' && isFinite(zoom) ? zoom : 16;
+    if (z >= 16 || list.length <= 1) {
+      return list.map(function (it, idx) {
+        return { type: 'point', lat: it.lat, lon: it.lon, item: it, idx: idx, members: [{ item: it, idx: idx }] };
+      });
+    }
+    var metersPerPx = 127100 / Math.pow(2, Math.max(8, z));
+    var thresholdM = Math.max(25, 38 * metersPerPx);
+    var clusters = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var hit = null;
+      for (var c = 0; c < clusters.length; c++) {
+        if (haversine(it.lat, it.lon, clusters[c].lat, clusters[c].lon) <= thresholdM) {
+          hit = clusters[c];
+          break;
+        }
+      }
+      if (!hit) {
+        clusters.push({ lat: it.lat, lon: it.lon, sumLat: it.lat, sumLon: it.lon, members: [{ item: it, idx: i }] });
+      } else {
+        hit.members.push({ item: it, idx: i });
+        hit.sumLat += it.lat;
+        hit.sumLon += it.lon;
+        hit.lat = hit.sumLat / hit.members.length;
+        hit.lon = hit.sumLon / hit.members.length;
+      }
+    }
+    return clusters.map(function (cl) {
+      if (cl.members.length === 1) {
+        return { type: 'point', lat: cl.members[0].item.lat, lon: cl.members[0].item.lon, item: cl.members[0].item, idx: cl.members[0].idx, members: cl.members };
+      }
+      return { type: 'cluster', lat: cl.lat, lon: cl.lon, count: cl.members.length, members: cl.members };
+    });
+  }
+
+  function resetState() {
+    searchCache = Object.create(null);
+    inflightSearch = Object.create(null);
+    overpassDownUntil = Object.create(null);
+    routeCache = Object.create(null);
+    walkCache = Object.create(null);
+  }
+
   var api = {
     init: function (config) { opts = config; },
     setCategories: function (c) { CATS = c || {}; },
@@ -650,7 +706,9 @@
     mergeNearbyCandidates: mergeNearbyCandidates,
     buildOsmNoteUrl: buildOsmNoteUrl,
     rankUrgentCandidates: rankUrgentCandidates,
+    clusterPoints: clusterPoints,
     putBounded: putBounded,
+    resetState: resetState,
     OVERPASS_URLS: OVERPASS_URLS,
     OVERPASS_TIMEOUT_MS: OVERPASS_TIMEOUT_MS,
     WALK_TABLE_CAP: WALK_TABLE_CAP,

@@ -24,7 +24,8 @@ import urllib.request
 
 GEOFABRIK_BASE = "https://download.geofabrik.de/asia/japan"
 USER_AGENT = "wc-gan-day-builder/1.0 (https://trantoan98.github.io/wc/)"
-TILE_STEP = 0.5
+TILE_STEP = 0.25
+TILE_DECIMALS = 2
 
 REGIONS = [
     ("hokkaido", "北海道 (Hokkaido)"),
@@ -295,14 +296,14 @@ def write_region_file(out_dir, region_id, items, today):
     }
 
 
-def tile_key(lat, lon, step=TILE_STEP):
+def tile_key(lat, lon, step=TILE_STEP, decimals=TILE_DECIMALS):
     la = math.floor(lat / step) * step
     lo = math.floor(lon / step) * step
-    return f"{la:.1f}_{lo:.1f}"
+    return f"{la:.{decimals}f}_{lo:.{decimals}f}"
 
 
 def write_tiles(out_dir, all_items, today, step=TILE_STEP):
-    """Partition all toilets into compact 0.5-deg x 0.5-deg grid tiles for fast mobile loading."""
+    """Partition all toilets into compact 0.25-deg x 0.25-deg grid tiles for fast mobile loading."""
     tiles_dir = out_dir / "tiles"
     tiles_dir.mkdir(parents=True, exist_ok=True)
     buckets = {}
@@ -313,7 +314,7 @@ def write_tiles(out_dir, all_items, today, step=TILE_STEP):
         if dkey in seen:
             continue
         seen.add(dkey)
-        k = tile_key(item[0], item[1], step)
+        k = tile_key(item[0], item[1], step, TILE_DECIMALS)
         buckets.setdefault(k, []).append(item)
 
     keep_files = set()
@@ -338,7 +339,7 @@ def write_tiles(out_dir, all_items, today, step=TILE_STEP):
 
 
 def rebuild_index(out_dir, today):
-    """Rebuild data/index.json and 0.5-deg grid tiles from all regional JSON files under data/toilets/."""
+    """Rebuild data/index.json and 0.25-deg grid tiles from all regional JSON files under data/toilets/."""
     toilets_dir = out_dir / "toilets"
     regions_meta = []
     all_items = []
@@ -365,6 +366,7 @@ def rebuild_index(out_dir, today):
         "licenseUrl": "https://www.openstreetmap.org/copyright",
         "total": total,
         "tileStep": TILE_STEP,
+        "tileDecimals": TILE_DECIMALS,
         "tilesDir": "data/tiles",
         "tileCount": len(tiles_meta),
         "tiles": tiles_meta,

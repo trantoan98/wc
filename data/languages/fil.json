@@ -303,7 +303,13 @@
     "importBtn": "I-import ang JSON",
     "exportOk": "Na-download na ang backup file!",
     "importOk": "Naibalik na ang backup!",
-    "importErr": "Hindi wastong backup file."
+    "importErr": "Hindi wastong backup file.",
+    "cacheTitle": "Pamamahala ng offline cache",
+    "cacheLoading": "Sinusuri ang offline cache…",
+    "cacheSummary": "Naka-save: {wc} WC tile · {map} map tile",
+    "clearMapCacheBtn": "Burahin ang map cache",
+    "clearWcCacheBtn": "Burahin ang WC cache",
+    "cacheClearedToast": "Nabura na ang offline cache!"
   },
   "phrasesUi": {
     "tabAll": "Lahat",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "Susunod na WC",
     "offlinePackBtn": "I-save ang lugar offline",
     "offlinePackLoading": "Nagda-download ng offline tiles...",
-    "offlinePackDone": "Nai-save ang {tiles} tiles ({n} WC) para sa offline!"
+    "offlinePackDone": "Nai-save ang {tiles} tiles ({n} WC) para sa offline!",
+    "filterOpenOsm": "Nasa oras ng OSM",
+    "filterGateInside": "Loob ng gate",
+    "filterGateOutside": "Labas ng gate",
+    "filterNursing": "Nursing room",
+    "filterOstomate": "Ostomate",
+    "careWheelchair": "Wheelchair",
+    "careWheelchairCard": "“Paumanhin, saan po ang multipurpose / wheelchair restroom?”",
+    "careBaby": "Sanggol",
+    "careBabyCard": "“Paumanhin, may palitan po ba ng lampin o nursing room dito?”",
+    "careOstomate": "Ostomate",
+    "careOstomateCard": "“Paumanhin, may ostomate restroom po ba rito? Nagmamadali po ako.”",
+    "urgentCardMeaning": "“Paumanhin, nagmamadali po ako. Saan ang pinakamalapit na banyo?”",
+    "showHelpCardBtn": "Ipakita ang Japanese card",
+    "searchAreaBtn": "Maghanap sa lugar na ito",
+    "rerouteBtn": "I-reroute",
+    "sharedTitle": "Ibinahaging lokasyon",
+    "sharedRouteBtn": "Ruta mula sa lokasyon ko",
+    "sharedAroundBtn": "Maghanap ng WC sa paligid"
   }
 }

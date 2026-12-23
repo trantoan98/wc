@@ -10,11 +10,35 @@
   var opts = null;
   var tessPromise = null;
   var workerPromise = null;
+  var workerIdleTimer = null;
   var stream = null;
   var el = {};
   var busy = false;
 
   function ct(key) { return (opts && opts.trSection('camera', key)) || key; }
+
+  function clearWorkerIdle() {
+    if (workerIdleTimer) { clearTimeout(workerIdleTimer); workerIdleTimer = null; }
+  }
+
+  function terminateWorker() {
+    clearWorkerIdle();
+    if (!workerPromise || busy) return;
+    var wp = workerPromise;
+    workerPromise = null;
+    wp.then(function (w) {
+      if (w && typeof w.terminate === 'function') return w.terminate();
+    }).catch(function () {});
+  }
+
+  function scheduleWorkerCleanup() {
+    clearWorkerIdle();
+    if (!workerPromise) return;
+    workerIdleTimer = setTimeout(function () {
+      workerIdleTimer = null;
+      if (!busy && (!el.sheet || !el.sheet.open)) terminateWorker();
+    }, 30000);
+  }
 
   function loadTesseract() {
     if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') {
@@ -45,6 +69,7 @@
   }
 
   function getWorker() {
+    clearWorkerIdle();
     if (workerPromise) return workerPromise;
     setProgress(8, ct('loadingEngine'));
     workerPromise = loadTesseract().then(function (T) {
@@ -104,13 +129,6 @@
     if (el.video) {
       try { el.video.srcObject = null; } catch (e) {}
     }
-  }
-
-  function showLiveView(show) {
-    if (el.viewWrap) el.viewWrap.hidden = !show;
-    if (el.captureBtn) el.captureBtn.hidden = !show;
-    if (el.previewWrap) el.previewWrap.hidden = show || !el.previewImg.getAttribute('src');
-    if (el.retakeBtn) el.retakeBtn.hidden = show || !stream && !el.previewImg.getAttribute('src');
   }
 
   function startCamera() {
@@ -281,6 +299,7 @@
   }
 
   function openSheet() {
+    clearWorkerIdle();
     if (typeof el.sheet.showModal === 'function') { if (!el.sheet.open) el.sheet.showModal(); }
     else el.sheet.setAttribute('open', '');
     applyI18n();
@@ -293,6 +312,7 @@
     setProgress(null, null);
     if (typeof el.sheet.close === 'function') { if (el.sheet.open) el.sheet.close(); }
     else el.sheet.removeAttribute('open');
+    scheduleWorkerCleanup();
   }
 
   window.WCCamera = {
@@ -329,7 +349,11 @@
       if (!el.openBtn || !el.sheet) return;
       el.openBtn.addEventListener('click', openSheet);
       el.closeBtn.addEventListener('click', closeSheet);
-      el.sheet.addEventListener('close', stopStream);
+      el.sheet.addEventListener('close', function () { stopStream(); scheduleWorkerCleanup(); });
+      window.addEventListener('pagehide', terminateWorker);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden' && (!el.sheet || !el.sheet.open)) terminateWorker();
+      });
       el.sheet.addEventListener('click', function (e) { if (e.target === el.sheet) closeSheet(); });
       el.captureBtn.addEventListener('click', captureFromVideo);
       el.retakeBtn.addEventListener('click', startCamera);

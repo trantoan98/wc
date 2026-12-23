@@ -94,10 +94,11 @@
   function rankAndDedupeGeo(items, wantStation, refGps) {
     var jpItems = items.filter(function (x) { return inJapan(x.lat, x.lon); });
     var pool = jpItems.length ? jpItems : items;
-    var hasPrimary = pool.some(function (x) { return x.source === 'gsi' || x.source === 'nom'; });
+    var hasPrimary = pool.some(function (x) { return x.source === 'gsi' || x.source === 'nom' || x.source === 'station'; });
     pool.forEach(function (it) {
       var sc = (it.importance || 0) * 10;
-      if (it.source === 'gsi') sc += 3.5;
+      if (it.source === 'station') sc += 3.8;
+      else if (it.source === 'gsi') sc += 3.5;
       else if (it.source === 'nom') sc += 2.2;
       else if (hasPrimary) sc -= 3.0;
       if (wantStation && it.isStation) sc += 5.5;
@@ -126,10 +127,22 @@
     var cfg = options || {};
     var langPref = cfg.langPref || 'en,ja';
     var jp = cfg.jpAddr || (typeof window !== 'undefined' ? window.WCJpAddr : null);
+    var stMod = cfg.stations || (typeof window !== 'undefined' ? window.WCStations : null);
     var variants = jp ? jp.buildQueryVariants(raw) : { normalized: raw, postalCode: null, nominatim: [raw], gsi: [raw], photon: [raw] };
     var wantStation = /(駅|えき|エキ|\bstation\b|\beki\b)/i.test(variants.normalized);
 
-    return (variants.postalCode ? fetchZipcloud(variants.postalCode) : Promise.resolve(null)).then(function (zipAddr) {
+    var offlineStP = (stMod && stMod.search) ? stMod.search(raw, 6).catch(function () { return []; }) : Promise.resolve([]);
+    if (cfg.offlineOnly || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      return offlineStP.then(function (stHits) {
+        return rankAndDedupeGeo(stHits, true, cfg.refGps || null);
+      });
+    }
+
+    return Promise.all([
+      offlineStP,
+      variants.postalCode ? fetchZipcloud(variants.postalCode) : Promise.resolve(null)
+    ]).then(function (pair) {
+      var stHits = pair[0] || [], zipAddr = pair[1];
       var tasks = [];
       if (zipAddr) {
         tasks.push(geocodeGsi(zipAddr));
@@ -139,7 +152,7 @@
       variants.nominatim.slice(0, 3).forEach(function (vq) { tasks.push(geocodeNominatim(vq, langPref)); });
 
       return Promise.all(tasks).then(function (sets) {
-        var all = [];
+        var all = stHits.slice();
         sets.forEach(function (s) { if (Array.isArray(s)) all = all.concat(s); });
         if (all.length >= 2) return all;
         var extra = [];

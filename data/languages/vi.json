@@ -303,7 +303,13 @@
     "importBtn": "Nhập sao lưu JSON",
     "exportOk": "Đã tải xuống tệp sao lưu!",
     "importOk": "Đã khôi phục dữ liệu sao lưu!",
-    "importErr": "Tệp sao lưu JSON không hợp lệ."
+    "importErr": "Tệp sao lưu JSON không hợp lệ.",
+    "cacheTitle": "Quản lý bộ nhớ ngoại tuyến",
+    "cacheLoading": "Đang kiểm tra dung lượng bộ nhớ đệm…",
+    "cacheSummary": "Đã lưu {wc} ô dữ liệu WC · {map} ô bản đồ",
+    "clearMapCacheBtn": "Xóa cache bản đồ",
+    "clearWcCacheBtn": "Xóa cache ô WC",
+    "cacheClearedToast": "Đã dọn bộ nhớ đệm!"
   },
   "phrasesUi": {
     "tabAll": "Tất cả",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "Điểm khác",
     "offlinePackBtn": "Tải sẵn khu vực dùng offline",
     "offlinePackLoading": "Đang tải ô dữ liệu khu vực...",
-    "offlinePackDone": "Đã lưu {tiles} ô khu vực ({n} WC) để dùng khi mất mạng!"
+    "offlinePackDone": "Đã lưu {tiles} ô khu vực ({n} WC) để dùng khi mất mạng!",
+    "filterOpenOsm": "Trong giờ OSM",
+    "filterGateInside": "Trong cổng (改札内)",
+    "filterGateOutside": "Ngoài cổng (改札外)",
+    "filterNursing": "Phòng cho con bú",
+    "filterOstomate": "Ostomate",
+    "careWheelchair": "Xe lăn",
+    "careWheelchairCard": "“Xin lỗi, nhà vệ sinh đa năng (dành cho xe lăn) ở đâu ạ?”",
+    "careBaby": "Mẹ & Bé",
+    "careBabyCard": "“Xin lỗi, ở đây có bàn thay tã hoặc phòng cho con bú không ạ?”",
+    "careOstomate": "Ostomate",
+    "careOstomateCard": "“Xin lỗi, ở đây có WC hỗ trợ người dùng túi hậu môn (Ostomate) không ạ? Tôi đang gấp.”",
+    "urgentCardMeaning": "“Xin lỗi, tôi đang rất gấp. Làm ơn chỉ giúp nhà vệ sinh gần nhất ạ!”",
+    "showHelpCardBtn": "Hiện thẻ tiếng Nhật",
+    "searchAreaBtn": "Tìm ở khu vực này",
+    "rerouteBtn": "Tính lại",
+    "sharedTitle": "Vị trí được chia sẻ",
+    "sharedRouteBtn": "Chỉ đường từ vị trí của tôi",
+    "sharedAroundBtn": "Tìm thêm WC quanh điểm này"
   }
 }

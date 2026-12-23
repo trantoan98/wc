@@ -303,7 +303,13 @@
     "importBtn": "Importar JSON",
     "exportOk": "Arquivo de backup baixado!",
     "importOk": "Backup restaurado!",
-    "importErr": "Arquivo de backup JSON inválido."
+    "importErr": "Arquivo de backup JSON inválido.",
+    "cacheTitle": "Gerenciador de cache offline",
+    "cacheLoading": "Verificando cache offline…",
+    "cacheSummary": "Salvo: {wc} blocos de WC · {map} blocos do mapa",
+    "clearMapCacheBtn": "Limpar cache do mapa",
+    "clearWcCacheBtn": "Limpar blocos de WC",
+    "cacheClearedToast": "Cache offline limpo!"
   },
   "phrasesUi": {
     "tabAll": "Todas",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "Próxima opção",
     "offlinePackBtn": "Salvar área offline",
     "offlinePackLoading": "Baixando dados da área...",
-    "offlinePackDone": "{tiles} blocos ({n} banheiros) salvos para uso offline!"
+    "offlinePackDone": "{tiles} blocos ({n} banheiros) salvos para uso offline!",
+    "filterOpenOsm": "No horário OSM",
+    "filterGateInside": "Dentro da catraca",
+    "filterGateOutside": "Fora da catraca",
+    "filterNursing": "Sala de amamentação",
+    "filterOstomate": "Ostomizado",
+    "careWheelchair": "Cadeirante",
+    "careWheelchairCard": "“Com licença, onde fica o banheiro acessível / multiuso?”",
+    "careBaby": "Bebê",
+    "careBabyCard": "“Com licença, há fraldário ou sala de amamentação aqui?”",
+    "careOstomate": "Ostomizado",
+    "careOstomateCard": "“Com licença, há banheiro adaptado para ostomizados? É urgente.”",
+    "urgentCardMeaning": "“Com licença, é urgente. Por favor, onde fica o banheiro mais próximo?”",
+    "showHelpCardBtn": "Mostrar cartão japonês",
+    "searchAreaBtn": "Buscar nesta área",
+    "rerouteBtn": "Recalcular",
+    "sharedTitle": "Local compartilhado",
+    "sharedRouteBtn": "Rota da minha localização",
+    "sharedAroundBtn": "Buscar mais banheiros aqui"
   }
 }

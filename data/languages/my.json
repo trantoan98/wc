@@ -303,7 +303,13 @@
     "importBtn": "JSON ထည့်သွင်းရန်",
     "exportOk": "အရန်ဖိုင် ဒေါင်းလုဒ်လုပ်ပြီးပါပြီ!",
     "importOk": "အရန်ဒေတာ ပြန်ယူပြီးပါပြီ!",
-    "importErr": "JSON အရန်ဖိုင် မမှန်ကန်ပါ။"
+    "importErr": "JSON အရန်ဖိုင် မမှန်ကန်ပါ။",
+    "cacheTitle": "အော့ဖ်လိုင်း Cache စီမံခန့်ခွဲမှု",
+    "cacheLoading": "အော့ဖ်လိုင်း Cache စစ်ဆေးနေသည်…",
+    "cacheSummary": "သိမ်းထားသည်- WC အကွက် {wc} ခု · မြေပုံအကွက် {map} ခု",
+    "clearMapCacheBtn": "မြေပုံ Cache ရှင်းမည်",
+    "clearWcCacheBtn": "WC Cache ရှင်းမည်",
+    "cacheClearedToast": "အော့ဖ်လိုင်း Cache ရှင်းလင်းပြီးပါပြီ!"
   },
   "phrasesUi": {
     "tabAll": "အားလုံး",
@@ -567,6 +573,24 @@
     "urgentNextBtn": "နောက်တစ်နေရာ",
     "offlinePackBtn": "ဤဧရိယာကို အော့ဖ်လိုင်းသိမ်းရန်",
     "offlinePackLoading": "အော့ဖ်လိုင်းဒေတာ ဒေါင်းလုဒ်လုပ်နေသည်...",
-    "offlinePackDone": "အော့ဖ်လိုင်းအတွက် ဧရိယာ {tiles} ခု (အိမ်သာ {n} ခု) သိမ်းပြီးပါပြီ!"
+    "offlinePackDone": "အော့ဖ်လိုင်းအတွက် ဧရိယာ {tiles} ခု (အိမ်သာ {n} ခု) သိမ်းပြီးပါပြီ!",
+    "filterOpenOsm": "OSM ဖွင့်ချိန်အတွင်း",
+    "filterGateInside": "ဂိတ်အတွင်း",
+    "filterGateOutside": "ဂိတ်အပြင်",
+    "filterNursing": "နို့တိုက်ခန်း",
+    "filterOstomate": "Ostomate",
+    "careWheelchair": "ဘီးတပ်ကုလားထိုင်",
+    "careWheelchairCard": "“တစ်ဆိတ်လောက်ပါ၊ ဘီးတပ်ကုလားထိုင်သုံး ဘက်စုံအိမ်သာ ဘယ်မှာလဲရှင်/ခင်ဗျာ?”",
+    "careBaby": "ကလေးစောင့်ရှောက်",
+    "careBabyCard": "“တစ်ဆိတ်လောက်ပါ၊ ကလေးဒိုက်ဘာလဲစင် သို့မဟုတ် နို့တိုက်ခန်း ရှိပါသလား?”",
+    "careOstomate": "Ostomate",
+    "careOstomateCard": "“တစ်ဆိတ်လောက်ပါ၊ Ostomate သုံး အိမ်သာရှိပါသလား? အရေးကြီးနေလို့ပါ။”",
+    "urgentCardMeaning": "“တစ်ဆိတ်လောက်ပါ၊ အရမ်းအရေးကြီးနေလို့ အနီးဆုံးအိမ်သာကို ပြောပြပေးပါ!”",
+    "showHelpCardBtn": "ဂျပန်စာကတ်ပြမည်",
+    "searchAreaBtn": "ဤဧရိယာတွင် ရှာမည်",
+    "rerouteBtn": "လမ်းကြောင်းပြန်တွက်",
+    "sharedTitle": "မျှဝေထားသောနေရာ",
+    "sharedRouteBtn": "ကျွန်ုပ်နေရာမှ လမ်းညွှန်",
+    "sharedAroundBtn": "ဤအနီးတစ်ဝိုက် WC ထပ်ရှာမည်"
   }
 }

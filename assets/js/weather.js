@@ -29,14 +29,30 @@
   var opts = null;
   var lastWeather = null, lastPlace = null, lastCoords = null, customWeatherActive = false;
   var descKey = 'noData', placeKey = 'weatherTapPrompt', statusKey = null, updatedAt = null;
-  var placeReqId = 0;
+  var placeReqId = 0, weatherReqId = 0;
+
+  function fetchWithTimeout(url, timeoutMs) {
+    if (typeof AbortController !== 'function') return fetch(url);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+    return fetch(url, { signal: ctrl.signal })
+      .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+  }
 
   function saveWeatherCache() {
     if (!lastWeather) return;
     try {
+      // Never persist coordinates to localStorage (keep only coarse human-readable place name).
+      var safePlace = lastPlace ? {
+        locality: lastPlace.locality || '',
+        city: lastPlace.city || '',
+        principalSubdivision: lastPlace.principalSubdivision || '',
+        lang: lastPlace.lang || ''
+      } : null;
+      if (safePlace && !safePlace.locality && !safePlace.city && !safePlace.principalSubdivision) safePlace = null;
       localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
         data: lastWeather,
-        place: lastPlace,
+        place: safePlace,
         updatedAt: updatedAt ? updatedAt.toISOString() : new Date().toISOString()
       }));
     } catch (e) {}
@@ -95,7 +111,7 @@
 
   function placeNameText(g) {
     var n = [g.locality || g.city, g.principalSubdivision].filter(Boolean).join(', ');
-    $id('place').textContent = n || g.coords;
+    $id('place').textContent = n || g.coords || tr(placeKey);
   }
 
   function placeName(lat, lon) {
@@ -106,12 +122,13 @@
       $id('place').textContent = coords;
     }
     var geoLang = (opts.getLangMeta() && opts.getLangMeta().geoLang) || 'vi';
-    fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=' + geoLang)
-      .then(function (r) { return r.json(); })
+    fetchWithTimeout('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=' + geoLang, 5500)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (g) {
         if (reqId !== placeReqId) return;
         lastPlace = { locality: g.locality, city: g.city, principalSubdivision: g.principalSubdivision, coords: coords, lang: opts.getLang() };
         placeNameText(lastPlace);
+        saveWeatherCache();
         if (window.WCMaps && !customWeatherActive) WCMaps.updateGpsLabel([g.locality || g.city, g.principalSubdivision].filter(Boolean).join(', '));
       })
       .catch(function () {});
@@ -254,6 +271,7 @@
   }
 
   function loadAt(lat, lon, labelOverride) {
+    var reqId = ++weatherReqId;
     lastCoords = { lat: lat, lon: lon };
     syncFavBtn();
     if (labelOverride) {
@@ -263,11 +281,20 @@
     msg('loadingWeather');
     var btn = $id('refresh');
     if (btn) btn.classList.add('is-loading');
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&' + API_PARAMS)
+    fetchWithTimeout('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&' + API_PARAMS, 8000)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { showWeather(d); updatedAt = new Date(); saveWeatherCache(); msg('updated'); })
-      .catch(function () { if (!lastWeather) { descKey = 'noData'; $id('desc').textContent = tr(descKey); } msg(lastWeather && updatedAt ? 'savedOfflineAt' : 'loadError'); })
-      .then(function () { if (btn) btn.classList.remove('is-loading'); });
+      .then(function (d) {
+        if (reqId !== weatherReqId) return;
+        showWeather(d); updatedAt = new Date(); saveWeatherCache(); msg('updated');
+      })
+      .catch(function () {
+        if (reqId !== weatherReqId) return;
+        if (!lastWeather) { descKey = 'noData'; $id('desc').textContent = tr(descKey); }
+        msg(lastWeather && updatedAt ? 'savedOfflineAt' : 'loadError');
+      })
+      .then(function () {
+        if (reqId === weatherReqId && btn) btn.classList.remove('is-loading');
+      });
   }
 
   function fetchCurrent() {
