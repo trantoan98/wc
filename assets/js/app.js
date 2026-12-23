@@ -92,6 +92,7 @@
     if (window.WCNearby) WCNearby.onLanguageChange();
     if (window.WCMaps) WCMaps.onLanguageChange();
     if (window.WCEmergency) WCEmergency.onLanguageChange();
+    if (window.WCStationFloors) WCStationFloors.onLanguageChange();
     if (window.WCCamera) WCCamera.onLanguageChange();
     if (window.WCSpeech) WCSpeech.onLanguageChange();
     if (window.WCWeather) WCWeather.onLanguageChange();
@@ -524,6 +525,14 @@
         trCore: trCore,
         trSection: trSection,
         toast: toast
+      });
+    }
+    if (window.WCStationFloors) {
+      WCStationFloors.init({
+        trCore: trCore,
+        trSection: trSection,
+        toast: toast,
+        getActiveOrigin: function () { return window.WCMaps ? WCMaps.getActiveOrigin() : null; }
       });
     }
     if (window.WCMaps) {

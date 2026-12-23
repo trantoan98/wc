@@ -39,7 +39,9 @@ jobs:
       - name: Filter Japan toilets from OpenStreetMap (Geofabrik)
         env:
           PYTHONUNBUFFERED: '1'
-        run: python3 scripts/build_toilets.py --fetch-regions --out data
+        run: |
+          python3 scripts/build_toilets.py --fetch-regions --out data
+          python3 scripts/build_station_floors.py --out data/station-floors.json
 
       - name: Validate updated data before pushing
         run: node tests/check.mjs

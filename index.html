@@ -169,6 +169,7 @@
 </a>
 </div>
 <button type="button" id="urgent-compass-btn" class="urgent-compass-btn">🚨 Gấp lắm! Chỉ hướng 1 chạm</button>
+<button type="button" id="station-floor-btn" class="station-floor-btn">🏢 Tìm tầng WC trong ga (Offline · Không GPS)</button>
 <div id="care-strip" class="care-strip"></div>
 <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
 <div class="nearby-head">
@@ -591,6 +592,13 @@
 </div>
 <div id="emg-body" class="emg-body"></div>
 </dialog>
+<dialog id="station-floor-sheet" class="sf-sheet" aria-labelledby="sf-title">
+<div class="map-head">
+<div class="map-head-info"><h2 id="sf-title">🏢 Tầng WC trong nhà ga</h2></div>
+<button type="button" id="sf-close" class="map-close">Đóng</button>
+</div>
+<div id="sf-body" class="sf-body"></div>
+</dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script defer src="assets/js/favorites.js"></script>
 <script defer src="assets/js/speech.js"></script>
@@ -607,6 +615,7 @@
 <script defer src="assets/js/nearby.js"></script>
 <script defer src="assets/js/maps.js"></script>
 <script defer src="assets/js/emergency.js"></script>
+<script defer src="assets/js/station-floors.js"></script>
 <script defer src="assets/js/app.js"></script>
 </body>
 </html>

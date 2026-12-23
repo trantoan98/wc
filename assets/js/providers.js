@@ -96,12 +96,51 @@
   function formatLevel(raw) {
     var s = String(raw || '').trim();
     if (!s) return '';
+    // Normalize full-width digits and minus signs
+    s = s.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[－−]/g, '-');
+    if (/^G(?:\/F)?$/i.test(s)) return '1F';
     if (/^[Bb]?\d+[Ff階]$/.test(s) || /^地下\d+/.test(s)) return s.toUpperCase();
     var num = Number(s);
     if (/^-?\d+$/.test(s) && isFinite(num)) {
       if (num < 0) return 'B' + Math.abs(num) + 'F';
       if (num === 0) return '1F (L0)';
       return (num + 1) + 'F (L' + num + ')';
+    }
+    // Multi-floor OSM lists/ranges like "-2;-1;0;1;2;3;4;", "0;1", "0-2", "-1-4"
+    var rangeM = s.match(/^(-?\d+)-(-?\d+)$/);
+    if (rangeM) {
+      var a = parseInt(rangeM[1], 10), b = parseInt(rangeM[2], 10);
+      if (isFinite(a) && isFinite(b) && b > a) {
+        var la = a < 0 ? ('B' + (-a) + 'F') : ((a + 1) + 'F');
+        var lb = b < 0 ? ('B' + (-b) + 'F') : ((b + 1) + 'F');
+        return la + '–' + lb;
+      }
+    }
+    if (/[;,、・]/.test(s)) {
+      var explicitJp = /[Ff階BbMm]/.test(s);
+      var parts = s.split(/[;,、・]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var parsed = [];
+      for (var i = 0; i < parts.length; i++) {
+        var tk = parts[i];
+        var bm = tk.match(/^[Bb](\d+)[Ff]?$/);
+        if (bm) { parsed.push({ n: -parseInt(bm[1], 10), l: 'B' + parseInt(bm[1], 10) + 'F' }); continue; }
+        var fm = tk.match(/^(\d+)[Ff階]$/);
+        if (fm) { parsed.push({ n: parseInt(fm[1], 10), l: parseInt(fm[1], 10) + 'F' }); continue; }
+        if (/^-?\d+$/.test(tk)) {
+          var v = parseInt(tk, 10);
+          if (explicitJp) {
+            parsed.push(v < 0 ? { n: v, l: 'B' + (-v) + 'F' } : { n: v || 1, l: (v || 1) + 'F' });
+          } else {
+            parsed.push(v < 0 ? { n: v, l: 'B' + (-v) + 'F' } : { n: v + 1, l: (v + 1) + 'F' });
+          }
+        }
+      }
+      if (parsed.length >= 2) {
+        parsed.sort(function (x, y) { return x.n - y.n; });
+        return parsed.length === 2 ? (parsed[0].l + '·' + parsed[1].l) : (parsed[0].l + '–' + parsed[parsed.length - 1].l);
+      }
+      if (parsed.length === 1) return parsed[0].l;
     }
     return s.slice(0, 16);
   }

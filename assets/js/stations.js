@@ -103,6 +103,9 @@
         hits.push({
           lat: st.lat,
           lon: st.lon,
+          ja: st.ja,
+          en: st.en,
+          kana: st.kana,
           title: st.ja + (st.en ? (' (' + st.en.replace(/\s+Station$/i, '') + ')') : ''),
           sub: st.en + (st.kana ? (' · ' + st.kana) : ''),
           source: 'station',
@@ -120,11 +123,42 @@
     return load().then(function () { return searchSync(raw, limit); });
   }
 
+  function getByJaSync(ja) {
+    if (!indexed || !ja) return null;
+    for (var i = 0; i < indexed.length; i++) {
+      if (indexed[i].ja === ja) {
+        var st = indexed[i];
+        return { lat: st.lat, lon: st.lon, ja: st.ja, en: st.en, kana: st.kana };
+      }
+    }
+    return null;
+  }
+
+  function findNearestSync(lat, lon, maxDistM) {
+    if (!indexed || !indexed.length || !isFinite(lat) || !isFinite(lon)) return null;
+    var limitM = maxDistM || 800;
+    var cosLat = Math.max(0.2, Math.cos(lat * Math.PI / 180));
+    var best = null, bestD = limitM;
+    for (var i = 0; i < indexed.length; i++) {
+      var st = indexed[i];
+      var dy = (st.lat - lat) * 111320;
+      var dx = (st.lon - lon) * 111320 * cosLat;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= bestD) {
+        bestD = d;
+        best = { lat: st.lat, lon: st.lon, ja: st.ja, en: st.en, kana: st.kana, dist: d };
+      }
+    }
+    return best;
+  }
+
   var api = {
     load: load,
     setData: setData,
     searchSync: searchSync,
     search: search,
+    getByJaSync: getByJaSync,
+    findNearestSync: findNearestSync,
     normLatin: normLatin
   };
 

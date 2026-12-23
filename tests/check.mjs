@@ -23,6 +23,7 @@ const JS_FILES = [
   'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/emergency.js',
+  'assets/js/station-floors.js',
   'assets/js/app.js',
   'sw.js'
 ];
@@ -137,6 +138,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/nearby.js',
     'assets/js/maps.js',
     'assets/js/emergency.js',
+    'assets/js/station-floors.js',
     'assets/js/app.js'
   ]);
   assert.match(html, /id="loading-bar"/);
@@ -823,7 +825,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v22'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v23'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1371,6 +1373,95 @@ await testAsync('WCProviders uses bbox queries, promotes healthy mirrors, and fa
     globalThis.fetch = origFetch;
     pv.resetState();
   }
+});
+
+// 34. v23: 100% Offline Multi-Floor Station Toilet Directory, 3D floor step math & SW precaching
+test('Offline multi-floor station index, floor parser, Japanese vertical step math, ranking, and precaching pass', () => {
+  const sf = require(path.join(ROOT, 'assets/js/station-floors.js'));
+  const st = require(path.join(ROOT, 'assets/js/stations.js'));
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const sw = read('sw.js');
+  const html = read('index.html');
+  const ci = read('.github/workflows/ci.yml');
+  const upd = read('.github/workflows/update-toilets.yml');
+
+  // 1. Prebuilt offline station-floors.json exists, is compact, and covers major multi-floor Japan stations
+  assert.ok(exists('data/station-floors.json'), 'Missing data/station-floors.json');
+  const sfSize = fs.statSync(path.join(ROOT, 'data/station-floors.json')).size;
+  assert.ok(sfSize < 250000, `Expected compact station-floors.json (<250KB), got ${sfSize} bytes`);
+  const sfData = readJson('data/station-floors.json');
+  const stNames = Object.keys(sfData.stations || {});
+  assert.ok(stNames.length >= 400, `Expected >=400 stations in station-floors.json, got ${stNames.length}`);
+  for (const major of ['新宿駅', '渋谷駅', '東京駅', '大阪駅', '京都駅']) {
+    const rows = sfData.stations[major];
+    assert.ok(Array.isArray(rows) && rows.length >= 5, `Expected >=5 offline WCs at ${major}`);
+    assert.ok(rows.some((r) => r.length >= 6 && r[5]), `Expected explicit floor tags at ${major}`);
+  }
+
+  // 2. Floor parser: OSM 0-based, Japanese explicit labels, ranges, multi-floor lists, G/F, name fallback, and honest unknown
+  assert.deepEqual(sf.parseFloors('0', ''), [{ num: 1, label: '1F' }]);
+  assert.deepEqual(sf.parseFloors('-1', ''), [{ num: -1, label: 'B1F' }]);
+  assert.deepEqual(sf.parseFloors('1', ''), [{ num: 2, label: '2F' }]);
+  assert.deepEqual(sf.parseFloors('2F', ''), [{ num: 2, label: '2F' }]);
+  assert.deepEqual(sf.parseFloors('地下1階', ''), [{ num: -1, label: 'B1F' }]);
+  assert.deepEqual(sf.parseFloors('G', ''), [{ num: 1, label: '1F' }]);
+  assert.deepEqual(sf.parseFloors('G/F', ''), [{ num: 1, label: '1F' }]);
+  assert.deepEqual(sf.parseFloors('B1,1,2', '').map((x) => x.label), ['2F', '1F', 'B1F']);
+  assert.deepEqual(sf.parseFloors('-2;-1;0;1;2;3;4;', '').map((x) => x.label), ['5F', '4F', '3F', '2F', '1F', 'B1F', 'B2F']);
+  assert.deepEqual(sf.parseFloors('-1-4', '').map((x) => x.label), ['5F', '4F', '3F', '2F', '1F', 'B1F']);
+  assert.deepEqual(sf.parseFloors('', '東京駅一番街 B1F'), [{ num: -1, label: 'B1F' }]);
+  assert.deepEqual(sf.parseFloors('', '新宿駅トイレ'), []);
+
+  // 3. Japanese vertical step math (no floor 0: B1F -> 1F is exactly +1 floor!)
+  assert.equal(sf.floorStepDiff(-1, 1), 1);
+  assert.equal(sf.floorStepDiff(-2, 1), 2);
+  assert.equal(sf.floorStepDiff(2, -1), -2);
+  assert.equal(sf.floorStepDiff(1, 1), 0);
+  assert.equal(sf.floorStepDiff(-1, -2), -1);
+
+  // 4. groupByFloor top-down ordering, same-floor recommendation, and honest unknown bucket
+  const shinjuku = { lat: 35.69083, lon: 139.70028, ja: '新宿駅', en: 'Shinjuku Station' };
+  const sampleRows = [
+    [35.69090, 139.70035, 'B1F Gate WC', '05:00-24:00', 'wg', '-1'],
+    [35.69110, 139.70060, '2F South WC', '', 'w', '1'],
+    [35.69085, 139.70030, 'Unknown Floor WC', '', 'f']
+  ];
+  const gFrom2F = sf.groupByFloor(shinjuku, sampleRows, 2);
+  assert.deepEqual(gFrom2F.floors.map((f) => f.label), ['2F', 'B1F']);
+  assert.equal(gFrom2F.unknown.items.length, 1);
+  assert.equal(gFrom2F.bestTarget.floor.label, '2F', 'Should recommend same-floor 2F WC when user is on 2F');
+  assert.equal(gFrom2F.bestTarget.stepDiff, 0);
+
+  const gFromB2F = sf.groupByFloor(shinjuku, sampleRows, -2);
+  assert.equal(gFromB2F.bestTarget.floor.label, 'B1F', 'Should recommend closest vertical floor B1F when user is on B2F and B2F has no WC');
+  assert.equal(gFromB2F.bestTarget.stepDiff, 1);
+
+  // Even if B1F WC is closer to station center (35m) than a B2F WC (160m), selecting B2F must prefer same-floor B2F
+  const rowsWithB2 = sampleRows.concat([[35.69220, 139.70028, 'B2F Farther WC', '', 'w', '-2']]);
+  const gSameB2 = sf.groupByFloor(shinjuku, rowsWithB2, -2);
+  assert.equal(gSameB2.bestTarget.floor.label, 'B2F');
+  assert.equal(gSameB2.bestTarget.stepDiff, 0);
+
+  // 5. WCProviders.formatLevel & WCStations offline lookup helpers
+  assert.equal(pv.formatLevel('G'), '1F');
+  assert.equal(pv.formatLevel('-2;-1;0;1;2;3;4;'), 'B2F–5F');
+  assert.equal(pv.formatLevel('0;1'), '1F·2F');
+  assert.equal(pv.formatLevel('0-2'), '1F–3F');
+
+  const stRows = readJson('data/stations.json').items;
+  st.setData(stRows);
+  const shjHit = st.getByJaSync('新宿駅');
+  assert.ok(shjHit && shjHit.ja === '新宿駅');
+  const nearHit = st.findNearestSync(35.6909, 139.7003, 500);
+  assert.ok(nearHit && nearHit.ja === '新宿駅');
+
+  // 6. SW precaching, HTML controls, and CI / monthly data workflows
+  assert.ok(sw.includes("'assets/js/station-floors.js'"), 'sw.js CORE missing assets/js/station-floors.js');
+  assert.ok(sw.includes("'data/station-floors.json'"), 'sw.js CORE_DATA missing data/station-floors.json');
+  assert.match(html, /id="station-floor-btn"/);
+  assert.match(html, /id="station-floor-sheet"/);
+  assert.match(ci, /build_station_floors\.py/);
+  assert.match(upd, /build_station_floors\.py/);
 });
 
 if (process.exitCode) {

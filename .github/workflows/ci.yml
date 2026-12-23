@@ -31,4 +31,4 @@ jobs:
         run: node tests/check.mjs
 
       - name: Verify Python builder syntax
-        run: python3 -m py_compile scripts/build_toilets.py scripts/build_stations.py
+        run: python3 -m py_compile scripts/build_toilets.py scripts/build_stations.py scripts/build_station_floors.py
