@@ -26,6 +26,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq osmium-tool
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -35,6 +40,9 @@ jobs:
         env:
           PYTHONUNBUFFERED: '1'
         run: python3 scripts/build_toilets.py --fetch-regions --out data
+
+      - name: Validate updated data before pushing
+        run: node tests/check.mjs
 
       - name: Commit and push updated data
         run: |

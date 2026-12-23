@@ -375,9 +375,141 @@
     });
     resetRow.appendChild(rLayout); resetRow.appendChild(rAll); secCust.appendChild(resetRow);
     panelBody.appendChild(secCust);
+
+    /* 6. Backup & Restore JSON */
+    var secBk = document.createElement('div'); secBk.className = 'personal-sec';
+    var hBk = document.createElement('h3'); hBk.textContent = pt('backupTitle');
+    secBk.appendChild(hBk);
+    var bkHint = document.createElement('p'); bkHint.className = 'p-empty'; bkHint.textContent = pt('backupHint');
+    secBk.appendChild(bkHint);
+    var bkRow = document.createElement('div'); bkRow.className = 'p-reset-row';
+    var expBtn = document.createElement('button'); expBtn.type = 'button'; expBtn.className = 'btn btn-line';
+    expBtn.textContent = '⬇ ' + pt('exportBtn');
+    expBtn.addEventListener('click', exportBackup);
+    var impBtn = document.createElement('button'); impBtn.type = 'button'; impBtn.className = 'btn btn-line';
+    impBtn.textContent = '⬆ ' + pt('importBtn');
+    var fileIn = document.createElement('input');
+    fileIn.type = 'file'; fileIn.accept = 'application/json,.json'; fileIn.hidden = true;
+    fileIn.addEventListener('change', function () {
+      var f = fileIn.files && fileIn.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var ok = importBackup(String(reader.result || ''));
+        if (opts && opts.toast) opts.toast(pt(ok ? 'importOk' : 'importErr'), ok ? 'ok' : '');
+      };
+      reader.onerror = function () { if (opts && opts.toast) opts.toast(pt('importErr')); };
+      reader.readAsText(f);
+      fileIn.value = '';
+    });
+    impBtn.addEventListener('click', function () { fileIn.click(); });
+    bkRow.appendChild(expBtn); bkRow.appendChild(impBtn); bkRow.appendChild(fileIn);
+    secBk.appendChild(bkRow);
+    panelBody.appendChild(secBk);
   }
 
-  window.WCFavorites = {
+  var VALID_LANGS = ['vi', 'ja', 'en', 'zh', 'ko', 'fil', 'ne', 'id', 'my', 'pt-BR'];
+
+  function parseBackupPayload(rawText) {
+    try {
+      var obj = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+      if (!obj || typeof obj !== 'object' || obj.app !== 'wc-gan-day') return null;
+      var out = {};
+      if (obj.theme === 'auto' || obj.theme === 'light' || obj.theme === 'dark') out.theme = obj.theme;
+      if (obj.lang === null || obj.lang === 'auto' || VALID_LANGS.indexOf(obj.lang) >= 0) out.lang = obj.lang;
+      if (Array.isArray(obj.favPlaces)) {
+        out.favPlaces = obj.favPlaces.filter(function (p) {
+          return p && isFinite(Number(p.lat)) && isFinite(Number(p.lon)) &&
+            Number(p.lat) >= -90 && Number(p.lat) <= 90 && Number(p.lon) >= -180 && Number(p.lon) <= 180;
+        }).slice(0, MAX_FAVS).map(function (p) {
+          var lat = Number(p.lat), lon = Number(p.lon);
+          return { id: placeId(lat, lon), label: String(p.label || placeId(lat, lon)).slice(0, 80), sub: String(p.sub || '').slice(0, 120), lat: lat, lon: lon };
+        });
+      }
+      if (Array.isArray(obj.favPhrases)) {
+        out.favPhrases = obj.favPhrases.filter(function (id) { return typeof id === 'string' && id.length > 0 && id.length <= 40; }).slice(0, 50);
+      }
+      if (Array.isArray(obj.history)) {
+        out.history = obj.history.filter(function (h) { return h && (h.type === 'addr' || h.type === 'cat') && typeof h.label === 'string'; })
+          .slice(0, MAX_HIST).map(function (h) {
+            return {
+              type: h.type,
+              label: String(h.label).slice(0, 80),
+              lat: h.lat != null && isFinite(Number(h.lat)) ? Number(h.lat) : null,
+              lon: h.lon != null && isFinite(Number(h.lon)) ? Number(h.lon) : null,
+              cat: h.cat ? String(h.cat).slice(0, 32) : null,
+              ts: isFinite(Number(h.ts)) ? Number(h.ts) : Date.now()
+            };
+          });
+      }
+      if (obj.homeCfg && typeof obj.homeCfg === 'object') {
+        var hidden = {};
+        if (obj.homeCfg.hidden && typeof obj.homeCfg.hidden === 'object') {
+          Object.keys(obj.homeCfg.hidden).forEach(function (k) { if (obj.homeCfg.hidden[k]) hidden[String(k).slice(0, 32)] = true; });
+        }
+        var order = Array.isArray(obj.homeCfg.order)
+          ? obj.homeCfg.order.filter(function (id) { return DEFAULT_GRID_ORDER.indexOf(id) >= 0; })
+          : [];
+        DEFAULT_GRID_ORDER.forEach(function (id) { if (order.indexOf(id) < 0) order.push(id); });
+        out.homeCfg = { hidden: hidden, order: order };
+      }
+      return out;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function exportBackup() {
+    var savedLang = null;
+    try { savedLang = localStorage.getItem(KEYS.lang); } catch (e) {}
+    var payload = {
+      app: 'wc-gan-day',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      theme: getTheme(),
+      lang: savedLang || 'auto',
+      favPlaces: getFavPlaces(),
+      favPhrases: getFavPhrases(),
+      history: getHistory(),
+      homeCfg: getHomeCfg()
+    };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'wc-ganday-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      if (opts && opts.toast) opts.toast(pt('exportOk'), 'ok');
+    } catch (e) {
+      if (opts && opts.toast) opts.toast(pt('importErr'));
+    }
+  }
+
+  function importBackup(rawText) {
+    var parsed = parseBackupPayload(rawText);
+    if (!parsed) return false;
+    if (parsed.favPlaces) saveJson(KEYS.favPlaces, parsed.favPlaces);
+    if (parsed.favPhrases) saveJson(KEYS.favPhrases, parsed.favPhrases);
+    if (parsed.history) saveJson(KEYS.history, parsed.history);
+    if (parsed.homeCfg) saveJson(KEYS.homeCfg, parsed.homeCfg);
+    if (parsed.theme) applyTheme(parsed.theme);
+    if (parsed.lang === 'auto' || parsed.lang === null) {
+      try { localStorage.removeItem(KEYS.lang); } catch (e) {}
+      if (opts && opts.onResetAutoLang) opts.onResetAutoLang();
+    } else if (parsed.lang && opts && opts.setLanguage) {
+      opts.setLanguage(parsed.lang, true);
+    }
+    applyHomeCfg();
+    renderPanel();
+    if (opts && opts.onDataCleared) opts.onDataCleared();
+    return true;
+  }
+
+  var api = {
     init: function (config) {
       opts = config;
       panelBody = document.getElementById('personal-body');
@@ -402,6 +534,12 @@
     addHistory: addHistory,
     isFavPhrase: isFavPhrase,
     toggleFavPhrase: toggleFavPhrase,
+    parseBackupPayload: parseBackupPayload,
+    exportBackup: exportBackup,
+    importBackup: importBackup,
     saveBtnLabel: function (on) { return on ? ('★ ' + pt('savedBtn')) : ('☆ ' + pt('saveBtn')); }
   };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.WCFavorites = api;
 })();

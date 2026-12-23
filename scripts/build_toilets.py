@@ -15,6 +15,7 @@ Usage:
 import argparse
 import datetime
 import json
+import math
 import pathlib
 import subprocess
 import sys
@@ -23,6 +24,7 @@ import urllib.request
 
 GEOFABRIK_BASE = "https://download.geofabrik.de/asia/japan"
 USER_AGENT = "wc-gan-day-builder/1.0 (https://trantoan98.github.io/wc/)"
+TILE_STEP = 0.5
 
 REGIONS = [
     ("hokkaido", "北海道 (Hokkaido)"),
@@ -70,6 +72,21 @@ def clean_str(val, max_len):
         return ""
     s = " ".join(str(val).replace(";", " · ").split())
     return s[:max_len]
+
+
+def clean_hours(val, max_len=48):
+    if val is None:
+        return ""
+    s = " ".join(str(val).split())
+    return s[:max_len]
+
+
+def clean_level(tags):
+    raw = tags.get("addr:floor") or tags.get("level") or tags.get("toilets:level")
+    if raw is None:
+        return ""
+    s = " ".join(str(raw).split()).strip()
+    return s[:16]
 
 
 CUSTOMER_SHOPS = {
@@ -121,13 +138,17 @@ def build_flags(tags):
         or tags.get("toilets:changing_table") == "yes"
     ):
         flags.append("b")
-    name_txt = str(tags.get("name") or "") + " " + str(tags.get("description") or "") + " " + str(tags.get("name:en") or "")
+    name_txt = " ".join(
+        str(tags.get(k) or "")
+        for k in ("name", "name:ja", "name:en", "description", "note", "location")
+    )
+    name_low = name_txt.lower()
     if (
         tags.get("unisex") == "yes"
         or tags.get("toilets:unisex") == "yes"
         or tags.get("multipurpose") == "yes"
         or any(k in name_txt for k in ("多目的", "だれでも", "みんなの", "ユニバーサル"))
-        or "multipurpose" in name_txt.lower()
+        or "multipurpose" in name_low
     ):
         flags.append("u")
     if (
@@ -136,9 +157,36 @@ def build_flags(tags):
         or tags.get("ostomy") == "yes"
         or tags.get("toilets:disposal") == "ostomy"
         or "オストメイト" in name_txt
-        or "ostomate" in name_txt.lower()
+        or "ostomate" in name_low
     ):
         flags.append("o")
+    # Ticket gate status (inside / outside station fare gate)
+    if "改札外" in name_txt or "outside ticket gate" in name_low or "outside gate" in name_low:
+        flags.append("k")
+    elif "改札内" in name_txt or "inside ticket gate" in name_low or "paid area" in name_low:
+        flags.append("g")
+    # Nursing / baby feeding room
+    if (
+        tags.get("baby_feeding") == "yes"
+        or tags.get("nursing") == "yes"
+        or tags.get("toilets:baby_feeding") == "yes"
+        or amenity == "nursing_room"
+        or "授乳室" in name_txt
+        or "ベビーケアルーム" in name_txt
+        or "nursing" in name_low
+    ):
+        flags.append("n")
+    # Toilet paper & handwashing
+    if tags.get("toilets:paper_supplied") == "yes":
+        flags.append("r")
+    if tags.get("toilets:handwashing") == "yes":
+        flags.append("h")
+    # Indoor / underground indicator
+    if (
+        tags.get("indoor") == "yes"
+        or str(tags.get("location") or "").strip().lower() in {"indoor", "underground"}
+    ):
+        flags.append("d")
     return "".join(flags)
 
 
@@ -159,8 +207,11 @@ def parse_item(lat, lon, tags):
     lat_r = round(lat, 5)
     lon_r = round(lon, 5)
     name = clean_str(tags.get("name") or tags.get("name:ja") or tags.get("name:en") or tags.get("brand"), 60)
-    hours = clean_str(tags.get("opening_hours"), 32)
+    hours = clean_hours(tags.get("opening_hours"), 48)
     flags = build_flags(tags)
+    level = clean_level(tags)
+    if level:
+        return [lat_r, lon_r, name, hours, flags, level]
     return [lat_r, lon_r, name, hours, flags]
 
 
@@ -244,16 +295,61 @@ def write_region_file(out_dir, region_id, items, today):
     }
 
 
+def tile_key(lat, lon, step=TILE_STEP):
+    la = math.floor(lat / step) * step
+    lo = math.floor(lon / step) * step
+    return f"{la:.1f}_{lo:.1f}"
+
+
+def write_tiles(out_dir, all_items, today, step=TILE_STEP):
+    """Partition all toilets into compact 0.5-deg x 0.5-deg grid tiles for fast mobile loading."""
+    tiles_dir = out_dir / "tiles"
+    tiles_dir.mkdir(parents=True, exist_ok=True)
+    buckets = {}
+    seen = set()
+    for item in all_items:
+        # Deduplicate across regional overlap borders
+        dkey = (round(item[0], 4), round(item[1], 4), item[2])
+        if dkey in seen:
+            continue
+        seen.add(dkey)
+        k = tile_key(item[0], item[1], step)
+        buckets.setdefault(k, []).append(item)
+
+    keep_files = set()
+    tiles_meta = {}
+    for k in sorted(buckets):
+        rows = buckets[k]
+        rows.sort(key=lambda x: (x[0], x[1]))
+        fname = f"{k}.json"
+        keep_files.add(fname)
+        payload = {"tile": k, "updated": today, "count": len(rows), "items": rows}
+        (tiles_dir / fname).write_text(
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        tiles_meta[k] = len(rows)
+
+    for old in tiles_dir.glob("*.json"):
+        if old.name not in keep_files:
+            old.unlink(missing_ok=True)
+
+    return tiles_meta
+
+
 def rebuild_index(out_dir, today):
-    """Rebuild data/index.json from all existing regional JSON files under data/toilets/."""
+    """Rebuild data/index.json and 0.5-deg grid tiles from all regional JSON files under data/toilets/."""
     toilets_dir = out_dir / "toilets"
     regions_meta = []
+    all_items = []
     total = 0
     order = {rid: idx for idx, (rid, _) in enumerate(REGIONS)}
     for jf in sorted(toilets_dir.glob("*.json"), key=lambda x: (order.get(x.stem, 999), x.stem)):
         d = json.loads(jf.read_text(encoding="utf-8"))
-        count = int(d.get("count", len(d.get("items", []))))
+        items = d.get("items", [])
+        count = int(d.get("count", len(items)))
         total += count
+        all_items.extend(items)
         regions_meta.append({
             "id": d["region"],
             "label": d.get("label", d["region"]),
@@ -262,16 +358,21 @@ def rebuild_index(out_dir, today):
             "bounds": d.get("bounds"),
             "updated": d.get("updated", today),
         })
+    tiles_meta = write_tiles(out_dir, all_items, today, TILE_STEP)
     index_payload = {
         "updated": today,
         "source": "OpenStreetMap contributors (ODbL)",
         "licenseUrl": "https://www.openstreetmap.org/copyright",
         "total": total,
+        "tileStep": TILE_STEP,
+        "tilesDir": "data/tiles",
+        "tileCount": len(tiles_meta),
+        "tiles": tiles_meta,
         "regions": regions_meta,
     }
     index_path = out_dir / "index.json"
     index_path.write_text(json.dumps(index_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Wrote {index_path}: {len(regions_meta)} regions, {total} toilets total.")
+    print(f"Wrote {index_path}: {len(regions_meta)} regions, {len(tiles_meta)} tiles, {total} toilets total.")
 
 
 def fetch_and_extract_region(region_id, tmp_dir):
@@ -319,10 +420,15 @@ def fetch_and_extract_region(region_id, tmp_dir):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Filter OSM toilets and export regional JSON files.")
+    parser = argparse.ArgumentParser(description="Filter OSM toilets and export regional & grid-tile JSON files.")
     parser.add_argument("--out", default="data", help="Output directory (default: data)")
     parser.add_argument("--input", help="Local .geojsonseq, .geojson, or Overpass .json input file")
     parser.add_argument("--region", help="Region ID when using --input")
+    parser.add_argument(
+        "--rebuild-tiles",
+        action="store_true",
+        help="Rebuild data/tiles/*.json and data/index.json from existing data/toilets/*.json",
+    )
     parser.add_argument(
         "--fetch-regions",
         nargs="*",
@@ -333,6 +439,10 @@ def main():
 
     out_dir = pathlib.Path(args.out)
     today = datetime.date.today().isoformat()
+
+    if args.rebuild_tiles:
+        rebuild_index(out_dir, today)
+        return
 
     if args.input:
         if not args.region:

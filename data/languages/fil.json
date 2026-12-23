@@ -296,7 +296,14 @@
     "secGuide": "Mga buton at karatula",
     "secWeather": "Panahon",
     "clearedToast": "Nabura ang lokal na data",
-    "layoutResetToast": "Naibalik ang default na layout"
+    "layoutResetToast": "Naibalik ang default na layout",
+    "backupTitle": "Backup at Restore (JSON)",
+    "backupHint": "I-export o i-import ang mga paboritong lugar, parirala, at setting bilang JSON (walang live GPS).",
+    "exportBtn": "I-export ang JSON",
+    "importBtn": "I-import ang JSON",
+    "exportOk": "Na-download na ang backup file!",
+    "importOk": "Naibalik na ang backup!",
+    "importErr": "Hindi wastong backup file."
   },
   "phrasesUi": {
     "tabAll": "Lahat",
@@ -538,6 +545,28 @@
     "compassBtn": "Compass",
     "compassOn": "Compass ON",
     "compassNoSensor": "Hindi suportado ang compass sensor sa device na ito.",
-    "coordsLabel": "Coordinates"
+    "coordsLabel": "Coordinates",
+    "metaFloor": "Palapag / Gate",
+    "metaExtras": "Karagdagang pasilidad",
+    "gateInside": "Loob ng ticket gate (改札内)",
+    "gateOutside": "Labas ng ticket gate (改札外)",
+    "gateInsideShort": "Loob ng gate",
+    "gateOutsideShort": "Labas ng gate",
+    "hoursStatusOpen": "Nasa oras ng OSM",
+    "hoursStatusClosed": "Labas sa oras ng OSM",
+    "extraNursing": "Nursing room",
+    "extraPaper": "May toilet paper",
+    "extraHandwash": "May hugasan ng kamay",
+    "extraIndoor": "Sa loob ng gusali",
+    "sharePlaceBtn": "Ibahagi ang lugar",
+    "shareCopied": "Nakopya ang link ng lugar!",
+    "osmReportBtn": "I-report sa OSM",
+    "urgentBtn": "Apurahan! 1-Tap Compass",
+    "urgentTitle": "Emergency WC Compass",
+    "urgentAskBtn": "Bigkasin sa Japanese",
+    "urgentNextBtn": "Susunod na WC",
+    "offlinePackBtn": "I-save ang lugar offline",
+    "offlinePackLoading": "Nagda-download ng offline tiles...",
+    "offlinePackDone": "Nai-save ang {tiles} tiles ({n} WC) para sa offline!"
   }
 }

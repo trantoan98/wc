@@ -9,12 +9,19 @@
   var langCache = Object.create(null);
   var currentLang = 'vi';
   var currentPack = null;
-  var pendingGo = null;
+  var pendingGo = null, pendingTarget = null;
 
-  var osmIndexPromise = null, regionDataCache = Object.create(null);
+  var osmIndexPromise = null, regionDataCache = Object.create(null), tileDataCache = Object.create(null);
   var lastNearOrigin = null, lastNearItems = null, lastNearRegion = null;
 
-  try { pendingGo = new URLSearchParams(location.search).get('go'); } catch (e) {}
+  try {
+    var spBoot = new URLSearchParams(location.search);
+    pendingGo = spBoot.get('go');
+    var pLat = parseFloat(spBoot.get('lat')), pLon = parseFloat(spBoot.get('lon'));
+    if (isFinite(pLat) && isFinite(pLon) && pLat >= -90 && pLat <= 90 && pLon >= -180 && pLon <= 180) {
+      pendingTarget = { lat: pLat, lon: pLon, name: spBoot.get('name') || '' };
+    }
+  } catch (e) {}
 
   function detectBrowserLang() {
     var raw = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
@@ -78,6 +85,8 @@
     var sel = $('#language');
     if (sel) { sel.value = currentLang; sel.setAttribute('aria-label', trCore('langLabel')); }
     $$('[data-i18n]').forEach(function (el) { el.textContent = trCore(el.getAttribute('data-i18n')); });
+    var packBtn = $('#offline-pack-btn');
+    if (packBtn) packBtn.textContent = '📥 ' + trSection('nearby', 'offlinePackBtn');
     ensureScriptFont(meta);
 
     if (window.WCNearby) WCNearby.onLanguageChange();
@@ -105,7 +114,7 @@
       .then(function (res) { setBusy(false); return res; });
   }
 
-  /* Offline nearest toilets (data/index.json + data/toilets/*.json) */
+  /* Offline nearest toilets: prefers compact 0.5-deg grid tiles (data/tiles/*.json), falls back to regional files */
   function loadOsmIndex() {
     if (!osmIndexPromise) {
       osmIndexPromise = fetch('data/index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -131,29 +140,104 @@
     var pad = 0.2;
     return regions.filter(function (r) { var b = r.bounds; return b && lat >= b[0] - pad && lat <= b[2] + pad && lon >= b[1] - pad && lon <= b[3] + pad; });
   }
+  function matchTileKeys(idx, lat, lon, radiusM) {
+    if (!idx || !idx.tiles || !idx.tileStep) return [];
+    var step = Number(idx.tileStep) || 0.5;
+    var padDeg = Math.max(0.06, ((radiusM || 10000) / 111320) + 0.02);
+    var minLa = Math.floor((lat - padDeg) / step) * step;
+    var maxLa = Math.floor((lat + padDeg) / step) * step;
+    var minLo = Math.floor((lon - padDeg * 1.3) / step) * step;
+    var maxLo = Math.floor((lon + padDeg * 1.3) / step) * step;
+    var keys = [];
+    for (var la = minLa; la <= maxLa + 1e-6; la += step) {
+      for (var lo = minLo; lo <= maxLo + 1e-6; lo += step) {
+        var k = la.toFixed(1) + '_' + lo.toFixed(1);
+        if (idx.tiles[k]) keys.push(k);
+      }
+    }
+    return keys;
+  }
+  function loadTileJson(dir, key) {
+    if (tileDataCache[key]) return Promise.resolve(tileDataCache[key]);
+    var url = (dir || 'data/tiles') + '/' + key + '.json';
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { tileDataCache[key] = d; return d; });
+  }
   function loadRegionJson(rg) {
     if (regionDataCache[rg.id]) return Promise.resolve(regionDataCache[rg.id]);
     return fetch(rg.file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { regionDataCache[rg.id] = d; return d; });
   }
-  function loadLocalToiletRows(lat, lon) {
+  function unpackRow(r) {
+    return { lat: r[0], lon: r[1], name: r[2] || '', hours: r[3] || '', flags: r[4] || '', level: r[5] || '' };
+  }
+  function loadLocalToiletRows(lat, lon, radiusM) {
     return loadOsmIndex().then(function (idx) {
-      var hits = matchRegions(idx.regions || [], lat, lon);
-      if (!hits.length) return [];
-      return Promise.all(hits.map(function (rg) { return loadRegionJson(rg).catch(function () { return null; }); }))
-        .then(function (sets) {
-          var rows = [];
-          sets.forEach(function (ds) {
-            if (!ds || !ds.items) return;
-            ds.items.forEach(function (r) { rows.push({ lat: r[0], lon: r[1], name: r[2] || '', hours: r[3] || '', flags: r[4] || '' }); });
+      var tileKeys = matchTileKeys(idx, lat, lon, radiusM || 12000);
+      if (tileKeys.length) {
+        return Promise.all(tileKeys.map(function (k) { return loadTileJson(idx.tilesDir, k).catch(function () { return null; }); }))
+          .then(function (sets) {
+            var rows = [];
+            sets.forEach(function (ds) { if (ds && ds.items) ds.items.forEach(function (r) { rows.push(unpackRow(r)); }); });
+            if (rows.length) return rows;
+            return loadRegionFallback(idx, lat, lon);
           });
-          return rows;
+      }
+      return loadRegionFallback(idx, lat, lon);
+    });
+  }
+  function loadRegionFallback(idx, lat, lon) {
+    var hits = matchRegions(idx.regions || [], lat, lon);
+    if (!hits.length) return Promise.resolve([]);
+    return Promise.all(hits.map(function (rg) { return loadRegionJson(rg).catch(function () { return null; }); }))
+      .then(function (sets) {
+        var rows = [];
+        sets.forEach(function (ds) { if (ds && ds.items) ds.items.forEach(function (r) { rows.push(unpackRow(r)); }); });
+        return rows;
+      });
+  }
+  function downloadOfflineArea(origin) {
+    var btn = $('#offline-pack-btn'), st = $('#near-wc-status');
+    if (btn) btn.disabled = true;
+    if (st) st.textContent = trSection('nearby', 'offlinePackLoading');
+    return loadOsmIndex().then(function (idx) {
+      var keys = matchTileKeys(idx, origin.lat, origin.lon, 35000);
+      function finish(good) {
+        if (!good.length) throw new Error('no_tiles');
+        var cnt = good.reduce(function (acc, d) { return acc + ((d && d.items && d.items.length) || 0); }, 0);
+        var msg = trSection('nearby', 'offlinePackDone').replace('{tiles}', String(good.length)).replace('{n}', String(cnt));
+        if (st) st.textContent = msg;
+        toast(msg, 'ok');
+      }
+      if (!keys.length) {
+        var hits = matchRegions(idx.regions || [], origin.lat, origin.lon);
+        if (!hits.length) { if (st) st.textContent = trCore('nearWcOutOfRange'); return; }
+        return Promise.all(hits.map(function (rg) { return loadRegionJson(rg).catch(function () { return null; }); }))
+          .then(function (sets) { finish(sets.filter(Boolean)); });
+      }
+      var saved = [];
+      var chain = Promise.resolve();
+      keys.forEach(function (k) {
+        chain = chain.then(function () {
+          return loadTileJson(idx.tilesDir, k).then(function (d) { if (d) saved.push(d); }, function () {});
         });
+      });
+      return chain.then(function () {
+        if (saved.length) { finish(saved); return; }
+        var hits = matchRegions(idx.regions || [], origin.lat, origin.lon);
+        if (!hits.length) throw new Error('no_tiles');
+        return Promise.all(hits.map(function (rg) { return loadRegionJson(rg).catch(function () { return null; }); }))
+          .then(function (sets) { finish(sets.filter(Boolean)); });
+      });
+    }).catch(function () {
+      if (st) st.textContent = trCore('nearWcNoData');
+    }).then(function () {
+      if (btn) btn.disabled = false;
     });
   }
   function updateModeDistances(origin) {
     if (!origin) return;
-    loadLocalToiletRows(origin.lat, origin.lon).then(function (rows) {
+    loadLocalToiletRows(origin.lat, origin.lon, 8000).then(function (rows) {
       if (!rows.length) return;
       var best = { all: Infinity, w: Infinity, o: Infinity, b: Infinity, '24h': Infinity };
       rows.forEach(function (r) {
@@ -162,7 +246,7 @@
         if (r.flags.indexOf('w') >= 0 && d < best.w) best.w = d;
         if (r.flags.indexOf('o') >= 0 && d < best.o) best.o = d;
         if (r.flags.indexOf('b') >= 0 && d < best.b) best.b = d;
-        if (r.hours === '24/7' && d < best['24h']) best['24h'] = d;
+        if ((r.hours === '24/7' || r.hours === '00:00-24:00') && d < best['24h']) best['24h'] = d;
       });
       $$('[data-dist-cat]').forEach(function (el) {
         var k = el.getAttribute('data-dist-cat');
@@ -186,9 +270,12 @@
       var meta = document.createElement('span'); meta.className = 'near-wc-meta'; meta.textContent = fmtNearDist(it.dist) + ' · ' + b.arrow + ' ' + trCore(b.key);
       main.appendChild(nm); main.appendChild(meta);
       var flags = it.flags || '';
-      if (idx === 0 || it.hours || flags) {
+      if (idx === 0 || it.hours || flags || it.level) {
         var br = document.createElement('div'); br.className = 'near-wc-badges';
         if (idx === 0) { var bn = document.createElement('span'); bn.className = 'near-wc-badge nearest'; bn.textContent = trSection('map', 'nearestBadge'); br.appendChild(bn); }
+        if (it.level) { var bl = document.createElement('span'); bl.className = 'near-wc-badge'; bl.textContent = '🏢 ' + (window.WCProviders ? WCProviders.formatLevel(it.level) : it.level); br.appendChild(bl); }
+        if (flags.indexOf('g') >= 0) { var bg = document.createElement('span'); bg.className = 'near-wc-badge'; bg.textContent = '🎫 ' + trSection('nearby', 'gateInsideShort'); br.appendChild(bg); }
+        else if (flags.indexOf('k') >= 0) { var bk = document.createElement('span'); bk.className = 'near-wc-badge'; bk.textContent = '🚶 ' + trSection('nearby', 'gateOutsideShort'); br.appendChild(bk); }
         if (it.hours) { var bh = document.createElement('span'); bh.className = 'near-wc-badge'; bh.textContent = it.hours; br.appendChild(bh); }
         if (flags.indexOf('w') >= 0) { var bw = document.createElement('span'); bw.className = 'near-wc-badge'; bw.textContent = trCore('nearWcWheelchair'); br.appendChild(bw); }
         if (flags.indexOf('f') >= 0) { var bf = document.createElement('span'); bf.className = 'near-wc-badge'; bf.textContent = trCore('nearWcFree'); br.appendChild(bf); }
@@ -207,17 +294,11 @@
     if (btn) btn.classList.add('is-loading');
     loadOsmIndex().then(function (idx) {
       var hits = matchRegions(idx.regions || [], origin.lat, origin.lon);
-      if (!hits.length) { lastNearOrigin = origin; lastNearItems = []; lastNearRegion = null; renderNearToilets(origin, [], null); return; }
-      return Promise.all(hits.map(function (rg) {
-        return loadRegionJson(rg).then(function (ds) { return { meta: rg, ds: ds }; }).catch(function () { return null; });
-      })).then(function (loaded) {
-        var good = loaded.filter(Boolean);
-        if (!good.length) throw new Error('all regions failed');
-        var candidates = [];
-        good.forEach(function (entry) {
-          (entry.ds.items || []).forEach(function (row) {
-            candidates.push({ lat: row[0], lon: row[1], name: row[2] || '', hours: row[3] || '', flags: row[4] || '', dist: distMeters(origin.lat, origin.lon, row[0], row[1]) });
-          });
+      var meta = hits[0] || { label: 'Japan', updated: idx.updated };
+      return loadLocalToiletRows(origin.lat, origin.lon, 15000).then(function (rows) {
+        if (!rows.length) { lastNearOrigin = origin; lastNearItems = []; lastNearRegion = meta; renderNearToilets(origin, [], meta); return; }
+        var candidates = rows.map(function (r) {
+          return { lat: r.lat, lon: r.lon, name: r.name, hours: r.hours, flags: r.flags, level: r.level || '', dist: distMeters(origin.lat, origin.lon, r.lat, r.lon) };
         });
         candidates.sort(function (a, b) { return a.dist - b.dist; });
         var top = [];
@@ -228,8 +309,8 @@
           }
           if (!dup) top.push(c);
         }
-        lastNearOrigin = origin; lastNearItems = top; lastNearRegion = good[0].meta;
-        renderNearToilets(origin, top, good[0].meta);
+        lastNearOrigin = origin; lastNearItems = top; lastNearRegion = meta;
+        renderNearToilets(origin, top, meta);
       });
     }).catch(function () { status.textContent = trCore('nearWcNoData'); })
       .then(function () { if (btn) btn.classList.remove('is-loading'); });
@@ -333,6 +414,22 @@
       }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 180000 });
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
   });
+  var packBtnEl = $('#offline-pack-btn');
+  if (packBtnEl) {
+    packBtnEl.addEventListener('click', function () {
+      var active = window.WCMaps ? WCMaps.getActiveOrigin() : null;
+      if (active) { downloadOfflineArea(active); return; }
+      if (!navigator.geolocation) { $('#near-wc-status').textContent = trCore('noGeo'); return; }
+      $('#near-wc-status').textContent = trCore('gettingLocation');
+      navigator.geolocation.getCurrentPosition(function (p) {
+        var o = { lat: p.coords.latitude, lon: p.coords.longitude };
+        if (window.WCMaps) WCMaps.setGpsOrigin(o.lat, o.lon, '');
+        downloadOfflineArea(o);
+      }, function (e) {
+        $('#near-wc-status').textContent = trCore(e && e.code === 1 ? 'denied' : 'locationError');
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 180000 });
+    });
+  }
 
   /* Service Worker registration & safe interactive update flow */
   var updateBanner = $('#update-banner'), updateBtn = $('#update-btn');
@@ -429,12 +526,14 @@
         onGoPhrases: function () { switchTab('phrases'); },
         onGpsCoords: updateModeDistances,
         findLocalToilets: function (filterMode, lat, lon, radius, limit) {
-          return loadLocalToiletRows(lat, lon).then(function (rows) {
+          return loadLocalToiletRows(lat, lon, radius).then(function (rows) {
             var filtered = rows.filter(function (r) {
               if (filterMode === 'all') return true;
-              if (filterMode === '24h') return r.hours === '24/7';
+              if (filterMode === '24h') {
+                return window.WCHours ? WCHours.evaluate(r.hours).is24h : (r.hours === '24/7' || r.hours === '00:00-24:00');
+              }
               return r.flags && r.flags.indexOf(filterMode) >= 0;
-            }).map(function (r) { return { lat: r.lat, lon: r.lon, name: r.name, hours: r.hours, flags: r.flags, dist: distMeters(lat, lon, r.lat, r.lon) }; })
+            }).map(function (r) { return { lat: r.lat, lon: r.lon, name: r.name, hours: r.hours, flags: r.flags, level: r.level || '', dist: distMeters(lat, lon, r.lat, r.lon) }; })
               .filter(function (r) { return !radius || r.dist <= radius; });
             filtered.sort(function (a, b) { return a.dist - b.dist; });
             var out = [];
@@ -461,7 +560,13 @@
           if (window.WCNearby) WCNearby.onOriginChanged(origin);
         },
         onReady: function () {
-          if (pendingGo) {
+          if (pendingTarget) {
+            WCMaps.openSharedTarget(pendingTarget);
+            pendingTarget = null;
+          } else if (pendingGo === 'urgent') {
+            WCMaps.openEmergencyMode();
+            pendingGo = null;
+          } else if (pendingGo) {
             var t = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === pendingGo; })[0];
             if (t) WCMaps.openCategory(t.getAttribute('data-cat'), t.href);
             pendingGo = null;

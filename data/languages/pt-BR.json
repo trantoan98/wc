@@ -296,7 +296,14 @@
     "secGuide": "Botões e placas do WC",
     "secWeather": "Clima",
     "clearedToast": "Dados locais removidos",
-    "layoutResetToast": "Layout padrão restaurado"
+    "layoutResetToast": "Layout padrão restaurado",
+    "backupTitle": "Backup e Restauração (JSON)",
+    "backupHint": "Exporte ou importe locais favoritos, frases e configurações em JSON (sem GPS ao vivo).",
+    "exportBtn": "Exportar JSON",
+    "importBtn": "Importar JSON",
+    "exportOk": "Arquivo de backup baixado!",
+    "importOk": "Backup restaurado!",
+    "importErr": "Arquivo de backup JSON inválido."
   },
   "phrasesUi": {
     "tabAll": "Todas",
@@ -538,6 +545,28 @@
     "compassBtn": "Bússola",
     "compassOn": "Bússola ativa",
     "compassNoSensor": "Sensor de bússola indisponível neste dispositivo.",
-    "coordsLabel": "Coordenadas"
+    "coordsLabel": "Coordenadas",
+    "metaFloor": "Andar / Catraca",
+    "metaExtras": "Mais recursos",
+    "gateInside": "Dentro da catraca (改札内)",
+    "gateOutside": "Fora da catraca (改札外)",
+    "gateInsideShort": "Dentro da catraca",
+    "gateOutsideShort": "Fora da catraca",
+    "hoursStatusOpen": "No horário OSM",
+    "hoursStatusClosed": "Fora do horário OSM",
+    "extraNursing": "Sala de amamentação",
+    "extraPaper": "Papel higiênico",
+    "extraHandwash": "Pia para lavar mãos",
+    "extraIndoor": "Ambiente interno",
+    "sharePlaceBtn": "Compartilhar local",
+    "shareCopied": "Link do local copiado!",
+    "osmReportBtn": "Reportar / Editar no OSM",
+    "urgentBtn": "Urgente! Bússola 1 toque",
+    "urgentTitle": "Bússola de WC Urgente",
+    "urgentAskBtn": "Falar frase em japonês",
+    "urgentNextBtn": "Próxima opção",
+    "offlinePackBtn": "Salvar área offline",
+    "offlinePackLoading": "Baixando dados da área...",
+    "offlinePackDone": "{tiles} blocos ({n} banheiros) salvos para uso offline!"
   }
 }

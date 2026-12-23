@@ -296,7 +296,14 @@
     "secGuide": "马桶按钮与标识",
     "secWeather": "天气",
     "clearedToast": "已清除本地数据",
-    "layoutResetToast": "已恢复默认布局"
+    "layoutResetToast": "已恢复默认布局",
+    "backupTitle": "备份与恢复 (JSON)",
+    "backupHint": "导出或导入收藏地点、常用日语和设置（不包含实时GPS坐标）。",
+    "exportBtn": "导出 JSON",
+    "importBtn": "导入 JSON",
+    "exportOk": "备份文件已下载！",
+    "importOk": "已恢复备份数据！",
+    "importErr": "无效的 JSON 备份文件。"
   },
   "phrasesUi": {
     "tabAll": "全部",
@@ -538,6 +545,28 @@
     "compassBtn": "指南针",
     "compassOn": "指南针开启",
     "compassNoSensor": "此设备不支持指南针传感器。",
-    "coordsLabel": "输入坐标"
+    "coordsLabel": "输入坐标",
+    "metaFloor": "楼层 / 检票口",
+    "metaExtras": "其他设施",
+    "gateInside": "检票口内（改札内）",
+    "gateOutside": "检票口外（改札外）",
+    "gateInsideShort": "检票口内",
+    "gateOutsideShort": "检票口外",
+    "hoursStatusOpen": "在OSM营业时间内",
+    "hoursStatusClosed": "在OSM营业时间外",
+    "extraNursing": "哺乳室",
+    "extraPaper": "有卫生纸",
+    "extraHandwash": "有洗手池",
+    "extraIndoor": "室内",
+    "sharePlaceBtn": "分享位置",
+    "shareCopied": "已复制位置链接！",
+    "osmReportBtn": "在OSM反馈/编辑",
+    "urgentBtn": "紧急！一键指南针",
+    "urgentTitle": "紧急洗手间指南针",
+    "urgentAskBtn": "朗读日语问路",
+    "urgentNextBtn": "换一个",
+    "offlinePackBtn": "离线保存附近区域",
+    "offlinePackLoading": "正在缓存附近区域数据...",
+    "offlinePackDone": "已离线保存 {tiles} 个区块（{n} 个洗手间）！"
   }
 }

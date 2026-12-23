@@ -296,7 +296,14 @@
     "secGuide": "トイレのボタンと表示",
     "secWeather": "天気",
     "clearedToast": "保存データを削除しました",
-    "layoutResetToast": "初期配置に戻しました"
+    "layoutResetToast": "初期配置に戻しました",
+    "backupTitle": "バックアップと復元 (JSON)",
+    "backupHint": "お気に入りの場所・フレーズ・設定をJSONで保存・復元できます（現在地GPSは含みません）。",
+    "exportBtn": "JSONを書き出す",
+    "importBtn": "JSONを読み込む",
+    "exportOk": "バックアップファイルを保存しました！",
+    "importOk": "バックアップを復元しました！",
+    "importErr": "無効なバックアップファイルです。"
   },
   "phrasesUi": {
     "tabAll": "すべて",
@@ -538,6 +545,28 @@
     "compassBtn": "コンパス",
     "compassOn": "コンパスON",
     "compassNoSensor": "この端末ではコンパスセンサーを使用できません。",
-    "coordsLabel": "入力座標"
+    "coordsLabel": "入力座標",
+    "metaFloor": "階・改札",
+    "metaExtras": "その他設備",
+    "gateInside": "改札内",
+    "gateOutside": "改札外",
+    "gateInsideShort": "改札内",
+    "gateOutsideShort": "改札外",
+    "hoursStatusOpen": "OSM営業時間内",
+    "hoursStatusClosed": "OSM営業時間外",
+    "extraNursing": "授乳室あり",
+    "extraPaper": "トイレットペーパーあり",
+    "extraHandwash": "手洗いあり",
+    "extraIndoor": "屋内",
+    "sharePlaceBtn": "場所を共有",
+    "shareCopied": "場所のリンクをコピーしました！",
+    "osmReportBtn": "OSMで報告・修正",
+    "urgentBtn": "急ぎ！ワンタップ案内",
+    "urgentTitle": "緊急トイレコンパス",
+    "urgentAskBtn": "「トイレどこ？」を読む",
+    "urgentNextBtn": "次の候補",
+    "offlinePackBtn": "周辺をオフライン保存",
+    "offlinePackLoading": "周辺タイルデータを保存中...",
+    "offlinePackDone": "{tiles}エリア（{n}件のトイレ）をオフライン保存しました！"
   }
 }

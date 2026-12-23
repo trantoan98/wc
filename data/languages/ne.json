@@ -296,7 +296,14 @@
     "secGuide": "बटन र संकेतहरू",
     "secWeather": "मौसम",
     "clearedToast": "डाटा मेटाइयो",
-    "layoutResetToast": "पूर्वनिर्धारित लेआउट फर्काइयो"
+    "layoutResetToast": "पूर्वनिर्धारित लेआउट फर्काइयो",
+    "backupTitle": "ब्याकअप र रिस्टोर (JSON)",
+    "backupHint": "मनपर्ने स्थान, वाक्यांश र सेटिङहरू JSON मा सेभ वा रिस्टोर गर्नुहोस् (प्रत्यक्ष GPS बाहेक)।",
+    "exportBtn": "JSON निर्यात",
+    "importBtn": "JSON आयात",
+    "exportOk": "ब्याकअप फाइल डाउनलोड भयो!",
+    "importOk": "ब्याकअप रिस्टोर भयो!",
+    "importErr": "अमान्य JSON ब्याकअप फाइल।"
   },
   "phrasesUi": {
     "tabAll": "सबै",
@@ -538,6 +545,28 @@
     "compassBtn": "कम्पास",
     "compassOn": "कम्पास चालु",
     "compassNoSensor": "यो उपकरणमा कम्पास सेन्सर उपलब्ध छैन।",
-    "coordsLabel": "निर्देशांक"
+    "coordsLabel": "निर्देशांक",
+    "metaFloor": "तल्ला / टिकट गेट",
+    "metaExtras": "थप सुविधाहरू",
+    "gateInside": "टिकट गेट भित्र (改札内)",
+    "gateOutside": "टिकट गेट बाहिर (改札外)",
+    "gateInsideShort": "गेट भित्र",
+    "gateOutsideShort": "गेट बाहिर",
+    "hoursStatusOpen": "OSM समयभित्र",
+    "hoursStatusClosed": "OSM समयबाहिर",
+    "extraNursing": "स्तनपान कक्ष",
+    "extraPaper": "ट्वाइलेट पेपर छ",
+    "extraHandwash": "हात धुने ठाउँ",
+    "extraIndoor": "भवनभित्र",
+    "sharePlaceBtn": "स्थान सेयर गर्नुहोस्",
+    "shareCopied": "स्थानको लिङ्क कपी भयो!",
+    "osmReportBtn": "OSM मा रिपोर्ट गर्नुहोस्",
+    "urgentBtn": "हतास छ! १-ट्याप कम्पास",
+    "urgentTitle": "आपतकालीन शौचालय कम्पास",
+    "urgentAskBtn": "जापानीमा सोध्नुहोस्",
+    "urgentNextBtn": "अर्को विकल्प",
+    "offlinePackBtn": "यो क्षेत्र अफलाइन सेभ गर्नुहोस्",
+    "offlinePackLoading": "अफलाइन डेटा डाउनलोड हुँदैछ...",
+    "offlinePackDone": "{tiles} क्षेत्र टाइल ({n} शौचालय) अफलाइन सेभ भयो!"
   }
 }

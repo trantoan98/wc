@@ -296,7 +296,14 @@
     "secGuide": "Đọc nút bồn cầu & biển báo",
     "secWeather": "Thời tiết",
     "clearedToast": "Đã xóa dữ liệu cục bộ",
-    "layoutResetToast": "Đã khôi phục bố cục mặc định"
+    "layoutResetToast": "Đã khôi phục bố cục mặc định",
+    "backupTitle": "Sao lưu & Khôi phục (JSON)",
+    "backupHint": "Xuất hoặc nhập địa điểm, câu tiếng Nhật yêu thích và cài đặt (không chứa tọa độ GPS hiện tại).",
+    "exportBtn": "Xuất sao lưu JSON",
+    "importBtn": "Nhập sao lưu JSON",
+    "exportOk": "Đã tải xuống tệp sao lưu!",
+    "importOk": "Đã khôi phục dữ liệu sao lưu!",
+    "importErr": "Tệp sao lưu JSON không hợp lệ."
   },
   "phrasesUi": {
     "tabAll": "Tất cả",
@@ -538,6 +545,28 @@
     "compassBtn": "La bàn",
     "compassOn": "La bàn bật",
     "compassNoSensor": "Thiết bị không hỗ trợ cảm biến la bàn.",
-    "coordsLabel": "Tọa độ đã nhập"
+    "coordsLabel": "Tọa độ đã nhập",
+    "metaFloor": "Tầng / Cổng ga",
+    "metaExtras": "Tiện ích thêm",
+    "gateInside": "Trong cổng soát vé (改札内)",
+    "gateOutside": "Ngoài cổng soát vé (改札外)",
+    "gateInsideShort": "Trong cổng (改札内)",
+    "gateOutsideShort": "Ngoài cổng (改札外)",
+    "hoursStatusOpen": "Trong giờ OSM",
+    "hoursStatusClosed": "Ngoài giờ OSM",
+    "extraNursing": "Phòng cho con bú",
+    "extraPaper": "Có giấy vệ sinh",
+    "extraHandwash": "Có rửa tay",
+    "extraIndoor": "Trong nhà",
+    "sharePlaceBtn": "Chia sẻ vị trí",
+    "shareCopied": "Đã sao chép liên kết vị trí!",
+    "osmReportBtn": "Báo lỗi / Sửa trên OSM",
+    "urgentBtn": "Gấp lắm! Chỉ hướng 1 chạm",
+    "urgentTitle": "Chỉ hướng WC khẩn cấp",
+    "urgentAskBtn": "Đọc câu hỏi WC",
+    "urgentNextBtn": "Điểm khác",
+    "offlinePackBtn": "Tải sẵn khu vực dùng offline",
+    "offlinePackLoading": "Đang tải ô dữ liệu khu vực...",
+    "offlinePackDone": "Đã lưu {tiles} ô khu vực ({n} WC) để dùng khi mất mạng!"
   }
 }

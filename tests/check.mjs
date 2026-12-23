@@ -14,6 +14,9 @@ const JS_FILES = [
   'assets/js/jp-addr.js',
   'assets/js/camera.js',
   'assets/js/locate.js',
+  'assets/js/hours.js',
+  'assets/js/geocode.js',
+  'assets/js/providers.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/app.js',
@@ -110,6 +113,9 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/jp-addr.js',
     'assets/js/camera.js',
     'assets/js/locate.js',
+    'assets/js/hours.js',
+    'assets/js/geocode.js',
+    'assets/js/providers.js',
     'assets/js/nearby.js',
     'assets/js/maps.js',
     'assets/js/app.js'
@@ -220,6 +226,12 @@ test('data/index.json and all 8 region toilet JSON files are valid', () => {
     assert.ok(sample[0] >= 20 && sample[0] <= 46 && sample[1] >= 122 && sample[1] <= 154);
   }
   assert.equal(sum, idx.total, `Total mismatch: ${sum} != ${idx.total}`);
+  assert.equal(idx.tileStep, 0.5, 'Expected tileStep=0.5 in data/index.json');
+  assert.ok(idx.tiles && Object.keys(idx.tiles).length >= 200, `Expected >=200 grid tiles, got ${idx.tiles ? Object.keys(idx.tiles).length : 0}`);
+  const sampleTileKey = '35.5_139.5';
+  assert.ok(idx.tiles[sampleTileKey] > 1000, `Expected dense Tokyo tile ${sampleTileKey}`);
+  const sampleTile = readJson(`${idx.tilesDir}/${sampleTileKey}.json`);
+  assert.equal(sampleTile.items.length, idx.tiles[sampleTileKey]);
 });
 
 // 11. Security & DOM safety check (no innerHTML with untrusted data)
@@ -327,12 +339,13 @@ test('All index.html interactive buttons have valid type or role', () => {
 // 17. Nearest-first sorting & real walking distance integration
 test('Nearest-first sorting merges data, uses walking distance table, and sorts kanto.json ascending', () => {
   const maps = read('assets/js/maps.js');
+  const prov = read('assets/js/providers.js');
   const app = read('assets/js/app.js');
-  assert.match(maps, /out center 250;/);
-  assert.match(maps, /limit=50/);
-  assert.match(maps, /routed-foot\/table\/v1\/foot\//);
+  assert.match(prov, /out center 250;/);
+  assert.match(prov, /limit=50/);
+  assert.match(prov, /routed-foot\/table\/v1\/foot\//);
   assert.match(maps, /enableHighAccuracy:\s*true/);
-  assert.match(maps, /effectiveDist/);
+  assert.match(prov, /effectiveDist/);
   assert.match(maps, /nearestBadge/);
   assert.match(maps, /expandRadiusBtn/);
   assert.match(maps, /buildGmapsDirectionsUrl/);
@@ -366,7 +379,7 @@ test('WCJpAddr handles English, Hiragana, Katakana, Kanji, Romaji, postal codes,
   const jp = require(path.join(ROOT, 'assets/js/jp-addr.js'));
   const css = read('assets/css/style.css');
   const cam = read('assets/js/camera.js');
-  const maps = read('assets/js/maps.js');
+  const geo = read('assets/js/geocode.js');
 
   assert.equal(jp.kataToHira('シンジュクエキ'), 'しんじゅくえき');
   assert.equal(jp.hiraToKata('しんじゅく'), 'シンジュク');
@@ -396,9 +409,9 @@ test('WCJpAddr handles English, Hiragana, Katakana, Kanji, Romaji, postal codes,
   assert.ok(cands.includes('〒163-8001'), `Expected postal code candidate in ${JSON.stringify(cands)}`);
   assert.ok(cands.some((c) => c.includes('東京都新宿区') && c.includes('西新宿2-8-1')), `Expected joined Kanji address in ${JSON.stringify(cands)}`);
 
-  assert.match(maps, /msearch\.gsi\.go\.jp/);
-  assert.match(maps, /photon\.komoot\.io/);
-  assert.match(maps, /zipcloud\.ibsnet\.co\.jp/);
+  assert.match(geo, /msearch\.gsi\.go\.jp/);
+  assert.match(geo, /photon\.komoot\.io/);
+  assert.match(geo, /zipcloud\.ibsnet\.co\.jp/);
   assert.match(cam, /tesseract\.js@5/);
   assert.match(cam, /jpn\+eng/);
   assert.match(css, /#cam-result-input\{[^}]*font-size:1rem/);
@@ -441,22 +454,24 @@ test('WCNearby classifies public, customers, and unverified toilets and builds e
 // 20. Konbini search resilience & inclusion on address search
 test('Address search and wcNearby always include nearby convenience stores with Overpass failover', () => {
   const maps = read('assets/js/maps.js');
+  const prov = read('assets/js/providers.js');
   const app = read('assets/js/app.js');
-  assert.match(maps, /OVERPASS_URLS\s*=/);
-  assert.match(maps, /overpass\.private\.coffee/);
-  assert.match(maps, /overpass\.kumi\.systems/);
+  assert.match(prov, /OVERPASS_URLS\s*=/);
+  assert.match(prov, /overpass\.private\.coffee/);
+  assert.match(prov, /overpass\.kumi\.systems/);
   assert.match(maps, /openCategory\('wcNearby'\)/);
   assert.doesNotMatch(maps, /openCategory\('publicToilet'\)/);
   assert.match(app, /openCategory\('wcNearby'\)/);
-  assert.match(maps, /nomKonbiniP\s*=\s*\(catKey === 'konbini' \|\| catKey === 'wcNearby'\)/);
-  assert.match(maps, /function mergeNearbyCandidates\(/);
-  assert.match(maps, /fetchNomQuery\(cat\.ja,/);
+  assert.match(prov, /nomKonbiniP\s*=\s*\(catKey === 'konbini' \|\| catKey === 'wcNearby'\)/);
+  assert.match(prov, /function mergeNearbyCandidates\(/);
+  assert.match(prov, /fetchNomQuery\(cat\.ja,/);
 });
 
 // 21. 8 WC filters, honest metadata, privacy & API overload handling
 test('8 WC filters, full honest metadata, TTL cache, Overpass cooldown, and GPS privacy checks pass', () => {
   const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
   const maps = read('assets/js/maps.js');
+  const prov = read('assets/js/providers.js');
   const weather = read('assets/js/weather.js');
   const py = read('scripts/build_toilets.py');
 
@@ -475,19 +490,20 @@ test('8 WC filters, full honest metadata, TTL cache, Overpass cooldown, and GPS 
   assert.equal(nb.matchesWcFilter({ isUnisex: true }, 'unisex'), true);
   assert.equal(typeof nb.buildMetaList, 'function');
 
-  assert.match(maps, /CACHE_TTL_MS/);
-  assert.match(maps, /inflightSearch/);
-  assert.match(maps, /overpassDownUntil/);
-  assert.match(maps, /rateLimited/);
-  assert.match(maps, /dataSource:\s*'overpass'/);
-  assert.match(maps, /dataSource:\s*'nominatim'/);
-  assert.match(maps, /dataSource:\s*'local'/);
+  assert.match(prov, /CACHE_TTL_MS/);
+  assert.match(prov, /inflightSearch/);
+  assert.match(prov, /overpassDownUntil/);
+  assert.match(prov, /rateLimited/);
+  assert.match(prov, /dataSource:\s*'overpass'/);
+  assert.match(prov, /dataSource:\s*'nominatim'/);
+  assert.match(prov, /dataSource:\s*'local'/);
   assert.doesNotMatch(weather, /coords:\s*lastCoords/);
   assert.match(py, /flags\.append\("x"\)/);
   assert.match(py, /flags\.append\("m"\)/);
   assert.match(py, /flags\.append\("e"\)/);
   assert.match(py, /flags\.append\("u"\)/);
   assert.doesNotMatch(maps, /đang mở|open now/i);
+  assert.doesNotMatch(prov, /đang mở|open now/i);
   assert.doesNotMatch(read('assets/js/nearby.js'), /đang mở|open now/i);
 });
 
@@ -498,6 +514,7 @@ test('Indoor toilet OSM tags, classifyToilet priority, and WCLocate utilities pa
   const wcl = require(path.join(ROOT, 'assets/js/locate.js'));
   const py = read('scripts/build_toilets.py');
   const maps = read('assets/js/maps.js');
+  const prov = read('assets/js/providers.js');
   const locateSrc = read('assets/js/locate.js');
   const sw = read('sw.js');
 
@@ -524,10 +541,10 @@ test('Indoor toilet OSM tags, classifyToilet priority, and WCLocate utilities pa
   assert.equal(nb.classifyToilet({ tags: { amenity: 'toilets', access: 'public', 'toilets:access': 'customers' } }), 'customers');
   assert.equal(nb.classifyToilet({ tags: { amenity: 'restaurant', access: 'yes', toilets: 'yes' } }), 'customers');
 
-  // maps.js integration & sw.js precache
-  assert.match(maps, /hasIndoorToilet/);
-  assert.match(maps, /toilets:wheelchair/);
-  assert.match(maps, /toilets:fee/);
+  // providers.js / maps.js integration & sw.js precache
+  assert.match(prov, /hasIndoorToilet/);
+  assert.match(prov, /toilets:wheelchair/);
+  assert.match(prov, /toilets:fee/);
   assert.match(maps, /openPinPicker/);
   assert.match(maps, /triggerIpLocate/);
   assert.match(maps, /startCompass/);
@@ -547,6 +564,153 @@ test('Indoor toilet OSM tags, classifyToilet priority, and WCLocate utilities pa
   assert.equal(wcl.classifyPosition(1500).method, 'coarse');
   const locateCode = locateSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.doesNotMatch(locateCode, /localStorage|sessionStorage/);
+});
+
+// 23. Honest OSM opening_hours parser in Asia/Tokyo time
+test('WCHours evaluates standard OSM opening_hours in Tokyo time and stays honest on ambiguous rules', () => {
+  const hrs = require(path.join(ROOT, 'assets/js/hours.js'));
+  // 2026-12-23T01:30:00Z = Wednesday 10:30 JST
+  const wed1030Jst = new Date('2026-12-23T01:30:00Z');
+  // 2026-12-22T17:00:00Z = Wednesday 02:00 JST
+  const wed0200Jst = new Date('2026-12-22T17:00:00Z');
+  // 2026-12-25T16:00:00Z = Saturday 01:00 JST (spillover from Friday night)
+  const sat0100Jst = new Date('2026-12-25T16:00:00Z');
+  // 2026-12-27T02:00:00Z = Sunday 11:00 JST
+  const sun1100Jst = new Date('2026-12-27T02:00:00Z');
+
+  assert.deepEqual(hrs.evaluate('24/7', wed0200Jst), { state: 'open', is24h: true, confidence: 'high' });
+  assert.deepEqual(hrs.evaluate('00:00-24:00', wed0200Jst), { state: 'open', is24h: true, confidence: 'high' });
+  assert.deepEqual(hrs.evaluate('Mo-Su 00:00-24:00', wed0200Jst), { state: 'open', is24h: true, confidence: 'high' });
+
+  assert.deepEqual(hrs.evaluate('06:00-23:00', wed1030Jst), { state: 'open', is24h: false, confidence: 'high' });
+  assert.deepEqual(hrs.evaluate('06:00-23:00', wed0200Jst), { state: 'closed', is24h: false, confidence: 'high' });
+
+  assert.deepEqual(hrs.evaluate('Fr 18:00-02:00', sat0100Jst), { state: 'open', is24h: false, confidence: 'high' });
+  assert.deepEqual(hrs.evaluate('Mo-Fr 09:00-18:00; Su off', sun1100Jst), { state: 'closed', is24h: false, confidence: 'high' });
+  assert.deepEqual(hrs.evaluate('Mo-Fr 09:00-18:00; Sa 10:00-15:00', wed1030Jst), { state: 'open', is24h: false, confidence: 'high' });
+
+  // Ambiguous / holiday-dependent / non-standard rules must NEVER guess open or closed
+  assert.equal(hrs.evaluate('Mo-Fr 09:00-18:00; PH off', wed1030Jst).state, 'unknown');
+  assert.equal(hrs.evaluate('sunrise-sunset', wed1030Jst).state, 'unknown');
+  assert.equal(hrs.evaluate('不定休', wed1030Jst).state, 'unknown');
+  assert.equal(hrs.evaluate('', wed1030Jst).state, 'unknown');
+});
+
+// 24. Providers fixes (6.5s Overpass timeout, LRU caps), floor/gate/amenities, self-hosted Leaflet, CI & README
+test('WCProviders fixes, floor/gate/amenity parsing, self-hosted Leaflet, dark map tiles, CI & README pass', () => {
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const geo = require(path.join(ROOT, 'assets/js/geocode.js'));
+  const css = read('assets/css/style.css');
+  const maps = read('assets/js/maps.js');
+  const sw = read('sw.js');
+
+  assert.ok(pv.OVERPASS_TIMEOUT_MS >= 5000, `Expected Overpass timeout >= 5000ms, got ${pv.OVERPASS_TIMEOUT_MS}`);
+  assert.ok(pv.CACHE_CAPS.search <= 60 && pv.CACHE_CAPS.walk <= 100 && pv.CACHE_CAPS.route <= 60);
+
+  // Bounded LRU cache helper
+  const bag = Object.create(null);
+  pv.putBounded(bag, 'a', 1, 2);
+  pv.putBounded(bag, 'b', 2, 2);
+  pv.putBounded(bag, 'c', 3, 2);
+  assert.deepEqual(Object.keys(bag), ['b', 'c']);
+
+  // Floor/level & ticket gate & extra amenities extraction
+  assert.equal(pv.formatLevel('-1'), 'B1F');
+  assert.equal(pv.formatLevel('0'), '1F (L0)');
+  assert.equal(pv.formatLevel('2F'), '2F');
+  assert.equal(pv.detectGateStatus({ name: '新宿駅 改札内トイレ' }, ''), 'inside');
+  assert.equal(pv.detectGateStatus({ name: '渋谷駅 改札外トイレ' }, ''), 'outside');
+  assert.equal(pv.detectGateStatus({}, 'wg'), 'inside');
+  assert.equal(pv.detectGateStatus({}, 'wk'), 'outside');
+
+  const sample = pv.formatOverpassItem({
+    type: 'node',
+    id: 123456,
+    lat: 35.6896,
+    lon: 139.7006,
+    tags: {
+      amenity: 'toilets',
+      name: '新宿駅 改札内トイレ',
+      level: '-1',
+      baby_feeding: 'yes',
+      'toilets:paper_supplied': 'yes',
+      'toilets:handwashing': 'yes',
+      indoor: 'yes',
+      opening_hours: '05:00-24:00'
+    }
+  }, 'wcNearby');
+  assert.equal(sample.level, 'B1F');
+  assert.equal(sample.gateStatus, 'inside');
+  assert.equal(sample.hasNursing, true);
+  assert.equal(sample.paperStatus, 'yes');
+  assert.equal(sample.handwashStatus, 'yes');
+  assert.equal(sample.isIndoor, true);
+  assert.equal(sample.osmId, 123456);
+  assert.match(pv.buildOsmNoteUrl(sample), /openstreetmap\.org\/note\/new#map=19\/35\.68960\/139\.70060/);
+
+  // Urgent candidate ranking penalizes confirmed-closed places
+  const ranked = pv.rankUrgentCandidates([
+    { name: 'ClosedNear', dist: 80, hoursConfidence: 'high', hoursState: 'closed', accessClass: 'public' },
+    { name: 'Open24h', dist: 150, is24h: true, hoursConfidence: 'high', hoursState: 'open', accessClass: 'customers' }
+  ]);
+  assert.equal(ranked[0].name, 'Open24h');
+
+  // Geocoder ranking prefers Japan results
+  const gRanked = geo.rankAndDedupeGeo([
+    { lat: 40.0, lon: -74.0, title: 'Outside', sub: 'US', source: 'nom', importance: 0.9 },
+    { lat: 35.6896, lon: 139.7006, title: '新宿駅', sub: 'Tokyo', source: 'gsi', isStation: true, importance: 0.7 }
+  ], true, null);
+  assert.equal(gRanked.length, 1);
+  assert.equal(gRanked[0].title, '新宿駅');
+
+  // Self-hosted Leaflet, dark map tiles, README, CI workflows
+  assert.ok(exists('assets/vendor/leaflet/leaflet.min.js'));
+  assert.ok(exists('assets/vendor/leaflet/leaflet.min.css'));
+  assert.ok(sw.includes("'assets/vendor/leaflet/leaflet.min.js'"));
+  assert.match(maps, /assets\/vendor\/leaflet\/leaflet\.min\.js/);
+  assert.match(css, /\.leaflet-tile-pane\{filter:invert\(1\)/);
+  assert.ok(exists('README.md'));
+  assert.ok(exists('.github/workflows/ci.yml'));
+  assert.match(read('.github/workflows/update-toilets.yml'), /node tests\/check\.mjs/);
+});
+
+// 25. JSON backup validation, Emergency 1-tap compass, Share deep-link, and 0.5-deg offline tiles
+test('JSON backup roundtrip, emergency compass mode, place share deep-links, and offline tiles pass', () => {
+  const fav = require(path.join(ROOT, 'assets/js/favorites.js'));
+  const html = read('index.html');
+  const maps = read('assets/js/maps.js');
+  const app = read('assets/js/app.js');
+  const sw = read('sw.js');
+
+  const valid = fav.parseBackupPayload(JSON.stringify({
+    app: 'wc-gan-day',
+    version: 1,
+    theme: 'dark',
+    lang: 'ja',
+    favPlaces: [{ label: 'Shinjuku', lat: 35.6896, lon: 139.7006 }, { label: 'Bad', lat: 999, lon: 0 }],
+    favPhrases: ['where', 123],
+    history: [{ type: 'addr', label: 'Tokyo', lat: 35.6812, lon: 139.7671 }],
+    homeCfg: { hidden: { 'sec-weather': true }, order: ['atm', 'invalidCat'] }
+  }));
+  assert.ok(valid);
+  assert.equal(valid.theme, 'dark');
+  assert.equal(valid.lang, 'ja');
+  assert.equal(valid.favPlaces.length, 1);
+  assert.deepEqual(valid.favPhrases, ['where']);
+  assert.equal(valid.homeCfg.order[0], 'atm');
+  assert.equal(fav.parseBackupPayload('{"app":"other"}'), null);
+  assert.equal(fav.parseBackupPayload('not-json'), null);
+
+  assert.match(html, /id="urgent-compass-btn"/);
+  assert.match(html, /id="emergency-sheet"/);
+  assert.match(html, /id="offline-pack-btn"/);
+  assert.match(maps, /openEmergencyMode/);
+  assert.match(maps, /openSharedTarget/);
+  assert.match(maps, /sharePlace/);
+  assert.match(app, /matchTileKeys/);
+  assert.match(app, /downloadOfflineArea/);
+  assert.match(sw, /TILE_CACHE\s*=\s*'wc-tiles-v1'/);
+  assert.match(sw, /tile\.openstreetmap\.org/);
 });
 
 if (process.exitCode) {

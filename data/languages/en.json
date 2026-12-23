@@ -296,7 +296,14 @@
     "secGuide": "Toilet buttons & signs",
     "secWeather": "Weather",
     "clearedToast": "Local data cleared",
-    "layoutResetToast": "Default layout restored"
+    "layoutResetToast": "Default layout restored",
+    "backupTitle": "Backup & Restore (JSON)",
+    "backupHint": "Export or import saved places, favorite phrases, and settings as JSON (excludes live GPS).",
+    "exportBtn": "Export JSON",
+    "importBtn": "Import JSON",
+    "exportOk": "Backup file downloaded!",
+    "importOk": "Backup restored!",
+    "importErr": "Invalid JSON backup file."
   },
   "phrasesUi": {
     "tabAll": "All",
@@ -538,6 +545,28 @@
     "compassBtn": "Compass",
     "compassOn": "Compass on",
     "compassNoSensor": "Compass sensor is unavailable on this device.",
-    "coordsLabel": "Coordinates"
+    "coordsLabel": "Coordinates",
+    "metaFloor": "Floor / Gate",
+    "metaExtras": "Extra amenities",
+    "gateInside": "Inside ticket gate (改札内)",
+    "gateOutside": "Outside ticket gate (改札外)",
+    "gateInsideShort": "Inside gate",
+    "gateOutsideShort": "Outside gate",
+    "hoursStatusOpen": "Within OSM hours",
+    "hoursStatusClosed": "Outside OSM hours",
+    "extraNursing": "Nursing room",
+    "extraPaper": "Toilet paper",
+    "extraHandwash": "Handwashing",
+    "extraIndoor": "Indoor",
+    "sharePlaceBtn": "Share place",
+    "shareCopied": "Place link copied!",
+    "osmReportBtn": "Report / Edit on OSM",
+    "urgentBtn": "Urgent! 1-Tap Compass",
+    "urgentTitle": "Emergency WC Compass",
+    "urgentAskBtn": "Speak Japanese phrase",
+    "urgentNextBtn": "Next option",
+    "offlinePackBtn": "Save area for offline",
+    "offlinePackLoading": "Caching nearby area tiles...",
+    "offlinePackDone": "Saved {tiles} area tiles ({n} toilets) for offline use!"
   }
 }

@@ -296,7 +296,14 @@
     "secGuide": "Tombol toilet & papan tanda",
     "secWeather": "Cuaca",
     "clearedToast": "Data lokal dihapus",
-    "layoutResetToast": "Tata letak bawaan dipulihkan"
+    "layoutResetToast": "Tata letak bawaan dipulihkan",
+    "backupTitle": "Cadangkan & Pulihkan (JSON)",
+    "backupHint": "Ekspor atau impor tempat favorit, frasa, dan pengaturan sebagai JSON (tanpa GPS langsung).",
+    "exportBtn": "Ekspor JSON",
+    "importBtn": "Impor JSON",
+    "exportOk": "File cadangan diunduh!",
+    "importOk": "Cadangan dipulihkan!",
+    "importErr": "File cadangan JSON tidak valid."
   },
   "phrasesUi": {
     "tabAll": "Semua",
@@ -538,6 +545,28 @@
     "compassBtn": "Kompas",
     "compassOn": "Kompas aktif",
     "compassNoSensor": "Sensor kompas tidak tersedia di perangkat ini.",
-    "coordsLabel": "Koordinat"
+    "coordsLabel": "Koordinat",
+    "metaFloor": "Lantai / Gerbang tiket",
+    "metaExtras": "Fasilitas tambahan",
+    "gateInside": "Di dalam gerbang tiket (改札内)",
+    "gateOutside": "Di luar gerbang tiket (改札外)",
+    "gateInsideShort": "Dalam gerbang",
+    "gateOutsideShort": "Luar gerbang",
+    "hoursStatusOpen": "Dalam jam OSM",
+    "hoursStatusClosed": "Di luar jam OSM",
+    "extraNursing": "Ruang menyusui",
+    "extraPaper": "Tisu tersedia",
+    "extraHandwash": "Wastafel cuci tangan",
+    "extraIndoor": "Dalam ruangan",
+    "sharePlaceBtn": "Bagikan lokasi",
+    "shareCopied": "Tautan lokasi disalin!",
+    "osmReportBtn": "Laporkan di OSM",
+    "urgentBtn": "Darurat! Kompas 1 Ketuk",
+    "urgentTitle": "Kompas WC Darurat",
+    "urgentAskBtn": "Ucapkan bahasa Jepang",
+    "urgentNextBtn": "Pilihan berikutnya",
+    "offlinePackBtn": "Simpan area untuk offline",
+    "offlinePackLoading": "Mengunduh ubin area offline...",
+    "offlinePackDone": "Tersimpan {tiles} ubin area ({n} toilet) untuk offline!"
   }
 }

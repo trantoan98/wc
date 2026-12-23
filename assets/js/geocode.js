@@ -1,0 +1,172 @@
+/* Multi-source Japanese address geocoder: direct coords/Maps URL, Zipcloud postal lookup, GSI Japan, Nominatim, and Photon */
+(function (root) {
+  'use strict';
+
+  var NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+  var GSI_URL = 'https://msearch.gsi.go.jp/address-search/AddressSearch';
+  var PHOTON_URL = 'https://photon.komoot.io/api/';
+  var ZIPCLOUD_URL = 'https://zipcloud.ibsnet.co.jp/api/search';
+
+  function cleanName(s) { return String(s || '').replace(/;/g, ' · ').trim(); }
+  function inJapan(lat, lon) { return lat >= 20 && lat <= 46 && lon >= 122 && lon <= 154; }
+
+  function haversine(lat1, lon1, lat2, lon2) {
+    var R = 6371000, rad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function fetchWithTimeout(url, fetchOpts, timeoutMs) {
+    if (typeof AbortController !== 'function') return fetch(url, fetchOpts);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+    return fetch(url, Object.assign({}, fetchOpts || {}, { signal: ctrl.signal }))
+      .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function fetchZipcloud(zip) {
+    if (!zip) return Promise.resolve(null);
+    return fetchWithTimeout(ZIPCLOUD_URL + '?zipcode=' + encodeURIComponent(zip), null, 4500)
+      .then(function (r) { if (!r.ok) return null; return r.json(); })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.results) || !j.results[0]) return null;
+        var a = j.results[0];
+        return [a.address1, a.address2, a.address3].filter(Boolean).join('');
+      })
+      .catch(function () { return null; });
+  }
+
+  function geocodeNominatim(q, langPref) {
+    var url = NOMINATIM_URL + '?format=jsonv2&limit=6&countrycodes=jp&addressdetails=1&accept-language=' + encodeURIComponent(langPref) + '&q=' + encodeURIComponent(q);
+    return fetchWithTimeout(url, null, 6500)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return [];
+        return rows.map(function (row) {
+          var parts = String(row.display_name || '').split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+          var title = cleanName(row.name || parts[0]);
+          var sub = parts.slice(row.name && parts[0] === row.name ? 1 : 0, 5).join(', ');
+          var isStation = row.type === 'station' || row.type === 'train_station' || row.category === 'railway' || /駅$/.test(title);
+          return { lat: parseFloat(row.lat), lon: parseFloat(row.lon), title: title, sub: sub, source: 'nom', isStation: isStation, importance: row.importance || 0.3 };
+        }).filter(function (x) { return isFinite(x.lat) && isFinite(x.lon); });
+      })
+      .catch(function () { return []; });
+  }
+
+  function geocodeGsi(q) {
+    var url = GSI_URL + '?q=' + encodeURIComponent(q);
+    return fetchWithTimeout(url, null, 6000)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return [];
+        return rows.slice(0, 8).map(function (f) {
+          var c = f.geometry && f.geometry.coordinates;
+          var title = cleanName((f.properties && f.properties.title) || '');
+          if (!c || c.length < 2 || !title) return null;
+          return { lat: Number(c[1]), lon: Number(c[0]), title: title, sub: 'Japan (GSI)', source: 'gsi', isStation: /駅$/.test(title), importance: /駅$/.test(title) ? 0.78 : 0.6 };
+        }).filter(Boolean);
+      })
+      .catch(function () { return []; });
+  }
+
+  function geocodePhoton(q) {
+    var url = PHOTON_URL + '?limit=6&bbox=122.9,24.0,153.9,45.6&q=' + encodeURIComponent(q);
+    return fetchWithTimeout(url, null, 5500)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (json) {
+        if (!json || !Array.isArray(json.features)) return [];
+        return json.features.map(function (f) {
+          var c = f.geometry && f.geometry.coordinates, p = f.properties || {};
+          if (!c || c.length < 2) return null;
+          if (p.countrycode && String(p.countrycode).toUpperCase() !== 'JP') return null;
+          var title = cleanName(p.name || p.street || p.city || '');
+          var sub = [p.district || p.locality, p.city, p.state].filter(Boolean).join(', ');
+          if (!title) return null;
+          var isStation = p.osm_value === 'station' || p.osm_key === 'railway' || /駅$/.test(title);
+          return { lat: Number(c[1]), lon: Number(c[0]), title: title, sub: sub, source: 'pho', isStation: isStation, importance: isStation ? 0.55 : 0.25 };
+        }).filter(Boolean);
+      })
+      .catch(function () { return []; });
+  }
+
+  function rankAndDedupeGeo(items, wantStation, refGps) {
+    var jpItems = items.filter(function (x) { return inJapan(x.lat, x.lon); });
+    var pool = jpItems.length ? jpItems : items;
+    var hasPrimary = pool.some(function (x) { return x.source === 'gsi' || x.source === 'nom'; });
+    pool.forEach(function (it) {
+      var sc = (it.importance || 0) * 10;
+      if (it.source === 'gsi') sc += 3.5;
+      else if (it.source === 'nom') sc += 2.2;
+      else if (hasPrimary) sc -= 3.0;
+      if (wantStation && it.isStation) sc += 5.5;
+      if (it.sub && it.sub !== 'Japan (GSI)') sc += 0.5;
+      if (refGps) {
+        var km = haversine(refGps.lat, refGps.lon, it.lat, it.lon) / 1000;
+        if (km < 5) sc += 2.2;
+        else if (km < 25) sc += 1.2;
+      }
+      it._score = sc;
+    });
+    pool.sort(function (a, b) { return b._score - a._score; });
+    var out = [];
+    for (var i = 0; i < pool.length && out.length < 7; i++) {
+      var cur = pool[i], dupIdx = -1;
+      for (var j = 0; j < out.length; j++) {
+        if (haversine(cur.lat, cur.lon, out[j].lat, out[j].lon) < 120) { dupIdx = j; break; }
+      }
+      if (dupIdx < 0) out.push(cur);
+      else if (out[dupIdx].sub === 'Japan (GSI)' && cur.sub && cur.sub !== 'Japan (GSI)') out[dupIdx].sub = cur.sub;
+    }
+    return out;
+  }
+
+  function search(raw, options) {
+    var cfg = options || {};
+    var langPref = cfg.langPref || 'en,ja';
+    var jp = cfg.jpAddr || (typeof window !== 'undefined' ? window.WCJpAddr : null);
+    var variants = jp ? jp.buildQueryVariants(raw) : { normalized: raw, postalCode: null, nominatim: [raw], gsi: [raw], photon: [raw] };
+    var wantStation = /(駅|えき|エキ|\bstation\b|\beki\b)/i.test(variants.normalized);
+
+    return (variants.postalCode ? fetchZipcloud(variants.postalCode) : Promise.resolve(null)).then(function (zipAddr) {
+      var tasks = [];
+      if (zipAddr) {
+        tasks.push(geocodeGsi(zipAddr));
+        tasks.push(geocodeNominatim(zipAddr, langPref));
+      }
+      variants.gsi.slice(0, 2).forEach(function (vq) { tasks.push(geocodeGsi(vq)); });
+      variants.nominatim.slice(0, 3).forEach(function (vq) { tasks.push(geocodeNominatim(vq, langPref)); });
+
+      return Promise.all(tasks).then(function (sets) {
+        var all = [];
+        sets.forEach(function (s) { if (Array.isArray(s)) all = all.concat(s); });
+        if (all.length >= 2) return all;
+        var extra = [];
+        variants.gsi.slice(2).forEach(function (vq) { extra.push(geocodeGsi(vq)); });
+        variants.nominatim.slice(3).forEach(function (vq) { extra.push(geocodeNominatim(vq, langPref)); });
+        if (variants.photon[0]) extra.push(geocodePhoton(variants.photon[0]));
+        if (!extra.length) return all;
+        return Promise.all(extra).then(function (exSets) {
+          exSets.forEach(function (s) { if (Array.isArray(s)) all = all.concat(s); });
+          return all;
+        });
+      });
+    }).then(function (all) {
+      return rankAndDedupeGeo(all, wantStation, cfg.refGps || null);
+    });
+  }
+
+  var api = {
+    inJapan: inJapan,
+    fetchZipcloud: fetchZipcloud,
+    geocodeNominatim: geocodeNominatim,
+    geocodeGsi: geocodeGsi,
+    geocodePhoton: geocodePhoton,
+    rankAndDedupeGeo: rankAndDedupeGeo,
+    search: search
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.WCGeocode = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,23 +1,36 @@
 /* WC gần đây – service worker
- * - Mở trang, tài nguyên & dữ liệu từ bộ nhớ đệm ngay lập tức (xem được khi mất mạng / sóng yếu).
+ * - Mở trang, tài nguyên, Leaflet cục bộ & dữ liệu từ bộ nhớ đệm ngay lập tức (xem được khi mất mạng / sóng yếu).
  * - Khi cài đặt bản mới: tải mới hoàn toàn (cache: 'reload') tất cả tài nguyên CORE và toàn bộ 10 gói ngôn ngữ.
  * - Khi kích hoạt: CHỈ xóa các cache bắt đầu bằng "wc-" không còn dùng.
+ * - Lưu đệm giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v17';
+const VERSION = 'wc-v18';
 const DATA_CACHE = 'wc-data-v1';
+const TILE_CACHE = 'wc-tiles-v1';
+const MAX_MAP_TILES = 120;
 const PAGE = 'index.html';
 const CORE = [
   './',
   PAGE,
   'manifest.json',
   'assets/css/style.css',
+  'assets/vendor/leaflet/leaflet.min.css',
+  'assets/vendor/leaflet/leaflet.min.js',
+  'assets/vendor/leaflet/images/marker-icon.png',
+  'assets/vendor/leaflet/images/marker-icon-2x.png',
+  'assets/vendor/leaflet/images/marker-shadow.png',
+  'assets/vendor/leaflet/images/layers.png',
+  'assets/vendor/leaflet/images/layers-2x.png',
   'assets/js/favorites.js',
   'assets/js/speech.js',
   'assets/js/weather.js',
   'assets/js/jp-addr.js',
   'assets/js/camera.js',
   'assets/js/locate.js',
+  'assets/js/hours.js',
+  'assets/js/geocode.js',
+  'assets/js/providers.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/app.js',
@@ -73,7 +86,7 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = new Set([VERSION, DATA_CACHE]);
+  const keep = new Set([VERSION, DATA_CACHE, TILE_CACHE]);
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
@@ -87,6 +100,14 @@ self.addEventListener('activate', (event) => {
 
 function isCacheable(res) {
   return !!(res && res.ok && (res.type === 'basic' || res.type === 'cors'));
+}
+
+function trimTileCache(cache) {
+  return cache.keys().then((keys) => {
+    if (keys.length <= MAX_MAP_TILES) return;
+    const extra = keys.slice(0, keys.length - MAX_MAP_TILES);
+    return Promise.all(extra.map((k) => cache.delete(k)));
+  });
 }
 
 function staleWhileRevalidate(event, cacheName, matchKey, fetchUrl, ignoreSearch) {
@@ -109,22 +130,42 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Google Maps, thời tiết, OSM, Leaflet CDN, font ngoài: để trình duyệt tự xử lý
+
+  // Bounded offline cache for OpenStreetMap map tiles
+  if (url.hostname === 'tile.openstreetmap.org') {
+    event.respondWith(
+      caches.open(TILE_CACHE).then((cache) =>
+        cache.match(req).then((hit) => {
+          const net = fetch(req).then((res) => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              cache.put(req, res.clone()).then(() => trimTileCache(cache)).catch(() => {});
+            }
+            return res;
+          }).catch(() => null);
+          if (hit) { event.waitUntil(net); return hit; }
+          return net.then((res) => res || Response.error());
+        })
+      )
+    );
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
 
   const scopePath = new URL(self.registration.scope).pathname;
 
-  // 1. Trang chính (kể cả ?source=pwa, ?go=..., ?lang=...)
+  // 1. Trang chính (kể cả ?source=pwa, ?go=..., ?lang=..., ?lat=...&lon=...)
   if (req.mode === 'navigate' && (url.pathname === scopePath || url.pathname === scopePath + PAGE)) {
     staleWhileRevalidate(event, VERSION, PAGE, PAGE, true);
     return;
   }
 
-  // 2. Dữ liệu JSON theo khu vực, cấu hình địa điểm & gói ngôn ngữ (data/**)
+  // 2. Dữ liệu JSON khu vực, lưới 0.5° (data/tiles/**), cấu hình địa điểm & gói ngôn ngữ (data/**)
   if (url.pathname.startsWith(scopePath + 'data/')) {
     staleWhileRevalidate(event, DATA_CACHE, req.url, req.url, false);
     return;
   }
 
-  // 3. Các file tĩnh cùng origin (assets/css, assets/js, assets/icons, manifest.json...): trả bản cũ ngay & tải bản mới ở nền
+  // 3. Các file tĩnh cùng origin (assets/css, assets/js, assets/vendor, assets/icons, manifest.json...)
   staleWhileRevalidate(event, VERSION, req, req.url, false);
 });

@@ -27,6 +27,12 @@
       "short_name": "Công cộng",
       "url": "./?go=cong-cong",
       "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Gấp lắm! Chỉ hướng 1 chạm",
+      "short_name": "Khẩn cấp",
+      "url": "./?go=urgent",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

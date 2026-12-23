@@ -128,15 +128,26 @@
       '~' + fmtDurFn(durS) + (isWalk ? '' : (' (' + trNearby('estTimeNote') + ')')),
       'meta-num'
     );
+    if (isWc && (it.level || it.gateStatus)) {
+      var flParts = [];
+      if (it.level) flParts.push('🏢 ' + it.level);
+      if (it.gateStatus === 'inside') flParts.push('🎫 ' + trNearby('gateInside'));
+      else if (it.gateStatus === 'outside') flParts.push('🚶 ' + trNearby('gateOutside'));
+      addRow('metaFloor', flParts.join(' · '), 'meta-wide');
+    }
     if (isWc) {
       var feeTxt = it.feeStatus === 'free'
         ? trNearby('feeFree')
         : (it.feeStatus === 'paid' ? (trNearby('feePaid') + (it.feeCharge ? (' (' + it.feeCharge + ')') : '')) : trNearby('unknownValue'));
       addRow('metaFee', feeTxt);
     }
-    var hoursTxt = it.openingHours === '24/7'
+    var hoursTxt = it.is24h
       ? trNearby('hours24h')
       : (it.openingHours ? String(it.openingHours) : trNearby('unknownValue'));
+    if (!it.is24h && it.hoursConfidence === 'high') {
+      if (it.hoursState === 'open') hoursTxt += ' · 🟢 ' + trNearby('hoursStatusOpen');
+      else if (it.hoursState === 'closed') hoursTxt += ' · 🔴 ' + trNearby('hoursStatusClosed');
+    }
     addRow('metaHours', hoursTxt);
     if (isWc) {
       var wcTxt = (it.wheelchairStatus === 'yes' || it.isWheelchair)
@@ -144,6 +155,12 @@
         : (it.wheelchairStatus === 'limited' ? trNearby('wcLimited')
           : (it.wheelchairStatus === 'no' ? trNearby('wcNo') : trNearby('unknownValue')));
       addRow('metaWheelchair', wcTxt);
+      var extras = [];
+      if (it.hasNursing) extras.push('🤱 ' + trNearby('extraNursing'));
+      if (it.paperStatus === 'yes') extras.push('🧻 ' + trNearby('extraPaper'));
+      if (it.handwashStatus === 'yes') extras.push('🧼 ' + trNearby('extraHandwash'));
+      if (it.isIndoor) extras.push('🏠 ' + trNearby('extraIndoor'));
+      if (extras.length) addRow('metaExtras', extras.join(' · '), 'meta-wide');
     }
     addRow('metaSource', sourceLabel(it.dataSource, trNearby), 'meta-wide meta-src');
     return dl;
@@ -465,6 +482,27 @@
         });
         acts.appendChild(fav);
       }
+
+      if (window.WCMaps && WCMaps.sharePlace) {
+        var sh = document.createElement('button');
+        sh.type = 'button';
+        sh.className = 'res-mini-btn';
+        sh.textContent = '↗';
+        sh.title = nt('sharePlaceBtn');
+        sh.setAttribute('aria-label', nt('sharePlaceBtn'));
+        sh.addEventListener('click', function () { WCMaps.sharePlace(it); });
+        acts.appendChild(sh);
+      }
+
+      var osmA = document.createElement('a');
+      osmA.className = 'res-mini-btn';
+      osmA.target = '_blank';
+      osmA.rel = 'noopener noreferrer';
+      osmA.href = window.WCProviders ? WCProviders.buildOsmNoteUrl(it) : 'https://www.openstreetmap.org/note/new';
+      osmA.textContent = '✏️';
+      osmA.title = nt('osmReportBtn');
+      osmA.setAttribute('aria-label', nt('osmReportBtn'));
+      acts.appendChild(osmA);
 
       li.appendChild(acts);
       el.list.appendChild(li);

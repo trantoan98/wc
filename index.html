@@ -175,6 +175,7 @@
 <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
 </a>
     </div>
+    <button type="button" id="urgent-compass-btn" class="urgent-compass-btn">🚨 Gấp lắm! Chỉ hướng 1 chạm</button>
 
     <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
       <div class="nearby-head">
@@ -364,7 +365,10 @@
 <summary><span class="fold-label"><span class="fold-ico" aria-hidden="true">📡</span><span data-i18n="nearWcTitle">Toilet gần nhất (dữ liệu OpenStreetMap)</span></span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
 <div class="guide-body">
 <p class="near-desc" data-i18n="nearWcDesc">Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (hoạt động cả khi mất mạng sau khi đã lưu khu vực). Chạm vào mục để mở bản đồ.</p>
+<div class="offline-wc-btns">
 <button id="near-wc-btn" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-locate"/></svg><span data-i18n="nearWcBtn">Tìm toilet gần nhất</span></button>
+<button id="offline-pack-btn" type="button" class="btn btn-line offline-pack-btn">📥 Tải sẵn khu vực dùng offline</button>
+</div>
 <p id="near-wc-status" role="status" aria-live="polite"></p>
 <ul id="near-wc-list" class="near-wc-list"></ul>
 <p class="osm-attr"><span data-i18n="osmCreditPre">Dữ liệu toilet: © </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-i18n="osmCreditPost"> contributors (ODbL).</span> <span id="near-wc-updated"></span></p>
@@ -592,6 +596,14 @@
   </div>
 </dialog>
 
+<dialog id="emergency-sheet" class="emg-sheet" aria-labelledby="emg-title">
+  <div class="map-head">
+    <div class="map-head-info"><h2 id="emg-title">🚨 Chỉ hướng WC khẩn cấp</h2></div>
+    <button type="button" id="emg-close" class="map-close">Đóng</button>
+  </div>
+  <div id="emg-body" class="emg-body"></div>
+</dialog>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script defer src="assets/js/favorites.js"></script>
@@ -600,6 +612,9 @@
 <script defer src="assets/js/jp-addr.js"></script>
 <script defer src="assets/js/camera.js"></script>
 <script defer src="assets/js/locate.js"></script>
+<script defer src="assets/js/hours.js"></script>
+<script defer src="assets/js/geocode.js"></script>
+<script defer src="assets/js/providers.js"></script>
 <script defer src="assets/js/nearby.js"></script>
 <script defer src="assets/js/maps.js"></script>
 <script defer src="assets/js/app.js"></script>

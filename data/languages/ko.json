@@ -296,7 +296,14 @@
     "secGuide": "변기 버튼 및 표지판",
     "secWeather": "날씨",
     "clearedToast": "로컬 데이터를 삭제했습니다",
-    "layoutResetToast": "기본 배치로 복원했습니다"
+    "layoutResetToast": "기본 배치로 복원했습니다",
+    "backupTitle": "백업 및 복원 (JSON)",
+    "backupHint": "즐겨찾는 장소, 문장, 설정을 JSON으로 내보내거나 가져옵니다(실시간 GPS 제외).",
+    "exportBtn": "JSON 내보내기",
+    "importBtn": "JSON 가져오기",
+    "exportOk": "백업 파일을 다운로드했습니다!",
+    "importOk": "백업을 복원했습니다!",
+    "importErr": "올바르지 않은 백업 파일입니다."
   },
   "phrasesUi": {
     "tabAll": "전체",
@@ -538,6 +545,28 @@
     "compassBtn": "나침반",
     "compassOn": "나침반 켜짐",
     "compassNoSensor": "이 기기에서는 나침반 센서를 사용할 수 없습니다.",
-    "coordsLabel": "입력 좌표"
+    "coordsLabel": "입력 좌표",
+    "metaFloor": "층 / 개찰구",
+    "metaExtras": "추가 시설",
+    "gateInside": "개찰구 안 (改札内)",
+    "gateOutside": "개찰구 밖 (改札外)",
+    "gateInsideShort": "개찰구 안",
+    "gateOutsideShort": "개찰구 밖",
+    "hoursStatusOpen": "OSM 영업시간 내",
+    "hoursStatusClosed": "OSM 영업시간 외",
+    "extraNursing": "수유실",
+    "extraPaper": "화장지 있음",
+    "extraHandwash": "세면대 있음",
+    "extraIndoor": "실내",
+    "sharePlaceBtn": "위치 공유",
+    "shareCopied": "위치 링크를 복사했습니다!",
+    "osmReportBtn": "OSM 오류 제보",
+    "urgentBtn": "급해요! 원탭 나침반",
+    "urgentTitle": "긴급 화장실 나침반",
+    "urgentAskBtn": "일본어로 물어보기",
+    "urgentNextBtn": "다음 장소",
+    "offlinePackBtn": "주변 오프라인 저장",
+    "offlinePackLoading": "주변 구역 데이터 저장 중...",
+    "offlinePackDone": "{tiles}개 구역(화장실 {n}곳)을 오프라인 저장했습니다!"
   }
 }
