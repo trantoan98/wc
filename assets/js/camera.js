@@ -158,6 +158,7 @@
     }
     el.msg.hidden = true;
     el.resultInput.value = candidates[0];
+    syncResultClear();
     el.candList.textContent = '';
     if (candidates.length > 1) {
       el.candLabel.hidden = false;
@@ -168,6 +169,7 @@
         b.textContent = txt;
         b.addEventListener('click', function () {
           el.resultInput.value = txt;
+          syncResultClear();
           var all = el.candList.querySelectorAll('.cam-cand-chip');
           for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === b);
         });
@@ -264,6 +266,18 @@
     el.candLabel.textContent = ct('candidatesLabel');
     el.searchBtn.textContent = '🔍 ' + ct('searchBtn');
     el.privacy.textContent = ct('privacy');
+    if (el.resultClear) {
+      var clrTxt = (opts && opts.trSection('map', 'clearAddr')) || 'Clear';
+      el.resultClear.title = clrTxt;
+      el.resultClear.setAttribute('aria-label', clrTxt);
+    }
+  }
+
+  function syncResultClear() {
+    if (!el.resultInput || !el.resultClear) return;
+    var hasVal = String(el.resultInput.value || '').length > 0;
+    el.resultClear.hidden = !hasVal;
+    if (el.resultWrap) el.resultWrap.classList.toggle('has-value', hasVal);
   }
 
   function openSheet() {
@@ -304,7 +318,9 @@
       el.msg = document.getElementById('cam-msg');
       el.resultBox = document.getElementById('cam-result-box');
       el.resultLabel = document.getElementById('cam-result-label');
+      el.resultWrap = document.getElementById('cam-result-wrap');
       el.resultInput = document.getElementById('cam-result-input');
+      el.resultClear = document.getElementById('cam-result-clear');
       el.candLabel = document.getElementById('cam-cand-label');
       el.candList = document.getElementById('cam-cand-list');
       el.searchBtn = document.getElementById('cam-search-btn');
@@ -328,6 +344,14 @@
         closeSheet();
         if (opts.onRecognized) opts.onRecognized(q);
       });
+      el.resultInput.addEventListener('input', syncResultClear);
+      if (el.resultClear) {
+        el.resultClear.addEventListener('click', function () {
+          el.resultInput.value = '';
+          syncResultClear();
+          el.resultInput.focus();
+        });
+      }
       el.resultInput.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); el.searchBtn.click(); }
       });

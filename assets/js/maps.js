@@ -175,13 +175,28 @@
       var resetBtn = document.createElement('button'); resetBtn.type = 'button'; resetBtn.className = 'origin-chip-btn ghost';
       resetBtn.textContent = mt('useGpsBtn');
       resetBtn.addEventListener('click', function () {
-        originCustom = null; el.addrInput.value = ''; hideAddrUI(); renderOriginStatus(); updateCardGmapsLinks();
+        originCustom = null; el.addrInput.value = ''; syncAddrClearBtn(); hideAddrUI(); renderOriginStatus(); updateCardGmapsLinks();
         if (opts && opts.onOriginChanged) opts.onOriginChanged(originGps);
       });
       el.originStatus.appendChild(resetBtn);
     }
   }
 
+  function syncAddrClearBtn() {
+    if (!el.addrInput || !el.addrClearBtn) return;
+    var hasVal = String(el.addrInput.value || '').length > 0;
+    el.addrClearBtn.hidden = !hasVal;
+    if (el.addrInputWrap) el.addrInputWrap.classList.toggle('has-value', hasVal);
+  }
+  function makeCloseIcon() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#i-close');
+    svg.appendChild(use);
+    return svg;
+  }
   function hideAddrUI() { el.addrMsg.hidden = true; el.addrChoices.hidden = true; el.addrChoices.textContent = ''; }
   function showAddrMsg(text) { el.addrMsg.textContent = text; el.addrMsg.hidden = false; }
 
@@ -189,6 +204,7 @@
     if (!pl || pl.lat == null || pl.lon == null) return;
     originCustom = { lat: Number(pl.lat), lon: Number(pl.lon), label: pl.label || '', sub: pl.sub || '' };
     if (el.addrInput) el.addrInput.value = originCustom.label;
+    syncAddrClearBtn();
     hideAddrUI();
     renderOriginStatus();
     updateCardGmapsLinks();
@@ -307,6 +323,7 @@
   }
 
   function searchAddress(query, targetMsgEl, targetListEl, searchOpts) {
+    syncAddrClearBtn();
     var raw = String(query || '').trim();
     if (!raw) return;
     var msgBox = targetMsgEl || el.addrMsg;
@@ -700,9 +717,22 @@
     var h3 = document.createElement('h3'); h3.textContent = mt('gpsRequiredTitle');
     var p = document.createElement('p'); p.textContent = mt('gpsRequiredHint');
     var row = document.createElement('form'); row.className = 'sheet-addr-row';
-    var input = document.createElement('input'); input.type = 'search'; input.placeholder = mt('addrPlaceholder');
+    var inputWrap = document.createElement('div'); inputWrap.className = 'addr-input-box';
+    var input = document.createElement('input'); input.type = 'search'; input.placeholder = mt('addrPlaceholder'); input.setAttribute('aria-label', mt('addrPlaceholder'));
+    var clrBtn = document.createElement('button'); clrBtn.type = 'button'; clrBtn.className = 'addr-clear-btn'; clrBtn.title = mt('clearAddr'); clrBtn.setAttribute('aria-label', mt('clearAddr')); clrBtn.hidden = true;
+    clrBtn.appendChild(makeCloseIcon());
+    function syncSheetClear() {
+      var hasVal = String(input.value || '').length > 0;
+      clrBtn.hidden = !hasVal;
+      inputWrap.classList.toggle('has-value', hasVal);
+    }
+    input.addEventListener('input', syncSheetClear);
+    clrBtn.addEventListener('click', function () {
+      input.value = ''; syncSheetClear(); msgBox.hidden = true; listBox.hidden = true; listBox.textContent = ''; input.focus();
+    });
+    inputWrap.appendChild(input); inputWrap.appendChild(clrBtn);
     var subBtn = document.createElement('button'); subBtn.type = 'submit'; subBtn.className = 'origin-btn origin-btn-search'; subBtn.textContent = mt('addrSearchBtn');
-    row.appendChild(input); row.appendChild(subBtn);
+    row.appendChild(inputWrap); row.appendChild(subBtn);
     var msgBox = document.createElement('p'); msgBox.className = 'addr-msg'; msgBox.hidden = true;
     msgBox.style.background = 'rgba(10,79,156,.1)'; msgBox.style.color = 'var(--fg)';
     var listBox = document.createElement('ul'); listBox.className = 'addr-choices'; listBox.hidden = true;
@@ -1169,6 +1199,10 @@
     if (!el.addrInput) return;
     el.addrInput.placeholder = mt('addrPlaceholder');
     el.addrInput.setAttribute('aria-label', mt('addrPlaceholder'));
+    if (el.addrClearBtn) {
+      el.addrClearBtn.title = mt('clearAddr');
+      el.addrClearBtn.setAttribute('aria-label', mt('clearAddr'));
+    }
     el.addrSearchBtn.textContent = mt('addrSearchBtn');
     el.gpsBtn.title = mt('useGpsBtn');
     el.gpsBtn.setAttribute('aria-label', mt('useGpsBtn'));
@@ -1187,6 +1221,8 @@
       opts = config;
       el.addrForm = document.getElementById('addr-form');
       el.addrInput = document.getElementById('addr-input');
+      el.addrInputWrap = el.addrInput ? el.addrInput.parentNode : null;
+      el.addrClearBtn = document.getElementById('addr-clear-btn');
       el.addrSearchBtn = document.getElementById('addr-search-btn');
       el.gpsBtn = document.getElementById('addr-gps-btn');
       el.originStatus = document.getElementById('origin-status');
@@ -1200,8 +1236,19 @@
       el.body = document.getElementById('map-body-inner');
 
       el.addrForm.addEventListener('submit', function (e) { e.preventDefault(); searchAddress(el.addrInput.value, null, null, { openWc: true }); });
+      el.addrInput.addEventListener('input', syncAddrClearBtn);
+      el.addrInput.addEventListener('change', syncAddrClearBtn);
+      if (el.addrClearBtn) {
+        el.addrClearBtn.addEventListener('click', function () {
+          el.addrInput.value = '';
+          syncAddrClearBtn();
+          hideAddrUI();
+          el.addrInput.focus();
+        });
+      }
+      syncAddrClearBtn();
       el.gpsBtn.addEventListener('click', function () {
-        originCustom = null; el.addrInput.value = ''; hideAddrUI();
+        originCustom = null; el.addrInput.value = ''; syncAddrClearBtn(); hideAddrUI();
         if (navigator.geolocation) {
           showAddrMsg(mt('gettingGps'));
           requestGpsOnce(false).then(function (g) { hideAddrUI(); if (opts.onOriginChanged) opts.onOriginChanged({ lat: g.lat, lon: g.lon, label: g.label, isCustom: false }); })

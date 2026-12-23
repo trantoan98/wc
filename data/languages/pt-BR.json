@@ -242,7 +242,8 @@
     "noFilterMatch": "Nenhum local corresponde ao filtro neste raio.",
     "showAllBtn": "Mostrar todos",
     "expandRadiusBtn": "Ampliar raio",
-    "findWcHereBtn": "🚻 Buscar WC próximo"
+    "findWcHereBtn": "🚻 Buscar WC próximo",
+    "clearAddr": "Limpar endereço"
   },
   "weather": {
     "hourlyTitle": "Próximas 24 horas",

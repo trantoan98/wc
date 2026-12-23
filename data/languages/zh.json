@@ -242,7 +242,8 @@
     "noFilterMatch": "当前范围内没有符合筛选条件的地点。",
     "showAllBtn": "显示全部",
     "expandRadiusBtn": "扩大范围",
-    "findWcHereBtn": "🚻 查找附近厕所"
+    "findWcHereBtn": "🚻 查找附近厕所",
+    "clearAddr": "清除地址"
   },
   "weather": {
     "hourlyTitle": "未来 24 小时预报",

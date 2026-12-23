@@ -242,7 +242,8 @@
     "noFilterMatch": "Không có địa điểm khớp bộ lọc trong bán kính này.",
     "showAllBtn": "Hiện tất cả",
     "expandRadiusBtn": "Mở rộng bán kính",
-    "findWcHereBtn": "🚻 Tìm WC gần đây"
+    "findWcHereBtn": "🚻 Tìm WC gần đây",
+    "clearAddr": "Xóa địa chỉ"
   },
   "weather": {
     "hourlyTitle": "Dự báo 24 giờ tới",

@@ -242,7 +242,8 @@
     "noFilterMatch": "현재 반경에 조건과 일치하는 장소가 없습니다.",
     "showAllBtn": "전체 보기",
     "expandRadiusBtn": "반경 넓히기",
-    "findWcHereBtn": "🚻 근처 화장실 찾기"
+    "findWcHereBtn": "🚻 근처 화장실 찾기",
+    "clearAddr": "주소 지우기"
   },
   "weather": {
     "hourlyTitle": "향후 24시간 예보",

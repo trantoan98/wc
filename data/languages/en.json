@@ -242,7 +242,8 @@
     "noFilterMatch": "No places match this filter in the current radius.",
     "showAllBtn": "Show all",
     "expandRadiusBtn": "Expand radius",
-    "findWcHereBtn": "🚻 Find nearest WC"
+    "findWcHereBtn": "🚻 Find nearest WC",
+    "clearAddr": "Clear address"
   },
   "weather": {
     "hourlyTitle": "Next 24 hours",

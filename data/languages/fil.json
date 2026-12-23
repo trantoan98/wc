@@ -242,7 +242,8 @@
     "noFilterMatch": "Walang lugar na tumugma sa filter sa radius na ito.",
     "showAllBtn": "Ipakita lahat",
     "expandRadiusBtn": "Palawakin ang radius",
-    "findWcHereBtn": "🚻 Hanapin pinakamalapit na WC"
+    "findWcHereBtn": "🚻 Hanapin pinakamalapit na WC",
+    "clearAddr": "Burahin ang address"
   },
   "weather": {
     "hourlyTitle": "Susunod na 24 oras",

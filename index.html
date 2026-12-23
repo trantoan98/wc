@@ -82,6 +82,7 @@
   <symbol id="i-parking" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M9.5 16.5v-9h3.4a2.8 2.8 0 0 1 0 5.6H9.5"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 
 <header class="top">
@@ -115,6 +116,7 @@
       <div class="origin-input-wrap">
         <svg aria-hidden="true"><use href="#i-pin"/></svg>
         <input id="addr-input" type="search" autocomplete="street-address" enterkeyhint="search" placeholder="Nhập địa chỉ để tìm quanh đó (vd: 新宿駅, Shibuya)…">
+        <button type="button" id="addr-clear-btn" class="addr-clear-btn" title="Xóa địa chỉ" aria-label="Xóa địa chỉ" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <button type="submit" id="addr-search-btn" class="origin-btn origin-btn-search">Tìm</button>
       <button type="button" id="addr-cam-btn" class="origin-btn origin-btn-cam" title="Quét địa chỉ bằng camera" aria-label="Quét địa chỉ bằng camera"><svg aria-hidden="true"><use href="#i-camera"/></svg></button>
@@ -540,7 +542,10 @@
       </div>
       <div id="cam-result-box" class="cam-result-box" hidden>
         <label id="cam-result-label" for="cam-result-input">Địa chỉ nhận diện (có thể chỉnh sửa):</label>
-        <input id="cam-result-input" type="text" autocomplete="off" enterkeyhint="search">
+        <div class="addr-input-box" id="cam-result-wrap">
+          <input id="cam-result-input" type="text" autocomplete="off" enterkeyhint="search">
+          <button type="button" id="cam-result-clear" class="addr-clear-btn" title="Xóa địa chỉ" aria-label="Xóa địa chỉ" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
         <p id="cam-cand-label" class="cam-cand-label" hidden>Gợi ý dòng địa chỉ:</p>
         <div id="cam-cand-list" class="cam-cand-list"></div>
         <button type="button" id="cam-search-btn" class="btn btn-solid cam-search-btn">🔍 Tìm WC gần địa chỉ này</button>

@@ -242,7 +242,8 @@
     "noFilterMatch": "Tidak ada lokasi yang cocok dengan filter di radius ini.",
     "showAllBtn": "Tampilkan semua",
     "expandRadiusBtn": "Perluas radius",
-    "findWcHereBtn": "🚻 Cari WC terdekat"
+    "findWcHereBtn": "🚻 Cari WC terdekat",
+    "clearAddr": "Hapus alamat"
   },
   "weather": {
     "hourlyTitle": "Prakiraan 24 jam ke depan",

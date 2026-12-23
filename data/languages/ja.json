@@ -242,7 +242,8 @@
     "noFilterMatch": "この範囲に条件に合う場所がありません。",
     "showAllBtn": "すべて表示",
     "expandRadiusBtn": "範囲を広げる",
-    "findWcHereBtn": "🚻 近くのトイレ"
+    "findWcHereBtn": "🚻 近くのトイレ",
+    "clearAddr": "住所を消去"
   },
   "weather": {
     "hourlyTitle": "24時間予報",

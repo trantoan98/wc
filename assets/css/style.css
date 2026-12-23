@@ -180,17 +180,35 @@ html[lang="my"] .top h1,html[lang="ne"] .top h1,html[lang="zh-CN"] .top h1,html[
 /* Thanh tìm địa chỉ */
 .origin-bar{margin-top:12px;display:flex;gap:7px;align-items:stretch}
 .origin-input-wrap{position:relative;flex:1;min-width:0}
-.origin-input-wrap svg{
+.origin-input-wrap > svg{
   position:absolute;left:11px;top:50%;transform:translateY(-50%);
   width:18px;height:18px;color:var(--blue);
   fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
   pointer-events:none;
 }
+.addr-input-box{position:relative;flex:1;min-width:0}
 #addr-input{
   width:100%;min-height:46px;padding:9px 12px 9px 36px;
   border:0;border-radius:12px;background:#fff;color:#10233b;
   font:inherit;font-size:1rem;font-weight:600;
   box-shadow:0 3px 0 rgba(7,61,122,.75);
+}
+.origin-input-wrap.has-value #addr-input,.addr-input-box.has-value input{padding-right:44px}
+#addr-input::-webkit-search-cancel-button,#addr-input::-webkit-search-decoration,
+.sheet-addr-row input::-webkit-search-cancel-button,.sheet-addr-row input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.addr-clear-btn{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;padding:0;border:0;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#e6ecf2;color:#33465c;cursor:pointer;
+}
+.addr-clear-btn:hover,.addr-clear-btn:active{background:#d4dee8;color:#10233b}
+.addr-clear-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+html[data-theme="dark"] .addr-input-box .addr-clear-btn{background:rgba(233,239,246,.16);color:#e9eff6}
+html[data-theme="dark"] .addr-input-box .addr-clear-btn:hover{background:rgba(233,239,246,.28)}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .addr-input-box .addr-clear-btn{background:rgba(233,239,246,.16);color:#e9eff6}
+  html:not([data-theme="light"]) .addr-input-box .addr-clear-btn:hover{background:rgba(233,239,246,.28)}
 }
 #addr-input::placeholder{color:#5e7086;font-weight:500}
 .origin-btn{
@@ -706,7 +724,7 @@ html[data-theme="dark"] .map-overlay-msg{background:rgba(11,20,32,.92);color:#e9
 .sheet-prompt h3{margin:0 0 6px;font-size:1rem;font-weight:800}
 .sheet-prompt p,.sheet-empty p{margin:0 0 12px;font-size:.9rem;color:var(--muted);font-weight:600}
 .sheet-addr-row{display:flex;gap:8px}
-.sheet-addr-row input{flex:1;min-width:0;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:11px;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem}
+.sheet-addr-row input{width:100%;min-width:0;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:11px;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem}
 .sort-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 9px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .sort-chip{flex:none;min-height:36px;padding:5px 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap}
 .sort-chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
