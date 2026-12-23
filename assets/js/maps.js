@@ -5,7 +5,11 @@
   var LEAFLET_CSS = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';
   var LEAFLET_JS  = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js';
   var LEAFLET_JS_FALLBACK = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  var OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+  var OVERPASS_URLS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter'
+  ];
   var NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
   var GSI_URL = 'https://msearch.gsi.go.jp/address-search/AddressSearch';
   var PHOTON_URL = 'https://photon.komoot.io/api/';
@@ -16,7 +20,7 @@
   var OSRM_CAR_FALLBACK = 'https://router.project-osrm.org/route/v1/driving/';
   var MAX_RESULTS = 15;
   var MAX_CANDIDATES = 25;
-  var WALK_TABLE_CAP = 20;
+  var WALK_TABLE_CAP = 30;
 
   var CATS = {};
   var quickStations = [];
@@ -153,7 +157,7 @@
     if (active && active.isCustom) {
       var findBtn = document.createElement('button'); findBtn.type = 'button'; findBtn.className = 'origin-chip-btn is-primary';
       findBtn.textContent = mt('findWcHereBtn');
-      findBtn.addEventListener('click', function () { openCategory('publicToilet'); });
+      findBtn.addEventListener('click', function () { openCategory('wcNearby'); });
       el.originStatus.appendChild(findBtn);
 
       if (window.WCFavorites) {
@@ -220,7 +224,7 @@
     setCustomOrigin(pl);
     if (opts && opts.toast) opts.toast(mt('addrSetToast') + ': ' + shortLabel, 'ok');
     if (searchOpts && searchOpts.openWc && !(el.sheet && el.sheet.open)) {
-      openCategory('publicToilet');
+      openCategory('wcNearby');
     }
   }
 
@@ -481,8 +485,17 @@
     });
   }
 
-  function fallbackPlaceName(catKey) {
-    if (catKey === 'wcNearby') return 'WC';
+  function fallbackPlaceName(catKey, tags) {
+    var t = tags || {};
+    if (catKey === 'konbini' || (catKey === 'wcNearby' && t.shop === 'convenience')) {
+      return (opts && opts.trSection('nearby', 'tabKonbini')) || opts.trCore('convenience') || mt('unnamedPlace');
+    }
+    if (catKey === 'wcNearby') {
+      if (t.shop === 'supermarket') return opts.trCore('supermarket') || 'Supermarket';
+      if (t.amenity === 'cafe') return 'Cafe';
+      if (t.amenity === 'restaurant' || t.amenity === 'fast_food') return 'Restaurant';
+      return 'WC';
+    }
     return opts.trCore(CATS[catKey].labelKey) || mt('unnamedPlace');
   }
 
@@ -491,8 +504,8 @@
     var iLat = elItem.lat != null ? elItem.lat : (elItem.center && elItem.center.lat);
     var iLon = elItem.lon != null ? elItem.lon : (elItem.center && elItem.center.lon);
     if (iLat == null || iLon == null) return null;
-    var rawName = cleanName(t.name || t['name:en'] || t.brand || '');
-    var name = rawName || fallbackPlaceName(catKey);
+    var rawName = cleanName(t.name || t['name:en'] || t.brand || t['brand:en'] || '');
+    var name = rawName || fallbackPlaceName(catKey, t);
     var subParts = [t.branch, t['addr:suburb'] || t['addr:neighbourhood'], t['addr:street'], t.operator].filter(Boolean);
     var badges = [];
     var is24h = t.opening_hours === '24/7';
@@ -517,21 +530,27 @@
       var parts = cat.ov.map(function (sel) { return sel + '(around:' + radius + ',' + lat + ',' + lon + ');'; }).join('');
       q = '[out:json][timeout:6];(' + parts + ');out center 250;';
     }
-    return fetchWithTimeout(OVERPASS_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'data=' + encodeURIComponent(q) }, 3800)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (json) {
-        if (!json || !Array.isArray(json.elements)) throw new Error('bad json');
-        var list = []; json.elements.forEach(function (it) { var m = formatOverpassItem(it, catKey); if (m) list.push(m); });
-        return list;
-      });
+    var body = 'data=' + encodeURIComponent(q);
+    var idx = 0;
+    function tryNext() {
+      if (idx >= OVERPASS_URLS.length) return Promise.reject(new Error('overpass unavailable'));
+      var ep = OVERPASS_URLS[idx++];
+      return fetchWithTimeout(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body }, 3000)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (json) {
+          if (!json || !Array.isArray(json.elements)) throw new Error('bad json');
+          var list = []; json.elements.forEach(function (it) { var m = formatOverpassItem(it, catKey); if (m) list.push(m); });
+          return list;
+        })
+        .catch(tryNext);
+    }
+    return tryNext();
   }
 
-  function queryNominatimPlaces(catKey, lat, lon, radius) {
-    var cat = CATS[catKey];
+  function fetchNomQuery(qStr, catKey, lat, lon, radius, langPref) {
     var dLat = radius / 111320, dLon = radius / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
     var vb = [(lon - dLon).toFixed(5), (lat + dLat).toFixed(5), (lon + dLon).toFixed(5), (lat - dLat).toFixed(5)].join(',');
-    var langPref = ((opts.getLangMeta() && opts.getLangMeta().geoLang) || 'en') + ',ja,en';
-    var url = NOMINATIM_URL + '?format=jsonv2&limit=50&bounded=1&addressdetails=1&viewbox=' + vb + '&accept-language=' + encodeURIComponent(langPref) + '&q=' + encodeURIComponent(cat.nom);
+    var url = NOMINATIM_URL + '?format=jsonv2&limit=50&bounded=1&addressdetails=1&viewbox=' + vb + '&accept-language=' + encodeURIComponent(langPref) + '&q=' + encodeURIComponent(qStr);
     return fetchWithTimeout(url, null, 8500)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (rows) {
@@ -550,6 +569,18 @@
       });
   }
 
+  function queryNominatimPlaces(catKey, lat, lon, radius) {
+    var cat = CATS[catKey];
+    var langPref = ((opts.getLangMeta() && opts.getLangMeta().geoLang) || 'en') + ',ja,en';
+    return fetchNomQuery(cat.nom, catKey, lat, lon, radius, langPref).then(function (items) {
+      if (items.length || !cat.ja || cat.nom === cat.ja) return items;
+      if (catKey === 'konbini' || catKey === 'gasStation' || catKey === 'atm' || catKey === 'parking') {
+        return fetchNomQuery(cat.ja, catKey, lat, lon, radius, langPref).catch(function () { return []; });
+      }
+      return items;
+    });
+  }
+
   function fetchWalkTable(origin, candidates) {
     if (navigator.onLine === false || !candidates.length) return Promise.resolve(null);
     var subset = candidates.slice(0, WALK_TABLE_CAP);
@@ -566,6 +597,24 @@
         walkCache[key] = out;
         return out;
       });
+  }
+
+  function mergeNearbyCandidates(catKey, items) {
+    if (catKey !== 'wcNearby') return dedupeAndSort(items, MAX_CANDIDATES);
+    var pool = dedupeAndSort(items, 60);
+    var out = pool.slice(0, MAX_CANDIDATES);
+    var custCount = 0;
+    for (var i = 0; i < out.length; i++) if (out[i].accessClass === 'customers') custCount++;
+    if (custCount < 10) {
+      for (var j = MAX_CANDIDATES; j < pool.length && custCount < 10 && out.length < WALK_TABLE_CAP; j++) {
+        if (pool[j].accessClass === 'customers') {
+          out.push(pool[j]);
+          custCount++;
+        }
+      }
+      out.sort(function (a, b) { return a.dist - b.dist; });
+    }
+    return out;
   }
 
   function findNearby(catKey, lat, lon, startRadiusIdx) {
@@ -587,41 +636,43 @@
         });
       }).catch(function () { return []; });
     }
+    function cacheItems(cacheKey, list) {
+      searchCache[cacheKey] = list.map(function (it) {
+        return { name: it.name, isNamed: it.isNamed, sub: it.sub, lat: it.lat, lon: it.lon, badges: it.badges, is24h: it.is24h, isWheelchair: it.isWheelchair, accessClass: it.accessClass };
+      });
+    }
     function tryRadiusIdx(idx) {
       var r = radii[Math.min(idx, radii.length - 1)];
       var cacheKey = catKey + ':' + lat.toFixed(3) + ',' + lon.toFixed(3) + ':' + r;
       if (searchCache[cacheKey]) {
-        var fresh = dedupeAndSort(attachFreshMetrics(searchCache[cacheKey], lat, lon), MAX_CANDIDATES);
+        var fresh = mergeNearbyCandidates(catKey, attachFreshMetrics(searchCache[cacheKey], lat, lon));
         return Promise.resolve({ items: fresh, radius: r, radiusIdx: idx });
       }
       if (navigator.onLine === false) {
         return queryLocalFallback(r).then(function (localRows) {
-          var sorted = dedupeAndSort(attachFreshMetrics(localRows, lat, lon), MAX_CANDIDATES);
+          var sorted = mergeNearbyCandidates(catKey, attachFreshMetrics(localRows, lat, lon));
           return { items: sorted, radius: r, radiusIdx: idx };
         });
       }
       var ovP = queryOverpass(catKey, lat, lon, r).catch(function () { return []; });
       var locP = cat.local ? queryLocalFallback(r) : Promise.resolve([]);
-      return Promise.all([ovP, locP]).then(function (pair) {
-        var combined = pair[0].concat(pair[1]);
-        var merged = dedupeAndSort(attachFreshMetrics(combined, lat, lon), MAX_CANDIDATES);
-        if (merged.length >= 3) {
-          searchCache[cacheKey] = merged.map(function (it) {
-            return { name: it.name, isNamed: it.isNamed, sub: it.sub, lat: it.lat, lon: it.lon, badges: it.badges, is24h: it.is24h, isWheelchair: it.isWheelchair, accessClass: it.accessClass };
-          });
+      // Always fetch Nominatim convenience stores in parallel for konbini and wcNearby so slow/blocked Overpass or dense local toilets never hide nearby konbini.
+      var nomKonbiniP = (catKey === 'konbini' || catKey === 'wcNearby')
+        ? queryNominatimPlaces('konbini', lat, lon, r).catch(function () { return []; })
+        : Promise.resolve([]);
+      return Promise.all([ovP, locP, nomKonbiniP]).then(function (triple) {
+        var combined = triple[0].concat(triple[1]).concat(triple[2]);
+        var merged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined, lat, lon));
+        var hasKonbiniOrEnough = catKey === 'konbini' ? merged.length >= 1 : merged.length >= 3;
+        if (hasKonbiniOrEnough) {
+          cacheItems(cacheKey, merged);
           return { items: merged, radius: r, radiusIdx: idx };
         }
+        if (catKey === 'konbini') return { items: merged, radius: r, radiusIdx: idx };
         return queryNominatimPlaces(catKey, lat, lon, r).catch(function () { return []; }).then(function (nomRows) {
-          var extraKonbini = catKey === 'wcNearby' ? queryNominatimPlaces('konbini', lat, lon, r).catch(function () { return []; }) : Promise.resolve([]);
-          return extraKonbini.then(function (kRows) {
-            var finalMerged = dedupeAndSort(attachFreshMetrics(combined.concat(nomRows).concat(kRows), lat, lon), MAX_CANDIDATES);
-            if (finalMerged.length) {
-              searchCache[cacheKey] = finalMerged.map(function (it) {
-                return { name: it.name, isNamed: it.isNamed, sub: it.sub, lat: it.lat, lon: it.lon, badges: it.badges, is24h: it.is24h, isWheelchair: it.isWheelchair, accessClass: it.accessClass };
-              });
-            }
-            return { items: finalMerged, radius: r, radiusIdx: idx };
-          });
+          var finalMerged = mergeNearbyCandidates(catKey, attachFreshMetrics(combined.concat(nomRows), lat, lon));
+          if (finalMerged.length) cacheItems(cacheKey, finalMerged);
+          return { items: finalMerged, radius: r, radiusIdx: idx };
         });
       });
     }

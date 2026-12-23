@@ -436,6 +436,21 @@ test('WCNearby classifies public, customers, and unverified toilets and builds e
   assert.match(py, /flags\.append\("p"\)/);
 });
 
+// 20. Konbini search resilience & inclusion on address search
+test('Address search and wcNearby always include nearby convenience stores with Overpass failover', () => {
+  const maps = read('assets/js/maps.js');
+  const app = read('assets/js/app.js');
+  assert.match(maps, /OVERPASS_URLS\s*=/);
+  assert.match(maps, /overpass\.private\.coffee/);
+  assert.match(maps, /overpass\.kumi\.systems/);
+  assert.match(maps, /openCategory\('wcNearby'\)/);
+  assert.doesNotMatch(maps, /openCategory\('publicToilet'\)/);
+  assert.match(app, /openCategory\('wcNearby'\)/);
+  assert.match(maps, /nomKonbiniP\s*=\s*\(catKey === 'konbini' \|\| catKey === 'wcNearby'\)/);
+  assert.match(maps, /function mergeNearbyCandidates\(/);
+  assert.match(maps, /fetchNomQuery\(cat\.ja,/);
+});
+
 if (process.exitCode) {
   console.error(`\nChecks finished with failures (${passed} passed).`);
 } else {

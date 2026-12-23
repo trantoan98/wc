@@ -252,7 +252,7 @@
     btn.addEventListener('click', function () {
       var act = btn.getAttribute('data-nav');
       if (act === 'wc') window.scrollTo({ top: 0, behavior: 'smooth' });
-      else if (act === 'map') { if (window.WCMaps) WCMaps.openCategory('publicToilet'); }
+      else if (act === 'map') { if (window.WCMaps) WCMaps.openCategory('wcNearby'); }
       else if (act === 'phrases') { var h = $('#hoi'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else if (act === 'weather') { var w = $('#weather'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else if (act === 'personal') {
