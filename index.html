@@ -95,12 +95,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .logo{width:46px;height:46px;flex:none;display:block;color:#fff}
-.top h1{margin:0;font-size:clamp(1.38rem,5.4vw,1.85rem);line-height:1.12;font-weight:900;letter-spacing:-.01em;overflow-wrap:anywhere}
+.top h1{margin:0;font-size:clamp(1.25rem,5vw,1.82rem);line-height:1.12;font-weight:900;letter-spacing:-.01em;overflow-wrap:anywhere}
 html[lang="my"] .top h1,html[lang="ne"] .top h1,html[lang="zh-CN"] .top h1,html[lang="ko"] .top h1,html[lang="ja"] .top h1{letter-spacing:0;line-height:1.35}
 .lang-wrap{position:relative;flex:none}
 #language{
   appearance:none;-webkit-appearance:none;
-  max-width:178px;min-height:40px;padding:7px 26px 7px 10px;
+  max-width:176px;min-height:40px;padding:7px 26px 7px 10px;
   border:2px solid rgba(255,255,255,.72);border-radius:11px;
   background:var(--blue-deep);color:#fff;
   font:inherit;font-size:.86rem;font-weight:700;line-height:1.25;
@@ -293,10 +293,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 }
 .toast.on{opacity:1}
 
+@media (max-width:440px){
+  #language{max-width:146px;font-size:.81rem;padding:6px 23px 6px 8px}
+  .logo{width:40px;height:40px}
+}
 @media (max-width:360px){
   .top-row{align-items:flex-start}
-  #language{max-width:136px;font-size:.82rem;padding-inline:8px 24px}
-  .logo{width:40px;height:40px}
+  #language{max-width:130px}
+  .logo{width:36px;height:36px}
   .weather{padding:16px 14px 18px}
   #days li{grid-template-columns:minmax(56px,68px) 20px minmax(20px,1fr) 30px max-content;gap:5px;font-size:.78rem}
   html[lang="my"] #days li{grid-template-columns:minmax(72px,84px) 18px minmax(18px,1fr) 28px max-content}
@@ -305,6 +309,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="map.css">
 </head>
 <body>
 
@@ -340,6 +345,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M6 11H5v9.5h14V11h-1"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5v5h-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.8a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.3"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.2"/><path d="M12 2v2.8M12 19.2V22M2 12h2.8M19.2 12H22"/></symbol>
 </svg>
 
 <header class="top">
@@ -365,7 +372,18 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
         <svg class="lang-chev" aria-hidden="true"><use href="#i-chev"/></svg>
       </div>
     </div>
-    <p class="intro" data-i18n="intro">Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.</p>
+    <p class="intro" data-i18n="intro">Chạm một nút để tìm và chỉ đường ngay trong ứng dụng, quanh GPS hoặc địa chỉ bất kỳ.</p>
+    <form id="addr-form" class="origin-bar" role="search">
+      <div class="origin-input-wrap">
+        <svg aria-hidden="true"><use href="#i-pin"/></svg>
+        <input id="addr-input" type="search" autocomplete="street-address" enterkeyhint="search" placeholder="Nhập địa chỉ để tìm quanh đó (vd: 新宿駅, Shibuya)…">
+      </div>
+      <button type="submit" id="addr-search-btn" class="origin-btn origin-btn-search">Tìm</button>
+      <button type="button" id="addr-gps-btn" class="origin-btn origin-btn-gps" title="Dùng GPS hiện tại" aria-label="Dùng GPS hiện tại"><svg aria-hidden="true"><use href="#i-locate"/></svg></button>
+    </form>
+    <div id="origin-status" class="origin-status"></div>
+    <p id="addr-msg" class="addr-msg" role="status" aria-live="polite" hidden></p>
+    <ul id="addr-choices" class="addr-choices" hidden></ul>
     <p id="offline" class="offline" role="status" hidden><span data-i18n="offlineText">Đang không có mạng nên nút bản đồ chưa dùng được.</span> <a href="#hoi" data-i18n="offlineLink">Xem câu tiếng Nhật</a></p>
   </div>
 </header>
@@ -373,95 +391,95 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 <main class="wrap">
   <div class="stack">
 
-    <a class="sign urgent" data-go="konbini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
+    <a class="sign urgent" data-go="konbini" data-cat="konbini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
       <span class="line" data-i18n="urgent">Gấp lắm!</span>
       <span class="label" data-i18n="convenience">Cửa hàng tiện lợi gần nhất</span>
       <span class="ja" lang="ja">コンビニ</span>
       <svg class="shop" aria-hidden="true"><use href="#i-shop"/></svg>
       <span class="go"><svg aria-hidden="true"><use href="#i-out"/></svg></span>
-      <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+      <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
     </a>
 
-    <a class="sign wide" data-go="cong-cong" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">
+    <a class="sign wide" data-go="cong-cong" data-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">
       <svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
       <span class="txt">
         <span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
         <span class="ja" lang="ja">公衆トイレ</span>
       </span>
       <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-      <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+      <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
     </a>
 
     <div class="grid">
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー" data-cat="supermarket">
         <svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>
         <span class="label" data-i18n="supermarket">Siêu thị</span>
         <span class="ja" lang="ja">スーパー</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター" data-cat="homeCenter">
         <svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>
         <span class="label" data-i18n="homeCenter">Home center</span>
         <span class="ja" lang="ja">ホームセンター</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド" data-cat="gasStation">
         <svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>
         <span class="label" data-i18n="gasStation">Cây xăng</span>
         <span class="ja" lang="ja">ガソリンスタンド</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ" data-cat="park">
         <svg class="ico" aria-hidden="true"><use href="#i-tree"/></svg>
         <span class="label" data-i18n="park">Công viên</span>
         <span class="ja" lang="ja">公園トイレ</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅" data-cat="station">
         <svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
         <span class="label" data-i18n="station">Ga tàu</span>
         <span class="ja" lang="ja">駅</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅" data-cat="roadside">
         <svg class="ico" aria-hidden="true"><use href="#i-road"/></svg>
         <span class="label" data-i18n="roadside">Trạm dừng</span>
         <span class="ja" lang="ja">道の駅</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのドラッグストア">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのドラッグストア" data-cat="drugstore">
         <svg class="ico" aria-hidden="true"><use href="#i-pill"/></svg>
         <span class="label" data-i18n="drugstore">Hiệu thuốc</span>
         <span class="ja" lang="ja">ドラッグストア</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのATM">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのATM" data-cat="atm">
         <svg class="ico" aria-hidden="true"><use href="#i-atm"/></svg>
         <span class="label" data-i18n="atm">Cây ATM</span>
         <span class="ja" lang="ja">ATM</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコインランドリー">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコインランドリー" data-cat="laundry">
         <svg class="ico" aria-hidden="true"><use href="#i-laundry"/></svg>
         <span class="label" data-i18n="laundry">Giặt tự động</span>
         <span class="ja" lang="ja">コインランドリー</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの病院">
+      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの病院" data-cat="hospital">
         <svg class="ico" aria-hidden="true"><use href="#i-hospital"/></svg>
         <span class="label" data-i18n="hospital">Bệnh viện</span>
         <span class="ja" lang="ja">病院</span>
         <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, mở Google Maps</span>
+        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
       </a>
     </div>
   </div>
@@ -599,22 +617,37 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
   </div>
 </dialog>
 
+<dialog id="map-sheet" class="map-sheet" aria-labelledby="map-sheet-title">
+  <div class="map-head">
+    <div class="map-head-info">
+      <h2 id="map-sheet-title">WC gần đây</h2>
+      <p id="map-sheet-sub"></p>
+    </div>
+    <button type="button" id="map-close" class="map-close">Đóng</button>
+  </div>
+  <div class="map-canvas-wrap">
+    <div id="leaflet-map"></div>
+    <div id="map-overlay-msg" class="map-overlay-msg" hidden></div>
+  </div>
+  <div class="map-body">
+    <div id="map-body-inner" class="map-body-inner"></div>
+  </div>
+</dialog>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="map.js"></script>
 <script>
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  /* 1. Lối tắt trên Android: giữ icon app, chọn "Konbini gần nhất" thì mở Maps ngay */
+  /* 1. Lối tắt trên Android: giữ icon app, mở thẳng tìm kiếm & chỉ đường trong app */
+  var pendingGo = null;
   try {
     var params = new URLSearchParams(location.search);
-    var go = params.get('go');
-    if (go && navigator.onLine !== false) {
-      var target = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === go; })[0];
-      if (target) { location.replace(target.href); return; }
-    }
+    pendingGo = params.get('go');
   } catch (e) {}
 
   /* 2. Đa ngôn ngữ (10 ngôn ngữ) */
@@ -647,14 +680,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
   var translations = {
     vi: {
       pageTitle: 'WC gần đây – tìm nhà vệ sinh ở Nhật',
-      metaDesc: 'Tìm nhanh nhà vệ sinh và địa điểm tiện ích ở Nhật. Chạm một nút để Google Maps tìm quanh bạn, kèm câu tiếng Nhật, hướng dẫn nút bồn cầu và thời tiết.',
+      metaDesc: 'Tìm nhanh nhà vệ sinh và địa điểm tiện ích ở Nhật. Chạm một nút để tìm và chỉ đường ngay trong ứng dụng quanh GPS hoặc địa chỉ bất kỳ, kèm câu tiếng Nhật, hướng dẫn nút bồn cầu và thời tiết.',
       langLabel: 'Ngôn ngữ',
       stageLabel: 'Câu tiếng Nhật cỡ lớn',
-      srMaps: ', mở Google Maps',
+      srMaps: ', xem bản đồ và chỉ đường trong ứng dụng',
       offlineText: 'Đang không có mạng nên nút bản đồ chưa dùng được.',
       offlineLink: 'Xem câu tiếng Nhật',
       title: 'WC gần đây',
-      intro: 'Chạm một nút, Google Maps tìm quanh chỗ bạn đang đứng.',
+      intro: 'Chạm một nút để tìm và chỉ đường ngay trong ứng dụng, quanh GPS hoặc địa chỉ bất kỳ.',
       urgent: 'Gấp lắm!',
       convenience: 'Cửa hàng tiện lợi gần nhất',
       publicToilet: 'Nhà vệ sinh công cộng',
@@ -677,8 +710,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: 'Cho nhân viên xem',
       listen: 'Nghe',
       close: 'Đóng',
-      notice: 'Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.',
-      privacy: 'Vị trí của bạn chỉ được dùng trên trình duyệt để xem thời tiết (qua Open-Meteo và BigDataCloud). Các nút tìm kiếm mở Google Maps để Maps tự dùng vị trí của bạn.',
+      notice: 'Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ.',
+      privacy: 'Vị trí hoặc địa chỉ bạn nhập chỉ được dùng trực tiếp trên trình duyệt để tìm quanh đó, chỉ đường (OpenStreetMap, Nominatim, Overpass, OSRM) và xem thời tiết (Open-Meteo, BigDataCloud).',
       guideTitle: 'Cách đọc nút bồn cầu và biển báo',
       buttonsTitle: 'Nút trên bồn cầu',
       signsTitle: 'Biển báo',
@@ -738,14 +771,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     ja: {
       pageTitle: '近くのトイレ – 日本のトイレ・周辺施設検索',
-      metaDesc: 'ボタンをタップしてGoogleマップで現在地周辺のコンビニ・公衆トイレ・スーパーなどを検索。現在地の天気も確認できます。',
+      metaDesc: '日本のトイレ・周辺施設を現在地や任意の住所からアプリ内で検索し、そのままルート案内できます。天気情報も表示。',
       langLabel: '言語',
       stageLabel: '大きな日本語メッセージ',
-      srMaps: '、Google マップを開きます',
+      srMaps: '、アプリ内の地図と道順を開きます',
       offlineText: 'オフラインのため、マップ検索ボタンは現在利用できません。',
       offlineLink: '日本語フレーズを見る',
       title: '近くのトイレ',
-      intro: 'ボタンをタップすると、Google マップで現在地周辺を検索します。',
+      intro: 'ボタンをタップすると、現在地または入力した住所の周辺をアプリ内で検索・ルート案内します。',
       urgent: '急いでいます！',
       convenience: '最寄りのコンビニ',
       publicToilet: '公衆トイレ',
@@ -768,8 +801,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: '画面を大きく見せる',
       listen: '音声',
       close: '閉じる',
-      notice: 'すべての店舗でトイレを借りられるわけではありません。利用できた場合は、少額の商品を購入するとよいでしょう。Google マップの位置情報を有効にしてください。',
-      privacy: '位置情報は天気表示（Open-Meteo・BigDataCloud）のためにブラウザー上でのみ利用されます。検索ボタンはGoogle マップを開きます。',
+      notice: 'すべての店舗でトイレを借りられるわけではありません。利用できた場合は、少額の商品を購入するとよいでしょう。',
+      privacy: '位置情報や入力した住所は、周辺検索・道順案内（OpenStreetMap・Nominatim・Overpass・OSRM）および天気表示（Open-Meteo・BigDataCloud）のためにブラウザー上でのみ利用されます。',
       guideTitle: 'トイレのボタンと表示',
       buttonsTitle: 'トイレのボタン',
       signsTitle: '表示',
@@ -829,14 +862,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     en: {
       pageTitle: 'Nearby Toilets – Japan Toilet & Utility Finder',
-      metaDesc: 'Quickly find toilets and nearby facilities in Japan. Tap once to search in Google Maps, with Japanese phrases, toilet button guide, and live weather.',
+      metaDesc: 'Quickly find toilets and nearby facilities in Japan around your GPS or any entered address, with built-in map directions, Japanese phrases, button guide, and weather.',
       langLabel: 'Language',
       stageLabel: 'Large Japanese phrase',
-      srMaps: ', opens Google Maps',
+      srMaps: ', opens in-app map and directions',
       offlineText: 'You are offline, so map buttons are unavailable right now.',
       offlineLink: 'View Japanese phrases',
       title: 'Nearby Toilets',
-      intro: 'Tap a button to search around your current location in Google Maps.',
+      intro: 'Tap a button to search and get directions right here around your GPS or any address.',
       urgent: "It's urgent!",
       convenience: 'Nearest convenience store',
       publicToilet: 'Public toilets',
@@ -859,8 +892,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: 'Show staff',
       listen: 'Listen',
       close: 'Close',
-      notice: 'Not every store allows visitors to use its restroom, especially in busy urban areas. If you are allowed to use it, consider buying a small item. Make sure Location is enabled for Google Maps.',
-      privacy: 'Your location is used only in your browser to load weather (via Open-Meteo and BigDataCloud). Search buttons open Google Maps to search around you.',
+      notice: 'Not every store allows visitors to use its restroom, especially in busy urban areas. If you are allowed to use it, consider buying a small item.',
+      privacy: 'Your GPS location or entered address is used only in your browser for nearby search, directions (OpenStreetMap, Nominatim, Overpass, OSRM), and weather (Open-Meteo, BigDataCloud).',
       guideTitle: 'Toilet buttons and signs',
       buttonsTitle: 'Toilet buttons',
       signsTitle: 'Signs',
@@ -920,14 +953,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     zh: {
       pageTitle: '附近厕所 – 日本找厕所与周边设施',
-      metaDesc: '在日本快速查找附近厕所和便利设施。一键用 Google 地图搜索周边，附日语常用语、马桶按钮说明和实时天气。',
+      metaDesc: '在日本根据当前 GPS 或任意输入的地址快速查找附近厕所和设施，内置地图与路线导航，并附日语常用语和实时天气。',
       langLabel: '语言',
       stageLabel: '大字日语提示',
-      srMaps: '，打开 Google 地图',
+      srMaps: '，在应用内打开地图和导航',
       offlineText: '当前处于离线状态，地图搜索按钮暂时无法使用。',
       offlineLink: '查看日语常用语',
       title: '附近厕所',
-      intro: '点击按钮，即可用 Google 地图搜索您附近的地点。',
+      intro: '点击按钮即可在应用内按当前 GPS 或任意输入地址搜索并导航。',
       urgent: '很急！',
       convenience: '最近的便利店',
       publicToilet: '公共厕所',
@@ -950,8 +983,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: '给店员看',
       listen: '朗读',
       close: '关闭',
-      notice: '并非所有店铺都允许外借厕所，尤其是繁华市区。如果可以借用，建议顺便买点小东西。请确保已为 Google 地图开启定位权限。',
-      privacy: '您的位置仅在浏览器内用于查询天气（通过 Open-Meteo 和 BigDataCloud）。搜索按钮会打开 Google 地图进行定位搜索。',
+      notice: '并非所有店铺都允许外借厕所，尤其是繁华市区。如果可以借用，建议顺便买点小东西。',
+      privacy: '您的位置或输入的地址仅在浏览器内用于附近搜索、路线导航（OpenStreetMap、Nominatim、Overpass、OSRM）及天气查询（Open-Meteo、BigDataCloud）。',
       guideTitle: '马桶按钮与标识说明',
       buttonsTitle: '马桶按钮',
       signsTitle: '标识',
@@ -1011,14 +1044,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     ko: {
       pageTitle: '근처 화장실 – 일본 화장실·편의시설 찾기',
-      metaDesc: '일본에서 가까운 화장실과 편의시설을 빠르게 찾아보세요. 버튼 한 번으로 Google 지도 검색, 일본어 문장, 변기 버튼 안내, 현재 날씨 제공.',
+      metaDesc: '현재 GPS나 직접 입력한 주소 주변의 일본 화장실과 편의시설을 앱 내 지도와 길찾기로 바로 검색하세요. 일본어 문장과 날씨 포함.',
       langLabel: '언어',
       stageLabel: '큰 일본어 문장',
-      srMaps: ', Google 지도 열기',
+      srMaps: ', 앱 내 지도 및 길찾기 열기',
       offlineText: '오프라인 상태라 지도 검색 버튼을 사용할 수 없습니다.',
       offlineLink: '일본어 문장 보기',
       title: '근처 화장실',
-      intro: '버튼을 누르면 Google 지도에서 현재 위치 주변을 검색합니다.',
+      intro: '버튼을 누르면 GPS 또는 입력한 주소 주변을 앱 안에서 바로 검색하고 길찾기를 제공합니다.',
       urgent: '급해요!',
       convenience: '가장 가까운 편의점',
       publicToilet: '공중화장실',
@@ -1041,8 +1074,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: '직원에게 보여주기',
       listen: '듣기',
       close: '닫기',
-      notice: '특히 번화가의 모든 매장이 화장실을 개방하는 것은 아닙니다. 이용하게 된다면 작은 물건을 하나 구매하는 것이 좋습니다. Google 지도의 위치 권한을 켜두세요.',
-      privacy: '위치 정보는 날씨 확인(Open-Meteo, BigDataCloud)을 위해 브라우저에서만 사용됩니다. 검색 버튼은 Google 지도를 엽니다.',
+      notice: '특히 번화가의 모든 매장이 화장실을 개방하는 것은 아닙니다. 이용하게 된다면 작은 물건을 하나 구매하는 것이 좋습니다.',
+      privacy: '위치 정보나 입력한 주소는 주변 검색, 길찾기(OpenStreetMap, Nominatim, Overpass, OSRM) 및 날씨 확인(Open-Meteo, BigDataCloud)을 위해 브라우저에서만 사용됩니다.',
       guideTitle: '변기 버튼 및 표지판 안내',
       buttonsTitle: '변기 버튼',
       signsTitle: '표지판',
@@ -1102,14 +1135,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     fil: {
       pageTitle: 'Malapit na Banyo – Hanapin ang CR sa Japan',
-      metaDesc: 'Mabilis na hanapin ang banyo at mga pasilidad sa Japan. Isang pindot sa Google Maps, may mga pariralang Hapon, gabay sa buton ng inidoro, at panahon.',
+      metaDesc: 'Mabilis na hanapin ang banyo at pasilidad sa Japan gamit ang GPS o kahit anong address, may direktang mapa at direksyon sa loob ng app, pariralang Hapon, at panahon.',
       langLabel: 'Wika',
       stageLabel: 'Malaking pariralang Hapon',
-      srMaps: ', bubuksan ang Google Maps',
+      srMaps: ', bubuksan ang mapa at direksyon sa app',
       offlineText: 'Walang internet ngayon kaya hindi magamit ang mga buton ng mapa.',
       offlineLink: 'Tingnan ang mga pariralang Hapon',
       title: 'Malapit na Banyo',
-      intro: 'Pumindot ng isang buton para maghanap sa paligid mo gamit ang Google Maps.',
+      intro: 'Pumindot ng buton para maghanap at kumuha ng direksyon sa loob mismo ng app.',
       urgent: 'Nagmamadali!',
       convenience: 'Pinakamalapit na convenience store',
       publicToilet: 'Pampublikong banyo',
@@ -1132,8 +1165,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: 'Ipakita sa staff',
       listen: 'Pakinggan',
       close: 'Isara',
-      notice: 'Hindi lahat ng tindahan ay nagpapagamit ng banyo, lalo na sa mataong lugar. Kung pinayagan ka, mainam na bumili ng maliit na bagay. I-on ang Location para sa Google Maps.',
-      privacy: 'Ginagamit lang sa browser ang lokasyon mo para sa ulat ng panahon (Open-Meteo at BigDataCloud). Binubuksan ng mga buton ang Google Maps.',
+      notice: 'Hindi lahat ng tindahan ay nagpapagamit ng banyo, lalo na sa mataong lugar. Kung pinayagan ka, mainam na bumili ng maliit na bagay.',
+      privacy: 'Ginagamit lang sa browser ang GPS o inilagay na address para sa paghahanap, direksyon (OpenStreetMap, Nominatim, Overpass, OSRM), at panahon (Open-Meteo, BigDataCloud).',
       guideTitle: 'Gabay sa mga buton ng inidoro at karatula',
       buttonsTitle: 'Mga buton ng inidoro',
       signsTitle: 'Mga karatula',
@@ -1193,14 +1226,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     ne: {
       pageTitle: 'नजिकको शौचालय – जापानमा ट्वाइलेट खोज्नुहोस्',
-      metaDesc: 'जापानमा नजिकको शौचालय र उपयोगी स्थानहरू छिटो खोज्नुहोस्। Google Maps बाट एकै ट्यापमा खोज्नुहोस्, जापानी वाक्य, बटन गाइड र मौसमसहित।',
+      metaDesc: 'जापानमा GPS वा तपाईंले राखेको ठेगाना वरिपरि शौचालय र उपयोगी स्थान खोजेर एपभित्रै नक्सा र बाटो हेर्नुहोस्, जापानी वाक्य र मौसमसहित।',
       langLabel: 'भाषा',
       stageLabel: 'ठूलो जापानी वाक्य',
-      srMaps: ', Google Maps खुल्छ',
+      srMaps: ', एपभित्रै नक्सा र बाटो खुल्छ',
       offlineText: 'इन्टरनेट छैन, त्यसैले नक्सा बटन अहिले चल्दैन।',
       offlineLink: 'जापानी वाक्यहरू हेर्नुहोस्',
       title: 'नजिकको शौचालय',
-      intro: 'एउटा बटन थिच्नुहोस्, Google Maps ले तपाईंको वरपर खोज्नेछ।',
+      intro: 'GPS वा राखेको ठेगाना वरिपरि खोज्न र एपभित्रै बाटो हेर्न बटन थिच्नुहोस्।',
       urgent: 'अति जरुरी छ!',
       convenience: 'सबैभन्दा नजिकको कोन्बिनी (स्टोर)',
       publicToilet: 'सार्वजनिक शौचालय',
@@ -1223,8 +1256,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: 'कर्मचारीलाई देखाउनुहोस्',
       listen: 'सुन्नुहोस्',
       close: 'बन्द गर्नुहोस्',
-      notice: 'सबै पसलले शौचालय प्रयोग गर्न दिँदैनन्, विशेषगरी भीडभाड भएको सहरमा। प्रयोग गर्न पाइएमा सानो सामान किन्नु राम्रो हुन्छ। Google Maps मा Location अन राख्नुहोस्।',
-      privacy: 'तपाईंको स्थान मौसम देखाउन (Open-Meteo र BigDataCloud) मात्र ब्राउजरमा प्रयोग हुन्छ। खोज बटनले Google Maps खोल्छ।',
+      notice: 'सबै पसलले शौचालय प्रयोग गर्न दिँदैनन्, विशेषगरी भीडभाड भएको सहरमा। प्रयोग गर्न पाइएमा सानो सामान किन्नु राम्रो हुन्छ।',
+      privacy: 'तपाईंको स्थान वा ठेगाना नजिकको खोज, बाटो निर्देशन (OpenStreetMap, Nominatim, Overpass, OSRM) र मौसम (Open-Meteo, BigDataCloud) का लागि मात्र ब्राउजरमा प्रयोग हुन्छ।',
       guideTitle: 'शौचालयका बटन र संकेतहरू',
       buttonsTitle: 'शौचालयका बटनहरू',
       signsTitle: 'संकेतहरू',
@@ -1284,14 +1317,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     id: {
       pageTitle: 'WC Terdekat – Cari Toilet di Jepang',
-      metaDesc: 'Cari toilet dan fasilitas terdekat di Jepang dengan cepat. Sekali ketuk untuk membuka Google Maps, lengkap dengan frasa Jepang, panduan tombol toilet, dan cuaca.',
+      metaDesc: 'Cari toilet dan fasilitas terdekat di Jepang di sekitar GPS atau alamat yang dimasukkan, lengkap dengan peta dan rute langsung di dalam aplikasi serta cuaca.',
       langLabel: 'Bahasa',
       stageLabel: 'Frasa bahasa Jepang besar',
-      srMaps: ', membuka Google Maps',
+      srMaps: ', membuka peta dan rute di dalam aplikasi',
       offlineText: 'Sedang offline sehingga tombol peta belum bisa digunakan.',
       offlineLink: 'Lihat frasa bahasa Jepang',
       title: 'WC Terdekat',
-      intro: 'Ketuk satu tombol, Google Maps akan mencari di sekitar lokasi Anda.',
+      intro: 'Ketuk tombol untuk mencari dan melihat rute langsung di dalam aplikasi ini.',
       urgent: 'Darurat!',
       convenience: 'Minimarket (konbini) terdekat',
       publicToilet: 'Toilet umum',
@@ -1314,8 +1347,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: 'Tunjukkan ke staf',
       listen: 'Dengar',
       close: 'Tutup',
-      notice: 'Tidak semua toko mengizinkan penggunaan toilet, terutama di area ramai. Jika diizinkan, sebaiknya beli satu barang kecil. Pastikan izin Lokasi aktif untuk Google Maps.',
-      privacy: 'Lokasi Anda hanya dipakai di browser untuk memuat cuaca (melalui Open-Meteo dan BigDataCloud). Tombol pencarian membuka Google Maps.',
+      notice: 'Tidak semua toko mengizinkan penggunaan toilet, terutama di area ramai. Jika diizinkan, sebaiknya beli satu barang kecil.',
+      privacy: 'Lokasi GPS atau alamat yang Anda masukkan hanya dipakai di browser untuk pencarian, rute (OpenStreetMap, Nominatim, Overpass, OSRM), dan cuaca (Open-Meteo, BigDataCloud).',
       guideTitle: 'Panduan tombol toilet & papan tanda',
       buttonsTitle: 'Tombol pada toilet',
       signsTitle: 'Papan tanda',
@@ -1375,14 +1408,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     my: {
       pageTitle: 'အနီးဆုံး အိမ်သာ – ဂျပန်တွင် အိမ်သာရှာရန်',
-      metaDesc: 'ဂျပန်နိုင်ငံတွင် အနီးဆုံး အိမ်သာနှင့် အသုံးဝင်နေရာများကို Google Maps ဖြင့် အမြန်ရှာပါ။ ဂျပန်စကား၊ ခလုတ်လမ်းညွှန်နှင့် ရာသီဥတုပါဝင်သည်။',
+      metaDesc: 'ဂျပန်တွင် GPS သို့မဟုတ် ထည့်သွင်းထားသော လိပ်စာအနီး အိမ်သာနှင့် နေရာများကို အက်ပ်အတွင်း မြေပုံနှင့် လမ်းညွှန်ဖြင့် တိုက်ရိုက်ရှာဖွေနိုင်ပါသည်။',
       langLabel: 'ဘာသာစကား',
       stageLabel: 'ဂျပန်စာ အကြီးပြသရန်',
-      srMaps: '၊ Google Maps ဖွင့်မည်',
+      srMaps: '၊ အက်ပ်အတွင်း မြေပုံနှင့် လမ်းညွှန် ဖွင့်မည်',
       offlineText: 'အင်တာနက်မရှိသဖြင့် မြေပုံခလုတ်များကို ယခုအသုံးမပြုနိုင်သေးပါ။',
       offlineLink: 'ဂျပန်စကားများကို ကြည့်ရန်',
       title: 'အနီးဆုံး အိမ်သာ',
-      intro: 'ခလုတ်တစ်ခုနှိပ်ပြီး သင့်အနီးအနားကို Google Maps ဖြင့် ရှာဖွေပါ။',
+      intro: 'GPS သို့မဟုတ် လိပ်စာအနီးကို အက်ပ်အတွင်းမှာပင် ရှာဖွေ၍ လမ်းညွှန်ကြည့်ရန် နှိပ်ပါ။',
       urgent: 'အရေးကြီးနေပြီ!',
       convenience: 'အနီးဆုံး ကွန်ဘီနီ (စတိုးဆိုင်)',
       publicToilet: 'အများသုံး အိမ်သာ',
@@ -1405,8 +1438,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: 'ဝန်ထမ်းကို ပြရန်',
       listen: 'နားထောင်ရန်',
       close: 'ပိတ်ရန်',
-      notice: 'ဆိုင်တိုင်း အိမ်သာပေးမသုံးပါ (အထူးသဖြင့် မြို့လယ်တွင်)။ သုံးခွင့်ရပါက ပစ္စည်းသေးသေးတစ်ခု ဝယ်သင့်ပါသည်။ Google Maps တွင် တည်နေရာခွင့်ပြုချက် ဖွင့်ထားပါ။',
-      privacy: 'သင့်တည်နေရာကို ရာသီဥတုပြရန်အတွက်သာ ဘရောက်ဇာတွင် အသုံးပြုပါသည် (Open-Meteo နှင့် BigDataCloud)။ ရှာဖွေခလုတ်များသည် Google Maps ကို ဖွင့်ပေးပါသည်။',
+      notice: 'ဆိုင်တိုင်း အိမ်သာပေးမသုံးပါ (အထူးသဖြင့် မြို့လယ်တွင်)။ သုံးခွင့်ရပါက ပစ္စည်းသေးသေးတစ်ခု ဝယ်သင့်ပါသည်။',
+      privacy: 'သင့် GPS သို့မဟုတ် လိပ်စာကို အနီးနားရှာဖွေမှု၊ လမ်းညွှန် (OpenStreetMap, Nominatim, Overpass, OSRM) နှင့် ရာသီဥတု (Open-Meteo, BigDataCloud) အတွက်သာ ဘရောက်ဇာတွင် သုံးပါသည်။',
       guideTitle: 'အိမ်သာခလုတ်နှင့် ဆိုင်းဘုတ်လမ်းညွှန်',
       buttonsTitle: 'အိမ်သာခလုတ်များ',
       signsTitle: 'ဆိုင်းဘုတ်များ',
@@ -1466,14 +1499,14 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     },
     'pt-BR': {
       pageTitle: 'Banheiro Próximo – Encontrar WC no Japão',
-      metaDesc: 'Encontre banheiros e serviços próximos no Japão rapidamente. Um toque para abrir o Google Maps, com frases em japonês, guia dos botões e previsão do tempo.',
+      metaDesc: 'Encontre banheiros e serviços no Japão perto do seu GPS ou de qualquer endereço digitado, com mapa e rota direto no app, frases em japonês e clima.',
       langLabel: 'Idioma',
       stageLabel: 'Frase em japonês ampliada',
-      srMaps: ', abre o Google Maps',
+      srMaps: ', abre mapa e rota no app',
       offlineText: 'Você está sem internet, então os botões de mapa estão indisponíveis no momento.',
       offlineLink: 'Ver frases em japonês',
       title: 'Banheiro Próximo',
-      intro: 'Toque em um botão para pesquisar ao seu redor no Google Maps.',
+      intro: 'Toque em um botão para buscar e ver a rota direto aqui, usando seu GPS ou qualquer endereço.',
       urgent: 'É urgente!',
       convenience: 'Loja de conveniência mais próxima',
       publicToilet: 'Banheiro público',
@@ -1496,8 +1529,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       showStaff: 'Mostrar ao funcionário',
       listen: 'Ouvir',
       close: 'Fechar',
-      notice: 'Nem toda loja permite usar o banheiro, principalmente no centro. Se permitirem, vale comprar algo pequeno. Ative a localização no Google Maps.',
-      privacy: 'Sua localização é usada apenas no navegador para consultar o tempo (via Open-Meteo e BigDataCloud). Os botões abrem o Google Maps.',
+      notice: 'Nem toda loja permite usar o banheiro, principalmente no centro. Se permitirem, vale comprar algo pequeno.',
+      privacy: 'Sua localização ou endereço digitado é usado apenas no navegador para busca, rotas (OpenStreetMap, Nominatim, Overpass, OSRM) e clima (Open-Meteo, BigDataCloud).',
       guideTitle: 'Guia dos botões do vaso e placas',
       buttonsTitle: 'Botões do vaso',
       signsTitle: 'Placas',
@@ -1593,7 +1626,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
            c <= 82 ? ['🌧️','showers'] :
            c <= 86 ? ['❄️','snowFall'] : ['⛈️','storm'];
   };
-  var lastWeather = null, lastPlace = null, lastCoords = null;
+  var lastWeather = null, lastPlace = null, lastCoords = null, customWeatherActive = false;
   var descKey = 'loading', placeKey = 'locating', statusKey = null, updatedAt = null;
   var placeReqId = 0;
 
@@ -1664,22 +1697,39 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
         if (reqId !== placeReqId) return;
         lastPlace = { locality: g.locality, city: g.city, principalSubdivision: g.principalSubdivision, coords: coords, lang: currentLang };
         placeNameText(lastPlace);
+        if (window.WCMap && !customWeatherActive) WCMap.updateGpsLabel([g.locality || g.city, g.principalSubdivision].filter(Boolean).join(', '));
       })
       .catch(function () {});
   }
+  function loadWeatherAt(lat, lon, labelOverride) {
+    lastCoords = { lat: lat, lon: lon };
+    if (labelOverride) {
+      lastPlace = { locality: labelOverride, coords: lat.toFixed(2) + ', ' + lon.toFixed(2), lang: currentLang };
+      placeNameText(lastPlace);
+    } else {
+      placeName(lat, lon);
+    }
+    msg('loadingWeather');
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { showWeather(d); updatedAt = new Date(); msg('updated'); })
+      .catch(function () { weatherFailed(); msg('loadError'); });
+  }
   function getWeather() {
+    var active = window.WCMap ? WCMap.getActiveOrigin() : null;
+    if (active && active.isCustom) {
+      customWeatherActive = true;
+      loadWeatherAt(active.lat, active.lon, active.label);
+      return;
+    }
+    customWeatherActive = false;
     if (!lastWeather) { descKey = 'loading'; $('#desc').textContent = tr(descKey); }
     if (!navigator.geolocation) { weatherFailed(); msg('noGeo'); return; }
     msg('gettingLocation');
     navigator.geolocation.getCurrentPosition(function (p) {
       var lat = p.coords.latitude, lon = p.coords.longitude;
-      lastCoords = { lat: lat, lon: lon };
-      placeName(lat, lon);
-      msg('loadingWeather');
-      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4')
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { showWeather(d); updatedAt = new Date(); msg('updated'); })
-        .catch(function () { weatherFailed(); msg('loadError'); });
+      if (window.WCMap) WCMap.setGpsOrigin(lat, lon, '');
+      loadWeatherAt(lat, lon, null);
     }, function (e) {
       if (!lastPlace) { placeKey = 'noLocation'; $('#place').textContent = tr(placeKey); }
       weatherFailed();
@@ -1767,6 +1817,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       $('#place').textContent = tr(placeKey);
     }
     renderStatus();
+    if (window.WCMap) WCMap.onLanguageChange();
   }
 
   $('#language').addEventListener('change', function (e) { setLanguage(e.target.value, true); });
@@ -1817,8 +1868,33 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     });
   }
 
+  if (window.WCMap) {
+    WCMap.init({
+      getLang: function () { return currentLang; },
+      getLangMeta: function () { return LANG_META[currentLang] || LANG_META.vi; },
+      trCore: tr,
+      toast: toast,
+      onGoPhrases: function () {
+        var h = $('#hoi');
+        if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+      onOriginChanged: function (origin) {
+        if (origin && origin.isCustom) {
+          customWeatherActive = true;
+          loadWeatherAt(origin.lat, origin.lon, origin.label);
+        } else {
+          customWeatherActive = false;
+          getWeather();
+        }
+      }
+    });
+  }
   setLanguage(currentLang, false);
   getWeather();
+  if (pendingGo && window.WCMap) {
+    var goTarget = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === pendingGo; })[0];
+    if (goTarget) WCMap.openCategory(goTarget.getAttribute('data-cat'), goTarget.href);
+  }
 })();
 </script>
 </body>

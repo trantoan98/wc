@@ -3,10 +3,10 @@
  * - Bản mới được tải ngầm, lần mở sau sẽ thấy.
  * - Khi đổi icon, manifest hoặc giao diện chính: tăng số trong VERSION để máy người dùng tải lại.
  */
-const VERSION = 'wc-v2';
+const VERSION = 'wc-v3';
 const PAGE = 'index.html';
 const CORE = [
-  './', PAGE, 'manifest.json', 'favicon.svg', 'favicon-32.png',
+  './', PAGE, 'manifest.json', 'map.css', 'map.js', 'favicon.svg', 'favicon-32.png',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'
 ];
 
