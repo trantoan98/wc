@@ -3,12 +3,12 @@
  * - Luôn tải ngầm bản mới (stale-while-revalidate) cho cả giao diện lẫn dữ liệu JSON ở data/.
  * - Khi kích hoạt: CHỈ xóa các cache bắt đầu bằng "wc-" không còn dùng.
  */
-const VERSION = 'wc-v5';
+const VERSION = 'wc-v6';
 const DATA_CACHE = 'wc-data-v1';
 const PAGE = 'index.html';
 const CORE = [
-  './', PAGE, 'manifest.json', 'map.css', 'map.js', 'phrases.js', 'favicon.svg', 'favicon-32.png',
-  'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'
+  './', PAGE, 'manifest.json', 'map.css', 'personal.css', 'map.js', 'phrases.js', 'personal.js', 'weather.js',
+  'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {

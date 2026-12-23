@@ -49,8 +49,22 @@
   --warn:#b8141a;
   color-scheme:light dark;
 }
+html[data-theme="dark"]{
+  --bg:#0b1420;
+  --surface:#132032;
+  --fg:#e9eff6;
+  --muted:#9fb2c8;
+  --line:rgba(233,239,246,.18);
+  --blue-text:#74b3ff;
+  --card-shadow:rgba(0,0,0,.48);
+  --warn:#ff8585;
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+}
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#0b1420;
     --surface:#132032;
     --fg:#e9eff6;
@@ -331,7 +345,8 @@ html[lang="my"] #days li{grid-template-columns:minmax(78px,96px) 22px minmax(26p
 #days li b{text-align:right;font-size:.84rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar{position:relative;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--blue)}
-@media (prefers-color-scheme:dark){.bar i{background:#4f9cf9}}
+html[data-theme="dark"] .bar i{background:#4f9cf9}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .bar i{background:#4f9cf9}}
 #refresh{width:100%}
 #status{margin:10px 0 0;font-size:.83rem;min-height:1.25em;color:var(--muted)}
 
@@ -376,13 +391,16 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 .toast.on{opacity:1}
 
 @media (max-width:440px){
-  #language{max-width:146px;font-size:.81rem;padding:6px 23px 6px 8px}
-  .logo{width:40px;height:40px}
+  .top-row{flex-wrap:wrap;gap:8px 10px}
+  .brand{flex:1 1 auto}
+  .header-controls{margin-left:auto}
+  #language{max-width:154px;font-size:.82rem;padding:6px 24px 6px 9px}
+  .logo{width:38px;height:38px}
 }
 @media (max-width:360px){
-  .top-row{align-items:flex-start}
-  #language{max-width:130px}
-  .logo{width:36px;height:36px}
+  .top-row{align-items:center}
+  #language{max-width:140px}
+  .logo{width:34px;height:34px}
   .weather{padding:16px 14px 18px}
   #days li{grid-template-columns:minmax(56px,68px) 20px minmax(20px,1fr) 30px max-content;gap:5px;font-size:.78rem}
   html[lang="my"] #days li{grid-template-columns:minmax(72px,84px) 18px minmax(18px,1fr) 28px max-content}
@@ -392,6 +410,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="map.css">
+<link rel="stylesheet" href="personal.css">
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
 <body>
 
@@ -445,7 +465,9 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
         <svg class="logo" aria-hidden="true"><use href="#i-wc"/></svg>
         <h1 data-i18n="title">WC gần đây</h1>
       </div>
-      <div class="lang-wrap">
+      <div class="header-controls">
+        <button type="button" id="theme-toggle" class="theme-quick-btn" aria-label="Theme">🌓</button>
+        <div class="lang-wrap">
         <select id="language" aria-label="Language">
           <option value="vi">🇻🇳 Tiếng Việt</option>
           <option value="ja">🇯🇵 日本語</option>
@@ -459,6 +481,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
           <option value="pt-BR">🇧🇷 Português (BR)</option>
         </select>
         <svg class="lang-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+        </div>
       </div>
     </div>
     <p class="intro" data-i18n="intro">Chạm một nút để tìm và chỉ đường ngay trong ứng dụng, quanh GPS hoặc địa chỉ bất kỳ.</p>
@@ -576,7 +599,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
   </section>
 
     <h2 class="other-title" data-i18n="otherPlacesTitle">Địa điểm tiện ích khác</h2>
-    <div class="grid">
+    <div class="grid" id="other-grid">
       <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー" data-cat="supermarket">
         <svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>
         <span class="label" data-i18n="supermarket">Siêu thị</span>
@@ -712,7 +735,11 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 
   <section class="weather" aria-labelledby="weatherTitle">
     <h2 id="weatherTitle" data-i18n="weatherTitle">Thời tiết tại chỗ bạn đứng</h2>
-    <p id="place">Đang xác định vị trí…</p>
+    <div class="weather-save-row">
+      <p id="place">Đang xác định vị trí…</p>
+      <button type="button" id="weather-fav-btn" class="fav-btn" hidden aria-label="Save location">☆</button>
+    </div>
+    <div id="weather-alerts" class="weather-alerts" hidden></div>
     <div class="now">
       <div id="temp">--°</div>
       <div class="txt">
@@ -721,16 +748,27 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       </div>
     </div>
     <p id="feel"></p>
-    <div class="stats">
+    <div class="stats-4">
       <div><b id="rain">--</b><span data-i18n="rain">Lượng mưa</span></div>
       <div><b id="wind">--</b><span data-i18n="wind">Gió</span></div>
       <div><b id="hum">--</b><span data-i18n="humidity">Độ ẩm</span></div>
+      <div><b id="uv">--</b><span id="uv-label">UV</span></div>
+    </div>
+    <div id="rain-next" class="rain-next" hidden></div>
+    <div id="hourly-wrap" class="hourly-wrap" hidden>
+      <p id="hourly-title" class="hourly-title"></p>
+      <ul id="hourly" class="hourly-strip"></ul>
     </div>
     <p class="cap" data-i18n="forecast">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
     <ul id="days"></ul>
     <button id="refresh" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="refresh">Cập nhật vị trí</span></button>
     <p id="status" role="status" aria-live="polite"></p>
   </section>
+
+  <details class="guide personal-panel" id="personal-panel">
+    <summary><span id="personal-title">Cá nhân &amp; Cài đặt</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+    <div class="guide-body" id="personal-body"></div>
+  </details>
 
   <section class="install" id="install" hidden>
     <h2 data-i18n="installTitle">Cài như một app</h2>
@@ -788,6 +826,8 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 
 <script src="map.js"></script>
 <script src="phrases.js"></script>
+<script src="personal.js"></script>
+<script src="weather.js"></script>
 <script>
 (function () {
   'use strict';
@@ -2251,6 +2291,9 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     $('#rain').textContent = c.precipitation + ' mm';
     $('#wind').textContent = Math.round(c.wind_speed_10m) + ' km/h';
     $('#hum').textContent = c.relative_humidity_2m + '%';
+    var uvLbl = $('#uv-label');
+    if (uvLbl && window.WCWeather) uvLbl.textContent = WCWeather.uvLabel(currentLang);
+    if (window.WCWeather) WCWeather.renderExtras(d, currentLang, W);
     var D = d.daily;
     var list = $('#days');
     list.textContent = '';
@@ -2291,8 +2334,17 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       })
       .catch(function () {});
   }
+  function syncWeatherFavBtn() {
+    var fb = $('#weather-fav-btn');
+    if (!fb || !window.WCPersonal || !lastCoords) return;
+    fb.hidden = false;
+    var on = WCPersonal.isFavPlace(lastCoords.lat, lastCoords.lon);
+    fb.classList.toggle('on', on);
+    fb.textContent = on ? '★' : '☆';
+  }
   function loadWeatherAt(lat, lon, labelOverride) {
     lastCoords = { lat: lat, lon: lon };
+    syncWeatherFavBtn();
     if (labelOverride) {
       lastPlace = { locality: labelOverride, coords: lat.toFixed(2) + ', ' + lon.toFixed(2), lang: currentLang };
       placeNameText(lastPlace);
@@ -2300,7 +2352,7 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       placeName(lat, lon);
     }
     msg('loadingWeather');
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4')
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&' + (window.WCWeather ? WCWeather.API_PARAMS : 'current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4'))
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { showWeather(d); updatedAt = new Date(); msg('updated'); })
       .catch(function () { weatherFailed(); msg('loadError'); });
@@ -2409,6 +2461,10 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     renderStatus();
     if (window.WCMap) WCMap.onLanguageChange();
     if (window.WCPhrases) WCPhrases.onLanguageChange();
+    if (window.WCPersonal) WCPersonal.onLanguageChange();
+    var uvLbl2 = $('#uv-label');
+    if (uvLbl2 && window.WCWeather) uvLbl2.textContent = WCWeather.uvLabel(lang);
+    syncWeatherFavBtn();
   }
 
   $('#language').addEventListener('change', function (e) { setLanguage(e.target.value, true); });
@@ -2501,6 +2557,35 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
           if (origin) updateModeDistances(origin);
         }
       }
+    });
+  }
+  if (window.WCPersonal) {
+    WCPersonal.init({
+      getLang: function () { return currentLang; },
+      trCore: tr,
+      toast: toast,
+      setLanguage: setLanguage,
+      onResetAutoLang: function () { setLanguage(detectBrowserLang(), false); },
+      onSelectPlace: function (pl) {
+        if (window.WCMap) WCMap.setCustomOrigin(pl);
+        else { customWeatherActive = true; loadWeatherAt(pl.lat, pl.lon, pl.label); }
+      },
+      onOpenCat: function (cat) {
+        if (window.WCMap) WCMap.openCategory(cat);
+      },
+      onDataCleared: function () {
+        if (window.WCPhrases) WCPhrases.onLanguageChange();
+        syncWeatherFavBtn();
+      }
+    });
+  }
+  var wfBtn = $('#weather-fav-btn');
+  if (wfBtn) {
+    wfBtn.addEventListener('click', function () {
+      if (!lastCoords || !window.WCPersonal) return;
+      var lbl = ($('#place').textContent || '').trim() || (lastCoords.lat.toFixed(2) + ', ' + lastCoords.lon.toFixed(2));
+      WCPersonal.toggleFavPlace({ label: lbl, lat: lastCoords.lat, lon: lastCoords.lon });
+      syncWeatherFavBtn();
     });
   }
   if (window.WCPhrases) {

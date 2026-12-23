@@ -5,43 +5,53 @@
   var UI = {
     vi: {
       tabAll: 'Tất cả', tabAsk: 'Xin dùng nhờ WC', tabWay: 'Hỏi đường', tabHelp: 'Nhờ giúp đỡ', tabIssue: 'Báo sự cố WC',
-      copyBtn: 'Sao chép', copiedPhrase: 'Đã sao chép câu tiếng Nhật'
+      copyBtn: 'Sao chép', copiedPhrase: 'Đã sao chép câu tiếng Nhật',
+      tabFav: '★ Yêu thích'
     },
     ja: {
       tabAll: 'すべて', tabAsk: 'トイレを借りる', tabWay: '道を尋ねる', tabHelp: '助けを求める', tabIssue: 'トイレのトラブル',
-      copyBtn: 'コピー', copiedPhrase: '日本語フレーズをコピーしました'
+      copyBtn: 'コピー', copiedPhrase: '日本語フレーズをコピーしました',
+      tabFav: '★ お気に入り'
     },
     en: {
       tabAll: 'All', tabAsk: 'Borrow toilet', tabWay: 'Directions', tabHelp: 'Ask for help', tabIssue: 'Toilet issues',
-      copyBtn: 'Copy', copiedPhrase: 'Japanese phrase copied'
+      copyBtn: 'Copy', copiedPhrase: 'Japanese phrase copied',
+      tabFav: '★ Favorites'
     },
     zh: {
       tabAll: '全部', tabAsk: '借用洗手间', tabWay: '问路', tabHelp: '寻求帮助', tabIssue: '厕所故障',
-      copyBtn: '复制', copiedPhrase: '已复制日语短语'
+      copyBtn: '复制', copiedPhrase: '已复制日语短语',
+      tabFav: '★ 收藏'
     },
     ko: {
       tabAll: '전체', tabAsk: '화장실 요청', tabWay: '길 묻기', tabHelp: '도움 요청', tabIssue: '화장실 문제',
-      copyBtn: '복사', copiedPhrase: '일본어 문장이 복사되었습니다'
+      copyBtn: '복사', copiedPhrase: '일본어 문장이 복사되었습니다',
+      tabFav: '★ 즐겨찾기'
     },
     fil: {
       tabAll: 'Lahat', tabAsk: 'Makigamit ng WC', tabWay: 'Direksyon', tabHelp: 'Humingi ng tulong', tabIssue: 'Problema sa WC',
-      copyBtn: 'Kopyahin', copiedPhrase: 'Nakopya na ang pariralang Hapon'
+      copyBtn: 'Kopyahin', copiedPhrase: 'Nakopya na ang pariralang Hapon',
+      tabFav: '★ Paborito'
     },
     ne: {
       tabAll: 'सबै', tabAsk: 'शौचालय माग्न', tabWay: 'बाटो सोध्न', tabHelp: 'मद्दत माग्न', tabIssue: 'शौचालय समस्या',
-      copyBtn: 'कपी', copiedPhrase: 'जापानी वाक्य कपी भयो'
+      copyBtn: 'कपी', copiedPhrase: 'जापानी वाक्य कपी भयो',
+      tabFav: '★ मनपर्ने'
     },
     id: {
       tabAll: 'Semua', tabAsk: 'Pinjam toilet', tabWay: 'Tanya arah', tabHelp: 'Minta bantuan', tabIssue: 'Masalah toilet',
-      copyBtn: 'Salin', copiedPhrase: 'Frasa bahasa Jepang disalin'
+      copyBtn: 'Salin', copiedPhrase: 'Frasa bahasa Jepang disalin',
+      tabFav: '★ Favorit'
     },
     my: {
       tabAll: 'အားလုံး', tabAsk: 'အိမ်သာခွင့်တောင်း', tabWay: 'လမ်းမေး', tabHelp: 'အကူအညီတောင်း', tabIssue: 'အိမ်သာပြဿနာ',
-      copyBtn: 'ကူးယူ', copiedPhrase: 'ဂျပန်စကား ကူးယူပြီးပါပြီ'
+      copyBtn: 'ကူးယူ', copiedPhrase: 'ဂျပန်စကား ကူးယူပြီးပါပြီ',
+      tabFav: '★ အကြိုက်ဆုံး'
     },
     'pt-BR': {
       tabAll: 'Todas', tabAsk: 'Usar banheiro', tabWay: 'Pedir direção', tabHelp: 'Pedir ajuda', tabIssue: 'Problema no WC',
-      copyBtn: 'Copiar', copiedPhrase: 'Frase em japonês copiada'
+      copyBtn: 'Copiar', copiedPhrase: 'Frase em japonês copiada',
+      tabFav: '★ Favoritas'
     }
   };
 
@@ -383,6 +393,7 @@
     { id: 'way',   key: 'tabWay' },
     { id: 'help',  key: 'tabHelp' },
     { id: 'issue', key: 'tabIssue' },
+    { id: 'fav',   key: 'tabFav' },
     { id: 'all',   key: 'tabAll' }
   ];
 
@@ -452,7 +463,7 @@
     if (!tabsEl) return;
     tabsEl.textContent = '';
     TOPICS.forEach(function (tp) {
-      var count = tp.id === 'all' ? PHRASES.length : PHRASES.filter(function (p) { return p.topic === tp.id; }).length;
+      var count = tp.id === 'all' ? PHRASES.length : tp.id === 'fav' ? PHRASES.filter(function (p) { return window.WCPersonal && WCPersonal.isFavPhrase(p.id); }).length : PHRASES.filter(function (p) { return p.topic === tp.id; }).length;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'topic-tab' + (activeTopic === tp.id ? ' active' : '');
@@ -474,7 +485,7 @@
     var canSpeak = opts.canSpeak();
     listEl.textContent = '';
 
-    var items = activeTopic === 'all' ? PHRASES : PHRASES.filter(function (p) { return p.topic === activeTopic; });
+    var items = activeTopic === 'all' ? PHRASES : activeTopic === 'fav' ? PHRASES.filter(function (p) { return window.WCPersonal && WCPersonal.isFavPhrase(p.id); }) : PHRASES.filter(function (p) { return p.topic === activeTopic; });
     items.forEach(function (ph) {
       var art = document.createElement('article');
       art.className = 'phrase';
@@ -532,6 +543,24 @@
         copyText(plainJa(ph.ja));
       });
       actions.appendChild(bCopy);
+
+      if (window.WCPersonal) {
+        var bFav = document.createElement('button');
+        bFav.type = 'button';
+        var isF = WCPersonal.isFavPhrase(ph.id);
+        bFav.className = 'btn btn-line btn-fav' + (isF ? ' on' : '');
+        bFav.setAttribute('aria-pressed', isF ? 'true' : 'false');
+        bFav.textContent = isF ? '★' : '☆';
+        bFav.addEventListener('click', function () {
+          var now = WCPersonal.toggleFavPhrase(ph.id);
+          bFav.classList.toggle('on', now);
+          bFav.setAttribute('aria-pressed', now ? 'true' : 'false');
+          bFav.textContent = now ? '★' : '☆';
+          renderTabs();
+          if (activeTopic === 'fav' && !now) renderList();
+        });
+        actions.appendChild(bFav);
+      }
 
       art.appendChild(pJa);
       art.appendChild(pRo);

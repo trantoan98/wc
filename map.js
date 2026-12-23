@@ -746,6 +746,18 @@
     el.originStatus.appendChild(pill);
 
     if (active && active.isCustom) {
+      if (window.WCPersonal) {
+        var favO = document.createElement('button');
+        favO.type = 'button';
+        var isFO = WCPersonal.isFavPlace(active.lat, active.lon);
+        favO.className = 'origin-save-btn' + (isFO ? ' on' : '');
+        favO.textContent = WCPersonal.saveBtnLabel(isFO);
+        favO.addEventListener('click', function () {
+          WCPersonal.toggleFavPlace({ label: active.label, sub: originCustom.sub || '', lat: active.lat, lon: active.lon });
+          renderOriginStatus();
+        });
+        el.originStatus.appendChild(favO);
+      }
       var dirBtn = document.createElement('button');
       dirBtn.type = 'button';
       dirBtn.className = 'origin-chip-btn';
@@ -792,6 +804,9 @@
       label: shortLabel,
       sub: sub
     };
+    if (window.WCPersonal) {
+      WCPersonal.addHistory({ type: 'addr', label: shortLabel, lat: originCustom.lat, lon: originCustom.lon });
+    }
     el.addrInput.value = shortLabel;
     hideAddrUI();
     renderOriginStatus();
@@ -1283,7 +1298,24 @@
         ev.stopPropagation();
         startRoute(origin, it);
       });
-      dRow.appendChild(distEl); dRow.appendChild(dirBtn);
+      var btnGroup = document.createElement('div');
+      btnGroup.style.display = 'flex'; btnGroup.style.gap = '6px'; btnGroup.style.alignItems = 'center';
+      if (window.WCPersonal) {
+        var rFav = document.createElement('button');
+        rFav.type = 'button';
+        var isRF = WCPersonal.isFavPlace(it.lat, it.lon);
+        rFav.className = 'fav-btn' + (isRF ? ' on' : '');
+        rFav.textContent = isRF ? '★' : '☆';
+        rFav.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var now = WCPersonal.toggleFavPlace({ label: it.name, sub: it.sub || '', lat: it.lat, lon: it.lon });
+          rFav.classList.toggle('on', now);
+          rFav.textContent = now ? '★' : '☆';
+        });
+        btnGroup.appendChild(rFav);
+      }
+      btnGroup.appendChild(dirBtn);
+      dRow.appendChild(distEl); dRow.appendChild(btnGroup);
       info.appendChild(dRow);
 
       li.appendChild(rank); li.appendChild(info);
@@ -1587,6 +1619,9 @@
     selectedIdx = -1;
     openSheet();
     el.sheetTitle.textContent = opts.trCore(CATS[catKey].labelKey);
+    if (window.WCPersonal) {
+      WCPersonal.addHistory({ type: 'cat', cat: catKey, label: opts.trCore(CATS[catKey].labelKey) });
+    }
 
     if (navigator.onLine === false && !(CATS[catKey].local && opts.findLocalToilets)) {
       renderOfflineState();
@@ -1706,6 +1741,15 @@
         if (!originCustom) renderOriginStatus();
       }
     },
-    updateCardGmapsLinks: updateCardGmapsLinks
+    updateCardGmapsLinks: updateCardGmapsLinks,
+    setCustomOrigin: function (pl) {
+      if (!pl || pl.lat == null || pl.lon == null) return;
+      originCustom = { lat: Number(pl.lat), lon: Number(pl.lon), label: pl.label || '', sub: pl.sub || '' };
+      if (el.addrInput) el.addrInput.value = originCustom.label;
+      hideAddrUI();
+      renderOriginStatus();
+      updateCardGmapsLinks();
+      if (opts && opts.onOriginChanged) opts.onOriginChanged({ lat: originCustom.lat, lon: originCustom.lon, label: originCustom.label, isCustom: true });
+    }
   };
 })();

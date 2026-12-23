@@ -240,9 +240,13 @@ dialog.map-sheet::backdrop{background:rgba(7,16,28,.65)}
   height:100%;
   z-index:1;
 }
+html[data-theme="dark"] .map-canvas-wrap{background:#122031}
+html[data-theme="dark"] #leaflet-map .leaflet-tile-pane{
+  filter:invert(94%) hue-rotate(180deg) brightness(92%) contrast(92%);
+}
 @media (prefers-color-scheme:dark){
-  .map-canvas-wrap{background:#122031}
-  #leaflet-map .leaflet-tile-pane{
+  html:not([data-theme="light"]) .map-canvas-wrap{background:#122031}
+  html:not([data-theme="light"]) #leaflet-map .leaflet-tile-pane{
     filter:invert(94%) hue-rotate(180deg) brightness(92%) contrast(92%);
   }
 }
@@ -262,8 +266,9 @@ dialog.map-sheet::backdrop{background:rgba(7,16,28,.65)}
   color:#10233b;
   font-weight:700;
 }
+html[data-theme="dark"] .map-overlay-msg{background:rgba(11,20,32,.92);color:#e9eff6}
 @media (prefers-color-scheme:dark){
-  .map-overlay-msg{background:rgba(11,20,32,.92);color:#e9eff6}
+  html:not([data-theme="light"]) .map-overlay-msg{background:rgba(11,20,32,.92);color:#e9eff6}
 }
 
 /* Custom Leaflet pins */
