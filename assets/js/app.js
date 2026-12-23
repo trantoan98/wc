@@ -80,6 +80,7 @@
     $$('[data-i18n]').forEach(function (el) { el.textContent = trCore(el.getAttribute('data-i18n')); });
     ensureScriptFont(meta);
 
+    if (window.WCNearby) WCNearby.onLanguageChange();
     if (window.WCMaps) WCMaps.onLanguageChange();
     if (window.WCCamera) WCCamera.onLanguageChange();
     if (window.WCSpeech) WCSpeech.onLanguageChange();
@@ -431,6 +432,7 @@
             }
             if (origin) updateModeDistances(origin);
           }
+          if (window.WCNearby) WCNearby.onOriginChanged(origin);
         },
         onReady: function () {
           if (pendingGo) {
@@ -439,6 +441,12 @@
             pendingGo = null;
           }
         }
+      });
+    }
+    if (window.WCNearby) {
+      WCNearby.init({
+        trCore: trCore,
+        trSection: trSection
       });
     }
     if (window.WCCamera) {

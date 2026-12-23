@@ -167,7 +167,8 @@
     "savedOfflineAt": "Naka-save noong",
     "storageErr": "Hindi ma-save sa storage ng device.",
     "ariaMoveUp": "Ilipat pataas",
-    "ariaMoveDown": "Ilipat pababa"
+    "ariaMoveDown": "Ilipat pababa",
+    "wcNearby": "Mga WC sa paligid"
   },
   "map": {
     "addrPlaceholder": "Ilagay ang address (English, Kanji, Kana, Romaji)…",
@@ -459,5 +460,37 @@
     "offlineErr": "Kailangan ng internet sa unang paggamit para ma-download ang OCR model.",
     "ocrErr": "May error sa OCR. Pakisubukan muli.",
     "privacy": "Sa browser lang pinoproseso ang larawan at hindi ina-upload."
+  },
+  "nearby": {
+    "title": "Mga lugar sa paligid ko",
+    "subtitle": "Hanapin ang pinakamalapit gamit ang GPS + OpenStreetMap ayon sa aktwal na lakad, at direkta nang magbukas ng Google Maps Directions.",
+    "tabWc": "WC",
+    "tabKonbini": "Konbini",
+    "tabGas": "Gasolinahan",
+    "tabAtm": "ATM",
+    "tabParking": "Parking",
+    "findBtn": "Hanapin pinakamalapit via GPS",
+    "useAddrBtn": "Maghanap sa napiling address",
+    "openMapBtn": "Tingnan ang mapa at pin",
+    "classAll": "Lahat",
+    "classPublic": "Pampublikong palikuran",
+    "classPublicShort": "Pampubliko",
+    "classPublicDesc": "Kumpirmado sa OSM na bukas sa publiko.",
+    "classCustomers": "Palikuran ng customer",
+    "classCustomersShort": "Customer",
+    "classCustomersDesc": "Konbini, supermarket, restaurant, o access=customers.",
+    "classUnknown": "Hindi pa kumpirmado",
+    "classUnknownShort": "Hindi kumpirmado",
+    "classUnknownDesc": "May info ng WC pero hindi malinaw ang kondisyon.",
+    "loading": "Kinukuha ang malapit na datos ng OpenStreetMap…",
+    "walkSorted": "Nakaayos ayon sa totoong lakad (OSM/OSRM)",
+    "straightSorted": "Nakaayos ayon sa tuwid na distansya",
+    "gmapsDirBtn": "Google Maps Directions ↗",
+    "inAppDirBtn": "Ruta sa app",
+    "emptyPrompt": "Pindutin ang button sa itaas upang mahanap ang WC, konbini, gasolinahan, ATM, o parking.",
+    "emptyNone": "Walang nahanap na lugar sa kasalukuyang radius.",
+    "emptyFilter": "Walang lugar sa kategoryang ito sa kasalukuyang resulta.",
+    "legendTitle": "Klasipikasyon ng paggamit:",
+    "sourceNote": "Datos: © OpenStreetMap contributors (ODbL). Nagbubukas ang direksyon sa eksaktong coordinate."
   }
 }

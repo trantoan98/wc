@@ -167,7 +167,8 @@
     "savedOfflineAt": "Disimpan offline pukul",
     "storageErr": "Tidak dapat menyimpan ke penyimpanan perangkat.",
     "ariaMoveUp": "Pindah ke atas",
-    "ariaMoveDown": "Pindah ke bawah"
+    "ariaMoveDown": "Pindah ke bawah",
+    "wcNearby": "WC di sekitar"
   },
   "map": {
     "addrPlaceholder": "Masukkan alamat (Inggris, Kanji, Kana, Romaji)…",
@@ -459,5 +460,37 @@
     "offlineErr": "Perlu internet saat pertama kali mengunduh model OCR.",
     "ocrErr": "Gagal mengenali teks. Silakan coba lagi.",
     "privacy": "Gambar diproses lokal di browser Anda dan tidak diunggah ke server."
+  },
+  "nearby": {
+    "title": "Tempat di sekitar saya",
+    "subtitle": "Cari yang terdekat memakai GPS + OpenStreetMap berdasarkan jarak jalan kaki nyata, langsung ke Google Maps Directions titik koordinat.",
+    "tabWc": "WC",
+    "tabKonbini": "Konbini",
+    "tabGas": "SPBU",
+    "tabAtm": "ATM",
+    "tabParking": "Parkir",
+    "findBtn": "Cari terdekat lewat GPS",
+    "useAddrBtn": "Cari sekitar alamat pilihan",
+    "openMapBtn": "Lihat peta & pin",
+    "classAll": "Semua",
+    "classPublic": "Toilet umum",
+    "classPublicShort": "Umum",
+    "classPublicDesc": "Data OSM mengonfirmasi akses umum.",
+    "classCustomers": "Toilet pelanggan",
+    "classCustomersShort": "Pelanggan",
+    "classCustomersDesc": "Konbini, supermarket, restoran, atau access=customers.",
+    "classUnknown": "Belum terverifikasi",
+    "classUnknownShort": "Belum pasti",
+    "classUnknownDesc": "Ada data toilet tetapi syarat akses belum jelas.",
+    "loading": "Memuat tempat terdekat dari OpenStreetMap…",
+    "walkSorted": "Urut jarak jalan kaki nyata (OSM/OSRM)",
+    "straightSorted": "Urut jarak garis lurus",
+    "gmapsDirBtn": "Rute Google Maps ↗",
+    "inAppDirBtn": "Rute di aplikasi",
+    "emptyPrompt": "Ketuk tombol di atas untuk mencari WC, konbini, SPBU, ATM, atau parkir terdekat.",
+    "emptyNone": "Tidak ada tempat cocok dalam radius saat ini.",
+    "emptyFilter": "Tidak ada tempat pada kategori akses ini di hasil sekarang.",
+    "legendTitle": "Klasifikasi akses:",
+    "sourceNote": "Data: © OpenStreetMap contributors (ODbL). Rute Google Maps mengarah tepat ke koordinat."
   }
 }

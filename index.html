@@ -166,6 +166,21 @@
         </a>
       </div>
 
+      <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
+        <h2 id="nearby-title">Địa điểm xung quanh tôi</h2>
+        <p id="nearby-sub" class="nearby-sub">Tìm gần nhất bằng GPS + OpenStreetMap theo quãng đường đi bộ thực tế, mở chỉ đường Google Maps Directions trực tiếp đến đúng tọa độ.</p>
+        <div id="nearby-tabs" class="nearby-tabs" role="tablist"></div>
+        <div class="nearby-cta-row">
+          <button type="button" id="nearby-find-btn" class="btn btn-solid nearby-find-btn">📍 Tìm gần nhất quanh GPS</button>
+          <button type="button" id="nearby-map-btn" class="btn btn-line nearby-map-btn" hidden>🗺️ Xem bản đồ &amp; ghim</button>
+        </div>
+        <div id="nearby-legend" class="nearby-legend"></div>
+        <div id="nearby-class-filters" class="sort-chips" hidden></div>
+        <p id="nearby-status" class="nearby-status" role="status" aria-live="polite"></p>
+        <ul id="nearby-list" class="nearby-list"></ul>
+        <p id="nearby-source" class="osm-attr">Nguồn vị trí &amp; phân loại: © OpenStreetMap contributors (ODbL).</p>
+      </section>
+
       <section class="wc-modes" id="wc-modes" aria-labelledby="wcModesTitle">
         <h2 id="wcModesTitle" data-i18n="wcModesTitle">Tìm WC chuyên biệt &amp; Bãi đỗ xe</h2>
         <p class="sec-hint" data-i18n="wcModesHint">Chạm vào thẻ để tìm &amp; chỉ đường trong app, hoặc bấm nút Google Maps riêng bên dưới mỗi mục.</p>
@@ -542,6 +557,7 @@
 <script defer src="assets/js/weather.js"></script>
 <script defer src="assets/js/jp-addr.js"></script>
 <script defer src="assets/js/camera.js"></script>
+<script defer src="assets/js/nearby.js"></script>
 <script defer src="assets/js/maps.js"></script>
 <script defer src="assets/js/app.js"></script>
 </body>

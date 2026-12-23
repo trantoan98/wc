@@ -13,6 +13,7 @@ const JS_FILES = [
   'assets/js/weather.js',
   'assets/js/jp-addr.js',
   'assets/js/camera.js',
+  'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/app.js',
   'sw.js'
@@ -57,7 +58,7 @@ test('Modular directory structure matches spec and obsolete files removed', () =
     assert.ok(exists(req), `Missing required file: ${req}`);
   }
   const htmlSize = fs.statSync(path.join(ROOT, 'index.html')).size;
-  assert.ok(htmlSize < 40000, `index.html should be lean (<40KB), got ${htmlSize} bytes`);
+  assert.ok(htmlSize < 42000, `index.html should be lean (<42KB), got ${htmlSize} bytes`);
 });
 
 // 3. manifest.json references valid assets
@@ -107,11 +108,13 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/weather.js',
     'assets/js/jp-addr.js',
     'assets/js/camera.js',
+    'assets/js/nearby.js',
     'assets/js/maps.js',
     'assets/js/app.js'
   ]);
   assert.match(html, /id="loading-bar"/);
   assert.match(html, /id="quick-stations"/);
+  assert.match(html, /id="nearby-hub"/);
   assert.match(html, /class="thumb-nav"/);
   assert.match(html, /id="offline"\s+class="banner offline"/);
   assert.match(html, /id="weather"/);
@@ -140,7 +143,7 @@ test('All SVG <use> and JS icon references match defined <symbol> IDs', () => {
 // 7. Language packs key parity & phrase schema
 test('All 10 language JSON packs have complete key parity and 19 matching phrases', () => {
   const vi = readJson('data/languages/vi.json');
-  const reqSections = ['meta', 'days', 'core', 'map', 'camera', 'weather', 'personal', 'phrasesUi', 'phrases'];
+  const reqSections = ['meta', 'days', 'core', 'map', 'nearby', 'camera', 'weather', 'personal', 'phrasesUi', 'phrases'];
   const sortKeys = (o) => Object.keys(o).sort();
 
   assert.equal(vi.days.length, 7);
@@ -154,7 +157,7 @@ test('All 10 language JSON packs have complete key parity and 19 matching phrase
     for (const s of reqSections) assert.ok(s in pack, `${lang} missing section ${s}`);
     assert.deepEqual(sortKeys(pack.meta), sortKeys(vi.meta), `${lang}.meta mismatch`);
     assert.equal(pack.days.length, 7, `${lang}.days length != 7`);
-    for (const sec of ['core', 'map', 'camera', 'weather', 'personal', 'phrasesUi']) {
+    for (const sec of ['core', 'map', 'nearby', 'camera', 'weather', 'personal', 'phrasesUi']) {
       assert.deepEqual(sortKeys(pack[sec]), sortKeys(vi[sec]), `${lang}.${sec} keys mismatch`);
       for (const [k, v] of Object.entries(pack[sec])) {
         assert.ok(typeof v === 'string' && v.trim().length > 0, `${lang}.${sec}.${k} is empty`);
@@ -184,7 +187,8 @@ test('All data-i18n keys in index.html exist in language packs', () => {
 test('data/locations.json validates all categories, wcModes, utilityGrid, and quickStations', () => {
   const loc = readJson('data/locations.json');
   const html = read('index.html');
-  assert.equal(Object.keys(loc.categories).length, 19);
+  assert.equal(Object.keys(loc.categories).length, 20);
+  assert.ok('wcNearby' in loc.categories);
   assert.equal(loc.wcModes.length, 8);
   assert.equal(loc.utilityGrid.length, 10);
   assert.ok(Array.isArray(loc.quickStations) && loc.quickStations.length >= 4);
@@ -329,7 +333,9 @@ test('Nearest-first sorting merges data, uses walking distance table, and sorts 
   assert.match(maps, /effectiveDist/);
   assert.match(maps, /nearestBadge/);
   assert.match(maps, /expandRadiusBtn/);
-  assert.match(maps, /travelmode=walking/);
+  assert.match(maps, /buildGmapsDirectionsUrl/);
+  assert.match(maps, /'driving' : 'walking'/);
+  assert.match(read('assets/js/nearby.js'), /travelmode=/);
   assert.match(app, /top\.length < 10/);
   assert.match(app, /enableHighAccuracy:\s*true/);
 
@@ -394,6 +400,40 @@ test('WCJpAddr handles English, Hiragana, Katakana, Kanji, Romaji, postal codes,
   assert.match(cam, /tesseract\.js@5/);
   assert.match(cam, /jpn\+eng/);
   assert.match(css, /#cam-result-input\{[^}]*font-size:1rem/);
+});
+
+// 19. Unified "Địa điểm xung quanh tôi" module & 3-tier WC access classification
+test('WCNearby classifies public, customers, and unverified toilets and builds exact Google Maps Directions URLs', () => {
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const py = read('scripts/build_toilets.py');
+
+  // Strict 3-tier classification
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'toilets', access: 'yes' } }), 'public');
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'toilets', access: 'public' } }), 'public');
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'toilets', 'toilets:access': 'permissive' } }), 'public');
+  assert.equal(nb.classifyToilet({ flags: 'wpf' }), 'public');
+
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'toilets', access: 'customers' } }), 'customers');
+  assert.equal(nb.classifyToilet({ tags: { shop: 'convenience' } }), 'customers');
+  assert.equal(nb.classifyToilet({ tags: { shop: 'supermarket' } }), 'customers');
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'restaurant' } }), 'customers');
+  assert.equal(nb.classifyToilet({ flags: 'wfc' }), 'customers');
+  assert.equal(nb.classifyToilet({ catKey: 'konbini' }), 'customers');
+
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'toilets' } }), 'unknown');
+  assert.equal(nb.classifyToilet({ flags: 'wf' }), 'unknown');
+  assert.equal(nb.classifyToilet({ catKey: 'publicToilet' }), 'unknown');
+
+  // Unified hub tabs cover WC, Combini, Gas, ATM, Parking
+  assert.deepEqual(nb.HUB_TABS.map((t) => t.cat), ['wcNearby', 'konbini', 'gasStation', 'atm', 'parking']);
+
+  // Direct coordinate Google Maps Directions URL (not generic text search)
+  const dirUrl = nb.buildGmapsDirectionsUrl({ lat: 35.6896, lon: 139.7006 }, { lat: 35.6901, lon: 139.7012 }, 'walking');
+  assert.match(dirUrl, /google\.com\/maps\/dir\/\?api=1&origin=35\.6896%2C139\.7006&destination=35\.6901%2C139\.7012&travelmode=walking/);
+  const carUrl = nb.buildGmapsDirectionsUrl({ lat: 35.6896, lon: 139.7006 }, { lat: 35.6901, lon: 139.7012 }, 'driving');
+  assert.match(carUrl, /travelmode=driving/);
+
+  assert.match(py, /flags\.append\("p"\)/);
 });
 
 if (process.exitCode) {

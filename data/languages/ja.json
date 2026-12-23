@@ -167,7 +167,8 @@
     "savedOfflineAt": "保存時刻:",
     "storageErr": "端末に保存できませんでした。",
     "ariaMoveUp": "上へ移動",
-    "ariaMoveDown": "下へ移動"
+    "ariaMoveDown": "下へ移動",
+    "wcNearby": "周辺のトイレ"
   },
   "map": {
     "addrPlaceholder": "住所・駅名（漢字・ひらがな・カタカナ・英語・ローマ字）…",
@@ -459,5 +460,37 @@
     "offlineErr": "初回は文字認識データの取得にインターネット接続が必要です。",
     "ocrErr": "読み取りエラーが発生しました。もう一度お試しください。",
     "privacy": "画像は端末内でのみ処理され、サーバーに送信されません。"
+  },
+  "nearby": {
+    "title": "周辺のスポット",
+    "subtitle": "GPSとOpenStreetMapで実際の徒歩距離が近い順に検索し、その座標へのGoogleマップ経路案内を直接開きます。",
+    "tabWc": "トイレ",
+    "tabKonbini": "コンビニ",
+    "tabGas": "ガソリン",
+    "tabAtm": "ATM",
+    "tabParking": "駐車場",
+    "findBtn": "GPSで最寄りを検索",
+    "useAddrBtn": "選択中の住所の周辺を検索",
+    "openMapBtn": "地図とピンを表示",
+    "classAll": "すべて",
+    "classPublic": "公衆トイレ",
+    "classPublicShort": "公衆",
+    "classPublicDesc": "OSMで一般利用可能と確認されたデータ。",
+    "classCustomers": "来店客向けトイレ",
+    "classCustomersShort": "来店客向け",
+    "classCustomersDesc": "コンビニ、スーパー、飲食店または access=customers。",
+    "classUnknown": "未確認",
+    "classUnknownShort": "未確認",
+    "classUnknownDesc": "トイレ情報はあるが利用条件が未明記。",
+    "loading": "OpenStreetMapの周辺データを取得中…",
+    "walkSorted": "実際の徒歩距離順（OSM/OSRM）",
+    "straightSorted": "直線距離順",
+    "gmapsDirBtn": "Googleマップ経路 ↗",
+    "inAppDirBtn": "アプリ内ルート",
+    "emptyPrompt": "上のボタンを押して周辺のトイレ・コンビニ・給油所・ATM・駐車場を検索します。",
+    "emptyNone": "現在の範囲内に該当スポットが見つかりませんでした。",
+    "emptyFilter": "この分類に該当する地点が見つかりませんでした。",
+    "legendTitle": "利用条件の分類:",
+    "sourceNote": "データ: © OpenStreetMap contributors (ODbL)。経路案内はGoogleマップで正確な座標へ開きます。"
   }
 }

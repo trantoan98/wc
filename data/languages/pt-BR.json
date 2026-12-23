@@ -167,7 +167,8 @@
     "savedOfflineAt": "Salvo offline às",
     "storageErr": "Não foi possível salvar no armazenamento do dispositivo.",
     "ariaMoveUp": "Mover para cima",
-    "ariaMoveDown": "Mover para baixo"
+    "ariaMoveDown": "Mover para baixo",
+    "wcNearby": "Banheiros próximos"
   },
   "map": {
     "addrPlaceholder": "Digite o endereço (Inglês, Kanji, Kana, Romaji)…",
@@ -459,5 +460,37 @@
     "offlineErr": "Internet necessária na primeira vez para baixar o modelo OCR.",
     "ocrErr": "Erro no OCR. Tente novamente.",
     "privacy": "As imagens são processadas localmente no navegador e nunca enviadas."
+  },
+  "nearby": {
+    "title": "Lugares ao meu redor",
+    "subtitle": "Encontre os pontos mais próximos usando GPS + OpenStreetMap ordenados pela distância real a pé, com Google Maps Directions direto nas coordenadas.",
+    "tabWc": "Banheiros",
+    "tabKonbini": "Konbini",
+    "tabGas": "Posto",
+    "tabAtm": "ATM",
+    "tabParking": "Estac.",
+    "findBtn": "Buscar mais próximo via GPS",
+    "useAddrBtn": "Buscar ao redor do endereço",
+    "openMapBtn": "Ver mapa e pinos",
+    "classAll": "Todos",
+    "classPublic": "Banheiro público",
+    "classPublicShort": "Público",
+    "classPublicDesc": "Dados do OSM confirmam acesso público.",
+    "classCustomers": "Banheiro para clientes",
+    "classCustomersShort": "Clientes",
+    "classCustomersDesc": "Konbini, supermercado, restaurante ou access=customers.",
+    "classUnknown": "Não verificado",
+    "classUnknownShort": "Não verif.",
+    "classUnknownDesc": "Há registro de banheiro, mas sem condição clara de uso.",
+    "loading": "Carregando locais próximos do OpenStreetMap…",
+    "walkSorted": "Ordenado pela distância real a pé (OSM/OSRM)",
+    "straightSorted": "Ordenado em linha reta",
+    "gmapsDirBtn": "Google Maps Directions ↗",
+    "inAppDirBtn": "Rota no app",
+    "emptyPrompt": "Toque no botão acima para buscar banheiros, konbini, postos, ATMs ou estacionamentos próximos.",
+    "emptyNone": "Nenhum local encontrado no raio atual.",
+    "emptyFilter": "Nenhum local desta categoria nos resultados atuais.",
+    "legendTitle": "Classificação de acesso:",
+    "sourceNote": "Dados: © OpenStreetMap contributors (ODbL). As rotas abrem coordenadas exatas no Google Maps."
   }
 }

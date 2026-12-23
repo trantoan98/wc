@@ -167,7 +167,8 @@
     "savedOfflineAt": "अफलाइन सुरक्षित समय:",
     "storageErr": "उपकरणको मेमोरीमा सुरक्षित गर्न सकिएन।",
     "ariaMoveUp": "माथि सार्नुहोस्",
-    "ariaMoveDown": "तल सार्नुहोस्"
+    "ariaMoveDown": "तल सार्नुहोस्",
+    "wcNearby": "वरपरका शौचालय"
   },
   "map": {
     "addrPlaceholder": "ठेगाना लेख्नुहोस् (अंग्रेजी, कान्जी, काना, रोमाजी)…",
@@ -459,5 +460,37 @@
     "offlineErr": "पहिलो पटक OCR मोडेल डाउनलोड गर्न इन्टरनेट चाहिन्छ।",
     "ocrErr": "पहिचान गर्दा समस्या आयो। फेरि प्रयास गर्नुहोस्।",
     "privacy": "फोटो तपाईँको ब्राउजरमै प्रोसेस हुन्छ, सर्भरमा अपलोड हुँदैन।"
+  },
+  "nearby": {
+    "title": "मेरो वरपरका ठाउँहरू",
+    "subtitle": "GPS + OpenStreetMap प्रयोग गरी वास्तविक हिँड्ने दूरी अनुसार सबैभन्दा नजिकका ठाउँ खोज्नुहोस् र Google Maps Directions सीधै खोल्नुहोस्।",
+    "tabWc": "शौचालय",
+    "tabKonbini": "कन्भिनी",
+    "tabGas": "पेट्रोल",
+    "tabAtm": "ATM",
+    "tabParking": "पार्किङ",
+    "findBtn": "GPS बाट नजिकको खोज्नुहोस्",
+    "useAddrBtn": "छानिएको ठेगाना वरपर खोज्नुहोस्",
+    "openMapBtn": "नक्सा र पिन हेर्नुहोस्",
+    "classAll": "सबै",
+    "classPublic": "सार्वजनिक शौचालय",
+    "classPublicShort": "सार्वजनिक",
+    "classPublicDesc": "OSM डाटामा सार्वजनिक प्रयोग पुष्टि भएको।",
+    "classCustomers": "ग्राहक शौचालय",
+    "classCustomersShort": "ग्राहक",
+    "classCustomersDesc": "कन्भिनी, सुपरमार्केट, रेस्टुरेन्ट वा access=customers।",
+    "classUnknown": "अप्रमाणित",
+    "classUnknownShort": "अप्रमाणित",
+    "classUnknownDesc": "शौचालय जानकारी छ तर प्रयोग सर्त स्पष्ट छैन।",
+    "loading": "OpenStreetMap वरपरको डाटा लोड हुँदैछ…",
+    "walkSorted": "वास्तविक पैदल दूरी अनुसार (OSM/OSRM)",
+    "straightSorted": "सीधा दूरी अनुसार",
+    "gmapsDirBtn": "Google Maps दिशा ↗",
+    "inAppDirBtn": "एपभित्र बाटो",
+    "emptyPrompt": "वरपरका शौचालय, कन्भिनी, पेट्रोल पम्प, ATM वा पार्किङ खोज्न माथिको बटन थिच्नुहोस्।",
+    "emptyNone": "हालको दायरामा मिल्ने ठाउँ भेटिएन।",
+    "emptyFilter": "हालको नतिजामा यस समूहका ठाउँ भेटिएनन्।",
+    "legendTitle": "प्रयोग सर्त वर्गीकरण:",
+    "sourceNote": "डाटा: © OpenStreetMap contributors (ODbL)। Google Maps Directions सीधै सही स्थानमा खुल्छ।"
   }
 }

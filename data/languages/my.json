@@ -167,7 +167,8 @@
     "savedOfflineAt": "အော့ဖ်လိုင်းသိမ်းဆည်းချိန်:",
     "storageErr": "စက်သိုလှောင်မှုတွင် သိမ်းဆည်း၍မရပါ။",
     "ariaMoveUp": "အပေါ်သို့ရွှေ့",
-    "ariaMoveDown": "အောက်သို့ရွှေ့"
+    "ariaMoveDown": "အောက်သို့ရွှေ့",
+    "wcNearby": "အနီးနားအိမ်သာများ"
   },
   "map": {
     "addrPlaceholder": "လိပ်စာထည့်ပါ (English, Kanji, Kana, Romaji)…",
@@ -459,5 +460,37 @@
     "offlineErr": "ပထမအကြိမ် OCR မော်ဒယ်ဒေါင်းလုဒ်အတွက် အင်တာနက်လိုအပ်သည်။",
     "ocrErr": "ဖတ်မရပါ။ ထပ်မံကြိုးစားပါ။",
     "privacy": "ဓာတ်ပုံကို ဘရောက်ဆာအတွင်း၌သာ လုပ်ဆောင်ပြီး ဆာဗာသို့ မပို့ပါ။"
+  },
+  "nearby": {
+    "title": "ကျွန်ုပ်အနီးအနား နေရာများ",
+    "subtitle": "GPS + OpenStreetMap ဖြင့် အမှန်တကယ်လမ်းလျှောက်အကွာအဝေးအလိုက် အနီးဆုံးနေရာရှာပြီး Google Maps လမ်းညွှန်ကို တိုက်ရိုက်ဖွင့်ပါ။",
+    "tabWc": "အိမ်သာ",
+    "tabKonbini": "ကွန်ဗီနီ",
+    "tabGas": "ဓာတ်ဆီဆိုင်",
+    "tabAtm": "ATM",
+    "tabParking": "ကားပါကင်",
+    "findBtn": "GPS ဖြင့် အနီးဆုံးရှာ",
+    "useAddrBtn": "ရွေးထားသောလိပ်စာအနီး ရှာ",
+    "openMapBtn": "မြေပုံနှင့် ပင်များကြည့်",
+    "classAll": "အားလုံး",
+    "classPublic": "အများသုံးအိမ်သာ",
+    "classPublicShort": "အများသုံး",
+    "classPublicDesc": "OSM ဒေတာတွင် အများသုံးအတည်ပြုပြီး။",
+    "classCustomers": "ဖောက်သည်အိမ်သာ",
+    "classCustomersShort": "ဖောက်သည်",
+    "classCustomersDesc": "ကွန်ဗီနီ၊ စူပါမားကတ်၊ စားသောက်ဆိုင် သို့မဟုတ် access=customers။",
+    "classUnknown": "မအတည်ပြုရသေး",
+    "classUnknownShort": "မသေချာ",
+    "classUnknownDesc": "အိမ်သာအချက်အလက်ရှိသော်လည်း သုံးစွဲခွင့်အခြေအနေ မရှင်းလင်းပါ။",
+    "loading": "OpenStreetMap အနီးအနားဒေတာ ဖတ်နေသည်…",
+    "walkSorted": "အမှန်တကယ်လမ်းလျှောက်အကွာအဝေးအလိုက် (OSM/OSRM)",
+    "straightSorted": "တည့်တည့်အကွာအဝေးအလိုက်",
+    "gmapsDirBtn": "Google Maps လမ်းညွှန် ↗",
+    "inAppDirBtn": "အက်ပ်အတွင်းလမ်းကြောင်း",
+    "emptyPrompt": "အိမ်သာ၊ ကွန်ဗီနီ၊ ဓာတ်ဆီဆိုင်၊ ATM၊ ကားပါကင်များရှာရန် အပေါ်ခလုတ်ကို နှိပ်ပါ။",
+    "emptyNone": "လက်ရှိအကွာအဝေးတွင် နေရာမတွေ့ပါ။",
+    "emptyFilter": "လက်ရှိရလဒ်တွင် ဤအမျိုးအစားမရှိပါ။",
+    "legendTitle": "သုံးစွဲခွင့်အမျိုးအစား:",
+    "sourceNote": "ဒေတာ: © OpenStreetMap contributors (ODbL)။ Google Maps လမ်းညွှန်သည် တိကျသောနေရာသို့ ဖွင့်ပါမည်။"
   }
 }

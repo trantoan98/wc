@@ -3,6 +3,24 @@
   "source": "OpenStreetMap contributors (ODbL)",
   "licenseUrl": "https://www.openstreetmap.org/copyright",
   "categories": {
+    "wcNearby": {
+      "labelKey": "wcNearby",
+      "ja": "トイレ",
+      "ov": [
+        "nwr[\"amenity\"=\"toilets\"]",
+        "nwr[\"shop\"~\"^(convenience|supermarket)$\"]",
+        "nwr[\"amenity\"~\"^(restaurant|fast_food|cafe)$\"]"
+      ],
+      "nom": "[amenity=toilets]",
+      "radii": [
+        800,
+        2000,
+        5000
+      ],
+      "local": "all",
+      "isWc": true,
+      "unionSplit": true
+    },
     "konbini": {
       "labelKey": "convenience",
       "ja": "コンビニ",

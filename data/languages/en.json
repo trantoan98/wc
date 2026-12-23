@@ -167,7 +167,8 @@
     "savedOfflineAt": "Saved offline at",
     "storageErr": "Could not save to device storage.",
     "ariaMoveUp": "Move up",
-    "ariaMoveDown": "Move down"
+    "ariaMoveDown": "Move down",
+    "wcNearby": "Nearby Toilets"
   },
   "map": {
     "addrPlaceholder": "Enter address (English, Kanji, Kana, Romaji)…",
@@ -459,5 +460,37 @@
     "offlineErr": "Internet is needed once to download the OCR language model.",
     "ocrErr": "OCR error occurred. Please try again.",
     "privacy": "Images are processed locally in your browser and never uploaded."
+  },
+  "nearby": {
+    "title": "Places around me",
+    "subtitle": "Find the closest spots using GPS + OpenStreetMap sorted by real walking distance, with direct Google Maps Directions to the exact coordinates.",
+    "tabWc": "Toilets",
+    "tabKonbini": "Konbini",
+    "tabGas": "Gas",
+    "tabAtm": "ATM",
+    "tabParking": "Parking",
+    "findBtn": "Find nearest via GPS",
+    "useAddrBtn": "Search around selected address",
+    "openMapBtn": "View map & pins",
+    "classAll": "All",
+    "classPublic": "Public toilet",
+    "classPublicShort": "Public",
+    "classPublicDesc": "OSM data confirms public access.",
+    "classCustomers": "Customer toilet",
+    "classCustomersShort": "Customers",
+    "classCustomersDesc": "Konbini, supermarket, restaurant, or access=customers.",
+    "classUnknown": "Unverified",
+    "classUnknownShort": "Unverified",
+    "classUnknownDesc": "Toilet exists but access conditions are unclear.",
+    "loading": "Loading nearest OpenStreetMap places…",
+    "walkSorted": "Sorted by actual walking distance (OSM/OSRM)",
+    "straightSorted": "Sorted by straight-line distance",
+    "gmapsDirBtn": "Google Maps Directions ↗",
+    "inAppDirBtn": "In-app route",
+    "emptyPrompt": "Tap the button above to find the nearest toilets, konbini, gas stations, ATMs, or parking around you.",
+    "emptyNone": "No matching places found in the current radius.",
+    "emptyFilter": "No places match this access category in the current results.",
+    "legendTitle": "Access classification:",
+    "sourceNote": "Data: © OpenStreetMap contributors (ODbL). Directions open exact coordinates in Google Maps."
   }
 }

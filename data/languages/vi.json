@@ -167,7 +167,8 @@
     "savedOfflineAt": "Dữ liệu đã lưu lúc",
     "storageErr": "Không lưu được vào bộ nhớ thiết bị.",
     "ariaMoveUp": "Di chuyển lên",
-    "ariaMoveDown": "Di chuyển xuống"
+    "ariaMoveDown": "Di chuyển xuống",
+    "wcNearby": "WC xung quanh tôi"
   },
   "map": {
     "addrPlaceholder": "Nhập địa chỉ (Anh, Nhật, Hiragana, Katakana, Romaji)…",
@@ -459,5 +460,37 @@
     "offlineErr": "Cần kết nối mạng lần đầu để tải bộ nhận diện chữ OCR.",
     "ocrErr": "Lỗi nhận diện chữ. Vui lòng thử lại.",
     "privacy": "Ảnh được xử lý ngay trên trình duyệt của bạn, không tải lên máy chủ."
+  },
+  "nearby": {
+    "title": "Địa điểm xung quanh tôi",
+    "subtitle": "Tìm gần nhất bằng GPS + OpenStreetMap theo quãng đường đi bộ thực tế, mở chỉ đường Google Maps Directions trực tiếp đến đúng tọa độ.",
+    "tabWc": "WC",
+    "tabKonbini": "Combini",
+    "tabGas": "Cây xăng",
+    "tabAtm": "ATM",
+    "tabParking": "Bãi đỗ xe",
+    "findBtn": "Tìm gần nhất quanh GPS",
+    "useAddrBtn": "Tìm quanh địa chỉ đã chọn",
+    "openMapBtn": "Xem bản đồ & ghim",
+    "classAll": "Tất cả",
+    "classPublic": "Nhà vệ sinh công cộng",
+    "classPublicShort": "Công cộng",
+    "classPublicDesc": "Có dữ liệu OSM xác nhận quyền sử dụng công cộng.",
+    "classCustomers": "Nhà vệ sinh khách hàng",
+    "classCustomersShort": "Khách hàng",
+    "classCustomersDesc": "Combini, siêu thị, nhà hàng hoặc access=customers.",
+    "classUnknown": "Chưa xác minh",
+    "classUnknownShort": "Chưa xác minh",
+    "classUnknownDesc": "Có dữ liệu nhà vệ sinh nhưng chưa rõ điều kiện sử dụng.",
+    "loading": "Đang lấy dữ liệu OpenStreetMap gần nhất…",
+    "walkSorted": "Đã xếp theo quãng đường đi bộ thực tế (OSM/OSRM)",
+    "straightSorted": "Đang xếp theo khoảng cách đường thẳng",
+    "gmapsDirBtn": "Chỉ đường Google Maps ↗",
+    "inAppDirBtn": "Lộ trình trong app",
+    "emptyPrompt": "Bấm nút trên để tìm WC, Combini, cây xăng, ATM hoặc bãi đỗ xe gần nhất từ vị trí hiện tại.",
+    "emptyNone": "Không tìm thấy kết quả phù hợp trong bán kính hiện tại.",
+    "emptyFilter": "Không có địa điểm thuộc nhóm này trong phạm vi đã tìm.",
+    "legendTitle": "Phân loại điều kiện sử dụng:",
+    "sourceNote": "Nguồn vị trí & phân loại: © OpenStreetMap contributors (ODbL). Nút chỉ đường mở Google Maps Directions đến đúng tọa độ."
   }
 }

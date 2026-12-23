@@ -78,8 +78,12 @@ def build_flags(tags):
         flags.append("w")
     if tags.get("fee") == "no":
         flags.append("f")
-    if tags.get("access") == "customers":
+    access = str(tags.get("access") or "").strip().lower()
+    t_access = str(tags.get("toilets:access") or "").strip().lower()
+    if access == "customers" or t_access == "customers":
         flags.append("c")
+    elif access in {"yes", "public", "permissive"} or t_access in {"yes", "public", "permissive"}:
+        flags.append("p")
     if tags.get("changing_table") == "yes" or tags.get("diaper") == "yes":
         flags.append("b")
     name_txt = str(tags.get("name") or "") + " " + str(tags.get("description") or "") + " " + str(tags.get("name:en") or "")

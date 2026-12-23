@@ -167,7 +167,8 @@
     "savedOfflineAt": "저장 시각:",
     "storageErr": "기기 저장소에 저장할 수 없습니다.",
     "ariaMoveUp": "위로 이동",
-    "ariaMoveDown": "아래로 이동"
+    "ariaMoveDown": "아래로 이동",
+    "wcNearby": "주변 화장실"
   },
   "map": {
     "addrPlaceholder": "주소 입력 (영어, 한자, 가나, 로마자)…",
@@ -459,5 +460,37 @@
     "offlineErr": "처음 사용 시 OCR 모델 다운로드를 위해 인터넷이 필요합니다.",
     "ocrErr": "인식 오류가 발생했습니다. 다시 시도해 주세요.",
     "privacy": "이미지는 기기 브라우저에서만 처리되며 서버로 전송되지 않습니다."
+  },
+  "nearby": {
+    "title": "내 주변 장소",
+    "subtitle": "GPS + OpenStreetMap으로 실제 도보 거리순으로 가장 가까운 장소를 찾고, 정확한 좌표로 Google 지도 길찾기를 바로 엽니다.",
+    "tabWc": "화장실",
+    "tabKonbini": "편의점",
+    "tabGas": "주유소",
+    "tabAtm": "ATM",
+    "tabParking": "주차장",
+    "findBtn": "GPS로 가장 가까운 곳 찾기",
+    "useAddrBtn": "선택한 주소 주변 찾기",
+    "openMapBtn": "지도 및 핀 보기",
+    "classAll": "전체",
+    "classPublic": "공중화장실",
+    "classPublicShort": "공중",
+    "classPublicDesc": "OSM 데이터에서 일반 이용이 확인됨.",
+    "classCustomers": "고객용 화장실",
+    "classCustomersShort": "고객용",
+    "classCustomersDesc": "편의점, 마트, 식당 또는 access=customers.",
+    "classUnknown": "미확인",
+    "classUnknownShort": "미확인",
+    "classUnknownDesc": "화장실 정보는 있으나 이용 조건이 불명확함.",
+    "loading": "OpenStreetMap 주변 데이터 불러오는 중…",
+    "walkSorted": "실제 도보 거리순 정렬 (OSM/OSRM)",
+    "straightSorted": "직선 거리순 정렬",
+    "gmapsDirBtn": "Google 지도 길찾기 ↗",
+    "inAppDirBtn": "앱 내 경로",
+    "emptyPrompt": "위 버튼을 눌러 주변 화장실, 편의점, 주유소, ATM, 주차장을 찾아보세요.",
+    "emptyNone": "현재 반경 내 일치하는 장소가 없습니다.",
+    "emptyFilter": "현재 결과에 이 분류의 장소가 없습니다.",
+    "legendTitle": "이용 조건 분류:",
+    "sourceNote": "데이터: © OpenStreetMap contributors (ODbL). 길찾기는 Google 지도에서 정확한 좌표로 열립니다."
   }
 }
