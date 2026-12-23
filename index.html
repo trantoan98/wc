@@ -4,416 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WC gần đây – tìm nhà vệ sinh ở Nhật</title>
-<meta name="description" content="Tìm nhanh nhà vệ sinh và địa điểm tiện ích ở Nhật bằng 10 ngôn ngữ. Chạm một nút để Google Maps tìm quanh bạn, kèm câu tiếng Nhật, hướng dẫn nút bồn cầu và thời tiết hiện tại. トイレ検索.">
+<meta name="description" content="Tìm nhanh nhà vệ sinh và địa điểm tiện ích ở Nhật bằng 10 ngôn ngữ. Chạm một nút để tìm và chỉ đường ngay trong ứng dụng hoặc qua Google Maps, kèm câu tiếng Nhật, hướng dẫn nút bồn cầu và thời tiết hiện tại. トイレ検索.">
 <link rel="canonical" href="https://trantoan98.github.io/wc/">
 <meta name="theme-color" content="#0a4f9c">
 <meta name="color-scheme" content="light dark">
 
-<!-- Xem trước khi gửi link qua Zalo, Facebook, LINE, Messenger -->
+<!-- Social link preview -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WC gần đây">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="WC gần đây – tìm nhà vệ sinh ở Nhật">
-<meta property="og:description" content="Chạm một nút, Google Maps tìm konbini và nhà vệ sinh quanh bạn. Hỗ trợ 10 ngôn ngữ, có sẵn câu tiếng Nhật để hỏi mượn toilet, hướng dẫn nút bồn cầu và thời tiết.">
+<meta property="og:description" content="Chạm một nút để tìm và chỉ đường WC, konbini và tiện ích quanh bạn tại Nhật Bản. Hỗ trợ 10 ngôn ngữ, câu tiếng Nhật phát âm, hướng dẫn toilet Nhật và dự báo thời tiết.">
 <meta property="og:url" content="https://trantoan98.github.io/wc/">
-<meta property="og:image" content="https://trantoan98.github.io/wc/og-image.png">
+<meta property="og:image" content="https://trantoan98.github.io/wc/assets/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Biển chỉ dẫn nhà vệ sinh màu xanh, chữ WC gần đây và nút Gấp lắm tìm konbini">
 <meta name="twitter:card" content="summary_large_image">
 
-<!-- Cài như app -->
+<!-- PWA & icons -->
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WC gần đây">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<style>
-:root{
-  --blue:#0a4f9c;        /* xanh biển chỉ dẫn */
-  --blue-deep:#073d7a;
-  --blue-text:#0a4f9c;
-  --yellow:#ffd100;      /* vàng gạch dẫn đường */
-  --yellow-deep:#c79f00;
-  --ink:#10233b;
-  --bg:#e8ecf0;          /* mặt đường */
-  --surface:#ffffff;
-  --fg:#10233b;
-  --muted:#46586d;
-  --line:rgba(16,35,59,.16);
-  --card-shadow:rgba(10,79,156,.36);
-  --warn:#b8141a;
-  color-scheme:light dark;
-}
-html[data-theme="dark"]{
-  --bg:#0b1420;
-  --surface:#132032;
-  --fg:#e9eff6;
-  --muted:#9fb2c8;
-  --line:rgba(233,239,246,.18);
-  --blue-text:#74b3ff;
-  --card-shadow:rgba(0,0,0,.48);
-  --warn:#ff8585;
-  color-scheme:dark;
-}
-html[data-theme="light"]{
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0b1420;
-    --surface:#132032;
-    --fg:#e9eff6;
-    --muted:#9fb2c8;
-    --line:rgba(233,239,246,.18);
-    --blue-text:#74b3ff;
-    --card-shadow:rgba(0,0,0,.48);
-    --warn:#ff8585;
-  }
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{
-  margin:0;min-height:100vh;min-height:100dvh;
-  background:var(--bg);color:var(--fg);
-  font:400 1rem/1.5 system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Noto Sans SC","Apple SD Gothic Neo","Noto Sans KR","Noto Sans Devanagari","Kohinoor Devanagari","Noto Sans Myanmar","Myanmar Text","Noto Sans JP",Arial,sans-serif;
-  -webkit-tap-highlight-color:transparent;
-}
-html[lang="my"] body{line-height:1.68;font-family:"Noto Sans Myanmar","Myanmar Text","Myanmar MN","Padauk",system-ui,sans-serif}
-html[lang="ne"] body{line-height:1.58;font-family:"Noto Sans Devanagari","Kohinoor Devanagari","Mangal",system-ui,sans-serif}
-html[lang="zh-CN"] body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
-html[lang="ko"] body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif}
-[lang="ja"]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif}
-html[lang="ja"] .ja,
-html[lang="ja"] .romaji,
-html[lang="ja"] .meaning,
-html[lang="ja"] .guide-signs,
-html[lang="ja"] .stage-meaning{display:none!important}
-a,button,select{touch-action:manipulation}
-a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-.top :focus-visible{outline-color:var(--yellow)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{
-  width:100%;max-width:31rem;margin-inline:auto;
-  padding-left:max(16px,env(safe-area-inset-left));
-  padding-right:max(16px,env(safe-area-inset-right));
-}
-
-/* Đầu trang */
-.top{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 58px}
-.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.logo{width:46px;height:46px;flex:none;display:block;color:#fff}
-.top h1{margin:0;font-size:clamp(1.25rem,5vw,1.82rem);line-height:1.12;font-weight:900;letter-spacing:-.01em;overflow-wrap:anywhere}
-html[lang="my"] .top h1,html[lang="ne"] .top h1,html[lang="zh-CN"] .top h1,html[lang="ko"] .top h1,html[lang="ja"] .top h1{letter-spacing:0;line-height:1.35}
-.lang-wrap{position:relative;flex:none}
-#language{
-  appearance:none;-webkit-appearance:none;
-  max-width:176px;min-height:40px;padding:7px 26px 7px 10px;
-  border:2px solid rgba(255,255,255,.72);border-radius:11px;
-  background:var(--blue-deep);color:#fff;
-  font:inherit;font-size:.86rem;font-weight:700;line-height:1.25;
-  cursor:pointer;text-overflow:ellipsis;
-}
-#language option{background:#fff;color:#10233b;font-weight:600}
-.lang-chev{
-  position:absolute;right:8px;top:50%;transform:translateY(-50%);
-  width:16px;height:16px;pointer-events:none;color:#fff;
-  fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
-}
-.top .intro{margin:10px 0 0;font-size:.95rem;line-height:1.42;opacity:.94}
-.top .offline{margin:14px 0 0;display:block;background:var(--yellow);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:.92rem;font-weight:700;line-height:1.4;opacity:1}
-.offline a{color:inherit;text-decoration:underline}
-
-main{position:relative;z-index:1;margin-top:-36px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
-.stack{display:grid;gap:14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
-
-/* Biển chỉ dẫn */
-.sign{
-  position:relative;display:block;border-radius:16px;padding:16px;
-  background:var(--blue);color:#fff;text-decoration:none;
-  box-shadow:0 4px 0 var(--blue-deep);
-  transition:transform .08s ease,box-shadow .08s ease,filter .15s ease;
-}
-.sign::before{content:"";position:absolute;inset:5px;border:2px solid rgba(255,255,255,.88);border-radius:11px;pointer-events:none}
-.sign:active{transform:translateY(4px);box-shadow:0 0 0 var(--blue-deep)}
-@media (hover:hover){.sign:hover{filter:brightness(1.08)}}
-.sign .label{display:block;font-weight:800;font-size:1.05rem;line-height:1.25;overflow-wrap:anywhere}
-.sign .ja{display:block;margin-top:3px;font-weight:700;font-size:.84rem;line-height:1.3;opacity:.9}
-.ico{display:block;width:30px;height:30px;flex:none}
-.arr{display:block;position:absolute;top:15px;right:15px;width:18px;height:18px;opacity:.85}
-.cell .ico,.arr,.urgent .go svg,.btn svg,.install .inline,.guide-chev{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.arr,.urgent .go svg{stroke-width:2.4}
-
-.cell{min-height:108px;padding:15px 14px 13px}
-.cell .ico{margin-bottom:9px}
-
-.wide{display:flex;align-items:center;gap:16px;padding:16px 18px;min-height:88px}
-.wide .ico{width:50px;height:50px}
-.wide .txt{flex:1;min-width:0}
-.wide .label{font-size:1.22rem}
-.wide .ja{font-size:.94rem}
-.wide .arr{position:static;width:22px;height:22px;flex:none}
-
-/* Biển vàng: nút gấp */
-.urgent{
-  min-height:206px;padding:22px 20px 54px;border-radius:24px;
-  background:var(--yellow);color:var(--ink);box-shadow:0 5px 0 var(--yellow-deep);
-}
-.urgent::before{inset:6px;border:2.5px solid var(--ink);border-radius:18px}
-.urgent::after{ /* hàng chấm nổi của gạch dẫn đường */
-  content:"";position:absolute;left:18px;right:18px;bottom:17px;height:14px;
-  background:radial-gradient(circle,rgba(16,35,59,.55) 0 2.6px,transparent 3.1px) center/14px 14px round no-repeat;
-}
-.urgent .go{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--yellow);display:grid;place-items:center}
-.urgent .go svg{width:24px;height:24px}
-.urgent .shop{position:absolute;right:24px;bottom:44px;width:50px;height:50px;color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.urgent .line{display:block;padding-right:58px;font-size:clamp(2.15rem,9.8vw,3.05rem);line-height:1.05;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
-html[lang="my"] .urgent .line,html[lang="ne"] .urgent .line,html[lang="zh-CN"] .urgent .line,html[lang="ko"] .urgent .line,html[lang="ja"] .urgent .line{letter-spacing:0;line-height:1.25}
-.urgent .label{margin-top:10px;font-size:clamp(1.04rem,5vw,1.2rem);font-weight:800;padding-right:64px;text-wrap:balance}
-.urgent .ja{display:inline-block;margin-top:14px;padding:4px 16px 5px;border-radius:999px;background:var(--ink);color:#fff;font-size:1.26rem;font-weight:900;letter-spacing:.06em;opacity:1}
-
-/* Tìm WC chuyên biệt & Bãi đỗ xe (kèm nút Google Maps riêng và khoảng cách) */
-.wc-modes{margin-top:24px}
-.wc-modes h2{margin:0 0 6px;font-size:1.18rem;font-weight:800}
-.wc-modes .sec-hint{margin:0 0 12px;font-size:.88rem;color:var(--muted)}
-.wc-modes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.wc-mode-card{
-  position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
-  background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-deep);
-}
-.wc-mode-card::before{content:"";position:absolute;inset:4px;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;pointer-events:none}
-.wc-mode-main{
-  flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
-  padding:13px 13px 9px;border:0;background:transparent;color:#fff;
-  font:inherit;text-align:left;cursor:pointer;
-}
-.wc-mode-main:hover{filter:brightness(1.08)}
-.wc-mode-main .ico{width:26px;height:26px;margin-bottom:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.wc-mode-main .label{display:block;font-weight:800;font-size:.96rem;line-height:1.25;overflow-wrap:anywhere}
-.wc-mode-main .ja{display:block;font-weight:700;font-size:.76rem;line-height:1.3;opacity:.88;word-break:keep-all;overflow-wrap:anywhere}
-.wc-mode-dist{
-  display:inline-flex;align-items:center;gap:4px;margin-top:3px;
-  padding:2px 8px;border-radius:999px;background:var(--yellow);color:var(--ink);
-  font-size:.74rem;font-weight:800;font-variant-numeric:tabular-nums;
-}
-.wc-mode-gmaps{
-  display:flex;align-items:center;justify-content:center;gap:4px;
-  padding:8px 10px 10px;border-top:1.5px solid rgba(255,255,255,.28);
-  background:rgba(7,61,122,.72);color:#fff;text-decoration:none;
-  font-size:.78rem;font-weight:800;letter-spacing:.01em;
-}
-.wc-mode-gmaps:hover{background:rgba(7,61,122,.98)}
-.other-title{margin:22px 0 0;font-size:1.05rem;font-weight:800;color:var(--fg)}
-
-/* Chủ đề câu giao tiếp tiếng Nhật */
-.topic-tabs{
-  display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 8px;
-  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
-}
-.topic-tab{
-  flex:none;border:2px solid var(--line);background:var(--surface);color:var(--fg);
-  border-radius:999px;padding:7px 13px;font:inherit;font-size:.84rem;font-weight:800;
-  cursor:pointer;white-space:nowrap;
-}
-.topic-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
-.phrase .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.phrase .actions .btn{flex:1 1 auto;min-height:44px;padding:0 13px;font-size:.88rem}
-.phrase .actions .btn:first-child{flex-basis:100%}
-.stage-actions{flex-wrap:wrap}
-.stage-actions .btn{min-width:92px}
-
-/* Câu tiếng Nhật */
-h2{margin:38px 0 12px;font-size:1.18rem;line-height:1.35;font-weight:800;text-wrap:balance}
-.tap-hint{margin:-6px 0 12px;color:var(--muted);font-size:.9rem}
-.phrases{display:grid;gap:14px}
-.phrase{position:relative;padding:20px 20px 18px;border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--card-shadow)}
-.phrase::before{content:"";position:absolute;inset:6px;border:2px solid var(--blue);border-radius:15px;pointer-events:none}
-.ja-big{margin:0;font-size:1.4rem;line-height:1.5;font-weight:800;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
-.romaji{margin:8px 0 0;font-size:.93rem;color:#44566c}
-.meaning{margin:3px 0 0;font-size:1rem;color:#10233b;font-weight:600}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
-.actions .btn{flex:1 1 auto}
-.actions .btn:first-child{flex-basis:11rem}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  min-height:50px;padding:0 18px;border:0;border-radius:12px;
-  font:inherit;font-size:.97rem;font-weight:800;cursor:pointer;
-  transition:transform .08s ease,box-shadow .08s ease;
-}
-.btn svg{width:21px;height:21px;flex:none}
-.btn-solid{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue-deep)}
-.btn-line{background:var(--surface);color:var(--blue-text);box-shadow:inset 0 0 0 2.5px var(--blue-text)}
-.phrase .btn-line{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2.5px var(--blue)}
-.btn:active{transform:translateY(3px)}
-.btn-solid:active{box-shadow:none}
-
-.notes{margin:26px 0 0;color:var(--muted);font-size:.94rem}
-.notes p{margin:0 0 10px}
-
-/* Hướng dẫn nút bồn cầu & biển báo */
-.guide{
-  margin-top:24px;border-radius:18px;
-  background:var(--surface);color:var(--fg);
-  box-shadow:0 4px 0 var(--card-shadow);
-  border:2px solid var(--line);
-  overflow:hidden;
-}
-.guide summary{
-  list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:16px 18px;font-weight:800;font-size:1.05rem;cursor:pointer;
-}
-.guide summary::-webkit-details-marker{display:none}
-.guide-chev{width:22px;height:22px;flex:none;color:var(--blue-text);transition:transform .2s ease}
-.guide[open] .guide-chev{transform:rotate(180deg)}
-.guide-body{padding:0 18px 14px;border-top:1px solid var(--line)}
-.guide h3{margin:14px 0 6px;font-size:.86rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-html[lang="my"] .guide h3,html[lang="ne"] .guide h3,html[lang="zh-CN"] .guide h3,html[lang="ko"] .guide h3{text-transform:none;letter-spacing:0}
-.guide dl{margin:0}
-.guide dl div{display:grid;grid-template-columns:minmax(7.2rem,8.4rem) 1fr;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
-.guide dl div:first-child{border-top:0}
-.guide dt{font-size:1.08rem;font-weight:800}
-.guide dd{margin:0;font-size:.93rem}
-.guide .warn{color:var(--warn);font-weight:700}
-
-/* Toilet gần nhất từ dữ liệu OpenStreetMap lưu sẵn */
-.offline-wc{
-  margin-top:24px;padding:18px 18px 16px;border-radius:20px;
-  background:var(--surface);color:var(--fg);
-  border:2px solid var(--line);box-shadow:0 4px 0 var(--card-shadow);
-}
-.offline-wc h2{margin:0;font-size:1.15rem}
-.offline-wc .near-desc{margin:6px 0 12px;font-size:.9rem;color:var(--muted)}
-#near-wc-btn{width:100%}
-#near-wc-status{margin:10px 0 0;font-size:.86rem;color:var(--muted);min-height:1.2em}
-.near-wc-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}
-.near-wc-item{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:11px 13px;border-radius:14px;text-decoration:none;
-  background:var(--bg);color:var(--fg);border:1.5px solid var(--line);
-  transition:border-color .12s ease;
-}
-.near-wc-item:hover,.near-wc-item:focus-visible{border-color:var(--blue)}
-.near-wc-main{flex:1;min-width:0}
-.near-wc-name{display:block;font-weight:800;font-size:.96rem;line-height:1.3;overflow-wrap:anywhere}
-.near-wc-meta{display:block;margin-top:2px;font-size:.83rem;color:var(--blue-text);font-weight:700;font-variant-numeric:tabular-nums}
-.near-wc-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.near-wc-badge{font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(10,79,156,.12);color:var(--blue-text)}
-.near-wc-go{flex:none;font-size:1.1rem;font-weight:900;color:var(--blue-text)}
-.osm-attr{margin:12px 0 0;font-size:.78rem;color:var(--muted);line-height:1.4}
-.osm-attr a{color:var(--blue-text);font-weight:700}
-
-/* Hướng dẫn cách dùng toilet Nhật */
-.howto-list{margin:8px 0 4px;padding-left:20px;display:grid;gap:9px}
-.howto-list li{font-size:.94rem;line-height:1.48;padding-left:2px}
-.howto-list li::marker{font-weight:800;color:var(--blue-text)}
-
-/* Thời tiết tại chỗ bạn đứng */
-.weather{
-  margin-top:24px;padding:18px 18px 20px;border-radius:20px;
-  background:var(--surface);color:var(--fg);
-  border:2px solid var(--line);
-  box-shadow:0 4px 0 var(--card-shadow);
-}
-.weather h2{margin:0;font-size:1.18rem}
-#place{margin:5px 0 0;font-size:.96rem;font-weight:700;color:var(--blue-text)}
-.now{display:flex;align-items:flex-end;gap:14px;margin:14px 0 4px}
-#temp{font-size:clamp(3.6rem,18vw,5.1rem);font-weight:900;letter-spacing:-.05em;line-height:.92;font-variant-numeric:tabular-nums}
-.txt{padding-bottom:6px;min-width:0}
-#icon{font-size:2.4rem;line-height:1.1}
-#desc{font-size:1rem;font-weight:700}
-#feel{margin:4px 0 14px;font-size:.9rem;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-block:1px solid var(--line)}
-.stats div{font-size:.8rem;color:var(--muted)}
-.stats b{display:block;margin-bottom:2px;font-size:1.15rem;color:var(--fg);font-variant-numeric:tabular-nums}
-.cap{margin:13px 0 4px;font-size:.84rem;color:var(--muted)}
-#days{margin:0 0 16px;padding:0;list-style:none}
-#days li{
-  display:grid;grid-template-columns:minmax(64px,78px) 22px minmax(30px,1fr) 34px max-content;
-  align-items:center;gap:7px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.83rem;
-}
-html[lang="my"] #days li{grid-template-columns:minmax(78px,96px) 22px minmax(26px,1fr) 34px max-content}
-#days li .dname{line-height:1.25;overflow-wrap:anywhere}
-#days li .dico{text-align:center;font-size:1.05rem}
-#days li .prob{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-#days li b{text-align:right;font-size:.84rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bar{position:relative;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--blue)}
-html[data-theme="dark"] .bar i{background:#4f9cf9}
-@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .bar i{background:#4f9cf9}}
-#refresh{width:100%}
-#status{margin:10px 0 0;font-size:.83rem;min-height:1.25em;color:var(--muted)}
-
-/* Cài app & Chia sẻ */
-.install{margin-top:8px}
-.install h2{margin-top:32px}
-.install p{margin:0 0 12px;color:var(--muted);font-size:.95rem}
-.install strong{color:var(--fg)}
-.install .inline{display:inline-block;vertical-align:-5px;width:21px;height:21px}
-
-.more{margin-top:26px}
-.more .btn{width:100%}
-footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center}
-footer div+div{margin-top:2px;font-size:.8rem;opacity:.9}
-
-/* Chữ to cho nhân viên xem */
-dialog.stage{
-  position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;
-  max-width:none;max-height:none;background:#fff;color:#0b1b2e;
-}
-dialog.stage[open]{display:flex;flex-direction:column}
-dialog.stage::backdrop{background:#fff}
-.stage-body{
-  flex:1;display:flex;flex-direction:column;justify-content:center;
-  padding:calc(env(safe-area-inset-top,0px) + 24px) max(22px,env(safe-area-inset-right)) 12px max(22px,env(safe-area-inset-left));
-  cursor:pointer;
-}
-.stage-ja{margin:0;font-size:clamp(2rem,9vw,4.1rem);line-height:1.4;font-weight:900;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
-.stage-ro{margin:20px 0 0;font-size:1.05rem;color:#44566c}
-.stage-meaning{margin:8px 0 0;font-size:1.05rem;color:#10233b;font-weight:600}
-.stage-actions{display:flex;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left))}
-.stage-actions .btn{flex:1}
-.stage-actions .btn-line{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2.5px var(--blue)}
-dialog.stage :focus-visible{outline-color:#0b1b2e}
-
-.toast{
-  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);
-  max-width:90vw;padding:10px 16px;border-radius:12px;background:var(--ink);color:#fff;
-  font-weight:700;text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.25);
-  opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;
-}
-.toast.on{opacity:1}
-
-@media (max-width:440px){
-  .top-row{flex-wrap:wrap;gap:8px 10px}
-  .brand{flex:1 1 auto}
-  .header-controls{margin-left:auto}
-  #language{max-width:154px;font-size:.82rem;padding:6px 24px 6px 9px}
-  .logo{width:38px;height:38px}
-}
-@media (max-width:360px){
-  .top-row{align-items:center}
-  #language{max-width:140px}
-  .logo{width:34px;height:34px}
-  .weather{padding:16px 14px 18px}
-  #days li{grid-template-columns:minmax(56px,68px) 20px minmax(20px,1fr) 30px max-content;gap:5px;font-size:.78rem}
-  html[lang="my"] #days li{grid-template-columns:minmax(72px,84px) 18px minmax(18px,1fr) 28px max-content}
-  #days li b{font-size:.78rem}
-  .guide dl div{grid-template-columns:minmax(6.2rem,7.2rem) 1fr;gap:8px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-<link rel="stylesheet" href="map.css">
-<link rel="stylesheet" href="personal.css">
+<link rel="preload" href="assets/css/style.css" as="style">
+<link rel="stylesheet" href="assets/css/style.css">
 <script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
 <body>
+
+<div id="loading-bar" class="loading-bar" hidden></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- Biểu tượng nhà vệ sinh nam nữ -->
@@ -468,19 +93,19 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       <div class="header-controls">
         <button type="button" id="theme-toggle" class="theme-quick-btn" aria-label="Theme">🌓</button>
         <div class="lang-wrap">
-        <select id="language" aria-label="Language">
-          <option value="vi">🇻🇳 Tiếng Việt</option>
-          <option value="ja">🇯🇵 日本語</option>
-          <option value="en">🇬🇧 English</option>
-          <option value="zh">🇨🇳 中文（简体）</option>
-          <option value="ko">🇰🇷 한국어</option>
-          <option value="fil">🇵🇭 Filipino</option>
-          <option value="ne">🇳🇵 नेपाली</option>
-          <option value="id">🇮🇩 Bahasa Indonesia</option>
-          <option value="my">🇲🇲 မြန်မာ</option>
-          <option value="pt-BR">🇧🇷 Português (BR)</option>
-        </select>
-        <svg class="lang-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          <select id="language" aria-label="Language">
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="zh">🇨🇳 中文（简体）</option>
+            <option value="ko">🇰🇷 한국어</option>
+            <option value="fil">🇵🇭 Filipino</option>
+            <option value="ne">🇳🇵 नेपाली</option>
+            <option value="id">🇮🇩 Bahasa Indonesia</option>
+            <option value="my">🇲🇲 မြန်မာ</option>
+            <option value="pt-BR">🇧🇷 Português (BR)</option>
+          </select>
+          <svg class="lang-chev" aria-hidden="true"><use href="#i-chev"/></svg>
         </div>
       </div>
     </div>
@@ -493,297 +118,310 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
       <button type="submit" id="addr-search-btn" class="origin-btn origin-btn-search">Tìm</button>
       <button type="button" id="addr-gps-btn" class="origin-btn origin-btn-gps" title="Dùng GPS hiện tại" aria-label="Dùng GPS hiện tại"><svg aria-hidden="true"><use href="#i-locate"/></svg></button>
     </form>
+    <div id="quick-stations" class="quick-stations" aria-label="Quick stations"></div>
     <div id="origin-status" class="origin-status"></div>
     <p id="addr-msg" class="addr-msg" role="status" aria-live="polite" hidden></p>
     <ul id="addr-choices" class="addr-choices" hidden></ul>
-    <p id="offline" class="offline" role="status" hidden><span data-i18n="offlineText">Đang không có mạng nên nút bản đồ chưa dùng được.</span> <a href="#hoi" data-i18n="offlineLink">Xem câu tiếng Nhật</a></p>
+    <div id="offline" class="banner offline" role="status" hidden>
+      <span class="banner-ico" aria-hidden="true">📡</span>
+      <div>
+        <strong data-i18n="offlineTitle">Đang không có kết nối Internet</strong>
+        <span data-i18n="offlineBody">Bạn vẫn xem được câu tiếng Nhật, hướng dẫn toilet Nhật, dữ liệu toilet đã lưu, địa điểm yêu thích và lịch sử tìm kiếm.</span>
+        <a href="#hoi" data-i18n="offlineLink">Xem câu tiếng Nhật</a>
+      </div>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="stack">
+  <div class="layout">
+    <div class="col-primary">
+      <div class="stack">
+        <a class="sign urgent" data-go="konbini" data-cat="konbini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
+          <span class="line" data-i18n="urgent">Gấp lắm!</span>
+          <span class="label" data-i18n="convenience">Cửa hàng tiện lợi gần nhất</span>
+          <span class="ja" lang="ja">コンビニ</span>
+          <svg class="shop" aria-hidden="true"><use href="#i-shop"/></svg>
+          <span class="go"><svg aria-hidden="true"><use href="#i-out"/></svg></span>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
 
-    <a class="sign urgent" data-go="konbini" data-cat="konbini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコンビニ">
-      <span class="line" data-i18n="urgent">Gấp lắm!</span>
-      <span class="label" data-i18n="convenience">Cửa hàng tiện lợi gần nhất</span>
-      <span class="ja" lang="ja">コンビニ</span>
-      <svg class="shop" aria-hidden="true"><use href="#i-shop"/></svg>
-      <span class="go"><svg aria-hidden="true"><use href="#i-out"/></svg></span>
-      <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-    </a>
-
-    <a class="sign wide" data-go="cong-cong" data-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">
-      <svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
-      <span class="txt">
-        <span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
-        <span class="ja" lang="ja">公衆トイレ</span>
-      </span>
-      <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-      <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-    </a>
-
-  <section class="wc-modes" id="wc-modes" aria-labelledby="wcModesTitle">
-    <h2 id="wcModesTitle" data-i18n="wcModesTitle">Tìm WC chuyên biệt &amp; Bãi đỗ xe</h2>
-    <p class="sec-hint" data-i18n="wcModesHint">Chạm vào thẻ để tìm &amp; chỉ đường trong app, hoặc bấm nút Google Maps riêng bên dưới mỗi mục.</p>
-    <div class="wc-modes-grid">
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="publicToilet">
+        <a class="sign wide" data-go="cong-cong" data-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">
           <svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
-          <span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
-          <span class="ja" lang="ja">公衆トイレ</span>
-          <span class="wc-mode-dist" data-dist-cat="all" hidden></span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ">Google Maps ↗</a>
+          <span class="txt">
+            <span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
+            <span class="ja" lang="ja">公衆トイレ</span>
+          </span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
       </div>
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="wheelchairToilet">
-          <svg class="ico" aria-hidden="true"><use href="#i-wheelchair"/></svg>
-          <span class="label" data-i18n="wheelchairToilet">WC người khuyết tật</span>
-          <span class="ja" lang="ja">多目的トイレ</span>
-          <span class="wc-mode-dist" data-dist-cat="w" hidden></span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="wheelchairToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの多目的トイレ+バリアフリートイレ">Google Maps ↗</a>
-      </div>
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="ostomateToilet">
-          <svg class="ico" aria-hidden="true"><use href="#i-ostomate"/></svg>
-          <span class="label" data-i18n="ostomateToilet">WC túi hậu môn (Ostomate)</span>
-          <span class="ja" lang="ja">オストメイト対応<wbr>トイレ</span>
-          <span class="wc-mode-dist" data-dist-cat="o" hidden></span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="ostomateToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのオストメイト対応トイレ">Google Maps ↗</a>
-      </div>
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="babyToilet">
-          <svg class="ico" aria-hidden="true"><use href="#i-baby"/></svg>
-          <span class="label" data-i18n="babyToilet">WC thay tã trẻ em</span>
-          <span class="ja" lang="ja">おむつ交換台</span>
-          <span class="wc-mode-dist" data-dist-cat="b" hidden></span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="babyToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのおむつ交換台+トイレ">Google Maps ↗</a>
-      </div>
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="stationToilet">
+
+      <section class="wc-modes" id="wc-modes" aria-labelledby="wcModesTitle">
+        <h2 id="wcModesTitle" data-i18n="wcModesTitle">Tìm WC chuyên biệt &amp; Bãi đỗ xe</h2>
+        <p class="sec-hint" data-i18n="wcModesHint">Chạm vào thẻ để tìm &amp; chỉ đường trong app, hoặc bấm nút Google Maps riêng bên dưới mỗi mục.</p>
+        <div class="wc-modes-grid">
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="publicToilet">
+              <svg class="ico" aria-hidden="true"><use href="#i-wc"/></svg>
+              <span class="label" data-i18n="publicToilet">Nhà vệ sinh công cộng</span>
+              <span class="ja" lang="ja">公衆トイレ</span>
+              <span class="wc-mode-dist" data-dist-cat="all" hidden></span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="publicToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公衆トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="wheelchairToilet">
+              <svg class="ico" aria-hidden="true"><use href="#i-wheelchair"/></svg>
+              <span class="label" data-i18n="wheelchairToilet">WC người khuyết tật</span>
+              <span class="ja" lang="ja">多目的トイレ</span>
+              <span class="wc-mode-dist" data-dist-cat="w" hidden></span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="wheelchairToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの多目的トイレ+バリアフリートイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="ostomateToilet">
+              <svg class="ico" aria-hidden="true"><use href="#i-ostomate"/></svg>
+              <span class="label" data-i18n="ostomateToilet">WC túi hậu môn (Ostomate)</span>
+              <span class="ja" lang="ja">オストメイト対応<wbr>トイレ</span>
+              <span class="wc-mode-dist" data-dist-cat="o" hidden></span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="ostomateToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのオストメイト対応トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="babyToilet">
+              <svg class="ico" aria-hidden="true"><use href="#i-baby"/></svg>
+              <span class="label" data-i18n="babyToilet">WC thay tã trẻ em</span>
+              <span class="ja" lang="ja">おむつ交換台</span>
+              <span class="wc-mode-dist" data-dist-cat="b" hidden></span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="babyToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのおむつ交換台+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="stationToilet">
+              <svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
+              <span class="label" data-i18n="stationToilet">WC trong nhà ga</span>
+              <span class="ja" lang="ja">駅 トイレ</span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="stationToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="mallToilet">
+              <svg class="ico" aria-hidden="true"><use href="#i-mall"/></svg>
+              <span class="label" data-i18n="mallToilet">WC trung tâm thương mại</span>
+              <span class="ja" lang="ja">ショッピングモール<wbr> トイレ</span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="mallToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのショッピングモール+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="toilet24h">
+              <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
+              <span class="label" data-i18n="toilet24h">WC hoạt động 24 giờ</span>
+              <span class="ja" lang="ja">24時間 トイレ</span>
+              <span class="wc-mode-dist" data-dist-cat="24h" hidden></span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="toilet24h" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの24時間+トイレ" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+          <div class="wc-mode-card">
+            <button type="button" class="wc-mode-main" data-cat="parking">
+              <svg class="ico" aria-hidden="true"><use href="#i-parking"/></svg>
+              <span class="label" data-i18n="parking">Bãi đỗ xe gần đây</span>
+              <span class="ja" lang="ja">駐車場</span>
+            </button>
+            <a class="wc-mode-gmaps" data-gmaps-cat="parking" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駐車場" data-i18n="gmapsBtn">Google Maps ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="other-title" data-i18n="otherPlacesTitle">Địa điểm tiện ích khác</h2>
+      <div class="grid" id="other-grid">
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー" data-cat="supermarket">
+          <svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>
+          <span class="label" data-i18n="supermarket">Siêu thị</span>
+          <span class="ja" lang="ja">スーパー</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター" data-cat="homeCenter">
+          <svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>
+          <span class="label" data-i18n="homeCenter">Home center</span>
+          <span class="ja" lang="ja">ホームセンター</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド" data-cat="gasStation">
+          <svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>
+          <span class="label" data-i18n="gasStation">Cây xăng</span>
+          <span class="ja" lang="ja">ガソリンスタンド</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ" data-cat="park">
+          <svg class="ico" aria-hidden="true"><use href="#i-tree"/></svg>
+          <span class="label" data-i18n="park">Công viên</span>
+          <span class="ja" lang="ja">公園トイレ</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅" data-cat="station">
           <svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
-          <span class="label" data-i18n="stationToilet">WC trong nhà ga</span>
-          <span class="ja" lang="ja">駅 トイレ</span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="stationToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅+トイレ">Google Maps ↗</a>
-      </div>
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="mallToilet">
-          <svg class="ico" aria-hidden="true"><use href="#i-mall"/></svg>
-          <span class="label" data-i18n="mallToilet">WC trung tâm thương mại</span>
-          <span class="ja" lang="ja">ショッピングモール<wbr> トイレ</span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="mallToilet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのショッピングモール+トイレ">Google Maps ↗</a>
-      </div>
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="toilet24h">
-          <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
-          <span class="label" data-i18n="toilet24h">WC hoạt động 24 giờ</span>
-          <span class="ja" lang="ja">24時間 トイレ</span>
-          <span class="wc-mode-dist" data-dist-cat="24h" hidden></span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="toilet24h" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの24時間+トイレ">Google Maps ↗</a>
-      </div>
-      <div class="wc-mode-card">
-        <button type="button" class="wc-mode-main" data-cat="parking">
-          <svg class="ico" aria-hidden="true"><use href="#i-parking"/></svg>
-          <span class="label" data-i18n="parking">Bãi đỗ xe gần đây</span>
-          <span class="ja" lang="ja">駐車場</span>
-        </button>
-        <a class="wc-mode-gmaps" data-gmaps-cat="parking" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駐車場">Google Maps ↗</a>
-      </div>
-    </div>
-  </section>
-
-    <h2 class="other-title" data-i18n="otherPlacesTitle">Địa điểm tiện ích khác</h2>
-    <div class="grid" id="other-grid">
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのスーパー" data-cat="supermarket">
-        <svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>
-        <span class="label" data-i18n="supermarket">Siêu thị</span>
-        <span class="ja" lang="ja">スーパー</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのホームセンター" data-cat="homeCenter">
-        <svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>
-        <span class="label" data-i18n="homeCenter">Home center</span>
-        <span class="ja" lang="ja">ホームセンター</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのガソリンスタンド" data-cat="gasStation">
-        <svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>
-        <span class="label" data-i18n="gasStation">Cây xăng</span>
-        <span class="ja" lang="ja">ガソリンスタンド</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの公園+トイレ" data-cat="park">
-        <svg class="ico" aria-hidden="true"><use href="#i-tree"/></svg>
-        <span class="label" data-i18n="park">Công viên</span>
-        <span class="ja" lang="ja">公園トイレ</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの駅" data-cat="station">
-        <svg class="ico" aria-hidden="true"><use href="#i-train"/></svg>
-        <span class="label" data-i18n="station">Ga tàu</span>
-        <span class="ja" lang="ja">駅</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅" data-cat="roadside">
-        <svg class="ico" aria-hidden="true"><use href="#i-road"/></svg>
-        <span class="label" data-i18n="roadside">Trạm dừng</span>
-        <span class="ja" lang="ja">道の駅</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのドラッグストア" data-cat="drugstore">
-        <svg class="ico" aria-hidden="true"><use href="#i-pill"/></svg>
-        <span class="label" data-i18n="drugstore">Hiệu thuốc</span>
-        <span class="ja" lang="ja">ドラッグストア</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのATM" data-cat="atm">
-        <svg class="ico" aria-hidden="true"><use href="#i-atm"/></svg>
-        <span class="label" data-i18n="atm">Cây ATM</span>
-        <span class="ja" lang="ja">ATM</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコインランドリー" data-cat="laundry">
-        <svg class="ico" aria-hidden="true"><use href="#i-laundry"/></svg>
-        <span class="label" data-i18n="laundry">Giặt tự động</span>
-        <span class="ja" lang="ja">コインランドリー</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-      <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの病院" data-cat="hospital">
-        <svg class="ico" aria-hidden="true"><use href="#i-hospital"/></svg>
-        <span class="label" data-i18n="hospital">Bệnh viện</span>
-        <span class="ja" lang="ja">病院</span>
-        <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
-        <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
-      </a>
-    </div>
-  </div>
-
-  <section aria-labelledby="hoi">
-    <h2 id="hoi" data-i18n="askTitle">Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
-    <p class="tap-hint" data-i18n="tapHint">Chạm nút phóng to để đưa cho nhân viên xem, hoặc bấm nghe</p>
-    <div id="phrase-tabs" class="topic-tabs" role="tablist"></div>
-    <div id="phrases-list" class="phrases"></div>
-  </section>
-
-  <div class="notes">
-    <p data-i18n="notice">Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
-    <p data-i18n="privacy">Vị trí của bạn chỉ được dùng trên trình duyệt để xem thời tiết (qua Open-Meteo và BigDataCloud). Các nút tìm kiếm mở Google Maps để Maps tự dùng vị trí của bạn.</p>
-  </div>
-
-  <section class="offline-wc" id="offline-wc" aria-labelledby="nearWcTitle">
-    <h2 id="nearWcTitle" data-i18n="nearWcTitle">Toilet gần nhất (dữ liệu OpenStreetMap)</h2>
-    <p class="near-desc" data-i18n="nearWcDesc">Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (hoạt động cả khi mất mạng sau khi đã lưu khu vực). Chạm vào mục để mở bản đồ.</p>
-    <button id="near-wc-btn" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-locate"/></svg><span data-i18n="nearWcBtn">Tìm toilet gần nhất</span></button>
-    <p id="near-wc-status" role="status" aria-live="polite"></p>
-    <ul id="near-wc-list" class="near-wc-list"></ul>
-    <p class="osm-attr"><span data-i18n="osmCreditPre">Dữ liệu toilet: © </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-i18n="osmCreditPost"> contributors (ODbL).</span> <span id="near-wc-updated"></span></p>
-  </section>
-
-  <details class="guide howto" id="howto">
-    <summary><span data-i18n="howtoTitle">Cách dùng toilet Nhật</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-    <div class="guide-body">
-      <ol class="howto-list">
-        <li data-i18n="hStep1">Giấy vệ sinh tan được trong nước: hãy thả thẳng vào bồn cầu (không bỏ vào thùng rác nhỏ cạnh bồn — thùng đó chỉ để đồ vệ sinh khác).</li>
-        <li data-i18n="hStep2">Toilet ngồi xổm (和式) hay ngồi bệt (洋式): với loại ngồi xổm, quay mặt về phía có gờ cong / ống xả phía trước.</li>
-        <li data-i18n="hStep3">Với bồn rửa tự động: phải ngồi lên bệ (có cảm biến) thì vòi rửa mới hoạt động. Bấm おしり (rửa sau) hoặc ビデ (rửa trước), chỉnh 水勢 (lực nước), xong bấm 止 (dừng).</li>
-        <li data-i18n="hStep4">Nút 音姫 / 流水音 (hoặc vẫy tay qua cảm biến): phát tiếng nước chảy để che âm thanh, giúp tiết kiệm nước thay vì xả nhiều lần.</li>
-        <li data-i18n="hStep5">Xả nước bằng nút 流す, 大 / 小 (xả mạnh/nhẹ), cần gạt trên két nước hoặc cảm biến vẫy tay. Cẩn thận đừng bấm nhầm 呼出 / 非常 (gọi khẩn cấp)!</li>
-        <li data-i18n="hStep6">Ở nhà dân, ryokan hoặc một số quán truyền thống: thay dép đi riêng trong nhà vệ sinh khi bước vào và để lại đúng chỗ khi bước ra.</li>
-        <li data-i18n="hStep7">Khi mượn toilet ở konbini/cửa hàng nên mua một món nhỏ; xả sạch trước khi ra ngoài và rửa tay bằng xà phòng.</li>
-      </ol>
-    </div>
-  </details>
-
-  <details class="guide guide-signs">
-    <summary><span data-i18n="guideTitle">Cách đọc nút bồn cầu và biển báo</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-    <div class="guide-body">
-      <h3 data-i18n="buttonsTitle">Nút trên bồn cầu</h3>
-      <dl>
-        <div class="warn"><dt lang="ja">呼出 / 非常</dt><dd data-i18n="gCall">Nút gọi khẩn cấp. Đừng bấm nhầm!</dd></div>
-        <div><dt lang="ja">流す</dt><dd data-i18n="gFlush">Xả nước</dd></div>
-        <div><dt lang="ja">大 / 小</dt><dd data-i18n="gBigSmall">Xả mạnh / xả nhẹ</dd></div>
-        <div><dt lang="ja">止</dt><dd data-i18n="gStop">Dừng vòi rửa</dd></div>
-        <div><dt lang="ja">おしり</dt><dd data-i18n="gRear">Rửa phía sau</dd></div>
-        <div><dt lang="ja">ビデ</dt><dd data-i18n="gBidet">Rửa cho nữ</dd></div>
-        <div><dt lang="ja">水勢</dt><dd data-i18n="gPressure">Chỉnh lực nước</dd></div>
-        <div><dt lang="ja">乾燥</dt><dd data-i18n="gDry">Sấy khô</dd></div>
-        <div><dt lang="ja">音姫 / 流水音</dt><dd data-i18n="gSound">Phát tiếng nước để che âm thanh</dd></div>
-      </dl>
-      <h3 data-i18n="signsTitle">Biển báo</h3>
-      <dl>
-        <div><dt lang="ja">男 / 女</dt><dd data-i18n="gGender">Nam / Nữ</dd></div>
-        <div><dt lang="ja">使用中 / 空き</dt><dd data-i18n="gBusy">Đang có người / Còn trống</dd></div>
-        <div><dt lang="ja">故障中</dt><dd data-i18n="gBroken">Đang hỏng</dd></div>
-      </dl>
-    </div>
-  </details>
-
-  <section class="weather" aria-labelledby="weatherTitle">
-    <h2 id="weatherTitle" data-i18n="weatherTitle">Thời tiết tại chỗ bạn đứng</h2>
-    <div class="weather-save-row">
-      <p id="place">Đang xác định vị trí…</p>
-      <button type="button" id="weather-fav-btn" class="fav-btn" hidden aria-label="Save location">☆</button>
-    </div>
-    <div id="weather-alerts" class="weather-alerts" hidden></div>
-    <div class="now">
-      <div id="temp">--°</div>
-      <div class="txt">
-        <div id="icon" aria-hidden="true">⛅</div>
-        <div id="desc">Đang tải</div>
+          <span class="label" data-i18n="station">Ga tàu</span>
+          <span class="ja" lang="ja">駅</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの道の駅" data-cat="roadside">
+          <svg class="ico" aria-hidden="true"><use href="#i-road"/></svg>
+          <span class="label" data-i18n="roadside">Trạm dừng</span>
+          <span class="ja" lang="ja">道の駅</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのドラッグストア" data-cat="drugstore">
+          <svg class="ico" aria-hidden="true"><use href="#i-pill"/></svg>
+          <span class="label" data-i18n="drugstore">Hiệu thuốc</span>
+          <span class="ja" lang="ja">ドラッグストア</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのATM" data-cat="atm">
+          <svg class="ico" aria-hidden="true"><use href="#i-atm"/></svg>
+          <span class="label" data-i18n="atm">Cây ATM</span>
+          <span class="ja" lang="ja">ATM</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くのコインランドリー" data-cat="laundry">
+          <svg class="ico" aria-hidden="true"><use href="#i-laundry"/></svg>
+          <span class="label" data-i18n="laundry">Giặt tự động</span>
+          <span class="ja" lang="ja">コインランドリー</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
+        <a class="sign cell" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=近くの病院" data-cat="hospital">
+          <svg class="ico" aria-hidden="true"><use href="#i-hospital"/></svg>
+          <span class="label" data-i18n="hospital">Bệnh viện</span>
+          <span class="ja" lang="ja">病院</span>
+          <svg class="arr" aria-hidden="true"><use href="#i-out"/></svg>
+          <span class="sr" data-i18n="srMaps">, xem bản đồ và chỉ đường trong ứng dụng</span>
+        </a>
       </div>
     </div>
-    <p id="feel"></p>
-    <div class="stats-4">
-      <div><b id="rain">--</b><span data-i18n="rain">Lượng mưa</span></div>
-      <div><b id="wind">--</b><span data-i18n="wind">Gió</span></div>
-      <div><b id="hum">--</b><span data-i18n="humidity">Độ ẩm</span></div>
-      <div><b id="uv">--</b><span id="uv-label">UV</span></div>
+
+    <div class="col-secondary">
+      <section class="offline-wc panel-card" id="offline-wc" aria-labelledby="nearWcTitle">
+        <h2 id="nearWcTitle" data-i18n="nearWcTitle">Toilet gần nhất (dữ liệu OpenStreetMap)</h2>
+        <p class="near-desc" data-i18n="nearWcDesc">Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (hoạt động cả khi mất mạng sau khi đã lưu khu vực). Chạm vào mục để mở bản đồ.</p>
+        <button id="near-wc-btn" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-locate"/></svg><span data-i18n="nearWcBtn">Tìm toilet gần nhất</span></button>
+        <p id="near-wc-status" role="status" aria-live="polite"></p>
+        <ul id="near-wc-list" class="near-wc-list"></ul>
+        <p class="osm-attr"><span data-i18n="osmCreditPre">Dữ liệu toilet: © </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span data-i18n="osmCreditPost"> contributors (ODbL).</span> <span id="near-wc-updated"></span></p>
+      </section>
+
+      <section class="phrases-sec" aria-labelledby="hoi">
+        <h2 id="hoi" data-i18n="askTitle">Hỏi nhân viên, hoặc đưa màn hình cho họ xem</h2>
+        <p class="tap-hint" data-i18n="tapHint">Chạm nút phóng to để đưa cho nhân viên xem, hoặc bấm nghe</p>
+        <div id="phrase-tabs" class="topic-tabs" role="tablist"></div>
+        <div id="phrases-list" class="phrases"></div>
+      </section>
+
+      <div class="notes">
+        <p data-i18n="notice">Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ. Nhớ bật quyền Vị trí cho Google Maps.</p>
+        <p data-i18n="privacy">Vị trí của bạn chỉ được dùng trên trình duyệt để tìm điểm gần nhất, chỉ đường trong ứng dụng và xem thời tiết (qua OpenStreetMap, OSRM, Open-Meteo và BigDataCloud). Không lưu trên máy chủ riêng.</p>
+      </div>
+
+      <details class="guide howto" id="howto">
+        <summary><span data-i18n="howtoTitle">Cách dùng toilet Nhật</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <div class="guide-body">
+          <ol class="howto-list">
+            <li data-i18n="hStep1">Giấy vệ sinh tan được trong nước: hãy thả thẳng vào bồn cầu (không bỏ vào thùng rác nhỏ cạnh bồn — thùng đó chỉ để đồ vệ sinh khác).</li>
+            <li data-i18n="hStep2">Toilet ngồi xổm (和式) hay ngồi bệt (洋式): với loại ngồi xổm, quay mặt về phía có gờ cong / ống xả phía trước.</li>
+            <li data-i18n="hStep3">Với bồn rửa tự động: phải ngồi lên bệ (có cảm biến) thì vòi rửa mới hoạt động. Bấm おしり (rửa sau) hoặc ビデ (rửa trước), chỉnh 水勢 (lực nước), xong bấm 止 (dừng).</li>
+            <li data-i18n="hStep4">Nút 音姫 / 流水音 (hoặc vẫy tay qua cảm biến): phát tiếng nước chảy để che âm thanh, giúp tiết kiệm nước thay vì xả nhiều lần.</li>
+            <li data-i18n="hStep5">Xả nước bằng nút 流す, 大 / 小 (xả mạnh/nhẹ), cần gạt trên két nước hoặc cảm biến vẫy tay. Cẩn thận đừng bấm nhầm 呼出 / 非常 (gọi khẩn cấp)!</li>
+            <li data-i18n="hStep6">Ở nhà dân, ryokan hoặc một số quán truyền thống: thay dép đi riêng trong nhà vệ sinh khi bước vào và để lại đúng chỗ khi bước ra.</li>
+            <li data-i18n="hStep7">Khi mượn toilet ở konbini/cửa hàng nên mua một món nhỏ; xả sạch trước khi ra ngoài và rửa tay bằng xà phòng.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="guide guide-signs">
+        <summary><span data-i18n="guideTitle">Cách đọc nút bồn cầu và biển báo</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <div class="guide-body">
+          <h3 data-i18n="buttonsTitle">Nút trên bồn cầu</h3>
+          <dl>
+            <div class="warn"><dt lang="ja">呼出 / 非常</dt><dd data-i18n="gCall">Nút gọi khẩn cấp. Đừng bấm nhầm!</dd></div>
+            <div><dt lang="ja">流す</dt><dd data-i18n="gFlush">Xả nước</dd></div>
+            <div><dt lang="ja">大 / 小</dt><dd data-i18n="gBigSmall">Xả mạnh / xả nhẹ</dd></div>
+            <div><dt lang="ja">止</dt><dd data-i18n="gStop">Dừng vòi rửa</dd></div>
+            <div><dt lang="ja">おしり</dt><dd data-i18n="gRear">Rửa phía sau</dd></div>
+            <div><dt lang="ja">ビデ</dt><dd data-i18n="gBidet">Rửa cho nữ</dd></div>
+            <div><dt lang="ja">水勢</dt><dd data-i18n="gPressure">Chỉnh lực nước</dd></div>
+            <div><dt lang="ja">乾燥</dt><dd data-i18n="gDry">Sấy khô</dd></div>
+            <div><dt lang="ja">音姫 / 流水音</dt><dd data-i18n="gSound">Phát tiếng nước để che âm thanh</dd></div>
+          </dl>
+          <h3 data-i18n="signsTitle">Biển báo</h3>
+          <dl>
+            <div><dt lang="ja">男 / 女</dt><dd data-i18n="gGender">Nam / Nữ</dd></div>
+            <div><dt lang="ja">使用中 / 空き</dt><dd data-i18n="gBusy">Đang có người / Còn trống</dd></div>
+            <div><dt lang="ja">故障中</dt><dd data-i18n="gBroken">Đang hỏng</dd></div>
+          </dl>
+        </div>
+      </details>
+
+      <section class="weather panel-card" id="weather" aria-labelledby="weatherTitle">
+        <h2 id="weatherTitle" data-i18n="weatherTitle">Thời tiết tại chỗ bạn đứng</h2>
+        <div class="weather-save-row">
+          <p id="place">Đang xác định vị trí…</p>
+          <button type="button" id="weather-fav-btn" class="fav-btn" hidden aria-label="Save location">☆</button>
+        </div>
+        <div id="weather-alerts" class="weather-alerts" hidden></div>
+        <div class="now">
+          <div id="temp">--°</div>
+          <div class="txt">
+            <div id="icon" aria-hidden="true">⛅</div>
+            <div id="desc">Đang tải</div>
+          </div>
+        </div>
+        <p id="feel"></p>
+        <div class="stats-4">
+          <div><b id="rain">--</b><span data-i18n="rain">Lượng mưa</span></div>
+          <div><b id="wind">--</b><span data-i18n="wind">Gió</span></div>
+          <div><b id="hum">--</b><span data-i18n="humidity">Độ ẩm</span></div>
+          <div><b id="uv">--</b><span id="uv-label">UV</span></div>
+        </div>
+        <div id="rain-next" class="rain-next" hidden></div>
+        <div id="hourly-wrap" class="hourly-wrap" hidden>
+          <p id="hourly-title" class="hourly-title"></p>
+          <ul id="hourly" class="hourly-strip"></ul>
+        </div>
+        <p class="cap" data-i18n="forecast">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
+        <ul id="days"></ul>
+        <button id="refresh" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="refresh">Cập nhật vị trí</span></button>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <details class="guide personal-panel" id="personal-panel">
+        <summary><span id="personal-title">Cá nhân &amp; Cài đặt</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <div class="guide-body" id="personal-body"></div>
+      </details>
+
+      <section class="install panel-card" id="install" hidden>
+        <h2 data-i18n="installTitle">Cài như một app</h2>
+        <p id="install-ios" hidden>
+          <span data-i18n="installIosPre">Bấm nút Chia sẻ</span>
+          <svg class="inline" aria-hidden="true"><use href="#i-share"/></svg>
+          <span data-i18n="installIosMid">ở thanh Safari, rồi chọn</span>
+          <strong data-i18n="installIosMenu">Thêm vào MH chính</strong><span data-i18n="installIosPost">.</span>
+        </p>
+        <p data-i18n="installDesc">Mở bằng icon trên màn hình chính, câu tiếng Nhật xem được cả khi mất mạng.</p>
+        <button type="button" class="btn btn-solid" id="install-btn" hidden data-i18n="installBtn">Cài app lên màn hình chính</button>
+      </section>
+
+      <div class="more">
+        <button type="button" class="btn btn-line" id="share"><svg aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareBtn">Gửi cho bạn bè</span></button>
+      </div>
     </div>
-    <div id="rain-next" class="rain-next" hidden></div>
-    <div id="hourly-wrap" class="hourly-wrap" hidden>
-      <p id="hourly-title" class="hourly-title"></p>
-      <ul id="hourly" class="hourly-strip"></ul>
-    </div>
-    <p class="cap" data-i18n="forecast">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
-    <ul id="days"></ul>
-    <button id="refresh" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="refresh">Cập nhật vị trí</span></button>
-    <p id="status" role="status" aria-live="polite"></p>
-  </section>
-
-  <details class="guide personal-panel" id="personal-panel">
-    <summary><span id="personal-title">Cá nhân &amp; Cài đặt</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-    <div class="guide-body" id="personal-body"></div>
-  </details>
-
-  <section class="install" id="install" hidden>
-    <h2 data-i18n="installTitle">Cài như một app</h2>
-    <p id="install-ios" hidden>
-      <span data-i18n="installIosPre">Bấm nút Chia sẻ</span>
-      <svg class="inline" aria-hidden="true"><use href="#i-share"/></svg>
-      <span data-i18n="installIosMid">ở thanh Safari, rồi chọn</span>
-      <strong data-i18n="installIosMenu">Thêm vào MH chính</strong><span data-i18n="installIosPost">.</span>
-    </p>
-    <p data-i18n="installDesc">Mở bằng icon trên màn hình chính, câu tiếng Nhật xem được cả khi mất mạng.</p>
-    <button type="button" class="btn btn-solid" id="install-btn" hidden data-i18n="installBtn">Cài app lên màn hình chính</button>
-  </section>
-
-  <div class="more">
-    <button type="button" class="btn btn-line" id="share"><svg aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareBtn">Gửi cho bạn bè</span></button>
   </div>
 
   <footer>
@@ -791,6 +429,29 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
     <div>TOKYO GAIRO · 23/12/2026</div>
   </footer>
 </main>
+
+<nav class="thumb-nav" aria-label="Quick navigation">
+  <button type="button" data-nav="wc">
+    <span class="t-ico" aria-hidden="true">🚻</span>
+    <span data-i18n="navWc">WC</span>
+  </button>
+  <button type="button" data-nav="map">
+    <span class="t-ico" aria-hidden="true">🗺️</span>
+    <span data-i18n="navMap">Bản đồ</span>
+  </button>
+  <button type="button" data-nav="phrases">
+    <span class="t-ico" aria-hidden="true">💬</span>
+    <span data-i18n="navPhrases">Câu Nhật</span>
+  </button>
+  <button type="button" data-nav="weather">
+    <span class="t-ico" aria-hidden="true">🌤️</span>
+    <span data-i18n="navWeather">Thời tiết</span>
+  </button>
+  <button type="button" data-nav="personal">
+    <span class="t-ico" aria-hidden="true">⭐</span>
+    <span data-i18n="navPersonal">Cá nhân</span>
+  </button>
+</nav>
 
 <dialog id="stage" class="stage" aria-label="Câu tiếng Nhật cỡ lớn">
   <div class="stage-body" id="stage-body">
@@ -824,2007 +485,10 @@ dialog.stage :focus-visible{outline-color:#0b1b2e}
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="map.js"></script>
-<script src="phrases.js"></script>
-<script src="personal.js"></script>
-<script src="weather.js"></script>
-<script>
-(function () {
-  'use strict';
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-
-  /* 1. Lối tắt trên Android: giữ icon app, mở thẳng tìm kiếm & chỉ đường trong app */
-  var pendingGo = null;
-  try {
-    var params = new URLSearchParams(location.search);
-    pendingGo = params.get('go');
-  } catch (e) {}
-
-  /* 2. Đa ngôn ngữ (10 ngôn ngữ) */
-  var LANG_META = {
-    vi:      { htmlLang: 'vi',    locale: 'vi-VN',  geoLang: 'vi', font: null },
-    ja:      { htmlLang: 'ja',    locale: 'ja-JP',  geoLang: 'ja', font: null },
-    en:      { htmlLang: 'en',    locale: 'en-US',  geoLang: 'en', font: null },
-    zh:      { htmlLang: 'zh-CN', locale: 'zh-CN',  geoLang: 'zh', font: null },
-    ko:      { htmlLang: 'ko',    locale: 'ko-KR',  geoLang: 'ko', font: null },
-    fil:     { htmlLang: 'fil',   locale: 'fil-PH', geoLang: 'tl', font: null },
-    ne:      { htmlLang: 'ne',    locale: 'ne-NP',  geoLang: 'ne', font: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700;800&display=swap' },
-    id:      { htmlLang: 'id',    locale: 'id-ID',  geoLang: 'id', font: null },
-    my:      { htmlLang: 'my',    locale: 'my-MM',  geoLang: 'my', font: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&display=swap' },
-    'pt-BR': { htmlLang: 'pt-BR', locale: 'pt-BR',  geoLang: 'pt', font: null }
-  };
-
-  var DAYS = {
-    vi:      ['CN','T2','T3','T4','T5','T6','T7'],
-    ja:      ['日','月','火','水','木','金','土'],
-    en:      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
-    zh:      ['周日','周一','周二','周三','周四','周五','周六'],
-    ko:      ['일','월','화','수','목','금','토'],
-    fil:     ['Lin','Lun','Mar','Miy','Huw','Biy','Sab'],
-    ne:      ['आइत','सोम','मंगल','बुध','बिहि','शुक्र','शनि'],
-    id:      ['Min','Sen','Sel','Rab','Kam','Jum','Sab'],
-    my:      ['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ'],
-    'pt-BR': ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
-  };
-
-  var translations = {
-    vi: {
-      pageTitle: 'WC gần đây – tìm nhà vệ sinh ở Nhật',
-      metaDesc: 'Tìm nhanh nhà vệ sinh và địa điểm tiện ích ở Nhật. Chạm một nút để tìm và chỉ đường ngay trong ứng dụng quanh GPS hoặc địa chỉ bất kỳ, kèm câu tiếng Nhật, hướng dẫn nút bồn cầu và thời tiết.',
-      langLabel: 'Ngôn ngữ',
-      stageLabel: 'Câu tiếng Nhật cỡ lớn',
-      srMaps: ', xem bản đồ và chỉ đường trong ứng dụng',
-      offlineText: 'Đang không có mạng nên nút bản đồ chưa dùng được.',
-      offlineLink: 'Xem câu tiếng Nhật',
-      title: 'WC gần đây',
-      intro: 'Chạm một nút để tìm và chỉ đường ngay trong ứng dụng, quanh GPS hoặc địa chỉ bất kỳ.',
-      urgent: 'Gấp lắm!',
-      convenience: 'Cửa hàng tiện lợi gần nhất',
-      publicToilet: 'Nhà vệ sinh công cộng',
-      supermarket: 'Siêu thị',
-      homeCenter: 'Home center',
-      gasStation: 'Cây xăng',
-      park: 'Công viên',
-      station: 'Ga tàu',
-      roadside: 'Trạm dừng',
-      drugstore: 'Hiệu thuốc',
-      atm: 'Cây ATM',
-      laundry: 'Giặt tự động',
-      hospital: 'Bệnh viện',
-      askTitle: 'Hỏi nhân viên, hoặc đưa màn hình cho họ xem',
-      tapHint: 'Chạm nút phóng to để đưa cho nhân viên xem, hoặc bấm nghe',
-      askMeaning: '“Xin lỗi, cho tôi dùng nhờ nhà vệ sinh được không ạ?”',
-      askBuy: '“Tôi sẽ mua một món, cho tôi dùng nhờ nhà vệ sinh được không ạ?”',
-      askWhere: '“Xin lỗi, nhà vệ sinh ở đâu ạ?”',
-      askPaper: '“Xin lỗi, hết giấy vệ sinh rồi ạ.”',
-      showStaff: 'Cho nhân viên xem',
-      listen: 'Nghe',
-      close: 'Đóng',
-      notice: 'Không phải cửa hàng nào cũng cho dùng nhờ, nhất là trong phố. Nếu được dùng, nên mua một món nhỏ.',
-      privacy: 'Quyền riêng tư: Trang chỉ lấy vị trí khi bạn bấm nút hoặc khi bạn đã cấp quyền trước đó. Dữ liệu toilet lưu sẵn từ OpenStreetMap được tải từ chính trang này (không gửi vị trí ra ngoài). Khi bạn xem thời tiết, vị trí gửi trực tiếp từ trình duyệt tới Open-Meteo và BigDataCloud; khi tìm địa chỉ/chỉ đường trực tuyến, truy vấn gửi tới OpenStreetMap (Nominatim/Overpass/OSRM); khi bấm mở Maps bên ngoài sẽ mở Google Maps riêng.',
-      guideTitle: 'Cách đọc nút bồn cầu và biển báo',
-      buttonsTitle: 'Nút trên bồn cầu',
-      signsTitle: 'Biển báo',
-      gCall: 'Nút gọi khẩn cấp. Đừng bấm nhầm!',
-      gFlush: 'Xả nước',
-      gBigSmall: 'Xả mạnh / xả nhẹ',
-      gStop: 'Dừng vòi rửa',
-      gRear: 'Rửa phía sau',
-      gBidet: 'Rửa cho nữ',
-      gPressure: 'Chỉnh lực nước',
-      gDry: 'Sấy khô',
-      gSound: 'Phát tiếng nước để che âm thanh',
-      gGender: 'Nam / Nữ',
-      gBusy: 'Đang có người / Còn trống',
-      gBroken: 'Đang hỏng',
-      weatherTitle: 'Thời tiết tại chỗ bạn đứng',
-      locating: 'Đang xác định vị trí…',
-      loading: 'Đang tải',
-      feels: 'Cảm giác như',
-      rain: 'Lượng mưa',
-      wind: 'Gió',
-      humidity: 'Độ ẩm',
-      forecast: 'Dự báo 4 ngày. Thanh xanh là khả năng mưa.',
-      refresh: 'Cập nhật vị trí',
-      clear: 'Trời quang',
-      fewClouds: 'Ít mây',
-      cloudy: 'Nhiều mây',
-      fog: 'Sương mù',
-      drizzle: 'Mưa phùn',
-      rainDesc: 'Mưa',
-      snow: 'Tuyết',
-      showers: 'Mưa rào',
-      snowFall: 'Tuyết rơi',
-      storm: 'Giông bão',
-      today: 'Hôm nay',
-      tomorrow: 'Ngày mai',
-      noGeo: 'Trình duyệt này không hỗ trợ định vị.',
-      gettingLocation: 'Đang lấy vị trí...',
-      loadingWeather: 'Đang tải thời tiết...',
-      updated: 'Cập nhật lúc',
-      loadError: 'Không tải được dữ liệu. Hãy kiểm tra kết nối mạng.',
-      noLocation: 'Chưa có vị trí',
-      denied: 'Bạn chưa cho phép vị trí. Hãy bật quyền vị trí cho trang này rồi bấm Cập nhật vị trí.',
-      locationError: 'Không lấy được vị trí. Thử lại ở nơi có sóng tốt hơn.',
-      noData: 'Chưa có dữ liệu',
-      installTitle: 'Cài như một app',
-      installIosPre: 'Bấm nút Chia sẻ',
-      installIosMid: 'ở thanh Safari, rồi chọn',
-      installIosMenu: 'Thêm vào MH chính',
-      installIosPost: '.',
-      installDesc: 'Mở bằng icon trên màn hình chính, câu tiếng Nhật xem được cả khi mất mạng.',
-      installBtn: 'Cài app lên màn hình chính',
-      shareBtn: 'Gửi cho bạn bè',
-      shareText: 'Tìm nhà vệ sinh gần nhất ở Nhật, có sẵn câu tiếng Nhật, hướng dẫn nút bồn cầu và thời tiết.',
-      copied: 'Đã chép link',
-      created: 'Được tạo ra bởi Trần Quốc Toản',
-      weatherTapPrompt: 'Nhấn "Cập nhật vị trí" để xem thời tiết tại chỗ bạn đứng.',
-      nearWcTitle: 'Toilet gần nhất (dữ liệu OpenStreetMap)',
-      nearWcDesc: 'Bấm nút để lấy vị trí và liệt kê vài toilet gần nhất kèm khoảng cách và hướng (dùng được cả khi mất mạng nếu khu vực đã lưu). Chạm vào mục để mở bản đồ.',
-      nearWcBtn: 'Tìm toilet gần nhất',
-      nearWcLoading: 'Đang tải dữ liệu toilet khu vực…',
-      nearWcFound: 'Hiển thị {n} toilet gần nhất ({region})',
-      nearWcOutOfRange: 'Vị trí hiện tại nằm ngoài phạm vi dữ liệu Nhật Bản đã lưu.',
-      nearWcNoData: 'Chưa tải được dữ liệu toilet khu vực này (hãy thử khi có mạng).',
-      nearWcUpdated: 'Cập nhật:',
-      osmCreditPre: 'Nguồn dữ liệu toilet: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: 'Miễn phí',
-      nearWcWheelchair: '♿ Xe lăn',
-      nearWcDiaper: '👶 Thay tã',
-      nearWcCust: 'Khách hàng',
-      howtoTitle: 'Cách dùng toilet Nhật',
-      hStep1: 'Giấy vệ sinh tan trong nước: thả thẳng vào bồn cầu, không bỏ vào thùng rác nhỏ (thùng đó chỉ để đồ vệ sinh khác).',
-      hStep2: 'Loại ngồi xổm (和式): quay mặt về phía gờ cong / đầu có ống nước phía trước.',
-      hStep3: 'Bồn rửa tự động: cần ngồi lên bệ (có cảm biến) thì vòi rửa mới chạy. Bấm おしり (rửa sau) hoặc ビデ (rửa trước), chỉnh 水勢 (lực nước), xong bấm 止 (dừng).',
-      hStep4: 'Bấm 音姫 / 流水音 (hoặc vẫy tay qua cảm biến) để phát tiếng nước che âm thanh thay vì xả nhiều lần.',
-      hStep5: 'Xả nước bằng nút 流す, 大 / 小 (lớn/nhỏ), cần gạt hoặc cảm biến vẫy tay. Đừng bấm nhầm 呼出 / 非常 (gọi khẩn cấp)!',
-      hStep6: 'Ở nhà dân, ryokan hay quán truyền thống: mang dép riêng của toilet khi vào và đặt lại bên trong khi bước ra.',
-      hStep7: 'Mượn toilet ở cửa hàng/konbini nên mua một món nhỏ; kiểm tra đã xả sạch và rửa tay sạch sẽ.',
-      dirN: 'Bắc',
-      dirNE: 'Đông Bắc',
-      dirE: 'Đông',
-      dirSE: 'Đông Nam',
-      dirS: 'Nam',
-      dirSW: 'Tây Nam',
-      dirW: 'Tây',
-      dirNW: 'Tây Bắc',
-      wcModesTitle: 'Tìm WC chuyên biệt & Bãi đỗ xe',
-      wcModesHint: 'Chạm vào thẻ để tìm & chỉ đường trong app, hoặc bấm nút Google Maps riêng dưới mỗi mục.',
-      otherPlacesTitle: 'Địa điểm tiện ích khác',
-      wheelchairToilet: 'WC người khuyết tật',
-      ostomateToilet: 'WC túi hậu môn (Ostomate)',
-      babyToilet: 'WC thay tã trẻ em',
-      stationToilet: 'WC trong nhà ga',
-      mallToilet: 'WC trung tâm thương mại',
-      toilet24h: 'WC hoạt động 24 giờ',
-      parking: 'Bãi đỗ xe gần đây',
-      copyBtn: 'Sao chép'
-    },
-    ja: {
-      pageTitle: '近くのトイレ – 日本のトイレ・周辺施設検索',
-      metaDesc: '日本のトイレ・周辺施設を現在地や任意の住所からアプリ内で検索し、そのままルート案内できます。天気情報も表示。',
-      langLabel: '言語',
-      stageLabel: '大きな日本語メッセージ',
-      srMaps: '、アプリ内の地図と道順を開きます',
-      offlineText: 'オフラインのため、マップ検索ボタンは現在利用できません。',
-      offlineLink: '日本語フレーズを見る',
-      title: '近くのトイレ',
-      intro: 'ボタンをタップすると、現在地または入力した住所の周辺をアプリ内で検索・ルート案内します。',
-      urgent: '急いでいます！',
-      convenience: '最寄りのコンビニ',
-      publicToilet: '公衆トイレ',
-      supermarket: 'スーパー',
-      homeCenter: 'ホームセンター',
-      gasStation: 'ガソリンスタンド',
-      park: '公園トイレ',
-      station: '駅',
-      roadside: '道の駅',
-      drugstore: 'ドラッグストア',
-      atm: 'ATM',
-      laundry: 'コインランドリー',
-      hospital: '病院',
-      askTitle: '店員に尋ねるとき、または画面を見せてください',
-      tapHint: '拡大ボタンで大きく表示、または音声で再生できます',
-      askMeaning: '「すみません、トイレを借りてもいいですか？」',
-      askBuy: '「何か買いますので、トイレをお借りしてもいいですか？」',
-      askWhere: '「すみません、トイレはどこですか？」',
-      askPaper: '「すみません、トイレットペーパーがありません。」',
-      showStaff: '画面を大きく見せる',
-      listen: '音声',
-      close: '閉じる',
-      notice: 'すべての店舗でトイレを借りられるわけではありません。利用できた場合は、少額の商品を購入するとよいでしょう。',
-      privacy: 'プライバシー：位置情報はボタンを押したとき、またはすでに許可されている場合のみ取得します。保存済みトイレデータ（OpenStreetMap）はこのサイトから読み込むため位置情報を外部送信しません。天気取得時はブラウザーからOpen-Meteo・BigDataCloudへ、オンライン検索・道順案内時はOpenStreetMap（Nominatim・Overpass・OSRM）へ直接送信されます。外部マップリンクはGoogleマップを開きます。',
-      guideTitle: 'トイレのボタンと表示',
-      buttonsTitle: 'トイレのボタン',
-      signsTitle: '表示',
-      gCall: '非常呼び出しボタンです。誤って押さないでください。',
-      gFlush: '流す',
-      gBigSmall: '大 / 小',
-      gStop: '止める',
-      gRear: 'おしり洗浄',
-      gBidet: 'ビデ洗浄',
-      gPressure: '水勢調整',
-      gDry: '乾燥',
-      gSound: '流水音（音姫）',
-      gGender: '男 / 女',
-      gBusy: '使用中 / 空き',
-      gBroken: '故障中',
-      weatherTitle: '現在地の天気',
-      locating: '位置情報を取得中…',
-      loading: '読み込み中',
-      feels: '体感温度',
-      rain: '降水量',
-      wind: '風速',
-      humidity: '湿度',
-      forecast: '4日間の予報。青いバーは降水確率です。',
-      refresh: '位置情報を更新',
-      clear: '快晴',
-      fewClouds: '晴れ時々くもり',
-      cloudy: 'くもり',
-      fog: '霧',
-      drizzle: '霧雨',
-      rainDesc: '雨',
-      snow: '雪',
-      showers: 'にわか雨',
-      snowFall: '降雪',
-      storm: '雷雨',
-      today: '今日',
-      tomorrow: '明日',
-      noGeo: 'このブラウザーは位置情報に対応していません。',
-      gettingLocation: '位置情報を取得しています…',
-      loadingWeather: '天気を読み込んでいます…',
-      updated: '更新時刻',
-      loadError: 'データを取得できません。インターネット接続を確認してください。',
-      noLocation: '位置情報がありません',
-      denied: '位置情報が許可されていません。このサイトの位置情報を許可して、もう一度「位置情報を更新」を押してください。',
-      locationError: '位置情報を取得できません。電波のよい場所でもう一度お試しください。',
-      noData: 'データなし',
-      installTitle: 'アプリとして追加',
-      installIosPre: 'Safari の共有ボタン',
-      installIosMid: 'をタップし、',
-      installIosMenu: 'ホーム画面に追加',
-      installIosPost: 'を選びます。',
-      installDesc: 'ホーム画面のアイコンから開くと、オフラインでもフレーズを表示できます。',
-      installBtn: 'ホーム画面にアプリを追加',
-      shareBtn: '友だちに共有',
-      shareText: '近くのコンビニやトイレをすぐ検索。日本語フレーズと現在地の天気付き。',
-      copied: 'リンクをコピーしました',
-      created: '作成者：Trần Quốc Toản',
-      weatherTapPrompt: '「位置情報を更新」を押すと現在地の天気を表示します。',
-      nearWcTitle: '最寄りのトイレ（OpenStreetMapデータ）',
-      nearWcDesc: 'ボタンを押して位置を取得し、近い順にトイレと距離・方角を表示します（一度読み込んだ地域はオフラインでも表示可）。タップするとマップを開きます。',
-      nearWcBtn: '最寄りのトイレを探す',
-      nearWcLoading: '地域のトイレデータを読み込み中…',
-      nearWcFound: '近い順に {n} 件表示（{region}）',
-      nearWcOutOfRange: '現在の位置は保存済みの日本地域データの範囲外です。',
-      nearWcNoData: 'トイレデータを読み込めませんでした（オンライン時にもう一度お試しください）。',
-      nearWcUpdated: '更新：',
-      osmCreditPre: 'データ出典：© ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: '無料',
-      nearWcWheelchair: '♿ 車いす対応',
-      nearWcDiaper: '👶 おむつ交換台',
-      nearWcCust: '利用者向け',
-      howtoTitle: '日本のトイレの使い方',
-      hStep1: 'トイレットペーパーは水に溶けるため、備え付けの小さなゴミ箱ではなく便器に流してください。',
-      hStep2: '和式トイレは、前方の段（金隠し）の方を向いてしゃがみます。',
-      hStep3: '温水洗浄便座は着座センサーがあるため座ってから「おしり」「ビデ」を押し、「水勢」で調整、「止」で停止します。',
-      hStep4: '「音姫／流水音」ボタン（またはセンサー）で音を流すと節水になります。',
-      hStep5: '「流す」「大／小」ボタン、レバー、またはセンサーで水を流します。「呼出／非常」は誤って押さないでください。',
-      hStep6: '自宅や旅館・一部の飲食店ではトイレ専用スリッパに履き替え、出るときはトイレ内に戻します。',
-      hStep7: 'コンビニ等で借りる際は少額の買い物を心がけ、流れたことを確認して手を洗いましょう。',
-      dirN: '北',
-      dirNE: '北東',
-      dirE: '東',
-      dirSE: '南東',
-      dirS: '南',
-      dirSW: '南西',
-      dirW: '西',
-      dirNW: '北西',
-      wcModesTitle: '目的別トイレ・駐車場検索',
-      wcModesHint: 'カードでアプリ内検索・道順、下のボタンでGoogleマップを直接開けます。',
-      otherPlacesTitle: 'その他の周辺施設',
-      wheelchairToilet: '多目的トイレ・バリアフリー',
-      ostomateToilet: 'オストメイト対応トイレ',
-      babyToilet: 'おむつ交換台のあるトイレ',
-      stationToilet: '駅構内のトイレ',
-      mallToilet: '商業施設・モールのトイレ',
-      toilet24h: '24時間使えるトイレ',
-      parking: '近くの駐車場',
-      copyBtn: 'コピー'
-    },
-    en: {
-      pageTitle: 'Nearby Toilets – Japan Toilet & Utility Finder',
-      metaDesc: 'Quickly find toilets and nearby facilities in Japan around your GPS or any entered address, with built-in map directions, Japanese phrases, button guide, and weather.',
-      langLabel: 'Language',
-      stageLabel: 'Large Japanese phrase',
-      srMaps: ', opens in-app map and directions',
-      offlineText: 'You are offline, so map buttons are unavailable right now.',
-      offlineLink: 'View Japanese phrases',
-      title: 'Nearby Toilets',
-      intro: 'Tap a button to search and get directions right here around your GPS or any address.',
-      urgent: "It's urgent!",
-      convenience: 'Nearest convenience store',
-      publicToilet: 'Public toilets',
-      supermarket: 'Supermarket',
-      homeCenter: 'Home center',
-      gasStation: 'Gas station',
-      park: 'Park',
-      station: 'Train station',
-      roadside: 'Roadside station',
-      drugstore: 'Drugstore',
-      atm: 'ATM',
-      laundry: 'Coin laundry',
-      hospital: 'Hospital',
-      askTitle: 'Ask a staff member or show them this screen',
-      tapHint: 'Tap to enlarge for staff, or tap Listen to play audio',
-      askMeaning: '“Excuse me, may I use the restroom?”',
-      askBuy: '“I’ll buy something, may I please use the restroom?”',
-      askWhere: '“Excuse me, where is the restroom?”',
-      askPaper: '“Excuse me, there is no toilet paper.”',
-      showStaff: 'Show staff',
-      listen: 'Listen',
-      close: 'Close',
-      notice: 'Not every store allows visitors to use its restroom, especially in busy urban areas. If you are allowed to use it, consider buying a small item.',
-      privacy: 'Privacy: Your location is only requested when you tap a button or if you already granted permission earlier. Offline OpenStreetMap toilet data is downloaded directly from this site (your location is not sent out). Weather requests go directly to Open-Meteo and BigDataCloud; online search/directions go to OpenStreetMap (Nominatim/Overpass/OSRM); external links open Google Maps.',
-      guideTitle: 'Toilet buttons and signs',
-      buttonsTitle: 'Toilet buttons',
-      signsTitle: 'Signs',
-      gCall: 'Emergency call. Do not press by mistake!',
-      gFlush: 'Flush',
-      gBigSmall: 'Big flush / small flush',
-      gStop: 'Stop the spray',
-      gRear: 'Rear wash',
-      gBidet: 'Front wash (for women)',
-      gPressure: 'Water pressure',
-      gDry: 'Dryer',
-      gSound: 'Plays a sound for privacy',
-      gGender: 'Men / Women',
-      gBusy: 'Occupied / Vacant',
-      gBroken: 'Out of order',
-      weatherTitle: 'Weather at your location',
-      locating: 'Finding your location…',
-      loading: 'Loading',
-      feels: 'Feels like',
-      rain: 'Precipitation',
-      wind: 'Wind',
-      humidity: 'Humidity',
-      forecast: '4-day forecast. The blue bar shows the chance of rain.',
-      refresh: 'Update location',
-      clear: 'Clear sky',
-      fewClouds: 'Partly cloudy',
-      cloudy: 'Cloudy',
-      fog: 'Fog',
-      drizzle: 'Drizzle',
-      rainDesc: 'Rain',
-      snow: 'Snow',
-      showers: 'Rain showers',
-      snowFall: 'Snowfall',
-      storm: 'Thunderstorm',
-      today: 'Today',
-      tomorrow: 'Tomorrow',
-      noGeo: 'This browser does not support geolocation.',
-      gettingLocation: 'Getting your location…',
-      loadingWeather: 'Loading weather…',
-      updated: 'Updated at',
-      loadError: 'Could not load data. Please check your internet connection.',
-      noLocation: 'Location unavailable',
-      denied: 'Location permission was denied. Allow location access for this site, then tap Update location.',
-      locationError: 'Could not get your location. Try again somewhere with a better signal.',
-      noData: 'No data',
-      installTitle: 'Install as an app',
-      installIosPre: 'Tap the Share button',
-      installIosMid: 'in Safari, then choose',
-      installIosMenu: 'Add to Home Screen',
-      installIosPost: '.',
-      installDesc: 'Open from your home screen to view Japanese phrases even when offline.',
-      installBtn: 'Install app to home screen',
-      shareBtn: 'Share with friends',
-      shareText: 'Find the nearest toilet in Japan, with Japanese phrases, button guide, and weather.',
-      copied: 'Link copied',
-      created: 'Created by Trần Quốc Toản',
-      weatherTapPrompt: 'Tap "Update location" to load weather where you are.',
-      nearWcTitle: 'Nearest toilets (OpenStreetMap data)',
-      nearWcDesc: 'Tap to get your location and list the closest toilets with distance and compass direction (works offline once the region is cached). Tap any item to open Maps.',
-      nearWcBtn: 'Find nearest toilets',
-      nearWcLoading: 'Loading regional toilet data…',
-      nearWcFound: 'Showing {n} nearest toilets ({region})',
-      nearWcOutOfRange: 'Your current location is outside the saved Japan data regions.',
-      nearWcNoData: 'Could not load toilet data for this region. Try again while online.',
-      nearWcUpdated: 'Updated:',
-      osmCreditPre: 'Toilet data: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: 'Free',
-      nearWcWheelchair: '♿ Wheelchair',
-      nearWcDiaper: '👶 Changing table',
-      nearWcCust: 'Customers',
-      howtoTitle: 'How to use Japanese toilets',
-      hStep1: 'Flush toilet paper directly into the bowl. Do not put it in the small bin (that bin is for sanitary products only).',
-      hStep2: 'On squat toilets (和式), face toward the curved hood/front wall.',
-      hStep3: 'For bidet seats (washlets), sit down first so the seat sensor activates. Press おしり (rear) or ビデ (front), adjust 水勢 (pressure), then press 止 (stop).',
-      hStep4: 'Press 音姫 / 流水音 (or wave over the sensor) to play a water sound for privacy instead of flushing repeatedly.',
-      hStep5: 'Flush with 流す, 大 / 小 (big/small), the tank lever, or a wave sensor. Do not press 呼出 / 非常 (emergency call) by mistake!',
-      hStep6: 'In homes, ryokan, or traditional restaurants, wear the toilet slippers inside and leave them there when you exit.',
-      hStep7: 'When using a shop or konbini toilet, consider buying a small item. Confirm it flushed and wash your hands.',
-      dirN: 'North',
-      dirNE: 'Northeast',
-      dirE: 'East',
-      dirSE: 'Southeast',
-      dirS: 'South',
-      dirSW: 'Southwest',
-      dirW: 'West',
-      dirNW: 'Northwest',
-      wcModesTitle: 'Specialized toilets & parking',
-      wcModesHint: 'Tap a card for in-app map & directions, or tap its dedicated Google Maps button.',
-      otherPlacesTitle: 'Other nearby places',
-      wheelchairToilet: 'Wheelchair-accessible WC',
-      ostomateToilet: 'Ostomate-friendly WC',
-      babyToilet: 'Diaper changing table WC',
-      stationToilet: 'Train station WC',
-      mallToilet: 'Shopping mall WC',
-      toilet24h: '24-hour WC',
-      parking: 'Nearby parking',
-      copyBtn: 'Copy'
-    },
-    zh: {
-      pageTitle: '附近厕所 – 日本找厕所与周边设施',
-      metaDesc: '在日本根据当前 GPS 或任意输入的地址快速查找附近厕所和设施，内置地图与路线导航，并附日语常用语和实时天气。',
-      langLabel: '语言',
-      stageLabel: '大字日语提示',
-      srMaps: '，在应用内打开地图和导航',
-      offlineText: '当前处于离线状态，地图搜索按钮暂时无法使用。',
-      offlineLink: '查看日语常用语',
-      title: '附近厕所',
-      intro: '点击按钮即可在应用内按当前 GPS 或任意输入地址搜索并导航。',
-      urgent: '很急！',
-      convenience: '最近的便利店',
-      publicToilet: '公共厕所',
-      supermarket: '超市',
-      homeCenter: '家居建材店',
-      gasStation: '加油站',
-      park: '公园',
-      station: '车站',
-      roadside: '道之驿休息站',
-      drugstore: '药妆店',
-      atm: 'ATM 取款机',
-      laundry: '自助洗衣店',
-      hospital: '医院',
-      askTitle: '询问店员，或把屏幕给对方看',
-      tapHint: '点击放大展示给店员看，或点击播放发音',
-      askMeaning: '“不好意思，请问可以借用一下洗手间吗？”',
-      askBuy: '“我会买点东西，请问可以借用一下洗手间吗？”',
-      askWhere: '“不好意思，请问洗手间在哪里？”',
-      askPaper: '“不好意思，没有卫生纸了。”',
-      showStaff: '给店员看',
-      listen: '朗读',
-      close: '关闭',
-      notice: '并非所有店铺都允许外借厕所，尤其是繁华市区。如果可以借用，建议顺便买点小东西。',
-      privacy: '隐私说明：仅在您点击按钮或此前已授权定位时才会读取位置。离线厕所数据（OpenStreetMap）直接从本站加载，不会上传您的位置。查询天气时浏览器会直接请求 Open-Meteo 与 BigDataCloud；在线搜索/导航会请求 OpenStreetMap（Nominatim/Overpass/OSRM）；外部链接将打开 Google 地图。',
-      guideTitle: '马桶按钮与标识说明',
-      buttonsTitle: '马桶按钮',
-      signsTitle: '标识',
-      gCall: '紧急呼叫按钮，请勿误按！',
-      gFlush: '冲水',
-      gBigSmall: '大水冲 / 小水冲',
-      gStop: '停止冲洗',
-      gRear: '臀部清洗',
-      gBidet: '妇洗（女性专用）',
-      gPressure: '调节水压',
-      gDry: '暖风烘干',
-      gSound: '播放水流声遮挡声音',
-      gGender: '男 / 女',
-      gBusy: '使用中 / 空闲',
-      gBroken: '故障中',
-      weatherTitle: '当前位置天气',
-      locating: '正在定位…',
-      loading: '加载中',
-      feels: '体感温度',
-      rain: '降水量',
-      wind: '风速',
-      humidity: '湿度',
-      forecast: '未来 4 天预报。蓝色进度条表示降雨概率。',
-      refresh: '更新位置',
-      clear: '晴朗',
-      fewClouds: '少云',
-      cloudy: '多云',
-      fog: '雾',
-      drizzle: '毛毛雨',
-      rainDesc: '雨',
-      snow: '雪',
-      showers: '阵雨',
-      snowFall: '降雪',
-      storm: '雷阵雨',
-      today: '今天',
-      tomorrow: '明天',
-      noGeo: '此浏览器不支持定位功能。',
-      gettingLocation: '正在获取位置…',
-      loadingWeather: '正在加载天气…',
-      updated: '更新于',
-      loadError: '无法加载数据，请检查网络连接。',
-      noLocation: '暂无位置信息',
-      denied: '未授予定位权限。请允许此网站访问位置，然后点击“更新位置”。',
-      locationError: '无法获取位置，请在信号更好的地方重试。',
-      noData: '暂无数据',
-      installTitle: '安装为应用',
-      installIosPre: '点击 Safari 底部的分享按钮',
-      installIosMid: '，然后选择',
-      installIosMenu: '添加到主屏幕',
-      installIosPost: '。',
-      installDesc: '从主屏幕图标打开，即使离线也能查看日语常用语。',
-      installBtn: '添加到主屏幕',
-      shareBtn: '分享给朋友',
-      shareText: '在日本快速找厕所，附日语常用语、马桶按钮说明和当前天气。',
-      copied: '链接已复制',
-      created: '作者：Trần Quốc Toản',
-      weatherTapPrompt: '点击“更新位置”即可查看当前位置天气。',
-      nearWcTitle: '最近厕所（OpenStreetMap 数据）',
-      nearWcDesc: '点击按钮获取位置，按距离列出最近几个厕所及方向（该区域缓存后离线也可查看）。点击条目即可打开地图。',
-      nearWcBtn: '查找最近厕所',
-      nearWcLoading: '正在加载该区域厕所数据…',
-      nearWcFound: '显示最近的 {n} 个厕所（{region}）',
-      nearWcOutOfRange: '当前位置超出已保存的日本区域数据范围。',
-      nearWcNoData: '暂无法加载该区域数据，请联网后重试。',
-      nearWcUpdated: '更新：',
-      osmCreditPre: '数据来源：© ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: '免费',
-      nearWcWheelchair: '♿ 无障碍',
-      nearWcDiaper: '👶 婴儿台',
-      nearWcCust: '仅限顾客',
-      howtoTitle: '日本厕所使用方法',
-      hStep1: '日本卫生纸可溶于水，请直接丢入马桶冲走，不要放进旁边的小垃圾桶（仅用于丢弃卫生用品）。',
-      hStep2: '如遇蹲便器（和式），请面向前方弧形挡板蹲下使用。',
-      hStep3: '使用智能马桶圈时请先坐稳（有感应器），再按 おしり（臀洗）或 ビデ（妇洗），可用 水勢 调水压，最后按 止 停止。',
-      hStep4: '可按 音姫 / 流水音（或挥手感应）播放流水声遮挡声音，避免重复冲水。',
-      hStep5: '通过 流す、大 / 小、水箱拉杆或挥手感应冲水。切勿误按 呼出 / 非常（紧急呼叫按钮）！',
-      hStep6: '在民宅、旅馆或部分餐厅，进入洗手间请换穿专用拖鞋，出来时留在门内。',
-      hStep7: '在便利店等店铺借用厕所时建议顺便购买小件商品；离开前确认冲净并洗手。',
-      dirN: '北',
-      dirNE: '东北',
-      dirE: '东',
-      dirSE: '东南',
-      dirS: '南',
-      dirSW: '西南',
-      dirW: '西',
-      dirNW: '西北',
-      wcModesTitle: '专项厕所与停车场搜索',
-      wcModesHint: '点击卡片在应用内搜索和导航，或点击下方按钮直接打开 Google 地图。',
-      otherPlacesTitle: '其他周边设施',
-      wheelchairToilet: '无障碍/残障人士厕所',
-      ostomateToilet: '造口人士(Ostomate)厕所',
-      babyToilet: '母婴换尿布台厕所',
-      stationToilet: '车站内厕所',
-      mallToilet: '商场/购物中心厕所',
-      toilet24h: '24小时厕所',
-      parking: '附近停车场',
-      copyBtn: '复制'
-    },
-    ko: {
-      pageTitle: '근처 화장실 – 일본 화장실·편의시설 찾기',
-      metaDesc: '현재 GPS나 직접 입력한 주소 주변의 일본 화장실과 편의시설을 앱 내 지도와 길찾기로 바로 검색하세요. 일본어 문장과 날씨 포함.',
-      langLabel: '언어',
-      stageLabel: '큰 일본어 문장',
-      srMaps: ', 앱 내 지도 및 길찾기 열기',
-      offlineText: '오프라인 상태라 지도 검색 버튼을 사용할 수 없습니다.',
-      offlineLink: '일본어 문장 보기',
-      title: '근처 화장실',
-      intro: '버튼을 누르면 GPS 또는 입력한 주소 주변을 앱 안에서 바로 검색하고 길찾기를 제공합니다.',
-      urgent: '급해요!',
-      convenience: '가장 가까운 편의점',
-      publicToilet: '공중화장실',
-      supermarket: '슈퍼마켓',
-      homeCenter: '홈센터',
-      gasStation: '주유소',
-      park: '공원',
-      station: '기차역',
-      roadside: '휴게소(미치노에키)',
-      drugstore: '드럭스토어',
-      atm: 'ATM',
-      laundry: '코인세탁소',
-      hospital: '병원',
-      askTitle: '직원에게 물어보거나 화면을 보여주세요',
-      tapHint: '크게 보기 버튼으로 화면을 보여주거나 듣기 버튼을 눌러주세요',
-      askMeaning: '“실례지만 화장실을 잠깐 써도 될까요?”',
-      askBuy: '“물건을 하나 살 테니 화장실을 써도 될까요?”',
-      askWhere: '“실례지만 화장실이 어디에 있나요?”',
-      askPaper: '“실례지만 휴지가 없습니다.”',
-      showStaff: '직원에게 보여주기',
-      listen: '듣기',
-      close: '닫기',
-      notice: '특히 번화가의 모든 매장이 화장실을 개방하는 것은 아닙니다. 이용하게 된다면 작은 물건을 하나 구매하는 것이 좋습니다.',
-      privacy: '개인정보 안내: 사용자가 버튼을 누르거나 이전에 위치 권한을 허용한 경우에만 위치를 확인합니다. 오프라인 화장실 데이터(OpenStreetMap)는 이 사이트에서 직접 불러오며 위치를 외부로 전송하지 않습니다. 날씨 조회는 Open-Meteo/BigDataCloud로, 온라인 검색·길찾기는 OpenStreetMap(Nominatim/Overpass/OSRM)으로 직접 연결되며 외부 링크는 Google 지도를 엽니다.',
-      guideTitle: '변기 버튼 및 표지판 안내',
-      buttonsTitle: '변기 버튼',
-      signsTitle: '표지판',
-      gCall: '비상 호출 버튼입니다. 실수로 누르지 마세요!',
-      gFlush: '물 내리기',
-      gBigSmall: '대(강한 물내림) / 소(약한 물내림)',
-      gStop: '세정 멈춤',
-      gRear: '비데(뒤쪽 세정)',
-      gBidet: '여성용 비데',
-      gPressure: '수압 조절',
-      gDry: '건조',
-      gSound: '물소리 재생(에티켓 벨)',
-      gGender: '남 / 여',
-      gBusy: '사용 중 / 비어 있음',
-      gBroken: '고장 중',
-      weatherTitle: '현재 위치 날씨',
-      locating: '위치 확인 중…',
-      loading: '불러오는 중',
-      feels: '체감 온도',
-      rain: '강수량',
-      wind: '바람',
-      humidity: '습도',
-      forecast: '4일 예보. 파란 막대는 강수 확률입니다.',
-      refresh: '위치 업데이트',
-      clear: '맑음',
-      fewClouds: '구름 조금',
-      cloudy: '흐림',
-      fog: '안개',
-      drizzle: '이슬비',
-      rainDesc: '비',
-      snow: '눈',
-      showers: '소나기',
-      snowFall: '눈 내림',
-      storm: '뇌우',
-      today: '오늘',
-      tomorrow: '내일',
-      noGeo: '이 브라우저는 위치 정보를 지원하지 않습니다.',
-      gettingLocation: '위치를 가져오는 중…',
-      loadingWeather: '날씨를 불러오는 중…',
-      updated: '업데이트:',
-      loadError: '데이터를 불러올 수 없습니다. 인터넷 연결을 확인하세요.',
-      noLocation: '위치 정보 없음',
-      denied: '위치 권한이 거부되었습니다. 이 사이트의 위치 권한을 허용한 뒤 위치 업데이트를 눌러주세요.',
-      locationError: '위치를 가져올 수 없습니다. 신호가 더 좋은 곳에서 다시 시도하세요.',
-      noData: '데이터 없음',
-      installTitle: '앱으로 설치하기',
-      installIosPre: 'Safari에서 공유 버튼',
-      installIosMid: '을 누른 뒤',
-      installIosMenu: '홈 화면에 추가',
-      installIosPost: '를 선택하세요.',
-      installDesc: '홈 화면 아이콘으로 열면 오프라인에서도 일본어 문장을 볼 수 있습니다.',
-      installBtn: '홈 화면에 앱 설치',
-      shareBtn: '친구에게 공유하기',
-      shareText: '일본에서 가장 가까운 화장실을 찾고, 일본어 문장·변기 버튼 안내·날씨까지 확인하세요.',
-      copied: '링크가 복사되었습니다',
-      created: '제작: Trần Quốc Toản',
-      weatherTapPrompt: '“위치 업데이트” 버튼을 누르면 현재 날씨를 불러옵니다.',
-      nearWcTitle: '가장 가까운 화장실 (OpenStreetMap 데이터)',
-      nearWcDesc: '버튼을 눌러 현재 위치에서 가까운 화장실 몇 곳의 거리와 방향을 확인하세요(지역이 저장되면 오프라인에서도 볼 수 있습니다). 항목을 누르면 지도가 열립니다.',
-      nearWcBtn: '가까운 화장실 찾기',
-      nearWcLoading: '지역 화장실 데이터 불러오는 중…',
-      nearWcFound: '가까운 화장실 {n}곳 표시 ({region})',
-      nearWcOutOfRange: '현재 위치가 저장된 일본 지역 데이터 범위 밖입니다.',
-      nearWcNoData: '이 지역의 화장실 데이터를 불러오지 못했습니다. 온라인에서 다시 시도해 주세요.',
-      nearWcUpdated: '업데이트:',
-      osmCreditPre: '데이터 출처: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: '무료',
-      nearWcWheelchair: '♿ 휠체어',
-      nearWcDiaper: '👶 기저귀 교환대',
-      nearWcCust: '이용객 전용',
-      howtoTitle: '일본 화장실 이용 방법',
-      hStep1: '일본 화장지는 물에 녹으므로 작은 휴지통이 아닌 변기에 바로 넣고 내려주세요(휴지통은 위생용품 전용입니다).',
-      hStep2: '화식(좌변기가 아닌 쪼그려 앉는 변기, 和式)은 앞쪽의 둥근 턱을 향해 사용합니다.',
-      hStep3: '비데는 착좌 센서가 있어 앉은 상태에서 작동합니다. おしり(세정) 또는 ビデ(여성용)를 누르고 水勢로 수압을 조절한 뒤 止로 멈추세요.',
-      hStep4: '音姫 / 流水音 버튼(또는 센서)을 누르면 물소리가 재생되어 물을 아낄 수 있습니다.',
-      hStep5: '流す, 大 / 小 버튼, 레버 또는 손 감지 센서로 물을 내립니다. 呼出 / 非常(비상 호출) 버튼은 잘못 누르지 마세요!',
-      hStep6: '가정집, 료칸, 일부 식당에서는 화장실 전용 슬리퍼로 갈아신고 나올 때 안에 벗어둡니다.',
-      hStep7: '편의점이나 상점 화장실을 빌릴 때는 작은 물건을 구매하는 것이 매너입니다. 물이 잘 내려갔는지 확인하고 손을 씻으세요.',
-      dirN: '북쪽',
-      dirNE: '북동쪽',
-      dirE: '동쪽',
-      dirSE: '남동쪽',
-      dirS: '남쪽',
-      dirSW: '남서쪽',
-      dirW: '서쪽',
-      dirNW: '북서쪽',
-      wcModesTitle: '맞춤 화장실 및 주차장 검색',
-      wcModesHint: '카드를 누르면 앱 내 지도·길찾기, 아래 버튼을 누르면 Google 지도로 바로 열립니다.',
-      otherPlacesTitle: '기타 주변 시설',
-      wheelchairToilet: '장애인/다목적 화장실',
-      ostomateToilet: '오스토메이트(장루) 화장실',
-      babyToilet: '기저귀 교환대 화장실',
-      stationToilet: '역 내 화장실',
-      mallToilet: '쇼핑몰 화장실',
-      toilet24h: '24시간 화장실',
-      parking: '근처 주차장',
-      copyBtn: '복사'
-    },
-    fil: {
-      pageTitle: 'Malapit na Banyo – Hanapin ang CR sa Japan',
-      metaDesc: 'Mabilis na hanapin ang banyo at pasilidad sa Japan gamit ang GPS o kahit anong address, may direktang mapa at direksyon sa loob ng app, pariralang Hapon, at panahon.',
-      langLabel: 'Wika',
-      stageLabel: 'Malaking pariralang Hapon',
-      srMaps: ', bubuksan ang mapa at direksyon sa app',
-      offlineText: 'Walang internet ngayon kaya hindi magamit ang mga buton ng mapa.',
-      offlineLink: 'Tingnan ang mga pariralang Hapon',
-      title: 'Malapit na Banyo',
-      intro: 'Pumindot ng buton para maghanap at kumuha ng direksyon sa loob mismo ng app.',
-      urgent: 'Nagmamadali!',
-      convenience: 'Pinakamalapit na convenience store',
-      publicToilet: 'Pampublikong banyo',
-      supermarket: 'Supermarket',
-      homeCenter: 'Home center',
-      gasStation: 'Gasolinahan',
-      park: 'Parke',
-      station: 'Istasyon ng tren',
-      roadside: 'Roadside station',
-      drugstore: 'Botika (drugstore)',
-      atm: 'ATM',
-      laundry: 'Coin laundry',
-      hospital: 'Ospital',
-      askTitle: 'Magtanong sa staff, o ipakita ang screen na ito',
-      tapHint: 'Pindutin para palakihin sa staff, o pindutin ang Pakinggan',
-      askMeaning: '“Pasensya na po, puwede po bang makigamit ng banyo?”',
-      askBuy: '“Bibili po ako ng isang bagay, puwede po bang makigamit ng banyo?”',
-      askWhere: '“Pasensya na po, nasaan po ang banyo?”',
-      askPaper: '“Pasensya na po, wala pong tissue paper.”',
-      showStaff: 'Ipakita sa staff',
-      listen: 'Pakinggan',
-      close: 'Isara',
-      notice: 'Hindi lahat ng tindahan ay nagpapagamit ng banyo, lalo na sa mataong lugar. Kung pinayagan ka, mainam na bumili ng maliit na bagay.',
-      privacy: 'Privacy: Kinukuha lang ang lokasyon kapag pinindot mo ang buton o kung dati ka nang nagbigay ng pahintulot. Ang offline na datos ng banyo (OpenStreetMap) ay galing mismo sa site na ito at hindi ipinapadala ang lokasyon mo. Direkta sa Open-Meteo at BigDataCloud ang panahon; sa OpenStreetMap (Nominatim/Overpass/OSRM) ang online na paghahanap/ruta; at Google Maps ang bubukas sa mga panlabas na link.',
-      guideTitle: 'Gabay sa mga buton ng inidoro at karatula',
-      buttonsTitle: 'Mga buton ng inidoro',
-      signsTitle: 'Mga karatula',
-      gCall: 'Emergency call. Huwag pindutin nang hindi sinasadya!',
-      gFlush: 'I-flush',
-      gBigSmall: 'Malakas na flush / mahinang flush',
-      gStop: 'Ihinto ang tubig',
-      gRear: 'Panghugas sa likod',
-      gBidet: 'Bidet (para sa babae)',
-      gPressure: 'Lakas ng tubig',
-      gDry: 'Patuyo (dryer)',
-      gSound: 'Tunog ng tubig para sa privacy',
-      gGender: 'Lalaki / Babae',
-      gBusy: 'May gumagamit / Bakante',
-      gBroken: 'Sira / Hindi gumagana',
-      weatherTitle: 'Panahon sa lokasyon mo',
-      locating: 'Hinahanap ang lokasyon mo…',
-      loading: 'Naglo-load',
-      feels: 'Parang',
-      rain: 'Ulan',
-      wind: 'Hangin',
-      humidity: 'Halumigmig',
-      forecast: '4-araw na ulat. Ang asul na bar ay tsansa ng ulan.',
-      refresh: 'I-update ang lokasyon',
-      clear: 'Maaliwalas',
-      fewClouds: 'Bahagyang maulap',
-      cloudy: 'Maulap',
-      fog: 'Hamog',
-      drizzle: 'Ambon',
-      rainDesc: 'Ulan',
-      snow: 'Niyebe',
-      showers: 'Pag-ulan',
-      snowFall: 'Pagbagsak ng niyebe',
-      storm: 'Bagyo na may kulog',
-      today: 'Ngayon',
-      tomorrow: 'Bukas',
-      noGeo: 'Hindi sinusuportahan ng browser na ito ang lokasyon.',
-      gettingLocation: 'Kinukuha ang lokasyon…',
-      loadingWeather: 'Kinukuha ang panahon…',
-      updated: 'Na-update noong',
-      loadError: 'Hindi ma-load ang data. Pakitingnan ang koneksyon sa internet.',
-      noLocation: 'Walang lokasyon',
-      denied: 'Hindi pinayagan ang lokasyon. Payagan ito sa site na ito at pindutin ang I-update ang lokasyon.',
-      locationError: 'Hindi makuha ang lokasyon. Subukan muli kung saan mas malakas ang signal.',
-      noData: 'Walang data',
-      installTitle: 'I-install bilang app',
-      installIosPre: 'Pindutin ang Share button',
-      installIosMid: 'sa Safari, pagkatapos piliin ang',
-      installIosMenu: 'Add to Home Screen',
-      installIosPost: '.',
-      installDesc: 'Buksan mula sa home screen para makita ang mga pariralang Hapon kahit offline.',
-      installBtn: 'I-install sa home screen',
-      shareBtn: 'Ibahagi sa kaibigan',
-      shareText: 'Hanapin ang pinakamalapit na banyo sa Japan, may pariralang Hapon, gabay sa inidoro, at panahon.',
-      copied: 'Nakopya na ang link',
-      created: 'Ginawa ni Trần Quốc Toản',
-      weatherTapPrompt: 'Pindutin ang “I-update ang lokasyon” para makita ang panahon.',
-      nearWcTitle: 'Pinakamalapit na banyo (datos ng OpenStreetMap)',
-      nearWcDesc: 'Pindutin para kunin ang lokasyon at ilista ang mga pinakamalapit na banyo na may distansya at direksyon (magagamit kahit offline kapag na-save na ang rehiyon). Pindutin para buksan sa Maps.',
-      nearWcBtn: 'Hanapin ang pinakamalapit na banyo',
-      nearWcLoading: 'Kinukuha ang datos ng banyo sa rehiyon…',
-      nearWcFound: 'Ipinapakita ang {n} pinakamalapit na banyo ({region})',
-      nearWcOutOfRange: 'Ang lokasyon mo ay nasa labas ng naka-save na rehiyon sa Japan.',
-      nearWcNoData: 'Hindi ma-load ang datos ng banyo. Subukan muli kapag may internet.',
-      nearWcUpdated: 'Na-update:',
-      osmCreditPre: 'Datos ng banyo: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: 'Libre',
-      nearWcWheelchair: '♿ Wheelchair',
-      nearWcDiaper: '👶 Changing table',
-      nearWcCust: 'Para sa customer',
-      howtoTitle: 'Paano gumamit ng banyo sa Japan',
-      hStep1: 'Direktang i-flush sa inidoro ang toilet paper. Huwag itapon sa maliit na basurahan (para lang iyon sa ibang gamit pang-hygiene).',
-      hStep2: 'Sa squat toilet (和式), humarap sa nakaumbok na harapan o dingding.',
-      hStep3: 'Sa bidet seat (washlet), umupo muna dahil may sensor ito. Pindutin ang おしり o ビデ, ayusin ang lakas sa 水勢, at 止 para ihinto.',
-      hStep4: 'Pindutin ang 音姫 / 流水音 (o iwagayway ang kamay sa sensor) para sa tunog ng tubig imbes na mag-flush nang paulit-ulit.',
-      hStep5: 'Mag-flush gamit ang 流す, 大 / 小, lever, o wave sensor. Huwag pindutin nang mali ang 呼出 / 非常 (emergency call)!',
-      hStep6: 'Sa bahay, ryokan, o ilang kainan, magsuot ng tsinelas na pambanyo sa loob at iwanan doon paglabas.',
-      hStep7: 'Kapag nakigamit ng banyo sa konbini o tindahan, bumili ng maliit na bagay. Siguraduhing na-flush at maghugas ng kamay.',
-      dirN: 'Hilaga',
-      dirNE: 'Hilagang-silangan',
-      dirE: 'Silangan',
-      dirSE: 'Timog-silangan',
-      dirS: 'Timog',
-      dirSW: 'Timog-kanluran',
-      dirW: 'Kanluran',
-      dirNW: 'Hilagang-kanluran',
-      wcModesTitle: 'Espesyal na WC at Paradahan',
-      wcModesHint: 'Pindutin ang card para sa mapa sa app, o ang sariling Google Maps button nito.',
-      otherPlacesTitle: 'Iba pang malapit na lugar',
-      wheelchairToilet: 'WC pang-wheelchair / PWD',
-      ostomateToilet: 'Ostomate-friendly WC',
-      babyToilet: 'WC na may palitan ng diaper',
-      stationToilet: 'WC sa loob ng istasyon',
-      mallToilet: 'WC sa shopping mall',
-      toilet24h: '24-oras na WC',
-      parking: 'Malapit na paradahan',
-      copyBtn: 'Kopyahin'
-    },
-    ne: {
-      pageTitle: 'नजिकको शौचालय – जापानमा ट्वाइलेट खोज्नुहोस्',
-      metaDesc: 'जापानमा GPS वा तपाईंले राखेको ठेगाना वरिपरि शौचालय र उपयोगी स्थान खोजेर एपभित्रै नक्सा र बाटो हेर्नुहोस्, जापानी वाक्य र मौसमसहित।',
-      langLabel: 'भाषा',
-      stageLabel: 'ठूलो जापानी वाक्य',
-      srMaps: ', एपभित्रै नक्सा र बाटो खुल्छ',
-      offlineText: 'इन्टरनेट छैन, त्यसैले नक्सा बटन अहिले चल्दैन।',
-      offlineLink: 'जापानी वाक्यहरू हेर्नुहोस्',
-      title: 'नजिकको शौचालय',
-      intro: 'GPS वा राखेको ठेगाना वरिपरि खोज्न र एपभित्रै बाटो हेर्न बटन थिच्नुहोस्।',
-      urgent: 'अति जरुरी छ!',
-      convenience: 'सबैभन्दा नजिकको कोन्बिनी (स्टोर)',
-      publicToilet: 'सार्वजनिक शौचालय',
-      supermarket: 'सुपरमार्केट',
-      homeCenter: 'होम सेन्टर',
-      gasStation: 'पेट्रोल पम्प',
-      park: 'पार्क',
-      station: 'रेल स्टेसन',
-      roadside: 'रोडसाइड स्टेसन (मिचिनोएकी)',
-      drugstore: 'औषधि पसल (ड्रगस्टोर)',
-      atm: 'ATM',
-      laundry: 'सिक्का लन्ड्री',
-      hospital: 'अस्पताल',
-      askTitle: 'कर्मचारीलाई सोध्नुहोस्, वा यो स्क्रिन देखाउनुहोस्',
-      tapHint: 'ठूलो पारेर देखाउन ट्याप गर्नुहोस्, वा सुन्नुहोस् थिच्नुहोस्',
-      askMeaning: '“माफ गर्नुहोस्, के म शौचालय प्रयोग गर्न सक्छु?”',
-      askBuy: '“म केही किन्छु, के म शौचालय प्रयोग गर्न सक्छु?”',
-      askWhere: '“माफ गर्नुहोस्, शौचालय कहाँ छ?”',
-      askPaper: '“माफ गर्नुहोस्, ट्वाइलेट पेपर सकिएको छ।”',
-      showStaff: 'कर्मचारीलाई देखाउनुहोस्',
-      listen: 'सुन्नुहोस्',
-      close: 'बन्द गर्नुहोस्',
-      notice: 'सबै पसलले शौचालय प्रयोग गर्न दिँदैनन्, विशेषगरी भीडभाड भएको सहरमा। प्रयोग गर्न पाइएमा सानो सामान किन्नु राम्रो हुन्छ।',
-      privacy: 'गोपनीयता: तपाईंले बटन थिच्दा वा पहिले नै अनुमति दिनुभएको छ भने मात्र स्थान लिइन्छ। अफलाइन शौचालय डाटा (OpenStreetMap) यही साइटबाट लोड हुन्छ र स्थान बाहिर पठाइँदैन। मौसमका लागि Open-Meteo र BigDataCloud, अनलाइन खोज/बाटोका लागि OpenStreetMap (Nominatim/Overpass/OSRM) प्रयोग हुन्छ; बाहिरी लिंकले Google Maps खोल्छ।',
-      guideTitle: 'शौचालयका बटन र संकेतहरू',
-      buttonsTitle: 'शौचालयका बटनहरू',
-      signsTitle: 'संकेतहरू',
-      gCall: 'आपतकालीन कल बटन। झुक्किएर नथिच्नुहोस्!',
-      gFlush: 'फ्लस (पानी बगाउने)',
-      gBigSmall: 'ठूलो फ्लस / सानो फ्लस',
-      gStop: 'पानी रोक्ने',
-      gRear: 'पछाडि धुने',
-      gBidet: 'महिलाका लागि बिडेट',
-      gPressure: 'पानीको दबाब मिलाउने',
-      gDry: 'सुकाउने (ड्रायर)',
-      gSound: 'गोपनीयताका लागि पानीको आवाज',
-      gGender: 'पुरुष / महिला',
-      gBusy: 'प्रयोगमा / खाली',
-      gBroken: 'बिग्रेको छ',
-      weatherTitle: 'तपाईंको स्थानको मौसम',
-      locating: 'स्थान पत्ता लगाउँदै…',
-      loading: 'लोड हुँदैछ',
-      feels: 'महसुस तापक्रम',
-      rain: 'वर्षा',
-      wind: 'हावा',
-      humidity: 'आर्द्रता',
-      forecast: '४ दिनको पूर्वानुमान। निलो बारले वर्षाको सम्भावना देखाउँछ।',
-      refresh: 'स्थान अपडेट गर्नुहोस्',
-      clear: 'सफा आकाश',
-      fewClouds: 'आंशिक बदली',
-      cloudy: 'बदली',
-      fog: 'कुहिरो',
-      drizzle: 'सिमसिमे पानी',
-      rainDesc: 'वर्षा',
-      snow: 'हिउँ',
-      showers: 'झरी',
-      snowFall: 'हिमपात',
-      storm: 'मेघ गर्जनसहित वर्षा',
-      today: 'आज',
-      tomorrow: 'भोलि',
-      noGeo: 'यो ब्राउजरले लोकेसन समर्थन गर्दैन।',
-      gettingLocation: 'स्थान लिँदैछ…',
-      loadingWeather: 'मौसम लोड हुँदैछ…',
-      updated: 'अपडेट समय',
-      loadError: 'डाटा लोड हुन सकेन। इन्टरनेट जाँच गर्नुहोस्।',
-      noLocation: 'स्थान उपलब्ध छैन',
-      denied: 'स्थान अनुमति अस्वीकार गरियो। अनुमति दिएर पुनः स्थान अपडेट थिच्नुहोस्।',
-      locationError: 'स्थान पाउन सकिएन। राम्रो सिग्नल भएको ठाउँमा पुनः प्रयास गर्नुहोस्।',
-      noData: 'डाटा छैन',
-      installTitle: 'एप जस्तै राख्नुहोस्',
-      installIosPre: 'Safari मा Share बटन',
-      installIosMid: 'थिच्नुहोस्, त्यसपछि',
-      installIosMenu: 'Add to Home Screen',
-      installIosPost: 'छान्नुहोस्।',
-      installDesc: 'होम स्क्रिन आइकनबाट खोलेमा अफलाइनमा पनि जापानी वाक्य हेर्न सकिन्छ।',
-      installBtn: 'होम स्क्रिनमा एप राख्नुहोस्',
-      shareBtn: 'साथीहरूलाई पठाउनुहोस्',
-      shareText: 'जापानमा नजिकको शौचालय खोज्नुहोस् — जापानी वाक्य, बटन गाइड र मौसमसहित।',
-      copied: 'लिंक कपी भयो',
-      created: 'निर्माता: Trần Quốc Toản',
-      weatherTapPrompt: 'मौसम हेर्न “स्थान अपडेट गर्नुहोस्” थिच्नुहोस्।',
-      nearWcTitle: 'नजिकका शौचालयहरू (OpenStreetMap डाटा)',
-      nearWcDesc: 'दूरी र दिशासहित नजिकैका शौचालयहरू हेर्न बटन थिच्नुहोस् (क्षेत्र सेभ भएपछि अफलाइनमा पनि चल्छ)। Maps खोल्न कुनै नाममा थिच्नुहोस्।',
-      nearWcBtn: 'नजिकको शौचालय खोज्नुहोस्',
-      nearWcLoading: 'क्षेत्रीय शौचालय डाटा लोड हुँदैछ…',
-      nearWcFound: 'नजिकैका {n} शौचालय देखाइँदैछ ({region})',
-      nearWcOutOfRange: 'तपाईंको हालको स्थान सेभ गरिएको जापान क्षेत्रबाहिर छ।',
-      nearWcNoData: 'शौचालय डाटा लोड गर्न सकिएन। इन्टरनेट हुँदा फेरि प्रयास गर्नुहोस्।',
-      nearWcUpdated: 'अपडेट:',
-      osmCreditPre: 'डाटा स्रोत: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: 'निःशुल्क',
-      nearWcWheelchair: '♿ ह्विलचेयर',
-      nearWcDiaper: '👶 डाइपर टेबल',
-      nearWcCust: 'ग्राहकका लागि',
-      howtoTitle: 'जापानी शौचालय कसरी प्रयोग गर्ने',
-      hStep1: 'ट्वाइलेट पेपर पानीमा घुल्छ, त्यसैले सानो डस्टबिनमा नफाली सिधै कमोडमा फ्लस गर्नुहोस्।',
-      hStep2: 'स्क्वाट ट्वाइलेट (和式) मा अगाडिको उठेको भागतिर फर्केर प्रयोग गर्नुहोस्।',
-      hStep3: 'वाशलेट/बिडेटका लागि पहिले सिटमा बस्नुहोस् (सेन्सर हुन्छ)। おしり वा ビデ थिच्नुहोस्, 水勢 ले दबाब मिलाउनुहोस् र 止 ले रोक्नुहोस्।',
-      hStep4: 'बारम्बार फ्लस गर्नुको सट्टा आवाजका लागि 音姫 / 流水音 बटन वा सेन्सर प्रयोग गर्नुहोस्।',
-      hStep5: '流す, 大 / 小 बटन, लिभर वा सेन्सरबाट फ्लस गर्नुहोस्। 呼出 / 非常 (आपतकालीन बटन) झुक्किएर नथिच्नुहोस्!',
-      hStep6: 'घर, र्योकान वा केही रेस्टुरेन्टमा भित्र पस्दा ट्वाइलेट चप्पल लगाउनुहोस् र निस्कँदा भित्रै छोड्नुहोस्।',
-      hStep7: 'कोन्बिनी वा पसलको शौचालय प्रयोग गर्दा सानो सामान किन्नु राम्रो हुन्छ। फ्लस भएको जाँच गरी साबुनले हात धुनुहोस्।',
-      dirN: 'उत्तर',
-      dirNE: 'उत्तर-पूर्व',
-      dirE: 'पूर्व',
-      dirSE: 'दक्षिण-पूर्व',
-      dirS: 'दक्षिण',
-      dirSW: 'दक्षिण-पश्चिम',
-      dirW: 'पश्चिम',
-      dirNW: 'उत्तर-पश्चिम',
-      wcModesTitle: 'विशेष शौचालय र पार्किङ',
-      wcModesHint: 'एपभित्र नक्सा र बाटो हेर्न कार्ड थिच्नुहोस्, वा तलको Google Maps बटन थिच्नुहोस्।',
-      otherPlacesTitle: 'अन्य नजिकका स्थानहरू',
-      wheelchairToilet: 'अपाङ्गता/ह्विलचेयर शौचालय',
-      ostomateToilet: 'ओस्टोमेट सुविधा शौचालय',
-      babyToilet: 'डाइपर फेर्ने टेबल शौचालय',
-      stationToilet: 'स्टेसन भित्रको शौचालय',
-      mallToilet: 'सपिङ मलको शौचालय',
-      toilet24h: '२४ घण्टे शौचालय',
-      parking: 'नजिकको पार्किङ',
-      copyBtn: 'कपी'
-    },
-    id: {
-      pageTitle: 'WC Terdekat – Cari Toilet di Jepang',
-      metaDesc: 'Cari toilet dan fasilitas terdekat di Jepang di sekitar GPS atau alamat yang dimasukkan, lengkap dengan peta dan rute langsung di dalam aplikasi serta cuaca.',
-      langLabel: 'Bahasa',
-      stageLabel: 'Frasa bahasa Jepang besar',
-      srMaps: ', membuka peta dan rute di dalam aplikasi',
-      offlineText: 'Sedang offline sehingga tombol peta belum bisa digunakan.',
-      offlineLink: 'Lihat frasa bahasa Jepang',
-      title: 'WC Terdekat',
-      intro: 'Ketuk tombol untuk mencari dan melihat rute langsung di dalam aplikasi ini.',
-      urgent: 'Darurat!',
-      convenience: 'Minimarket (konbini) terdekat',
-      publicToilet: 'Toilet umum',
-      supermarket: 'Supermarket',
-      homeCenter: 'Home center',
-      gasStation: 'SPBU',
-      park: 'Taman',
-      station: 'Stasiun kereta',
-      roadside: 'Rest area (Michi no Eki)',
-      drugstore: 'Apotek (drugstore)',
-      atm: 'ATM',
-      laundry: 'Laundry koin',
-      hospital: 'Rumah sakit',
-      askTitle: 'Tanya staf, atau tunjukkan layar ini',
-      tapHint: 'Ketuk perbesar untuk ditunjukkan ke staf, atau ketuk Dengar',
-      askMeaning: '“Permisi, boleh saya numpang ke toilet?”',
-      askBuy: '“Saya akan membeli sesuatu, boleh saya pinjam toiletnya?”',
-      askWhere: '“Permisi, toiletnya di mana ya?”',
-      askPaper: '“Permisi, tisu toiletnya habis.”',
-      showStaff: 'Tunjukkan ke staf',
-      listen: 'Dengar',
-      close: 'Tutup',
-      notice: 'Tidak semua toko mengizinkan penggunaan toilet, terutama di area ramai. Jika diizinkan, sebaiknya beli satu barang kecil.',
-      privacy: 'Privasi: Lokasi hanya diambil saat Anda menekan tombol atau jika izin sudah diberikan sebelumnya. Data toilet offline (OpenStreetMap) dimuat langsung dari situs ini tanpa mengirim lokasi keluar. Data cuaca dikirim langsung ke Open-Meteo dan BigDataCloud; pencarian/rute online ke OpenStreetMap (Nominatim/Overpass/OSRM); tautan eksternal membuka Google Maps.',
-      guideTitle: 'Panduan tombol toilet & papan tanda',
-      buttonsTitle: 'Tombol pada toilet',
-      signsTitle: 'Papan tanda',
-      gCall: 'Tombol panggilan darurat. Jangan sampai salah tekan!',
-      gFlush: 'Siram (flush)',
-      gBigSmall: 'Siram besar / siram kecil',
-      gStop: 'Hentikan semprotan',
-      gRear: 'Bilas belakang',
-      gBidet: 'Bidet (untuk wanita)',
-      gPressure: 'Atur tekanan air',
-      gDry: 'Pengering',
-      gSound: 'Putar suara air untuk privasi',
-      gGender: 'Pria / Wanita',
-      gBusy: 'Sedang dipakai / Kosong',
-      gBroken: 'Sedang rusak',
-      weatherTitle: 'Cuaca di lokasi Anda',
-      locating: 'Mencari lokasi…',
-      loading: 'Memuat',
-      feels: 'Terasa seperti',
-      rain: 'Curah hujan',
-      wind: 'Angin',
-      humidity: 'Kelembapan',
-      forecast: 'Prakiraan 4 hari. Batang biru menunjukkan peluang hujan.',
-      refresh: 'Perbarui lokasi',
-      clear: 'Cerah',
-      fewClouds: 'Cerah berawan',
-      cloudy: 'Berawan',
-      fog: 'Kabut',
-      drizzle: 'Gerimis',
-      rainDesc: 'Hujan',
-      snow: 'Salju',
-      showers: 'Hujan deras sesaat',
-      snowFall: 'Turun salju',
-      storm: 'Badai petir',
-      today: 'Hari ini',
-      tomorrow: 'Besok',
-      noGeo: 'Browser ini tidak mendukung lokasi.',
-      gettingLocation: 'Mengambil lokasi…',
-      loadingWeather: 'Memuat cuaca…',
-      updated: 'Diperbarui pukul',
-      loadError: 'Gagal memuat data. Periksa koneksi internet Anda.',
-      noLocation: 'Lokasi belum tersedia',
-      denied: 'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini lalu ketuk Perbarui lokasi.',
-      locationError: 'Tidak dapat memperoleh lokasi. Coba lagi di tempat bersinyal lebih baik.',
-      noData: 'Belum ada data',
-      installTitle: 'Pasang sebagai aplikasi',
-      installIosPre: 'Ketuk tombol Bagikan',
-      installIosMid: 'di Safari, lalu pilih',
-      installIosMenu: 'Tambahkan ke Layar Utama',
-      installIosPost: '.',
-      installDesc: 'Buka dari ikon layar utama agar frasa Jepang tetap bisa dilihat saat offline.',
-      installBtn: 'Pasang di layar utama',
-      shareBtn: 'Kirim ke teman',
-      shareText: 'Cari toilet terdekat di Jepang, lengkap dengan frasa Jepang, panduan tombol, dan cuaca.',
-      copied: 'Tautan disalin',
-      created: 'Dibuat oleh Trần Quốc Toản',
-      weatherTapPrompt: 'Ketuk “Perbarui lokasi” untuk memuat cuaca di tempat Anda.',
-      nearWcTitle: 'Toilet terdekat (data OpenStreetMap)',
-      nearWcDesc: 'Ketuk untuk mengambil lokasi dan melihat beberapa toilet terdekat beserta jarak & arah mata angin (tetap bisa dibuka offline setelah wilayah tersimpan). Ketuk item untuk membuka Maps.',
-      nearWcBtn: 'Cari toilet terdekat',
-      nearWcLoading: 'Memuat data toilet wilayah…',
-      nearWcFound: 'Menampilkan {n} toilet terdekat ({region})',
-      nearWcOutOfRange: 'Lokasi Anda saat ini berada di luar cakupan data wilayah Jepang yang tersimpan.',
-      nearWcNoData: 'Data toilet belum bisa dimuat. Coba lagi saat terhubung internet.',
-      nearWcUpdated: 'Diperbarui:',
-      osmCreditPre: 'Sumber data toilet: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: 'Gratis',
-      nearWcWheelchair: '♿ Kursi roda',
-      nearWcDiaper: '👶 Ganti popok',
-      nearWcCust: 'Pelanggan',
-      howtoTitle: 'Cara menggunakan toilet Jepang',
-      hStep1: 'Buang tisu toilet langsung ke dalam kloset agar ter-flush (jangan ke tempat sampah kecil karena khusus pembalut/sampah sanitasi).',
-      hStep2: 'Pada toilet jongkok (和式), menghadaplah ke bagian depan yang melengkung/bertudung.',
-      hStep3: 'Untuk bidet otomatis (washlet), duduklah dulu agar sensor aktif. Tekan おしり atau ビデ, atur 水勢, lalu tekan 止 untuk berhenti.',
-      hStep4: 'Tekan 音姫 / 流水音 (atau lambaikan tangan di sensor) untuk suara air privasi daripada menyiram berulang kali.',
-      hStep5: 'Siram dengan tombol 流す, 大 / 小, tuas tangki, atau sensor. Jangan sampai salah menekan 呼出 / 非常 (tombol darurat)!',
-      hStep6: 'Di rumah, ryokan, atau beberapa restoran, pakailah sandal khusus toilet di dalam dan tinggalkan lagi saat keluar.',
-      hStep7: 'Jika memakai toilet konbini/toko, sebaiknya beli barang kecil. Pastikan sudah tersiram bersih dan cuci tangan.',
-      dirN: 'Utara',
-      dirNE: 'Timur Laut',
-      dirE: 'Timur',
-      dirSE: 'Tenggara',
-      dirS: 'Selatan',
-      dirSW: 'Barat Daya',
-      dirW: 'Barat',
-      dirNW: 'Barat Laut',
-      wcModesTitle: 'Toilet khusus & Parkir',
-      wcModesHint: 'Ketuk kartu untuk peta & rute dalam aplikasi, atau tombol Google Maps di bawahnya.',
-      otherPlacesTitle: 'Tempat terdekat lainnya',
-      wheelchairToilet: 'WC disabilitas / kursi roda',
-      ostomateToilet: 'WC khusus Ostomate',
-      babyToilet: 'WC ganti popok bayi',
-      stationToilet: 'WC di dalam stasiun',
-      mallToilet: 'WC di pusat perbelanjaan',
-      toilet24h: 'WC buka 24 jam',
-      parking: 'Parkir terdekat',
-      copyBtn: 'Salin'
-    },
-    my: {
-      pageTitle: 'အနီးဆုံး အိမ်သာ – ဂျပန်တွင် အိမ်သာရှာရန်',
-      metaDesc: 'ဂျပန်တွင် GPS သို့မဟုတ် ထည့်သွင်းထားသော လိပ်စာအနီး အိမ်သာနှင့် နေရာများကို အက်ပ်အတွင်း မြေပုံနှင့် လမ်းညွှန်ဖြင့် တိုက်ရိုက်ရှာဖွေနိုင်ပါသည်။',
-      langLabel: 'ဘာသာစကား',
-      stageLabel: 'ဂျပန်စာ အကြီးပြသရန်',
-      srMaps: '၊ အက်ပ်အတွင်း မြေပုံနှင့် လမ်းညွှန် ဖွင့်မည်',
-      offlineText: 'အင်တာနက်မရှိသဖြင့် မြေပုံခလုတ်များကို ယခုအသုံးမပြုနိုင်သေးပါ။',
-      offlineLink: 'ဂျပန်စကားများကို ကြည့်ရန်',
-      title: 'အနီးဆုံး အိမ်သာ',
-      intro: 'GPS သို့မဟုတ် လိပ်စာအနီးကို အက်ပ်အတွင်းမှာပင် ရှာဖွေ၍ လမ်းညွှန်ကြည့်ရန် နှိပ်ပါ။',
-      urgent: 'အရေးကြီးနေပြီ!',
-      convenience: 'အနီးဆုံး ကွန်ဘီနီ (စတိုးဆိုင်)',
-      publicToilet: 'အများသုံး အိမ်သာ',
-      supermarket: 'စူပါမားကတ်',
-      homeCenter: 'ဟုမ်းစင်တာ',
-      gasStation: 'ဓာတ်ဆီဆိုင်',
-      park: 'ပန်းခြံ',
-      station: 'ဘူတာရုံ',
-      roadside: 'လမ်းဘေးနားနေစခန်း',
-      drugstore: 'ဆေးဆိုင်',
-      atm: 'ATM စက်',
-      laundry: 'အကြွေစေ့လျှော်စက်',
-      hospital: 'ဆေးရုံ',
-      askTitle: 'ဝန်ထမ်းကို မေးပါ၊ သို့မဟုတ် ဤမျက်နှာပြင်ကို ပြပါ',
-      tapHint: 'ဝန်ထမ်းကို အကြီးပြရန် နှိပ်ပါ၊ သို့မဟုတ် အသံနားထောင်ရန် နှိပ်ပါ',
-      askMeaning: '“ခွင့်လွှတ်ပါ၊ အိမ်သာခဏသုံးလို့ ရမလား။”',
-      askBuy: '“ပစ္စည်းတစ်ခုခု ဝယ်ပါမယ်၊ အိမ်သာသုံးလို့ ရမလား။”',
-      askWhere: '“ခွင့်လွှတ်ပါ၊ အိမ်သာ ဘယ်မှာလဲ။”',
-      askPaper: '“ခွင့်လွှတ်ပါ၊ အိမ်သာသုံးစက္ကူ ကုန်နေပါတယ်။”',
-      showStaff: 'ဝန်ထမ်းကို ပြရန်',
-      listen: 'နားထောင်ရန်',
-      close: 'ပိတ်ရန်',
-      notice: 'ဆိုင်တိုင်း အိမ်သာပေးမသုံးပါ (အထူးသဖြင့် မြို့လယ်တွင်)။ သုံးခွင့်ရပါက ပစ္စည်းသေးသေးတစ်ခု ဝယ်သင့်ပါသည်။',
-      privacy: 'ကိုယ်ရေးအချက်အလက်: ခလုတ်နှိပ်မှသာ သို့မဟုတ် ခွင့်ပြုချက်ရှိပြီးမှသာ တည်နေရာကို ရယူပါသည်။ သိမ်းထားသော အိမ်သာဒေတာ (OpenStreetMap) ကို ဤဝဘ်ဆိုက်မှသာ ဖတ်ယူပြီး တည်နေရာကို ပြင်ပသို့ မပို့ပါ။ ရာသီဥတုအတွက် Open-Meteo/BigDataCloud၊ အွန်လိုင်းရှာဖွေမှု/လမ်းညွှန်အတွက် OpenStreetMap (Nominatim/Overpass/OSRM) ကိုသာ သုံးပြီး ပြင်ပလင့်ခ်များသည် Google Maps ကို ဖွင့်ပါသည်။',
-      guideTitle: 'အိမ်သာခလုတ်နှင့် ဆိုင်းဘုတ်လမ်းညွှန်',
-      buttonsTitle: 'အိမ်သာခလုတ်များ',
-      signsTitle: 'ဆိုင်းဘုတ်များ',
-      gCall: 'အရေးပေါ်ခေါ်ဆိုခလုတ်။ မှားမနှိပ်ပါနှင့်!',
-      gFlush: 'ရေဆွဲချရန်',
-      gBigSmall: 'အပြင်းရေဆွဲ / အပျော့ရေဆွဲ',
-      gStop: 'ရေပန်းရပ်ရန်',
-      gRear: 'နောက်ဘက်ဆေးရန်',
-      gBidet: 'အမျိုးသမီးသုံး ရေဆေး',
-      gPressure: 'ရေအားချိန်ရန်',
-      gDry: 'လေပူဖြင့် ခြောက်ရန်',
-      gSound: 'အသံဖုံးရန် ရေသံဖွင့်ခလုတ်',
-      gGender: 'အမျိုးသား / အမျိုးသမီး',
-      gBusy: 'အသုံးပြုနေဆဲ / အားနေသည်',
-      gBroken: 'ပျက်နေသည်',
-      weatherTitle: 'လက်ရှိနေရာ ရာသီဥတု',
-      locating: 'တည်နေရာ ရှာနေသည်…',
-      loading: 'ဖွင့်နေသည်',
-      feels: 'ခံစားရသောအပူချိန်',
-      rain: 'မိုးရေချိန်',
-      wind: 'လေတိုက်နှုန်း',
-      humidity: 'စိုထိုင်းဆ',
-      forecast: '၄ ရက်စာ ခန့်မှန်းချက်။ အပြာဘားသည် မိုးရွာနိုင်ခြေဖြစ်သည်။',
-      refresh: 'တည်နေရာ အပ်ဒိတ်လုပ်ရန်',
-      clear: 'သာယာသည်',
-      fewClouds: 'တိမ်အနည်းငယ်',
-      cloudy: 'တိမ်ထူသည်',
-      fog: 'မြူဆိုင်းသည်',
-      drizzle: 'မိုးဖွဲ',
-      rainDesc: 'မိုးရွာ',
-      snow: 'နှင်းကျ',
-      showers: 'မိုးသည်းထန်',
-      snowFall: 'နှင်းကျဆင်း',
-      storm: 'မိုးကြိုးမုန်တိုင်း',
-      today: 'ယနေ့',
-      tomorrow: 'မနက်ဖြန်',
-      noGeo: 'ဤဘရောက်ဇာသည် တည်နေရာစနစ်ကို မပံ့ပိုးပါ။',
-      gettingLocation: 'တည်နေရာ ရယူနေသည်…',
-      loadingWeather: 'ရာသီဥတု ဖွင့်နေသည်…',
-      updated: 'အပ်ဒိတ်အချိန်',
-      loadError: 'ဒေတာမရနိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပါ။',
-      noLocation: 'တည်နေရာ မရှိသေးပါ',
-      denied: 'တည်နေရာခွင့်ပြုချက် ပိတ်ထားပါသည်။ ခွင့်ပြုပြီး တည်နေရာ အပ်ဒိတ်လုပ်ရန်ကို ပြန်နှိပ်ပါ။',
-      locationError: 'တည်နေရာ မရနိုင်ပါ။ လိုင်းပိုကောင်းသောနေရာတွင် ထပ်စမ်းပါ။',
-      noData: 'ဒေတာ မရှိပါ',
-      installTitle: 'အက်ပ်အဖြစ် ထည့်သွင်းရန်',
-      installIosPre: 'Safari ရှိ Share ခလုတ်',
-      installIosMid: 'ကိုနှိပ်ပြီး',
-      installIosMenu: 'Add to Home Screen',
-      installIosPost: 'ကို ရွေးပါ။',
-      installDesc: 'ပင်မမျက်နှာပြင်အိုင်ကွန်မှ ဖွင့်ပါက အင်တာနက်မရှိချိန်တွင်လည်း ဂျပန်စကားများကို ကြည့်နိုင်သည်။',
-      installBtn: 'ပင်မမျက်နှာပြင်တွင် ထည့်ရန်',
-      shareBtn: 'သူငယ်ချင်းထံ မျှဝေရန်',
-      shareText: 'ဂျပန်တွင် အနီးဆုံးအိမ်သာရှာရန် — ဂျပန်စကား၊ ခလုတ်လမ်းညွှန်နှင့် ရာသီဥတုပါဝင်သည်။',
-      copied: 'လင့်ခ် ကူးယူပြီးပါပြီ',
-      created: 'ဖန်တီးသူ: Trần Quốc Toản',
-      weatherTapPrompt: 'ရာသီဥတုကြည့်ရန် “တည်နေရာ အပ်ဒိတ်လုပ်ရန်” ကို နှိပ်ပါ။',
-      nearWcTitle: 'အနီးဆုံး အိမ်သာများ (OpenStreetMap ဒေတာ)',
-      nearWcDesc: 'ခလုတ်နှိပ်ပြီး အနီးဆုံး အိမ်သာများကို အကွာအဝေးနှင့် အရပ်မျက်နှာအလိုက် ကြည့်နိုင်သည် (ဒေသဖိုင်သိမ်းပြီးပါက အော့ဖ်လိုင်းသုံးနိုင်သည်)။ Maps ဖွင့်ရန် နှိပ်ပါ။',
-      nearWcBtn: 'အနီးဆုံး အိမ်သာရှာရန်',
-      nearWcLoading: 'ဒေသအလိုက် အိမ်သာဒေတာ ဖွင့်နေသည်…',
-      nearWcFound: 'အနီးဆုံး အိမ်သာ {n} ခု ပြထားသည် ({region})',
-      nearWcOutOfRange: 'လက်ရှိတည်နေရာသည် သိမ်းထားသော ဂျပန်ဒေသဒေတာ ပြင်ပတွင် ရှိသည်။',
-      nearWcNoData: 'အိမ်သာဒေတာ မရနိုင်သေးပါ။ အင်တာနက်ရှိချိန် ထပ်စမ်းပါ။',
-      nearWcUpdated: 'အပ်ဒိတ်:',
-      osmCreditPre: 'ဒေတာရင်းမြစ်: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: 'အခမဲ့',
-      nearWcWheelchair: '♿ ဘီးတပ်ကုလားထိုင်',
-      nearWcDiaper: '👶 ကလေးဒိုင်ပါစားပွဲ',
-      nearWcCust: 'ဖောက်သည်များသာ',
-      howtoTitle: 'ဂျပန်အိမ်သာ အသုံးပြုနည်း',
-      hStep1: 'အိမ်သာသုံးစက္ကူသည် ရေထဲပျော်ဝင်သဖြင့် အမှိုက်ပုံးသေးထဲ မထည့်ဘဲ အိမ်သာခွက်ထဲ တိုက်ရိုက်ချ၍ ရေဆွဲချပါ။',
-      hStep2: 'ဆောင့်ကြောင့်ထိုင် အိမ်သာ (和式) တွင် ရှေ့ဘက်အခုံးဘက်သို့ မျက်နှာမူ၍ အသုံးပြုပါ။',
-      hStep3: 'အလိုအလျောက်ရေဆေးခုံတွင် အာရုံခံကိရိယာရှိ၍ ထိုင်ပြီးမှ おしり သို့မဟုတ် ビデ နှိပ်ပါ၊ 水勢 ဖြင့်ချိန်ပြီး 止 ဖြင့်ရပ်ပါ။',
-      hStep4: 'အသံဖုံးရန် ရေခဏခဏမဆွဲဘဲ 音姫 / 流水音 ခလုတ် (သို့မဟုတ် အာရုံခံ) ကို သုံးနိုင်သည်။',
-      hStep5: '流す, 大 / 小 ခလုတ်၊ လီဗာ သို့မဟုတ် အာရုံခံဖြင့် ရေဆွဲပါ။ 呼出 / 非常 (အရေးပေါ်ခလုတ်) ကို မှားမနှိပ်ပါနှင့်!',
-      hStep6: 'အိမ်၊ ရိုကန် သို့မဟုတ် ဆိုင်အချို့တွင် အိမ်သာဖိနပ်သီးသန့် စီးဝင်ပြီး ထွက်ချိန်တွင် အထဲ၌ ပြန်ထားခဲ့ပါ။',
-      hStep7: 'ကွန်ဘီနီ/ဆိုင်တွင် အိမ်သာသုံးပါက ပစ္စည်းသေးသေးတစ်ခု ဝယ်သင့်ပါသည်။ သန့်ရှင်းအောင် ရေဆွဲပြီး လက်ဆေးပါ။',
-      dirN: 'မြောက်',
-      dirNE: 'အရှေ့မြောက်',
-      dirE: 'အရှေ့',
-      dirSE: 'အရှေ့တောင်',
-      dirS: 'တောင်',
-      dirSW: 'အနောက်တောင်',
-      dirW: 'အနောက်',
-      dirNW: 'အနောက်မြောက်',
-      wcModesTitle: 'အထူးအိမ်သာနှင့် ကားပါကင်ရှာရန်',
-      wcModesHint: 'အက်ပ်အတွင်း မြေပုံ/လမ်းညွှန်အတွက် ကတ်ကိုနှိပ်ပါ၊ သို့မဟုတ် အောက်က Google Maps ခလုတ်ကို နှိပ်ပါ။',
-      otherPlacesTitle: 'အခြားအနီးနားနေရာများ',
-      wheelchairToilet: 'မသန်စွမ်း/ဘီးတပ်ကုလားထိုင် WC',
-      ostomateToilet: 'အော်စတိုမိတ်သုံး WC',
-      babyToilet: 'ကလေးဒိုင်ပါလဲစားပွဲ WC',
-      stationToilet: 'ဘူတာရုံအတွင်း WC',
-      mallToilet: 'ရှော့ပင်းမောလ် WC',
-      toilet24h: '၂၄ နာရီဖွင့် WC',
-      parking: 'အနီးဆုံး ကားပါကင်',
-      copyBtn: 'ကူးယူ'
-    },
-    'pt-BR': {
-      pageTitle: 'Banheiro Próximo – Encontrar WC no Japão',
-      metaDesc: 'Encontre banheiros e serviços no Japão perto do seu GPS ou de qualquer endereço digitado, com mapa e rota direto no app, frases em japonês e clima.',
-      langLabel: 'Idioma',
-      stageLabel: 'Frase em japonês ampliada',
-      srMaps: ', abre mapa e rota no app',
-      offlineText: 'Você está sem internet, então os botões de mapa estão indisponíveis no momento.',
-      offlineLink: 'Ver frases em japonês',
-      title: 'Banheiro Próximo',
-      intro: 'Toque em um botão para buscar e ver a rota direto aqui, usando seu GPS ou qualquer endereço.',
-      urgent: 'É urgente!',
-      convenience: 'Loja de conveniência mais próxima',
-      publicToilet: 'Banheiro público',
-      supermarket: 'Supermercado',
-      homeCenter: 'Home center',
-      gasStation: 'Posto de gasolina',
-      park: 'Parque',
-      station: 'Estação de trem',
-      roadside: 'Estação de estrada',
-      drugstore: 'Farmácia (drugstore)',
-      atm: 'Caixa eletrônico (ATM)',
-      laundry: 'Lavanderia automática',
-      hospital: 'Hospital',
-      askTitle: 'Pergunte a um funcionário ou mostre esta tela',
-      tapHint: 'Toque para ampliar para o funcionário ou toque em Ouvir',
-      askMeaning: '“Com licença, posso usar o banheiro?”',
-      askBuy: '“Vou comprar alguma coisa, posso usar o banheiro, por favor?”',
-      askWhere: '“Com licença, onde fica o banheiro?”',
-      askPaper: '“Com licença, acabou o papel higiênico.”',
-      showStaff: 'Mostrar ao funcionário',
-      listen: 'Ouvir',
-      close: 'Fechar',
-      notice: 'Nem toda loja permite usar o banheiro, principalmente no centro. Se permitirem, vale comprar algo pequeno.',
-      privacy: 'Privacidade: sua localização só é solicitada quando você toca em um botão ou se você já concedeu permissão antes. Os dados offline de banheiros (OpenStreetMap) são carregados deste próprio site sem enviar sua localização. O tempo consulta Open-Meteo e BigDataCloud; busca/rotas online consultam OpenStreetMap (Nominatim/Overpass/OSRM); links externos abrem o Google Maps.',
-      guideTitle: 'Guia dos botões do vaso e placas',
-      buttonsTitle: 'Botões do vaso',
-      signsTitle: 'Placas',
-      gCall: 'Chamada de emergência. Não aperte por engano!',
-      gFlush: 'Descarga',
-      gBigSmall: 'Descarga forte / leve',
-      gStop: 'Parar o jato',
-      gRear: 'Lavagem traseira',
-      gBidet: 'Bidê (feminino)',
-      gPressure: 'Pressão da água',
-      gDry: 'Secador',
-      gSound: 'Som de água para privacidade',
-      gGender: 'Masculino / Feminino',
-      gBusy: 'Ocupado / Livre',
-      gBroken: 'Com defeito',
-      weatherTitle: 'Tempo na sua localização',
-      locating: 'Buscando sua localização…',
-      loading: 'Carregando',
-      feels: 'Sensação térmica',
-      rain: 'Chuva',
-      wind: 'Vento',
-      humidity: 'Umidade',
-      forecast: 'Previsão de 4 dias. A barra azul indica chance de chuva.',
-      refresh: 'Atualizar localização',
-      clear: 'Céu limpo',
-      fewClouds: 'Parcialmente nublado',
-      cloudy: 'Nublado',
-      fog: 'Neblina',
-      drizzle: 'Garoa',
-      rainDesc: 'Chuva',
-      snow: 'Neve',
-      showers: 'Pancadas de chuva',
-      snowFall: 'Queda de neve',
-      storm: 'Tempestade',
-      today: 'Hoje',
-      tomorrow: 'Amanhã',
-      noGeo: 'Este navegador não suporta geolocalização.',
-      gettingLocation: 'Obtendo sua localização…',
-      loadingWeather: 'Carregando tempo…',
-      updated: 'Atualizado às',
-      loadError: 'Não foi possível carregar os dados. Verifique sua conexão.',
-      noLocation: 'Localização indisponível',
-      denied: 'Permissão de localização negada. Permita o acesso para este site e toque em Atualizar localização.',
-      locationError: 'Não foi possível obter sua localização. Tente novamente onde houver melhor sinal.',
-      noData: 'Sem dados',
-      installTitle: 'Instalar como app',
-      installIosPre: 'Toque em Compartilhar',
-      installIosMid: 'no Safari e escolha',
-      installIosMenu: 'Adicionar à Tela de Início',
-      installIosPost: '.',
-      installDesc: 'Abrindo pela tela inicial, as frases em japonês funcionam mesmo sem internet.',
-      installBtn: 'Instalar na tela inicial',
-      shareBtn: 'Enviar para amigos',
-      shareText: 'Encontre o banheiro mais próximo no Japão, com frases em japonês, guia dos botões e tempo.',
-      copied: 'Link copiado',
-      created: 'Criado por Trần Quốc Toản',
-      weatherTapPrompt: 'Toque em “Atualizar localização” para ver o clima onde você está.',
-      nearWcTitle: 'Banheiros mais próximos (dados OpenStreetMap)',
-      nearWcDesc: 'Toque para obter sua localização e listar os banheiros mais próximos com distância e direção (funciona offline após salvar a região). Toque em um item para abrir o Maps.',
-      nearWcBtn: 'Encontrar banheiros próximos',
-      nearWcLoading: 'Carregando dados de banheiros da região…',
-      nearWcFound: 'Mostrando {n} banheiros mais próximos ({region})',
-      nearWcOutOfRange: 'Sua localização está fora das regiões do Japão salvas.',
-      nearWcNoData: 'Não foi possível carregar os dados desta região. Tente novamente online.',
-      nearWcUpdated: 'Atualizado:',
-      osmCreditPre: 'Dados de banheiros: © ',
-      osmCreditPost: ' contributors (ODbL).',
-      nearWcFree: 'Grátis',
-      nearWcWheelchair: '♿ Cadeirante',
-      nearWcDiaper: '👶 Trocador',
-      nearWcCust: 'Clientes',
-      howtoTitle: 'Como usar banheiros no Japão',
-      hStep1: 'Jogue o papel higiênico direto no vaso para dar descarga — não no cestinho (ele é só para absorventes/itens de higiene).',
-      hStep2: 'No vaso de agachar (和式), fique de frente para a parte curva/frontal.',
-      hStep3: 'Nos assentos com bidê (washlet), sente primeiro para ativar o sensor. Aperte おしり ou ビデ, ajuste em 水勢 e pare com 止.',
-      hStep4: 'Use 音姫 / 流水音 (ou passe a mão no sensor) para som de água de privacidade sem gastar descargas extras.',
-      hStep5: 'Dê descarga com 流す, 大 / 小, a alavanca ou sensor de mão. Cuidado para não apertar 呼出 / 非常 (emergência)!',
-      hStep6: 'Em casas, ryokan ou alguns restaurantes, use o chinelo exclusivo do banheiro ao entrar e deixe-o lá dentro ao sair.',
-      hStep7: 'Ao usar o banheiro de uma konbini ou loja, vale comprar algo pequeno. Confira a descarga e lave as mãos.',
-      dirN: 'Norte',
-      dirNE: 'Nordeste',
-      dirE: 'Leste',
-      dirSE: 'Sudeste',
-      dirS: 'Sul',
-      dirSW: 'Sudoeste',
-      dirW: 'Oeste',
-      dirNW: 'Noroeste',
-      wcModesTitle: 'Banheiros especiais e estacionamento',
-      wcModesHint: 'Toque no cartão para mapa e rota no app, ou no botão próprio do Google Maps.',
-      otherPlacesTitle: 'Outros locais próximos',
-      wheelchairToilet: 'WC para cadeirante / PCD',
-      ostomateToilet: 'WC para ostomizados',
-      babyToilet: 'WC com trocador de fraldas',
-      stationToilet: 'WC na estação de trem',
-      mallToilet: 'WC em shopping center',
-      toilet24h: 'WC aberto 24 horas',
-      parking: 'Estacionamento próximo',
-      copyBtn: 'Copiar'
-    }
-  };
-
-  function detectBrowserLang() {
-    var raw = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
-    var map = {
-      vi: 'vi', ja: 'ja', en: 'en',
-      zh: 'zh', ko: 'ko',
-      fil: 'fil', tl: 'fil',
-      ne: 'ne', id: 'id', in: 'id',
-      my: 'my', pt: 'pt-BR'
-    };
-    for (var i = 0; i < raw.length; i++) {
-      var tag = String(raw[i] || '').toLowerCase().replace('_', '-');
-      if (!tag) continue;
-      if (tag === 'pt-br' && translations['pt-BR']) return 'pt-BR';
-      var base = tag.split('-')[0];
-      if (map[base] && translations[map[base]]) return map[base];
-    }
-    return 'vi';
-  }
-  var currentLang = 'vi';
-  try {
-    var qLang = new URLSearchParams(location.search).get('lang');
-    var saved = localStorage.getItem('wc-language');
-    if (qLang && translations[qLang]) currentLang = qLang;
-    else if (saved && translations[saved]) currentLang = saved;
-    else currentLang = detectBrowserLang();
-  } catch (e) { currentLang = detectBrowserLang(); }
-
-  function tr(key) {
-    return (translations[currentLang] && translations[currentLang][key]) || translations.vi[key] || key;
-  }
-
-  function ensureScriptFont(lang) {
-    var meta = LANG_META[lang];
-    if (!meta || !meta.font) return;
-    var id = 'font-' + lang;
-    if (document.getElementById(id)) return;
-    var link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href = meta.font;
-    document.head.appendChild(link);
-  }
-
-  /* 3. Thời tiết tại chỗ bạn đứng */
-  var W = function (c) {
-    return c === 0 ? ['☀️','clear'] :
-           c <= 2 ? ['⛅','fewClouds'] :
-           c === 3 ? ['☁️','cloudy'] :
-           c <= 48 ? ['🌫️','fog'] :
-           c <= 57 ? ['🌦️','drizzle'] :
-           c <= 67 ? ['🌧️','rainDesc'] :
-           c <= 77 ? ['❄️','snow'] :
-           c <= 82 ? ['🌧️','showers'] :
-           c <= 86 ? ['❄️','snowFall'] : ['⛈️','storm'];
-  };
-  var lastWeather = null, lastPlace = null, lastCoords = null, customWeatherActive = false;
-  var descKey = 'loading', placeKey = 'locating', statusKey = null, updatedAt = null;
-  var placeReqId = 0;
-
-  function renderStatus() {
-    var el = $('#status');
-    if (!statusKey) { el.textContent = ''; return; }
-    if (statusKey === 'updated' && updatedAt) {
-      var locale = (LANG_META[currentLang] && LANG_META[currentLang].locale) || 'vi-VN';
-      var t;
-      try { t = updatedAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }); }
-      catch (e) { t = updatedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
-      el.textContent = tr('updated') + ' ' + t;
-    } else {
-      el.textContent = tr(statusKey);
-    }
-  }
-  function msg(key) { statusKey = key; renderStatus(); }
-  function weatherFailed() {
-    if (!lastWeather) {
-      descKey = 'noData';
-      $('#desc').textContent = tr(descKey);
-    }
-  }
-  function showWeather(d) {
-    lastWeather = d;
-    var c = d.current;
-    var pair = W(c.weather_code);
-    $('#icon').textContent = pair[0];
-    $('#desc').textContent = tr(pair[1]);
-    $('#temp').textContent = Math.round(c.temperature_2m) + '°';
-    $('#feel').textContent = tr('feels') + ' ' + Math.round(c.apparent_temperature) + '°C';
-    $('#rain').textContent = c.precipitation + ' mm';
-    $('#wind').textContent = Math.round(c.wind_speed_10m) + ' km/h';
-    $('#hum').textContent = c.relative_humidity_2m + '%';
-    var uvLbl = $('#uv-label');
-    if (uvLbl && window.WCWeather) uvLbl.textContent = WCWeather.uvLabel(currentLang);
-    if (window.WCWeather) WCWeather.renderExtras(d, currentLang, W);
-    var D = d.daily;
-    var list = $('#days');
-    list.textContent = '';
-    var dayNames = DAYS[currentLang] || DAYS.vi;
-    for (var k = 0; k < D.time.length; k++) {
-      var p = D.precipitation_probability_max[k] == null ? 0 : D.precipitation_probability_max[k];
-      var name = k === 0 ? tr('today') : k === 1 ? tr('tomorrow') : dayNames[new Date(D.time[k] + 'T00:00').getDay()];
-      var li = document.createElement('li');
-      var spName = document.createElement('span'); spName.className = 'dname'; spName.textContent = name;
-      var spIco = document.createElement('span'); spIco.className = 'dico'; spIco.setAttribute('aria-hidden', 'true'); spIco.textContent = W(D.weather_code[k])[0];
-      var bar = document.createElement('div'); bar.className = 'bar';
-      var fill = document.createElement('i'); fill.style.width = Math.max(0, Math.min(100, p)) + '%'; bar.appendChild(fill);
-      var spProb = document.createElement('span'); spProb.className = 'prob'; spProb.textContent = p + '%';
-      var bTemp = document.createElement('b'); bTemp.textContent = Math.round(D.temperature_2m_min[k]) + '° / ' + Math.round(D.temperature_2m_max[k]) + '°';
-      li.appendChild(spName); li.appendChild(spIco); li.appendChild(bar); li.appendChild(spProb); li.appendChild(bTemp);
-      list.appendChild(li);
-    }
-  }
-  function placeNameText(g) {
-    var n = [g.locality || g.city, g.principalSubdivision].filter(Boolean).join(', ');
-    $('#place').textContent = n || g.coords;
-  }
-  function placeName(lat, lon) {
-    var reqId = ++placeReqId;
-    var coords = lat.toFixed(2) + ', ' + lon.toFixed(2);
-    if (!lastPlace || lastPlace.coords !== coords) {
-      lastPlace = { coords: coords };
-      $('#place').textContent = coords;
-    }
-    var geoLang = (LANG_META[currentLang] && LANG_META[currentLang].geoLang) || 'vi';
-    fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=' + geoLang)
-      .then(function (r) { return r.json(); })
-      .then(function (g) {
-        if (reqId !== placeReqId) return;
-        lastPlace = { locality: g.locality, city: g.city, principalSubdivision: g.principalSubdivision, coords: coords, lang: currentLang };
-        placeNameText(lastPlace);
-        if (window.WCMap && !customWeatherActive) WCMap.updateGpsLabel([g.locality || g.city, g.principalSubdivision].filter(Boolean).join(', '));
-      })
-      .catch(function () {});
-  }
-  function syncWeatherFavBtn() {
-    var fb = $('#weather-fav-btn');
-    if (!fb || !window.WCPersonal || !lastCoords) return;
-    fb.hidden = false;
-    var on = WCPersonal.isFavPlace(lastCoords.lat, lastCoords.lon);
-    fb.classList.toggle('on', on);
-    fb.textContent = on ? '★' : '☆';
-  }
-  function loadWeatherAt(lat, lon, labelOverride) {
-    lastCoords = { lat: lat, lon: lon };
-    syncWeatherFavBtn();
-    if (labelOverride) {
-      lastPlace = { locality: labelOverride, coords: lat.toFixed(2) + ', ' + lon.toFixed(2), lang: currentLang };
-      placeNameText(lastPlace);
-    } else {
-      placeName(lat, lon);
-    }
-    msg('loadingWeather');
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&' + (window.WCWeather ? WCWeather.API_PARAMS : 'current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4'))
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { showWeather(d); updatedAt = new Date(); msg('updated'); })
-      .catch(function () { weatherFailed(); msg('loadError'); });
-  }
-  function getWeather() {
-    var active = window.WCMap ? WCMap.getActiveOrigin() : null;
-    if (active && active.isCustom) {
-      customWeatherActive = true;
-      loadWeatherAt(active.lat, active.lon, active.label);
-      return;
-    }
-    customWeatherActive = false;
-    if (!lastWeather) { descKey = 'loading'; $('#desc').textContent = tr(descKey); }
-    if (!navigator.geolocation) { weatherFailed(); msg('noGeo'); return; }
-    msg('gettingLocation');
-    navigator.geolocation.getCurrentPosition(function (p) {
-      var lat = p.coords.latitude, lon = p.coords.longitude;
-      if (window.WCMap) WCMap.setGpsOrigin(lat, lon, '');
-      updateModeDistances({ lat: lat, lon: lon });
-      loadWeatherAt(lat, lon, null);
-    }, function (e) {
-      if (!lastPlace) { placeKey = 'noLocation'; $('#place').textContent = tr(placeKey); }
-      weatherFailed();
-      msg(e && e.code === 1 ? 'denied' : 'locationError');
-    }, { timeout: 15000, maximumAge: 300000 });
-  }
-
-  /* 4. Báo khi mất mạng */
-  var off = $('#offline');
-  function syncNet() { off.hidden = navigator.onLine !== false; }
-  window.addEventListener('online', syncNet);
-  window.addEventListener('offline', syncNet);
-  syncNet();
-
-  /* 5. Nghe câu tiếng Nhật và phóng to cho nhân viên xem */
-  var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  function say(text) {
-    if (!canSpeak) return;
-    try {
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ja-JP';
-      u.rate = 0.85;
-      var voices = speechSynthesis.getVoices();
-      for (var i = 0; i < voices.length; i++) {
-        if (/^ja/i.test(String(voices[i].lang).replace('_', '-'))) { u.voice = voices[i]; break; }
-      }
-      speechSynthesis.speak(u);
-    } catch (e) {}
-  }
-  if (!canSpeak) {
-    $$('[data-act="say"]').forEach(function (b) { b.hidden = true; });
-    $('#stage-say').hidden = true;
-  }
-
-  var stage = $('#stage'), stJa = $('#stage-ja'), stRo = $('#stage-ro'), stMean = $('#stage-meaning');
-  var activePhrase = null;
-  function openStagePhrase(ph) {
-    activePhrase = ph;
-    if (window.WCPhrases) WCPhrases.fillJaWithWbr(stJa, ph.ja);
-    else stJa.textContent = ph.ja.replace(/<wbr>/g, '');
-    stRo.textContent = ph.ro;
-    stMean.textContent = currentLang === 'ja' ? '' : (ph.t[currentLang] || ph.t.vi);
-    if (typeof stage.showModal === 'function') { if (!stage.open) stage.showModal(); }
-    else { stage.setAttribute('open', ''); }
-  }
-  function closeStage() {
-    if (typeof stage.close === 'function') { if (stage.open) stage.close(); }
-    else { stage.removeAttribute('open'); }
-  }
-  stage.addEventListener('close', function () {
-    activePhrase = null;
-    if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} }
-  });
-  $('#stage-body').addEventListener('click', closeStage);
-  $('#stage-close').addEventListener('click', closeStage);
-  $('#stage-say').addEventListener('click', function () { say(stJa.textContent); });
-  $('#stage-copy').addEventListener('click', function () {
-    if (window.WCPhrases) WCPhrases.copyText(stJa.textContent);
-  });
-
-  /* Áp dụng ngôn ngữ */
-  function setLanguage(lang, persist) {
-    if (!translations[lang]) return;
-    currentLang = lang;
-    if (persist) { try { localStorage.setItem('wc-language', lang); } catch (e) {} }
-    var meta = LANG_META[lang];
-    document.documentElement.lang = meta.htmlLang;
-    document.title = tr('pageTitle');
-    var metaDesc = $('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', tr('metaDesc'));
-    var langSel = $('#language');
-    langSel.value = lang;
-    langSel.setAttribute('aria-label', tr('langLabel'));
-    stage.setAttribute('aria-label', tr('stageLabel'));
-    $$('[data-i18n]').forEach(function (el) { el.textContent = tr(el.getAttribute('data-i18n')); });
-    ensureScriptFont(lang);
-    if (activePhrase && stage.open) stMean.textContent = lang === 'ja' ? '' : (activePhrase.t[lang] || activePhrase.t.vi);
-    if (lastWeather) showWeather(lastWeather); else $('#desc').textContent = tr(descKey);
-    if (lastPlace) {
-      placeNameText(lastPlace);
-      if (lastCoords && lastPlace.lang !== lang && navigator.onLine !== false) placeName(lastCoords.lat, lastCoords.lon);
-    } else {
-      $('#place').textContent = tr(placeKey);
-    }
-    renderStatus();
-    if (window.WCMap) WCMap.onLanguageChange();
-    if (window.WCPhrases) WCPhrases.onLanguageChange();
-    if (window.WCPersonal) WCPersonal.onLanguageChange();
-    var uvLbl2 = $('#uv-label');
-    if (uvLbl2 && window.WCWeather) uvLbl2.textContent = WCWeather.uvLabel(lang);
-    syncWeatherFavBtn();
-  }
-
-  $('#language').addEventListener('change', function (e) { setLanguage(e.target.value, true); });
-  $('#refresh').addEventListener('click', getWeather);
-
-  /* 6. Cài như app */
-  var inst = $('#install'), instBtn = $('#install-btn'), instIos = $('#install-ios'), deferred = null;
-  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!standalone) {
-    if (isIOS) { inst.hidden = false; instIos.hidden = false; }
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      deferred = e;
-      inst.hidden = false;
-      instBtn.hidden = false;
-    });
-    instBtn.addEventListener('click', function () {
-      if (!deferred) return;
-      deferred.prompt();
-      deferred.userChoice.then(function () { deferred = null; inst.hidden = true; });
-    });
-    window.addEventListener('appinstalled', function () { inst.hidden = true; });
-  }
-
-  /* 7. Gửi cho bạn bè */
-  var toastEl = $('#toast'), toastTimer;
-  function toast(text) {
-    toastEl.textContent = text;
-    toastEl.classList.add('on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
-  }
-  $('#share').addEventListener('click', function () {
-    var base = location.origin + location.pathname.replace(/index\.html$/, '');
-    var url = currentLang === 'vi' ? base : base + '?lang=' + encodeURIComponent(currentLang);
-    var data = { title: tr('title'), text: tr('shareText'), url: url };
-    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { toast(tr('copied')); }, function () { toast(url); });
-    } else { toast(url); }
-  });
-
-  /* 8. Lưu trang để mở lại tức thì và dùng khi mất mạng */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    });
-  }
-
-  if (window.WCMap) {
-    WCMap.init({
-      getLang: function () { return currentLang; },
-      getLangMeta: function () { return LANG_META[currentLang] || LANG_META.vi; },
-      trCore: tr,
-      toast: toast,
-      onGoPhrases: function () {
-        var h = $('#hoi');
-        if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      },
-      findLocalToilets: function (filterMode, lat, lon, radius, limit) {
-        return loadLocalToiletRows(lat, lon).then(function (rows) {
-          var filtered = rows.filter(function (row) {
-            if (filterMode === 'all') return true;
-            if (filterMode === '24h') return row.hours === '24/7';
-            return row.flags && row.flags.indexOf(filterMode) >= 0;
-          }).map(function (row) {
-            return { lat: row.lat, lon: row.lon, name: row.name, hours: row.hours, flags: row.flags, dist: distMeters(lat, lon, row.lat, row.lon) };
-          }).filter(function (row) { return !radius || row.dist <= radius; });
-          filtered.sort(function (a, b) { return a.dist - b.dist; });
-          var out = [];
-          for (var i = 0; i < filtered.length && out.length < (limit || 15); i++) {
-            var c = filtered[i], dup = false;
-            for (var j = 0; j < out.length; j++) {
-              if (distMeters(c.lat, c.lon, out[j].lat, out[j].lon) < 15 && (!c.name || c.name === out[j].name)) { dup = true; break; }
-            }
-            if (!dup) out.push(c);
-          }
-          return out;
-        });
-      },
-      onOriginChanged: function (origin) {
-        if (origin && origin.isCustom) {
-          customWeatherActive = true;
-          loadWeatherAt(origin.lat, origin.lon, origin.label);
-          updateModeDistances(origin);
-        } else {
-          customWeatherActive = false;
-          getWeather();
-          if (origin) updateModeDistances(origin);
-        }
-      }
-    });
-  }
-  if (window.WCPersonal) {
-    WCPersonal.init({
-      getLang: function () { return currentLang; },
-      trCore: tr,
-      toast: toast,
-      setLanguage: setLanguage,
-      onResetAutoLang: function () { setLanguage(detectBrowserLang(), false); },
-      onSelectPlace: function (pl) {
-        if (window.WCMap) WCMap.setCustomOrigin(pl);
-        else { customWeatherActive = true; loadWeatherAt(pl.lat, pl.lon, pl.label); }
-      },
-      onOpenCat: function (cat) {
-        if (window.WCMap) WCMap.openCategory(cat);
-      },
-      onDataCleared: function () {
-        if (window.WCPhrases) WCPhrases.onLanguageChange();
-        syncWeatherFavBtn();
-      }
-    });
-  }
-  var wfBtn = $('#weather-fav-btn');
-  if (wfBtn) {
-    wfBtn.addEventListener('click', function () {
-      if (!lastCoords || !window.WCPersonal) return;
-      var lbl = ($('#place').textContent || '').trim() || (lastCoords.lat.toFixed(2) + ', ' + lastCoords.lon.toFixed(2));
-      WCPersonal.toggleFavPlace({ label: lbl, lat: lastCoords.lat, lon: lastCoords.lon });
-      syncWeatherFavBtn();
-    });
-  }
-  if (window.WCPhrases) {
-    WCPhrases.init({
-      getLang: function () { return currentLang; },
-      trCore: tr,
-      canSpeak: function () { return canSpeak; },
-      say: say,
-      openStage: openStagePhrase,
-      toast: toast
-    });
-  }
-  /* 9. Toilet gần nhất từ dữ liệu OpenStreetMap chia theo khu vực (lưu sẵn để xem khi mất mạng) */
-  var osmIndexPromise = null, regionDataCache = Object.create(null);
-  var lastNearOrigin = null, lastNearItems = null, lastNearRegion = null;
-  function loadOsmIndex() {
-    if (!osmIndexPromise) {
-      osmIndexPromise = fetch('data/index.json').then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).catch(function (e) { osmIndexPromise = null; throw e; });
-    }
-    return osmIndexPromise;
-  }
-  function distMeters(lat1, lon1, lat2, lon2) {
-    var R = 6371000, rad = Math.PI / 180;
-    var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
-    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
-  function bearingInfo(lat1, lon1, lat2, lon2) {
-    var rad = Math.PI / 180, dLon = (lon2 - lon1) * rad;
-    var y = Math.sin(dLon) * Math.cos(lat2 * rad);
-    var x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) -
-            Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos(dLon);
-    var deg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    var idx = Math.round(deg / 45) % 8;
-    var keys = ['dirN', 'dirNE', 'dirE', 'dirSE', 'dirS', 'dirSW', 'dirW', 'dirNW'];
-    var arrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
-    return { arrow: arrows[idx], key: keys[idx] };
-  }
-  function fmtNearDist(m) {
-    return m < 1000 ? Math.max(1, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km';
-  }
-  function matchRegions(regions, lat, lon) {
-    var pad = 0.2;
-    return regions.filter(function (r) {
-      var b = r.bounds;
-      return b && lat >= b[0] - pad && lat <= b[2] + pad && lon >= b[1] - pad && lon <= b[3] + pad;
-    });
-  }
-  function renderNearToilets(origin, items, regionMeta) {
-    var list = $('#near-wc-list');
-    var status = $('#near-wc-status');
-    var upd = $('#near-wc-updated');
-    list.textContent = '';
-    if (regionMeta && regionMeta.updated) upd.textContent = tr('nearWcUpdated') + ' ' + regionMeta.updated;
-    if (!items || !items.length) { status.textContent = tr('nearWcOutOfRange'); return; }
-    status.textContent = tr('nearWcFound').replace('{n}', String(items.length)).replace('{region}', regionMeta ? regionMeta.label : '');
-    items.forEach(function (it) {
-      var a = document.createElement('a');
-      a.className = 'near-wc-item';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(it.lat + ',' + it.lon);
-
-      var main = document.createElement('div'); main.className = 'near-wc-main';
-      var nm = document.createElement('span'); nm.className = 'near-wc-name';
-      nm.textContent = it.name || tr('publicToilet');
-      var meta = document.createElement('span'); meta.className = 'near-wc-meta';
-      var b = bearingInfo(origin.lat, origin.lon, it.lat, it.lon);
-      meta.textContent = fmtNearDist(it.dist) + ' · ' + b.arrow + ' ' + tr(b.key);
-      main.appendChild(nm); main.appendChild(meta);
-
-      var flags = it.flags || '';
-      var hasBadges = it.hours || flags;
-      if (hasBadges) {
-        var br = document.createElement('div'); br.className = 'near-wc-badges';
-        if (it.hours) {
-          var bh = document.createElement('span'); bh.className = 'near-wc-badge'; bh.textContent = it.hours; br.appendChild(bh);
-        }
-        if (flags.indexOf('w') >= 0) {
-          var bw = document.createElement('span'); bw.className = 'near-wc-badge'; bw.textContent = tr('nearWcWheelchair'); br.appendChild(bw);
-        }
-        if (flags.indexOf('f') >= 0) {
-          var bf = document.createElement('span'); bf.className = 'near-wc-badge'; bf.textContent = tr('nearWcFree'); br.appendChild(bf);
-        }
-        if (flags.indexOf('b') >= 0) {
-          var bb = document.createElement('span'); bb.className = 'near-wc-badge'; bb.textContent = tr('nearWcDiaper'); br.appendChild(bb);
-        }
-        if (flags.indexOf('c') >= 0) {
-          var bc = document.createElement('span'); bc.className = 'near-wc-badge'; bc.textContent = tr('nearWcCust'); br.appendChild(bc);
-        }
-        main.appendChild(br);
-      }
-      var go = document.createElement('span'); go.className = 'near-wc-go'; go.setAttribute('aria-hidden', 'true'); go.textContent = '↗';
-      a.appendChild(main); a.appendChild(go);
-      var li = document.createElement('li'); li.appendChild(a); list.appendChild(li);
-    });
-  }
-  function loadRegionJson(regionMeta) {
-    if (regionDataCache[regionMeta.id]) return Promise.resolve(regionDataCache[regionMeta.id]);
-    return fetch(regionMeta.file).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      return r.json();
-    }).then(function (d) {
-      regionDataCache[regionMeta.id] = d;
-      return d;
-    });
-  }
-  function loadLocalToiletRows(lat, lon) {
-    return loadOsmIndex().then(function (idx) {
-      var hits = matchRegions(idx.regions || [], lat, lon);
-      if (!hits.length) return [];
-      return Promise.all(hits.map(function (rg) {
-        return loadRegionJson(rg).catch(function () { return null; });
-      })).then(function (sets) {
-        var rows = [];
-        sets.forEach(function (ds) {
-          if (!ds || !ds.items) return;
-          ds.items.forEach(function (r) {
-            rows.push({ lat: r[0], lon: r[1], name: r[2] || '', hours: r[3] || '', flags: r[4] || '' });
-          });
-        });
-        return rows;
-      });
-    });
-  }
-  function updateModeDistances(origin) {
-    if (!origin) return;
-    loadLocalToiletRows(origin.lat, origin.lon).then(function (rows) {
-      if (!rows.length) return;
-      var best = { all: Infinity, w: Infinity, o: Infinity, b: Infinity, '24h': Infinity };
-      for (var i = 0; i < rows.length; i++) {
-        var r = rows[i];
-        var d = distMeters(origin.lat, origin.lon, r.lat, r.lon);
-        if (d < best.all) best.all = d;
-        if (r.flags.indexOf('w') >= 0 && d < best.w) best.w = d;
-        if (r.flags.indexOf('o') >= 0 && d < best.o) best.o = d;
-        if (r.flags.indexOf('b') >= 0 && d < best.b) best.b = d;
-        if (r.hours === '24/7' && d < best['24h']) best['24h'] = d;
-      }
-      $$('[data-dist-cat]').forEach(function (el) {
-        var k = el.getAttribute('data-dist-cat');
-        if (isFinite(best[k])) {
-          el.textContent = '📍 ' + fmtNearDist(best[k]);
-          el.hidden = false;
-        } else {
-          el.hidden = true;
-        }
-      });
-    }).catch(function () {});
-  }
-  function findOfflineNearest(origin) {
-    var status = $('#near-wc-status');
-    status.textContent = tr('nearWcLoading');
-    loadOsmIndex().then(function (idx) {
-      var hits = matchRegions(idx.regions || [], origin.lat, origin.lon);
-      if (!hits.length) {
-        lastNearOrigin = origin; lastNearItems = []; lastNearRegion = null;
-        renderNearToilets(origin, [], null);
-        return;
-      }
-      return Promise.all(hits.map(function (rg) {
-        return loadRegionJson(rg).then(function (ds) { return { meta: rg, ds: ds }; }).catch(function () { return null; });
-      })).then(function (loaded) {
-        var good = loaded.filter(Boolean);
-        if (!good.length) throw new Error('all regions failed');
-        var candidates = [];
-        good.forEach(function (entry) {
-          (entry.ds.items || []).forEach(function (row) {
-            candidates.push({
-              lat: row[0], lon: row[1], name: row[2] || '', hours: row[3] || '', flags: row[4] || '',
-              dist: distMeters(origin.lat, origin.lon, row[0], row[1])
-            });
-          });
-        });
-        candidates.sort(function (a, b) { return a.dist - b.dist; });
-        var top = [];
-        for (var i = 0; i < candidates.length && top.length < 6; i++) {
-          var c = candidates[i];
-          var dup = false;
-          for (var j = 0; j < top.length; j++) {
-            var p = top[j];
-            var sep = distMeters(c.lat, c.lon, p.lat, p.lon);
-            if (sep < 15 && (!c.name || c.name === p.name)) { dup = true; break; }
-          }
-          if (!dup) top.push(c);
-        }
-        lastNearOrigin = origin; lastNearItems = top; lastNearRegion = good[0].meta;
-        renderNearToilets(origin, top, good[0].meta);
-      });
-    }).catch(function () {
-      status.textContent = tr('nearWcNoData');
-    });
-  }
-  function onNearWcClick() {
-    var active = window.WCMap ? WCMap.getActiveOrigin() : null;
-    if (active && active.isCustom) {
-      findOfflineNearest(active);
-      return;
-    }
-    if (!navigator.geolocation) { $('#near-wc-status').textContent = tr('noGeo'); return; }
-    $('#near-wc-status').textContent = tr('gettingLocation');
-    navigator.geolocation.getCurrentPosition(function (p) {
-      var lat = p.coords.latitude, lon = p.coords.longitude;
-      if (window.WCMap) WCMap.setGpsOrigin(lat, lon, '');
-      updateModeDistances({ lat: lat, lon: lon });
-      findOfflineNearest({ lat: lat, lon: lon });
-    }, function (e) {
-      $('#near-wc-status').textContent = tr(e && e.code === 1 ? 'denied' : 'locationError');
-    }, { timeout: 15000, maximumAge: 300000 });
-  }
-  $('#near-wc-btn').addEventListener('click', onNearWcClick);
-
-  // Re-render nearest toilets list when language changes
-  var origSetLang = setLanguage;
-  setLanguage = function (lang, persist) {
-    origSetLang(lang, persist);
-    if (lastNearOrigin && lastNearItems) renderNearToilets(lastNearOrigin, lastNearItems, lastNearRegion);
-  };
-
-  setLanguage(currentLang, false);
-  // Chỉ tự lấy vị trí khi đã được cấp quyền từ trước (tránh hiện hộp thoại xin quyền ngay khi mở trang)
-  placeKey = 'weatherTapPrompt';
-  $('#place').textContent = tr(placeKey);
-  descKey = 'noData';
-  $('#desc').textContent = tr(descKey);
-  if (navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
-      if (st.state === 'granted') getWeather();
-    }).catch(function () {});
-  }
-  if (pendingGo && window.WCMap) {
-    var goTarget = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === pendingGo; })[0];
-    if (goTarget) WCMap.openCategory(goTarget.getAttribute('data-cat'), goTarget.href);
-  }
-})();
-</script>
+<script defer src="assets/js/favorites.js"></script>
+<script defer src="assets/js/speech.js"></script>
+<script defer src="assets/js/weather.js"></script>
+<script defer src="assets/js/maps.js"></script>
+<script defer src="assets/js/app.js"></script>
 </body>
 </html>

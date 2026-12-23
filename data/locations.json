@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "source": "OpenStreetMap contributors (ODbL)",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "categories": {
+    "konbini": {
+      "labelKey": "convenience",
+      "ja": "コンビニ",
+      "ov": [
+        "nwr[\"shop\"=\"convenience\"]"
+      ],
+      "nom": "[shop=convenience]",
+      "radii": [
+        900,
+        2200,
+        5000
+      ]
+    },
+    "publicToilet": {
+      "labelKey": "publicToilet",
+      "ja": "公衆トイレ",
+      "ov": [
+        "nwr[\"amenity\"=\"toilets\"]"
+      ],
+      "nom": "[amenity=toilets]",
+      "radii": [
+        1000,
+        2500,
+        6000
+      ],
+      "local": "all"
+    },
+    "wheelchairToilet": {
+      "labelKey": "wheelchairToilet",
+      "ja": "多目的トイレ バリアフリートイレ",
+      "ov": [
+        "nwr[\"amenity\"=\"toilets\"][\"wheelchair\"=\"yes\"]"
+      ],
+      "nom": "[amenity=toilets]",
+      "radii": [
+        1500,
+        4000,
+        10000
+      ],
+      "local": "w"
+    },
+    "ostomateToilet": {
+      "labelKey": "ostomateToilet",
+      "ja": "オストメイト対応トイレ",
+      "ov": [
+        "nwr[\"amenity\"=\"toilets\"][\"toilets:ostomate\"=\"yes\"]",
+        "nwr[\"amenity\"=\"toilets\"][\"ostomate\"=\"yes\"]",
+        "nwr[\"amenity\"=\"toilets\"][\"ostomy\"=\"yes\"]",
+        "nwr[\"amenity\"=\"toilets\"][\"name\"~\"オストメイト\"]"
+      ],
+      "nom": "オストメイト",
+      "radii": [
+        5000,
+        15000,
+        35000
+      ],
+      "local": "o"
+    },
+    "babyToilet": {
+      "labelKey": "babyToilet",
+      "ja": "おむつ交換台 トイレ",
+      "ov": [
+        "nwr[\"amenity\"=\"toilets\"][\"changing_table\"=\"yes\"]",
+        "nwr[\"amenity\"=\"toilets\"][\"diaper\"=\"yes\"]"
+      ],
+      "nom": "[amenity=toilets]",
+      "radii": [
+        2000,
+        5000,
+        12000
+      ],
+      "local": "b"
+    },
+    "stationToilet": {
+      "labelKey": "stationToilet",
+      "ja": "駅 トイレ",
+      "ov": [
+        "nwr[\"railway\"=\"station\"]"
+      ],
+      "nom": "[railway=station]",
+      "radii": [
+        1800,
+        4500,
+        12000
+      ]
+    },
+    "mallToilet": {
+      "labelKey": "mallToilet",
+      "ja": "ショッピングモール トイレ",
+      "ov": [
+        "nwr[\"shop\"~\"^(mall|department_store)$\"]"
+      ],
+      "nom": "[shop=mall]",
+      "radii": [
+        3000,
+        8000,
+        18000
+      ]
+    },
+    "toilet24h": {
+      "labelKey": "toilet24h",
+      "ja": "24時間 トイレ",
+      "ov": [
+        "nwr[\"amenity\"=\"toilets\"][\"opening_hours\"=\"24/7\"]"
+      ],
+      "nom": "[amenity=toilets]",
+      "radii": [
+        2000,
+        5000,
+        12000
+      ],
+      "local": "24h"
+    },
+    "parking": {
+      "labelKey": "parking",
+      "ja": "駐車場",
+      "ov": [
+        "nwr[\"amenity\"=\"parking\"]"
+      ],
+      "nom": "[amenity=parking]",
+      "radii": [
+        1200,
+        3000,
+        8000
+      ]
+    },
+    "supermarket": {
+      "labelKey": "supermarket",
+      "ja": "スーパー",
+      "ov": [
+        "nwr[\"shop\"=\"supermarket\"]"
+      ],
+      "nom": "[shop=supermarket]",
+      "radii": [
+        1500,
+        3500,
+        8000
+      ]
+    },
+    "homeCenter": {
+      "labelKey": "homeCenter",
+      "ja": "ホームセンター",
+      "ov": [
+        "nwr[\"shop\"~\"^(doityourself|hardware)$\"]"
+      ],
+      "nom": "[shop=doityourself]",
+      "radii": [
+        3500,
+        8000,
+        16000
+      ]
+    },
+    "gasStation": {
+      "labelKey": "gasStation",
+      "ja": "ガソリンスタンド",
+      "ov": [
+        "nwr[\"amenity\"=\"fuel\"]"
+      ],
+      "nom": "[amenity=fuel]",
+      "radii": [
+        2500,
+        6000,
+        15000
+      ]
+    },
+    "park": {
+      "labelKey": "park",
+      "ja": "公園トイレ",
+      "ov": [
+        "nwr[\"leisure\"=\"park\"]"
+      ],
+      "nom": "[leisure=park]",
+      "radii": [
+        1200,
+        3000,
+        7000
+      ]
+    },
+    "station": {
+      "labelKey": "station",
+      "ja": "駅",
+      "ov": [
+        "nwr[\"railway\"=\"station\"]"
+      ],
+      "nom": "[railway=station]",
+      "radii": [
+        1800,
+        4500,
+        12000
+      ]
+    },
+    "roadside": {
+      "labelKey": "roadside",
+      "ja": "道の駅",
+      "ov": [
+        "nwr[\"highway\"~\"^(rest_area|services)$\"]",
+        "nwr[\"name\"~\"道の駅\"]"
+      ],
+      "nom": "[highway=services]",
+      "radii": [
+        8000,
+        20000,
+        40000
+      ]
+    },
+    "drugstore": {
+      "labelKey": "drugstore",
+      "ja": "ドラッグストア",
+      "ov": [
+        "nwr[\"shop\"~\"^(chemist|drugstore)$\"]",
+        "nwr[\"amenity\"=\"pharmacy\"]"
+      ],
+      "nom": "[amenity=pharmacy]",
+      "radii": [
+        1500,
+        3500,
+        8000
+      ]
+    },
+    "atm": {
+      "labelKey": "atm",
+      "ja": "ATM",
+      "ov": [
+        "nwr[\"amenity\"=\"atm\"]"
+      ],
+      "nom": "[amenity=atm]",
+      "radii": [
+        1000,
+        2500,
+        6000
+      ]
+    },
+    "laundry": {
+      "labelKey": "laundry",
+      "ja": "コインランドリー",
+      "ov": [
+        "nwr[\"shop\"=\"laundry\"]"
+      ],
+      "nom": "[shop=laundry]",
+      "radii": [
+        2000,
+        5000,
+        10000
+      ]
+    },
+    "hospital": {
+      "labelKey": "hospital",
+      "ja": "病院",
+      "ov": [
+        "nwr[\"amenity\"~\"^(hospital|clinic)$\"]"
+      ],
+      "nom": "[amenity=hospital]",
+      "radii": [
+        2500,
+        6000,
+        15000
+      ]
+    }
+  },
+  "wcModes": [
+    "publicToilet",
+    "wheelchairToilet",
+    "ostomateToilet",
+    "babyToilet",
+    "stationToilet",
+    "mallToilet",
+    "toilet24h",
+    "parking"
+  ],
+  "utilityGrid": [
+    "supermarket",
+    "homeCenter",
+    "gasStation",
+    "park",
+    "station",
+    "roadside",
+    "drugstore",
+    "atm",
+    "laundry",
+    "hospital"
+  ],
+  "quickStations": [
+    {
+      "label": "新宿駅 (Shinjuku)",
+      "lat": 35.6896,
+      "lon": 139.7006
+    },
+    {
+      "label": "渋谷駅 (Shibuya)",
+      "lat": 35.658,
+      "lon": 139.7016
+    },
+    {
+      "label": "東京駅 (Tokyo)",
+      "lat": 35.6812,
+      "lon": 139.7671
+    },
+    {
+      "label": "大阪駅 (Osaka)",
+      "lat": 34.7025,
+      "lon": 135.496
+    },
+    {
+      "label": "京都駅 (Kyoto)",
+      "lat": 34.9858,
+      "lon": 135.7588
+    },
+    {
+      "label": "博多駅 (Hakata)",
+      "lat": 33.5897,
+      "lon": 130.4207
+    }
+  ]
+}
