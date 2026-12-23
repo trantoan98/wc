@@ -72,13 +72,28 @@ def clean_str(val, max_len):
     return s[:max_len]
 
 
+CUSTOMER_SHOPS = {
+    "convenience", "supermarket", "department_store", "mall",
+    "chemist", "drugstore", "doityourself", "hardware",
+}
+CUSTOMER_AMENITIES = {
+    "restaurant", "cafe", "fast_food", "bar", "pub",
+    "food_court", "fuel", "bank", "pharmacy",
+}
+
+
 def build_flags(tags):
     flags = []
-    if tags.get("wheelchair") == "yes":
+    is_standalone = tags.get("amenity") == "toilets"
+    if not is_standalone:
+        flags.append("i")
+    wc_val = tags.get("toilets:wheelchair") or tags.get("wheelchair")
+    if wc_val == "yes":
         flags.append("w")
-    if tags.get("fee") == "no":
+    fee_val = tags.get("toilets:fee") or tags.get("fee")
+    if fee_val == "no":
         flags.append("f")
-    elif tags.get("fee") == "yes":
+    elif fee_val == "yes":
         flags.append("x")
     if tags.get("male") == "yes" or tags.get("toilets:male") == "yes":
         flags.append("m")
@@ -86,11 +101,25 @@ def build_flags(tags):
         flags.append("e")
     access = str(tags.get("access") or "").strip().lower()
     t_access = str(tags.get("toilets:access") or "").strip().lower()
-    if access == "customers" or t_access == "customers":
+    shop = str(tags.get("shop") or "").strip().lower()
+    amenity = str(tags.get("amenity") or "").strip().lower()
+    is_commercial = (shop in CUSTOMER_SHOPS or amenity in CUSTOMER_AMENITIES) and not is_standalone
+    if t_access == "customers":
         flags.append("c")
-    elif access in {"yes", "public", "permissive"} or t_access in {"yes", "public", "permissive"}:
+    elif t_access in {"yes", "public", "permissive"}:
         flags.append("p")
-    if tags.get("changing_table") == "yes" or tags.get("diaper") == "yes":
+    elif is_commercial:
+        # Store-level access=yes means shop entry is public, not confirmed public toilet access.
+        flags.append("c")
+    elif access == "customers":
+        flags.append("c")
+    elif access in {"yes", "public", "permissive"}:
+        flags.append("p")
+    if (
+        tags.get("changing_table") == "yes"
+        or tags.get("diaper") == "yes"
+        or tags.get("toilets:changing_table") == "yes"
+    ):
         flags.append("b")
     name_txt = str(tags.get("name") or "") + " " + str(tags.get("description") or "") + " " + str(tags.get("name:en") or "")
     if (
@@ -114,14 +143,22 @@ def build_flags(tags):
 
 
 def parse_item(lat, lon, tags):
-    if tags.get("amenity") != "toilets":
+    is_standalone = tags.get("amenity") == "toilets"
+    t_val = str(tags.get("toilets") or "").strip().lower()
+    t_access = str(tags.get("toilets:access") or "").strip().lower()
+    has_indoor = (t_val == "yes") or (t_access in {"yes", "public", "permissive", "customers"})
+    if not is_standalone and not has_indoor:
+        return None
+    if not is_standalone and t_val == "no":
+        return None
+    if t_access in EXCLUDED_ACCESS:
         return None
     access = str(tags.get("access") or "").strip().lower()
-    if access in EXCLUDED_ACCESS:
+    if not t_access and access in EXCLUDED_ACCESS:
         return None
     lat_r = round(lat, 5)
     lon_r = round(lon, 5)
-    name = clean_str(tags.get("name") or tags.get("name:ja") or tags.get("name:en"), 60)
+    name = clean_str(tags.get("name") or tags.get("name:ja") or tags.get("name:en") or tags.get("brand"), 60)
     hours = clean_str(tags.get("opening_hours"), 32)
     flags = build_flags(tags)
     return [lat_r, lon_r, name, hours, flags]
@@ -252,9 +289,15 @@ def fetch_and_extract_region(region_id, tmp_dir):
                 break
             out.write(chunk)
 
-    print(f"[{region_id}] Filtering amenity=toilets with osmium ...")
+    print(f"[{region_id}] Filtering amenity=toilets, toilets=yes, toilets:access with osmium ...")
     subprocess.run(
-        ["osmium", "tags-filter", "--overwrite", str(pbf), "nwr/amenity=toilets", "-o", str(filtered)],
+        [
+            "osmium", "tags-filter", "--overwrite", str(pbf),
+            "nwr/amenity=toilets",
+            "nwr/toilets=yes",
+            "nwr/toilets:access=yes,public,permissive,customers",
+            "-o", str(filtered),
+        ],
         check=True,
     )
     pbf.unlink(missing_ok=True)

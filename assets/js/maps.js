@@ -154,7 +154,13 @@
     el.originStatus.textContent = '';
     var pill = document.createElement('span'); pill.className = 'origin-pill' + (active && active.isCustom ? ' is-custom' : '');
     var txt = document.createElement('span');
-    txt.textContent = active && active.isCustom ? ('📍 ' + mt('originCustom') + ' ' + active.label) : ('🎯 ' + ((active && active.label) || mt('originGps')));
+    if (active && active.isCustom) {
+      txt.textContent = '📍 ' + mt('originCustom') + ' ' + active.label;
+    } else if (originGps && originGps.acc && window.WCLocate) {
+      txt.textContent = '🎯 ' + WCLocate.formatAccuracyText(originGps.acc, function (k) { return opts.trSection('nearby', k); });
+    } else {
+      txt.textContent = '🎯 ' + ((active && active.label) || mt('originGps'));
+    }
     pill.appendChild(txt); el.originStatus.appendChild(pill);
 
     if (active && active.isCustom) {
@@ -186,6 +192,16 @@
         if (opts && opts.onOriginChanged) opts.onOriginChanged(originGps);
       });
       el.originStatus.appendChild(resetBtn);
+    } else if (window.WCLocate) {
+      var pinBtn = document.createElement('button'); pinBtn.type = 'button'; pinBtn.className = 'origin-save-btn';
+      pinBtn.textContent = opts.trSection('nearby', 'pinPickBtn');
+      pinBtn.addEventListener('click', function () { openPinPicker(); });
+      el.originStatus.appendChild(pinBtn);
+
+      var ipBtn = document.createElement('button'); ipBtn.type = 'button'; ipBtn.className = 'origin-save-btn';
+      ipBtn.textContent = opts.trSection('nearby', 'ipLocBtn');
+      ipBtn.addEventListener('click', function () { triggerIpLocate(ipBtn); });
+      el.originStatus.appendChild(ipBtn);
     }
   }
 
@@ -335,6 +351,14 @@
     if (!raw) return;
     var msgBox = targetMsgEl || el.addrMsg;
     var listBox = targetListEl || el.addrChoices;
+    if (window.WCLocate && WCLocate.parseDirectCoords) {
+      var parsedCoords = WCLocate.parseDirectCoords(raw);
+      if (parsedCoords) {
+        var cLbl = opts.trSection('nearby', 'coordsLabel') + ' (' + parsedCoords.lat.toFixed(4) + ', ' + parsedCoords.lon.toFixed(4) + ')';
+        selectCustomAddress({ lat: parsedCoords.lat, lon: parsedCoords.lon, title: cLbl, sub: '' }, searchOpts);
+        return;
+      }
+    }
     listBox.hidden = true; listBox.textContent = '';
     msgBox.textContent = mt('searchingAddr'); msgBox.hidden = false;
     if (navigator.onLine === false) { msgBox.textContent = mt('offlineMapMsg'); return; }
@@ -438,6 +462,7 @@
         isMale: !!it.isMale,
         isFemale: !!it.isFemale,
         isUnisex: !!it.isUnisex,
+        hasIndoorToilet: !!it.hasIndoorToilet,
         isNamed: !!it.isNamed,
         accessClass: it.accessClass || 'unknown',
         dataSource: it.dataSource || 'unknown',
@@ -528,19 +553,21 @@
     var badges = [];
     var openingHours = cleanName(t.opening_hours || '');
     var is24h = openingHours === '24/7';
-    var wcRaw = String(t.wheelchair || '').trim().toLowerCase();
+    var wcRaw = String(t['toilets:wheelchair'] || t.wheelchair || '').trim().toLowerCase();
     var wheelchairStatus = (wcRaw === 'yes' || wcRaw === 'limited' || wcRaw === 'no') ? wcRaw : 'unknown';
     var isWheelchair = wheelchairStatus === 'yes';
-    var feeRaw = String(t.fee || '').trim().toLowerCase();
+    var feeRaw = String(t['toilets:fee'] || t.fee || '').trim().toLowerCase();
     var feeStatus = feeRaw === 'no' ? 'free' : (feeRaw === 'yes' ? 'paid' : 'unknown');
-    var feeCharge = cleanName(t.charge || '');
+    var feeCharge = cleanName(t['toilets:charge'] || t.charge || '');
+    var hasIndoorToilet = t.amenity !== 'toilets' && (String(t.toilets || '').toLowerCase() === 'yes' || !!t['toilets:access']);
     var isMale = String(t.male || '').toLowerCase() === 'yes' || String(t['toilets:male'] || '').toLowerCase() === 'yes';
     var isFemale = String(t.female || '').toLowerCase() === 'yes' || String(t['toilets:female'] || '').toLowerCase() === 'yes';
     var isUnisex = String(t.unisex || '').toLowerCase() === 'yes' || String(t['toilets:unisex'] || '').toLowerCase() === 'yes' ||
       String(t.multipurpose || '').toLowerCase() === 'yes' ||
       /(多目的|だれでも|みんなの|ユニバーサル|multipurpose)/i.test(rawName + ' ' + String(t.description || '')) ||
       String(t['toilets:ostomate'] || '').toLowerCase() === 'yes' ||
-      (isWheelchair && (String(t.changing_table || '').toLowerCase() === 'yes' || String(t.diaper || '').toLowerCase() === 'yes'));
+      (isWheelchair && (String(t.changing_table || '').toLowerCase() === 'yes' || String(t.diaper || '').toLowerCase() === 'yes' || String(t['toilets:changing_table'] || '').toLowerCase() === 'yes'));
+    if (hasIndoorToilet) badges.push('🚻 ' + opts.trSection('nearby', 'indoorWcBadge'));
     if (is24h) badges.push(mt('badge24h'));
     if (isWheelchair) badges.push(mt('badgeWheelchair'));
     if (feeStatus === 'free') badges.push(mt('badgeFree'));
@@ -551,6 +578,7 @@
       feeStatus: feeStatus, feeCharge: feeCharge,
       wheelchairStatus: wheelchairStatus, isWheelchair: isWheelchair,
       isMale: isMale, isFemale: isFemale, isUnisex: isUnisex,
+      hasIndoorToilet: hasIndoorToilet,
       accessClass: accessClass, dataSource: 'overpass'
     };
   }
@@ -558,7 +586,13 @@
   function queryOverpass(catKey, lat, lon, radius) {
     var cat = CATS[catKey];
     var q;
-    if (cat.unionSplit && cat.ov.length === 3) {
+    if (cat.unionSplit && cat.ov.length >= 5) {
+      q = '[out:json][timeout:8];' +
+        '(' + cat.ov[0] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.t;.t out center 160;' +
+        '(' + cat.ov[1] + '(around:' + radius + ',' + lat + ',' + lon + ');' + cat.ov[2] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.i;.i out center 120;' +
+        '(' + cat.ov[3] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.s;.s out center 80;' +
+        '(' + cat.ov[4] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.r;.r out center 40;';
+    } else if (cat.unionSplit && cat.ov.length === 3) {
       q = '[out:json][timeout:8];' +
         '(' + cat.ov[0] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.t;.t out center 180;' +
         '(' + cat.ov[1] + '(around:' + radius + ',' + lat + ',' + lon + ');)->.s;.s out center 80;' +
@@ -697,6 +731,8 @@
           var isMale = fl.indexOf('m') >= 0;
           var isFemale = fl.indexOf('e') >= 0;
           var isUnisex = fl.indexOf('u') >= 0 || fl.indexOf('o') >= 0 || (isWheelchair && fl.indexOf('b') >= 0);
+          var hasIndoorToilet = fl.indexOf('i') >= 0;
+          if (hasIndoorToilet) badges.push('🚻 ' + opts.trSection('nearby', 'indoorWcBadge'));
           if (is24h) badges.push(mt('badge24h'));
           if (isWheelchair) badges.push(mt('badgeWheelchair'));
           if (feeStatus === 'free') badges.push(mt('badgeFree'));
@@ -709,6 +745,7 @@
             feeStatus: feeStatus, feeCharge: '',
             wheelchairStatus: isWheelchair ? 'yes' : 'unknown', isWheelchair: isWheelchair,
             isMale: isMale, isFemale: isFemale, isUnisex: isUnisex,
+            hasIndoorToilet: hasIndoorToilet,
             accessClass: accessClass, dataSource: 'local'
           };
         });
@@ -725,6 +762,7 @@
             feeStatus: it.feeStatus || 'unknown', feeCharge: it.feeCharge || '',
             wheelchairStatus: it.wheelchairStatus || 'unknown', isWheelchair: !!it.isWheelchair,
             isMale: !!it.isMale, isFemale: !!it.isFemale, isUnisex: !!it.isUnisex,
+            hasIndoorToilet: !!it.hasIndoorToilet,
             accessClass: it.accessClass, dataSource: it.dataSource || 'unknown'
           };
         })
@@ -796,8 +834,82 @@
     return step(initial);
   }
 
+  var compassActive = false, pinClickHandler = null, pickedCoords = null, pinMarker = null;
+
   function stopFollowGps() {
     if (watchId !== null && navigator.geolocation) { try { navigator.geolocation.clearWatch(watchId); } catch (e) {} watchId = null; }
+    if (window.WCLocate && WCLocate.stopCompass) WCLocate.stopCompass();
+    compassActive = false;
+    if (map && pinClickHandler) { map.off('click', pinClickHandler); pinClickHandler = null; }
+    if (pinMarker && markersLayer) { try { markersLayer.removeLayer(pinMarker); } catch (e) {} pinMarker = null; }
+  }
+  function triggerIpLocate(btn) {
+    if (!window.WCLocate || !WCLocate.locateByIp) return;
+    if (navigator.onLine === false) { if (opts && opts.toast) opts.toast(mt('offlineMapMsg')); return; }
+    if (btn) btn.disabled = true;
+    showAddrMsg(mt('gettingGps'));
+    WCLocate.locateByIp().then(function (res) {
+      hideAddrUI();
+      var lbl = opts.trSection('nearby', 'ipLocLabel') + (res.city ? (' · ' + res.city) : '');
+      setCustomOrigin({ lat: res.lat, lon: res.lon, label: lbl, sub: '' });
+      if (opts && opts.toast) opts.toast(lbl, 'ok');
+    }).catch(function () {
+      showAddrMsg(opts.trSection('nearby', 'ipLocError'));
+    }).then(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+  function openPinPicker() {
+    viewMode = 'pin-pick';
+    stopFollowGps();
+    var startOrg = getActiveOrigin();
+    var lat0 = startOrg ? startOrg.lat : 35.6812;
+    var lon0 = startOrg ? startOrg.lon : 139.7671;
+    pickedCoords = { lat: lat0, lon: lon0 };
+    openSheet();
+    el.sheetTitle.textContent = opts.trSection('nearby', 'pinPickBtn');
+    el.sheetSub.textContent = lat0.toFixed(4) + ', ' + lon0.toFixed(4);
+    el.body.textContent = '';
+    var box = document.createElement('div'); box.className = 'sheet-prompt';
+    var p = document.createElement('p'); p.textContent = opts.trSection('nearby', 'pinPickHint');
+    var useBtn = document.createElement('button'); useBtn.type = 'button'; useBtn.className = 'btn btn-solid';
+    useBtn.textContent = '📍 ' + opts.trSection('nearby', 'pinPickUseBtn');
+    useBtn.addEventListener('click', function () {
+      var c = pickedCoords || { lat: lat0, lon: lon0 };
+      var lbl = opts.trSection('nearby', 'coordsLabel') + ' (' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ')';
+      stopFollowGps();
+      setCustomOrigin({ lat: c.lat, lon: c.lon, label: lbl, sub: '' });
+      openCategory('wcNearby');
+    });
+    box.appendChild(p); box.appendChild(useBtn);
+    el.body.appendChild(box);
+    setMapOverlay(mt('routingLoading'), true);
+    ensureMap().then(function (L) {
+      if (viewMode !== 'pin-pick') return;
+      setMapOverlay(null);
+      clearLayers();
+      map.setView([lat0, lon0], startOrg ? 16 : 12);
+      pinMarker = L.marker([lat0, lon0], {
+        draggable: true,
+        icon: L.divIcon({ className: '', html: '<div class="wc-pin-origin"></div>', iconSize: [22, 22], iconAnchor: [11, 11] })
+      }).addTo(markersLayer);
+      function updatePick(lat, lon) {
+        pickedCoords = { lat: lat, lon: lon };
+        el.sheetSub.textContent = lat.toFixed(4) + ', ' + lon.toFixed(4);
+      }
+      pinMarker.on('dragend', function () {
+        var pos = pinMarker.getLatLng();
+        updatePick(pos.lat, pos.lng);
+      });
+      pinClickHandler = function (ev) {
+        pinMarker.setLatLng(ev.latlng);
+        updatePick(ev.latlng.lat, ev.latlng.lng);
+      };
+      map.on('click', pinClickHandler);
+      refreshMapSize();
+    }).catch(function () {
+      setMapOverlay(mt('mapLibError'), false);
+    });
   }
   function toggleFollowGps(btn) {
     if (watchId !== null) { stopFollowGps(); btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps'); return; }
@@ -805,7 +917,7 @@
     btn.classList.add('on'); btn.textContent = '● ' + mt('followingGps');
     watchId = navigator.geolocation.watchPosition(function (p) {
       var lat = p.coords.latitude, lon = p.coords.longitude;
-      originGps = { lat: lat, lon: lon, label: (originGps && originGps.label) || mt('originGps') };
+      originGps = { lat: lat, lon: lon, label: (originGps && originGps.label) || mt('originGps'), acc: p.coords.accuracy || null };
       if (map && window.L) {
         if (!gpsDotMarker) gpsDotMarker = window.L.marker([lat, lon], { icon: window.L.divIcon({ className: '', html: '<div class="wc-pin-gps"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 900 }).addTo(map);
         else gpsDotMarker.setLatLng([lat, lon]);
@@ -899,6 +1011,17 @@
     var listBox = document.createElement('ul'); listBox.className = 'addr-choices'; listBox.hidden = true;
     row.addEventListener('submit', function (e) { e.preventDefault(); searchAddress(input.value, msgBox, listBox); });
     box.appendChild(h3); box.appendChild(p); box.appendChild(row); box.appendChild(msgBox); box.appendChild(listBox);
+    if (window.WCLocate) {
+      var altRow = document.createElement('div'); altRow.className = 'nearby-cta-row'; altRow.style.marginTop = '10px';
+      var pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.className = 'btn btn-line nearby-map-btn';
+      pBtn.textContent = opts.trSection('nearby', 'pinPickBtn');
+      pBtn.addEventListener('click', openPinPicker);
+      var iBtn = document.createElement('button'); iBtn.type = 'button'; iBtn.className = 'btn btn-line nearby-map-btn';
+      iBtn.textContent = opts.trSection('nearby', 'ipLocBtn');
+      iBtn.addEventListener('click', function () { triggerIpLocate(iBtn); });
+      altRow.appendChild(pBtn); altRow.appendChild(iBtn);
+      box.appendChild(altRow);
+    }
     if (currentFallbackUrl) box.appendChild(makeGmapsLink(currentFallbackUrl));
     el.body.appendChild(box);
   }
@@ -1199,6 +1322,31 @@
       fol.addEventListener('click', function () { toggleFollowGps(fol); });
       summary.appendChild(fol);
     }
+    if (window.WCLocate && WCLocate.startCompass && typeof window.DeviceOrientationEvent !== 'undefined') {
+      var cmpBtn = document.createElement('button'); cmpBtn.type = 'button'; cmpBtn.className = 'follow-btn compass-btn' + (compassActive ? ' on' : '');
+      var cmpArrow = document.createElement('span'); cmpArrow.className = 'compass-arrow'; cmpArrow.textContent = '↑';
+      var cmpTxt = document.createElement('span'); cmpTxt.textContent = opts.trSection('nearby', compassActive ? 'compassOn' : 'compassBtn');
+      cmpBtn.appendChild(cmpArrow); cmpBtn.appendChild(cmpTxt);
+      var targetBearing = bearingDeg(origin.lat, origin.lon, dest.lat, dest.lon);
+      cmpBtn.addEventListener('click', function () {
+        if (compassActive) {
+          WCLocate.stopCompass(); compassActive = false; cmpBtn.classList.remove('on');
+          cmpTxt.textContent = opts.trSection('nearby', 'compassBtn');
+          cmpArrow.style.transform = '';
+          return;
+        }
+        WCLocate.startCompass(function (heading) {
+          var rel = (targetBearing - heading + 360) % 360;
+          cmpArrow.style.transform = 'rotate(' + rel.toFixed(0) + 'deg)';
+        }).then(function () {
+          compassActive = true; cmpBtn.classList.add('on');
+          cmpTxt.textContent = opts.trSection('nearby', 'compassOn');
+        }).catch(function () {
+          if (opts && opts.toast) opts.toast(opts.trSection('nearby', 'compassNoSensor'));
+        });
+      });
+      summary.appendChild(cmpBtn);
+    }
     el.body.appendChild(summary);
 
     if (lastRouteStraight) {
@@ -1470,6 +1618,7 @@
     },
     openCategory: openCategory,
     openRouteTo: openRouteTo,
+    openPinPicker: openPinPicker,
     searchNearbyWithWalk: searchNearbyWithWalk,
     requestGps: requestGpsOnce,
     searchAddress: searchAddress,

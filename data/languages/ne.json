@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (अफलाइन डेटा)",
     "apiOverloaded": "OpenStreetMap सेवा अहिले व्यस्त वा ढिलो छ। पुनः प्रयास गर्नुहोस् वा Google Maps खोल्नुहोस्।",
-    "apiPartialNote": "लाइभ API व्यस्त — ब्याकअप OSM डेटा देखाइँदैछ।"
+    "apiPartialNote": "लाइभ API व्यस्त — ब्याकअप OSM डेटा देखाइँदैछ।",
+    "indoorWcBadge": "भित्र शौचालय छ",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/नेटवर्क",
+    "accCoarse": "विस्तृत क्षेत्र",
+    "ipLocBtn": "🌐 IP अनुमान",
+    "ipLocLabel": "IP बाट अनुमानित स्थान",
+    "ipLocError": "IP बाट स्थान पत्ता लागेन। ठेगाना लेख्नुहोस् वा नक्सामा छान्नुहोस्।",
+    "pinPickBtn": "📌 नक्सामा छान्नुहोस्",
+    "pinPickHint": "आफ्नो सही स्थान तोक्न नक्सामा ट्याप गर्नुहोस् वा पिन तान्नुहोस्।",
+    "pinPickUseBtn": "यो स्थान प्रयोग गर्नुहोस्",
+    "compassBtn": "कम्पास",
+    "compassOn": "कम्पास चालु",
+    "compassNoSensor": "यो उपकरणमा कम्पास सेन्सर उपलब्ध छैन।",
+    "coordsLabel": "निर्देशांक"
   }
 }

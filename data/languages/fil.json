@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (offline data)",
     "apiOverloaded": "Abala o mabagal ang OpenStreetMap ngayon. Subukan ulit o buksan ang Google Maps.",
-    "apiPartialNote": "Abala ang live API — ipinapakita ang backup na datos ng OSM."
+    "apiPartialNote": "Abala ang live API — ipinapakita ang backup na datos ng OSM.",
+    "indoorWcBadge": "May CR sa loob",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/Cell",
+    "accCoarse": "Malawak na lugar",
+    "ipLocBtn": "🌐 Tantiya (IP)",
+    "ipLocLabel": "Tantiyang lokasyon (IP)",
+    "ipLocError": "Hindi makuha ang lokasyon sa IP. Maglagay ng address o pumili sa mapa.",
+    "pinPickBtn": "📌 Piliin sa mapa",
+    "pinPickHint": "I-tap ang mapa o i-drag ang pin para itakda ang eksaktong lugar.",
+    "pinPickUseBtn": "Gamitin ito",
+    "compassBtn": "Compass",
+    "compassOn": "Compass ON",
+    "compassNoSensor": "Hindi suportado ang compass sensor sa device na ito.",
+    "coordsLabel": "Coordinates"
   }
 }

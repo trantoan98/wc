@@ -43,17 +43,24 @@
     var tAccess = String(tags['toilets:access'] || '').trim().toLowerCase();
     var shop = String(tags.shop || '').trim().toLowerCase();
     var amenity = String(tags.amenity || '').trim().toLowerCase();
+    var isStandalone = amenity === 'toilets';
+    var isCommercial = !!(CUSTOMER_SHOPS[shop] || CUSTOMER_AMENITIES[amenity] || CUSTOMER_CATS[catKey]);
 
-    if (access === 'customers' || tAccess === 'customers' || flags.indexOf('c') >= 0) {
+    if (tAccess === 'customers' || flags.indexOf('c') >= 0) {
       return 'customers';
     }
-    if (access === 'yes' || access === 'public' || access === 'permissive' ||
-        tAccess === 'yes' || tAccess === 'public' || tAccess === 'permissive' ||
-        flags.indexOf('p') >= 0) {
+    if (tAccess === 'yes' || tAccess === 'public' || tAccess === 'permissive') {
       return 'public';
     }
-    if (CUSTOMER_SHOPS[shop] || CUSTOMER_AMENITIES[amenity] || CUSTOMER_CATS[catKey]) {
+    if (isCommercial && !isStandalone) {
+      // Do not treat shop-level access=yes (public store entry) as confirmed public toilet access.
       return 'customers';
+    }
+    if (access === 'customers') {
+      return 'customers';
+    }
+    if (access === 'yes' || access === 'public' || access === 'permissive' || flags.indexOf('p') >= 0) {
+      return 'public';
     }
     return 'unknown';
   }

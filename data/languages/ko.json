@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (오프라인 데이터)",
     "apiOverloaded": "OpenStreetMap 서버가 일시적으로 혼잡합니다. 다시 시도하거나 Google 지도를 열어 주세요.",
-    "apiPartialNote": "실시간 API 혼잡으로 백업 OSM 데이터를 표시합니다."
+    "apiPartialNote": "실시간 API 혼잡으로 백업 OSM 데이터를 표시합니다.",
+    "indoorWcBadge": "매장 내 화장실",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/기지국",
+    "accCoarse": "광역 추정",
+    "ipLocBtn": "🌐 IP 추정",
+    "ipLocLabel": "IP 기반 대략적 위치",
+    "ipLocError": "IP 위치를 가져올 수 없습니다. 주소를 입력하거나 지도에서 선택하세요.",
+    "pinPickBtn": "📌 지도에서 선택",
+    "pinPickHint": "지도를 탭하거나 핀을 끌어 정확한 위치를 지정하세요(지하/역 내부에 유용).",
+    "pinPickUseBtn": "이 위치 사용",
+    "compassBtn": "나침반",
+    "compassOn": "나침반 켜짐",
+    "compassNoSensor": "이 기기에서는 나침반 센서를 사용할 수 없습니다.",
+    "coordsLabel": "입력 좌표"
   }
 }

@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (dữ liệu offline)",
     "apiOverloaded": "Dịch vụ OpenStreetMap tạm thời quá tải hoặc phản hồi chậm. Vui lòng thử lại hoặc mở Google Maps.",
-    "apiPartialNote": "API trực tiếp tạm quá tải — đang hiển thị dữ liệu OSM dự phòng."
+    "apiPartialNote": "API trực tiếp tạm quá tải — đang hiển thị dữ liệu OSM dự phòng.",
+    "indoorWcBadge": "Có WC bên trong",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/Di động",
+    "accCoarse": "Vùng rộng",
+    "ipLocBtn": "🌐 Ước tính IP",
+    "ipLocLabel": "Ước tính theo mạng (IP)",
+    "ipLocError": "Không lấy được vị trí ước tính qua IP. Hãy nhập địa chỉ hoặc chạm chọn trên bản đồ.",
+    "pinPickBtn": "📌 Chọn trên bản đồ",
+    "pinPickHint": "Chạm hoặc kéo ghim để chọn đúng vị trí bạn đang đứng (hữu ích trong tầng hầm/nhà ga).",
+    "pinPickUseBtn": "Dùng vị trí này",
+    "compassBtn": "La bàn",
+    "compassOn": "La bàn bật",
+    "compassNoSensor": "Thiết bị không hỗ trợ cảm biến la bàn.",
+    "coordsLabel": "Tọa độ đã nhập"
   }
 }

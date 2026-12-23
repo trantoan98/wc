@@ -836,6 +836,8 @@ html[data-theme="dark"] .map-overlay-msg{background:rgba(11,20,32,.92);color:#e9
 .route-dist{font-size:.93rem;font-weight:800;opacity:.88}
 .follow-btn{border:2px solid var(--ink);background:var(--ink);color:var(--yellow);border-radius:10px;padding:7px 12px;min-height:40px;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer}
 .follow-btn.on{background:#fff;color:#c4161c;border-color:#c4161c}
+.compass-btn{display:inline-flex;align-items:center;gap:5px}
+.compass-arrow{display:inline-block;font-weight:900;transition:transform .12s linear}
 .route-note{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:2px solid var(--line);font-size:.86rem;color:var(--muted)}
 .steps-list{list-style:none;margin:0;padding:0;background:var(--surface);border:2px solid var(--line);border-radius:16px;overflow:hidden}
 .steps-list li{display:grid;grid-template-columns:34px 1fr max-content;align-items:center;gap:10px;padding:11px 13px}

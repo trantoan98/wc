@@ -8,6 +8,8 @@
       "ja": "トイレ",
       "ov": [
         "nwr[\"amenity\"=\"toilets\"]",
+        "nwr[\"toilets\"=\"yes\"]",
+        "nwr[\"toilets:access\"~\"^(yes|public|permissive|customers)$\"]",
         "nwr[\"shop\"~\"^(convenience|supermarket)$\"]",
         "nwr[\"amenity\"~\"^(restaurant|fast_food|cafe)$\"]"
       ],
@@ -38,7 +40,8 @@
       "labelKey": "publicToilet",
       "ja": "公衆トイレ",
       "ov": [
-        "nwr[\"amenity\"=\"toilets\"]"
+        "nwr[\"amenity\"=\"toilets\"]",
+        "nwr[\"toilets\"=\"yes\"][\"toilets:access\"~\"^(yes|public|permissive)$\"]"
       ],
       "nom": "[amenity=toilets]",
       "radii": [

@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (dados offline)",
     "apiOverloaded": "OpenStreetMap está temporariamente sobrecarregado ou lento. Tente novamente ou abra o Google Maps.",
-    "apiPartialNote": "API ao vivo sobrecarregada — exibindo dados de backup do OSM."
+    "apiPartialNote": "API ao vivo sobrecarregada — exibindo dados de backup do OSM.",
+    "indoorWcBadge": "Banheiro interno",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/Celular",
+    "accCoarse": "Área ampla",
+    "ipLocBtn": "🌐 IP aprox.",
+    "ipLocLabel": "Local aproximado (IP)",
+    "ipLocError": "Não foi possível estimar via IP. Digite um endereço ou escolha no mapa.",
+    "pinPickBtn": "📌 Escolher no mapa",
+    "pinPickHint": "Toque no mapa ou arraste o pino para marcar seu ponto exato (útil em estações/subsolos).",
+    "pinPickUseBtn": "Usar este local",
+    "compassBtn": "Bússola",
+    "compassOn": "Bússola ativa",
+    "compassNoSensor": "Sensor de bússola indisponível neste dispositivo.",
+    "coordsLabel": "Coordenadas"
   }
 }

@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (offline data)",
     "apiOverloaded": "OpenStreetMap is temporarily overloaded or slow. Please retry or open Google Maps.",
-    "apiPartialNote": "Live API overloaded — showing backup OSM data."
+    "apiPartialNote": "Live API overloaded — showing backup OSM data.",
+    "indoorWcBadge": "Indoor toilet",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/Cell",
+    "accCoarse": "Broad area",
+    "ipLocBtn": "🌐 Approx IP",
+    "ipLocLabel": "Approx location (IP)",
+    "ipLocError": "Could not estimate location by IP. Enter an address or pick a pin on the map.",
+    "pinPickBtn": "📌 Pick on map",
+    "pinPickHint": "Tap the map or drag the pin to mark your exact spot (helpful indoors or underground).",
+    "pinPickUseBtn": "Use this location",
+    "compassBtn": "Compass",
+    "compassOn": "Compass on",
+    "compassNoSensor": "Compass sensor is unavailable on this device.",
+    "coordsLabel": "Coordinates"
   }
 }

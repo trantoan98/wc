@@ -4,7 +4,7 @@
  * - Khi kích hoạt: CHỈ xóa các cache bắt đầu bằng "wc-" không còn dùng.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v16';
+const VERSION = 'wc-v17';
 const DATA_CACHE = 'wc-data-v1';
 const PAGE = 'index.html';
 const CORE = [
@@ -17,6 +17,7 @@ const CORE = [
   'assets/js/weather.js',
   'assets/js/jp-addr.js',
   'assets/js/camera.js',
+  'assets/js/locate.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/app.js',

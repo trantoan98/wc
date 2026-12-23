@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (data offline)",
     "apiOverloaded": "Layanan OpenStreetMap sedang sibuk atau lambat. Coba lagi atau buka Google Maps.",
-    "apiPartialNote": "API langsung sibuk — menampilkan data cadangan OSM."
+    "apiPartialNote": "API langsung sibuk — menampilkan data cadangan OSM.",
+    "indoorWcBadge": "Ada toilet di dalam",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/Seluler",
+    "accCoarse": "Area luas",
+    "ipLocBtn": "🌐 Estimasi IP",
+    "ipLocLabel": "Estimasi lokasi (IP)",
+    "ipLocError": "Gagal mengambil lokasi IP. Masukkan alamat atau pilih titik di peta.",
+    "pinPickBtn": "📌 Pilih di peta",
+    "pinPickHint": "Ketuk peta atau geser pin untuk menentukan lokasi tepat Anda (berguna di stasiun/basement).",
+    "pinPickUseBtn": "Gunakan lokasi ini",
+    "compassBtn": "Kompas",
+    "compassOn": "Kompas aktif",
+    "compassNoSensor": "Sensor kompas tidak tersedia di perangkat ini.",
+    "coordsLabel": "Koordinat"
   }
 }

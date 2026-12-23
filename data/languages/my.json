@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (အော့ဖ်လိုင်းဒေတာ)",
     "apiOverloaded": "OpenStreetMap ဝန်ဆောင်မှု ယာယီအလုပ်များနေပါသည်။ ထပ်စမ်းပါ သို့မဟုတ် Google Maps ဖွင့်ပါ။",
-    "apiPartialNote": "တိုက်ရိုက် API အလုပ်များနေသဖြင့် အရန် OSM ဒေတာ ပြသထားသည်။"
+    "apiPartialNote": "တိုက်ရိုက် API အလုပ်များနေသဖြင့် အရန် OSM ဒေတာ ပြသထားသည်။",
+    "indoorWcBadge": "ဆိုင်အတွင်း အိမ်သာရှိ",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/မိုဘိုင်း",
+    "accCoarse": "ကျယ်ပြန့်ဧရိယာ",
+    "ipLocBtn": "🌐 IP ခန့်မှန်း",
+    "ipLocLabel": "IP ဖြင့် ခန့်မှန်းတည်နေရာ",
+    "ipLocError": "IP တည်နေရာ မရပါ။ လိပ်စာထည့်ပါ သို့မဟုတ် မြေပုံပေါ်တွင် ရွေးပါ။",
+    "pinPickBtn": "📌 မြေပုံမှရွေးရန်",
+    "pinPickHint": "သင့်တည်နေရာအတိအကျကို သတ်မှတ်ရန် မြေပုံကိုနှိပ်ပါ သို့မဟုတ် ပင်ကိုဆွဲရွှေ့ပါ။",
+    "pinPickUseBtn": "ဤတည်နေရာသုံးမည်",
+    "compassBtn": "သံလိုက်အိမ်မြှောင်",
+    "compassOn": "သံလိုက်အိမ်မြှောင် ဖွင့်ထား",
+    "compassNoSensor": "ဤစက်တွင် သံလိုက်အိမ်မြှောင် ဆင်ဆာ မရှိပါ။",
+    "coordsLabel": "ကိုဩဒိနိတ်"
   }
 }

@@ -13,6 +13,7 @@ const JS_FILES = [
   'assets/js/weather.js',
   'assets/js/jp-addr.js',
   'assets/js/camera.js',
+  'assets/js/locate.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/app.js',
@@ -108,6 +109,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/weather.js',
     'assets/js/jp-addr.js',
     'assets/js/camera.js',
+    'assets/js/locate.js',
     'assets/js/nearby.js',
     'assets/js/maps.js',
     'assets/js/app.js'
@@ -487,6 +489,64 @@ test('8 WC filters, full honest metadata, TTL cache, Overpass cooldown, and GPS 
   assert.match(py, /flags\.append\("u"\)/);
   assert.doesNotMatch(maps, /đang mở|open now/i);
   assert.doesNotMatch(read('assets/js/nearby.js'), /đang mở|open now/i);
+});
+
+// 22. Indoor toilets (toilets=yes / toilets:access=customers) & supplementary positioning technologies
+test('Indoor toilet OSM tags, classifyToilet priority, and WCLocate utilities pass checks', () => {
+  const loc = readJson('data/locations.json');
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const wcl = require(path.join(ROOT, 'assets/js/locate.js'));
+  const py = read('scripts/build_toilets.py');
+  const maps = read('assets/js/maps.js');
+  const locateSrc = read('assets/js/locate.js');
+  const sw = read('sw.js');
+
+  // Indoor toilet selectors in locations.json
+  const wcOv = loc.categories.wcNearby.ov;
+  assert.ok(wcOv.length >= 5, `Expected >=5 wcNearby Overpass selectors, got ${wcOv.length}`);
+  assert.ok(wcOv.some((s) => s.includes('"toilets"="yes"')), 'wcNearby.ov missing toilets=yes selector');
+  assert.ok(wcOv.some((s) => s.includes('"toilets:access"~')), 'wcNearby.ov missing toilets:access selector');
+  const pubOv = loc.categories.publicToilet.ov;
+  assert.ok(pubOv.some((s) => s.includes('"toilets"="yes"') && s.includes('"toilets:access"')), 'publicToilet.ov missing indoor public toilet selector');
+
+  // build_toilets.py indoor toilet handling & osmium filter
+  assert.match(py, /nwr\/toilets=yes/);
+  assert.match(py, /nwr\/toilets:access=yes,public,permissive,customers/);
+  assert.match(py, /toilets:access/);
+  assert.match(py, /t_val == "yes"/);
+  assert.match(py, /flags\.append\("i"\)/);
+
+  // Strict toilets:access priority over store-level access=yes
+  assert.equal(nb.classifyToilet({ tags: { shop: 'convenience', access: 'yes', toilets: 'yes' } }), 'customers');
+  assert.equal(nb.classifyToilet({ tags: { shop: 'supermarket', access: 'yes', toilets: 'yes' } }), 'customers');
+  assert.equal(nb.classifyToilet({ tags: { shop: 'convenience', toilets: 'yes', 'toilets:access': 'customers' } }), 'customers');
+  assert.equal(nb.classifyToilet({ tags: { shop: 'convenience', toilets: 'yes', 'toilets:access': 'public' } }), 'public');
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'toilets', access: 'public', 'toilets:access': 'customers' } }), 'customers');
+  assert.equal(nb.classifyToilet({ tags: { amenity: 'restaurant', access: 'yes', toilets: 'yes' } }), 'customers');
+
+  // maps.js integration & sw.js precache
+  assert.match(maps, /hasIndoorToilet/);
+  assert.match(maps, /toilets:wheelchair/);
+  assert.match(maps, /toilets:fee/);
+  assert.match(maps, /openPinPicker/);
+  assert.match(maps, /triggerIpLocate/);
+  assert.match(maps, /startCompass/);
+  assert.match(maps, /parseDirectCoords/);
+  assert.ok(sw.includes("'assets/js/locate.js'"), 'sw.js CORE missing assets/js/locate.js');
+
+  // WCLocate direct coordinate & Maps URL parsing
+  assert.deepEqual(wcl.parseDirectCoords('35.6896, 139.7006'), { lat: 35.6896, lon: 139.7006 });
+  assert.deepEqual(wcl.parseDirectCoords('geo:35.6896,139.7006'), { lat: 35.6896, lon: 139.7006 });
+  assert.deepEqual(wcl.parseDirectCoords('https://www.google.com/maps/@35.6896,139.7006,17z'), { lat: 35.6896, lon: 139.7006 });
+  assert.deepEqual(wcl.parseDirectCoords('https://maps.google.com/?q=35.6896%2C139.7006'), { lat: 35.6896, lon: 139.7006 });
+  assert.equal(wcl.parseDirectCoords('Shinjuku Station'), null);
+
+  // Hybrid accuracy classification & zero coordinate persistence in locate.js
+  assert.equal(wcl.classifyPosition(15).method, 'gps');
+  assert.equal(wcl.classifyPosition(120).method, 'network');
+  assert.equal(wcl.classifyPosition(1500).method, 'coarse');
+  const locateCode = locateSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.doesNotMatch(locateCode, /localStorage|sessionStorage/);
 });
 
 if (process.exitCode) {

@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (オフラインデータ)",
     "apiOverloaded": "OpenStreetMapサーバーが混雑しているか応答が遅れています。再試行するかGoogleマップを開いてください。",
-    "apiPartialNote": "ライブAPIが混雑中のため、バックアップOSMデータを表示しています。"
+    "apiPartialNote": "ライブAPIが混雑中のため、バックアップOSMデータを表示しています。",
+    "indoorWcBadge": "店内トイレあり",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/モバイル",
+    "accCoarse": "広域推定",
+    "ipLocBtn": "🌐 IP推定",
+    "ipLocLabel": "IPによる概算位置",
+    "ipLocError": "IP位置情報を取得できませんでした。住所を入力するか地図上で指定してください。",
+    "pinPickBtn": "📌 地図で選ぶ",
+    "pinPickHint": "地図をタップまたはピンをドラッグして現在地を指定できます（地下街や駅構内で便利）。",
+    "pinPickUseBtn": "この位置を使う",
+    "compassBtn": "コンパス",
+    "compassOn": "コンパスON",
+    "compassNoSensor": "この端末ではコンパスセンサーを使用できません。",
+    "coordsLabel": "入力座標"
   }
 }

@@ -524,6 +524,20 @@
     "srcNominatim": "OpenStreetMap (Nominatim)",
     "srcLocal": "OpenStreetMap (离线数据)",
     "apiOverloaded": "OpenStreetMap 服务暂时繁忙或响应缓慢，请重试或打开 Google 地图。",
-    "apiPartialNote": "实时 API 繁忙，当前显示备用 OSM 数据。"
+    "apiPartialNote": "实时 API 繁忙，当前显示备用 OSM 数据。",
+    "indoorWcBadge": "店内有洗手间",
+    "accGps": "GPS",
+    "accNetwork": "Wi-Fi/基站",
+    "accCoarse": "大致区域",
+    "ipLocBtn": "🌐 IP估算",
+    "ipLocLabel": "IP估算位置",
+    "ipLocError": "无法通过IP估算位置，请输入地址或在地图上选点。",
+    "pinPickBtn": "📌 地图选点",
+    "pinPickHint": "点击地图或拖动图钉设置准确位置（适合地下或车站内）。",
+    "pinPickUseBtn": "使用此位置",
+    "compassBtn": "指南针",
+    "compassOn": "指南针开启",
+    "compassNoSensor": "此设备不支持指南针传感器。",
+    "coordsLabel": "输入坐标"
   }
 }
