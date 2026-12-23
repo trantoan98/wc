@@ -39,7 +39,10 @@
     { id: 'gateInside',  ico: '🎫', key: 'filterGateInside' },
     { id: 'gateOutside', ico: '🚶', key: 'filterGateOutside' },
     { id: 'nursing',     ico: '🤱', key: 'filterNursing' },
-    { id: 'ostomate',    ico: '🏥', key: 'filterOstomate' }
+    { id: 'ostomate',    ico: '🏥', key: 'filterOstomate' },
+    { id: 'seated',      ico: '🚽', key: 'filterSeated' },
+    { id: 'washlet',     ico: '💦', key: 'filterWashlet' },
+    { id: 'squat',       ico: '',   key: 'filterSquat' }
   ];
 
   function classifyToilet(info) {
@@ -91,6 +94,9 @@
     if (filterId === 'gateOutside') return it.gateStatus === 'outside';
     if (filterId === 'nursing') return !!it.hasNursing;
     if (filterId === 'ostomate') return !!it.isOstomate;
+    if (filterId === 'seated') return !!it.hasSeated;
+    if (filterId === 'washlet') return !!it.hasWashlet;
+    if (filterId === 'squat') return !!it.hasSquat;
     return true;
   }
 
@@ -171,6 +177,9 @@
       addRow('metaWheelchair', wcTxt);
       var extras = [];
       if (it.hasNursing) extras.push('🤱 ' + trNearby('extraNursing'));
+      if (it.hasSeated) extras.push('🚽 ' + trNearby('extraSeated'));
+      if (it.hasWashlet) extras.push('💦 ' + trNearby('extraWashlet'));
+      if (it.hasSquat) extras.push(trNearby('extraSquat'));
       if (it.paperStatus === 'yes') extras.push('🧻 ' + trNearby('extraPaper'));
       if (it.handwashStatus === 'yes') extras.push('🧼 ' + trNearby('extraHandwash'));
       if (it.isIndoor) extras.push('🏠 ' + trNearby('extraIndoor'));
@@ -490,6 +499,13 @@
 
       top.appendChild(main);
       li.appendChild(top);
+      var pNote = window.WCFavorites && WCFavorites.getPlaceNote ? WCFavorites.getPlaceNote(it.lat, it.lon) : null;
+      if (pNote) {
+        var nBadge = document.createElement('div');
+        nBadge.className = 'place-note-badge';
+        nBadge.textContent = WCFavorites.formatNoteBadge(pNote);
+        li.appendChild(nBadge);
+      }
       li.appendChild(buildMetaList(it, tabDef.isWc, nt, fmtDist, fmtDur, dirLabel(it.dirDeg)));
 
       var acts = document.createElement('div');
@@ -529,6 +545,18 @@
           fav.setAttribute('aria-label', WCFavorites.saveBtnLabel(now));
         });
         acts.appendChild(fav);
+        if (WCFavorites.openNoteEditor) {
+          var nbBtn = document.createElement('button');
+          nbBtn.type = 'button';
+          nbBtn.className = 'res-mini-btn' + (pNote ? ' has-note' : '');
+          nbBtn.textContent = '📝';
+          nbBtn.title = opts.trSection('personal', 'noteBtn');
+          nbBtn.setAttribute('aria-label', opts.trSection('personal', 'noteBtn'));
+          nbBtn.addEventListener('click', function () {
+            WCFavorites.openNoteEditor({ label: it.name, lat: it.lat, lon: it.lon }, function () { renderResults(); });
+          });
+          acts.appendChild(nbBtn);
+        }
       }
 
       if (window.WCMaps && WCMaps.sharePlace) {
@@ -648,6 +676,7 @@
     applyStaticI18n();
   };
   api.onLanguageChange = applyStaticI18n;
+  api.refreshNotes = function () { if (hasSearched) renderResults(); };
   api.onOriginChanged = function (origin) {
     if (origin && hasSearched) runSearch(false);
     else renderResults();

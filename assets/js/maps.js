@@ -606,6 +606,12 @@
     var h3 = document.createElement('h3'); h3.textContent = nt('sharedTitle');
     var p = document.createElement('p'); p.textContent = t.name + ' (' + t.lat.toFixed(5) + ', ' + t.lon.toFixed(5) + ')';
     box.appendChild(h3); box.appendChild(p);
+    var sharedNote = window.WCFavorites && WCFavorites.getPlaceNote ? WCFavorites.getPlaceNote(t.lat, t.lon) : null;
+    if (sharedNote) {
+      var snBadge = document.createElement('p'); snBadge.className = 'place-note-badge';
+      snBadge.textContent = WCFavorites.formatNoteBadge(sharedNote);
+      box.appendChild(snBadge);
+    }
 
     var acts = document.createElement('div'); acts.className = 'shared-actions';
     var dirBtn = document.createElement('button'); dirBtn.type = 'button'; dirBtn.className = 'btn btn-solid';
@@ -632,6 +638,14 @@
         favB.textContent = WCFavorites.saveBtnLabel(now);
       });
       acts.appendChild(favB);
+      if (WCFavorites.openNoteEditor) {
+        var noteB = document.createElement('button'); noteB.type = 'button'; noteB.className = 'btn btn-line';
+        noteB.textContent = '📝 ' + opts.trSection('personal', 'noteBtn');
+        noteB.addEventListener('click', function () {
+          WCFavorites.openNoteEditor({ label: t.name, lat: t.lat, lon: t.lon }, function () { renderSharedTargetView(); });
+        });
+        acts.appendChild(noteB);
+      }
     }
 
     var gmUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(t.lat + ',' + t.lon) + '&travelmode=walking';
@@ -809,6 +823,13 @@
       if (window.WCNearby && WCNearby.buildMetaList) {
         info.appendChild(WCNearby.buildMetaList(it, isWcCat, nt, fmtDist, fmtDur, compassDir(it.dirDeg != null ? it.dirDeg : 0)));
       }
+      var rNote = window.WCFavorites && WCFavorites.getPlaceNote ? WCFavorites.getPlaceNote(it.lat, it.lon) : null;
+      if (rNote) {
+        var rnBadge = document.createElement('div');
+        rnBadge.className = 'place-note-badge';
+        rnBadge.textContent = WCFavorites.formatNoteBadge(rNote);
+        info.appendChild(rnBadge);
+      }
       var dRow = document.createElement('div'); dRow.className = 'res-dist-row';
       var grp = document.createElement('div'); grp.className = 'res-actions';
       if (window.WCFavorites) {
@@ -825,6 +846,18 @@
           rFav.setAttribute('aria-label', WCFavorites.saveBtnLabel(now));
         });
         grp.appendChild(rFav);
+        if (WCFavorites.openNoteEditor) {
+          var rNoteBtn = document.createElement('button'); rNoteBtn.type = 'button';
+          rNoteBtn.className = 'res-mini-btn' + (rNote ? ' has-note' : '');
+          rNoteBtn.textContent = '📝';
+          rNoteBtn.title = opts.trSection('personal', 'noteBtn');
+          rNoteBtn.setAttribute('aria-label', opts.trSection('personal', 'noteBtn'));
+          rNoteBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            WCFavorites.openNoteEditor({ label: it.name, lat: it.lat, lon: it.lon }, function () { renderResultsList(); });
+          });
+          grp.appendChild(rNoteBtn);
+        }
       }
       var shBtn = document.createElement('button'); shBtn.type = 'button'; shBtn.className = 'res-mini-btn';
       shBtn.textContent = '↗'; shBtn.title = nt('sharePlaceBtn'); shBtn.setAttribute('aria-label', nt('sharePlaceBtn'));
@@ -875,7 +908,7 @@
     if (modifier === 'sharp left') return '⤶'; if (modifier === 'left') return '↰'; if (modifier === 'slight left') return '↖';
     return '↑';
   }
-  function stepText(step) {
+  function stepText(step, includeStreet) {
     var m = step.maneuver || {}, type = m.type || '', mod = m.modifier || '', base;
     if (type === 'arrive') base = mt('stepArrive');
     else if (type === 'depart') base = mt('stepDepart');
@@ -884,6 +917,7 @@
     else if (mod === 'sharp right') base = mt('stepSharpRight'); else if (mod === 'right') base = mt('stepTurnRight'); else if (mod === 'slight right') base = mt('stepSlightRight');
     else if (mod === 'sharp left') base = mt('stepSharpLeft'); else if (mod === 'left') base = mt('stepTurnLeft'); else if (mod === 'slight left') base = mt('stepSlightLeft');
     else base = mt('stepContinue');
+    if (includeStreet === false) return base;
     var nm = cleanName(step.name || '');
     return nm && type !== 'arrive' ? (base + ' ' + mt('stepOnStreet', { s: nm })) : base;
   }
@@ -916,11 +950,15 @@
     return (opts && opts.getLangMeta && opts.getLangMeta() && opts.getLangMeta().locale) || 'vi-VN';
   }
 
+  function voiceIncludeStreet() {
+    return !(window.WCVoiceNav && WCVoiceNav.shouldReadStreetNames && !WCVoiceNav.shouldReadStreetNames());
+  }
+
   function formatVoiceEvent(ev) {
     if (!ev || !ev.event) return '';
     if (ev.event === 'arrive') return mt('voiceArrive');
     if (ev.event === 'offroute') return mt('voiceOffRoute');
-    var act = ev.step ? stepText(ev.step) : '';
+    var act = ev.step ? stepText(ev.step, voiceIncludeStreet()) : '';
     if (ev.event === 'now') return mt('voiceTurnNow', { act: act });
     if (ev.event === 'prep') return mt('voiceTurnPrep', { dist: fmtDist(ev.distToTurn || 0), act: act });
     return '';
@@ -933,9 +971,10 @@
       var intro = mt('voiceStart', { mode: modeLbl, dist: fmtDist(lastRouteData.distance), dur: fmtDur(lastRouteData.duration) });
       if (steps.length) {
         var st0 = steps[0];
+        var stTxt = stepText(st0, voiceIncludeStreet());
         var nextLine = st0.distance > 15
-          ? mt('voiceTurnPrep', { dist: fmtDist(st0.distance), act: stepText(st0) })
-          : stepText(st0);
+          ? mt('voiceTurnPrep', { dist: fmtDist(st0.distance), act: stTxt })
+          : stTxt;
         intro += ' ' + nextLine;
       }
       return intro;
@@ -1008,6 +1047,12 @@
     var card = document.createElement('div'); card.className = 'route-dest';
     var h3 = document.createElement('h3'); h3.textContent = dest.name; card.appendChild(h3);
     if (dest.sub) { var sub = document.createElement('p'); sub.textContent = dest.sub; card.appendChild(sub); }
+    var dNote = window.WCFavorites && WCFavorites.getPlaceNote ? WCFavorites.getPlaceNote(dest.lat, dest.lon) : null;
+    if (dNote) {
+      var dnBadge = document.createElement('p'); dnBadge.className = 'place-note-badge';
+      dnBadge.textContent = WCFavorites.formatNoteBadge(dNote);
+      card.appendChild(dnBadge);
+    }
     var tabs = document.createElement('div'); tabs.className = 'mode-tabs mode-tabs-4';
     [['walk', 'modeWalk'], ['bike', 'modeBike'], ['moped50', 'modeMoped50'], ['drive', 'modeDrive']].forEach(function (pair) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'mode-tab' + (travelMode === pair[0] ? ' active' : '');
@@ -1049,8 +1094,9 @@
           var steps = lastRouteData ? WCVoiceNav.getNavigableSteps(lastRouteData) : [];
           var idx = WCVoiceNav.getActiveStepIdx();
           var st = steps[idx] || steps[0];
-          var txt = st ? (st.distance > 15 ? mt('voiceTurnPrep', { dist: fmtDist(st.distance), act: stepText(st) }) : stepText(st)) : buildVoiceIntro(origin, dest);
-          WCVoiceNav.speakText(txt, routeVoiceLocale());
+          var incSt = voiceIncludeStreet();
+          var txt = st ? (st.distance > 15 ? mt('voiceTurnPrep', { dist: fmtDist(st.distance), act: stepText(st, incSt) }) : stepText(st, incSt)) : buildVoiceIntro(origin, dest);
+          WCVoiceNav.announce(txt, routeVoiceLocale(), 'prep');
         });
         ctrlRow.appendChild(readBtn);
       }
@@ -1096,6 +1142,85 @@
     summary.appendChild(ctrlRow);
     el.body.appendChild(summary);
 
+    if (window.WCVoiceNav && WCVoiceNav.canSpeak() && WCVoiceNav.getSettings) {
+      var vs = WCVoiceNav.getSettings();
+      var vFold = document.createElement('details');
+      vFold.className = 'voice-settings-fold';
+      if (travelMode === 'moped50' || WCVoiceNav.isActive()) vFold.open = true;
+      var vSum = document.createElement('summary');
+      vSum.textContent = '🔔 ' + mt('voiceSettingsTitle');
+      vFold.appendChild(vSum);
+      var vBody = document.createElement('div');
+      vBody.className = 'voice-settings-body';
+
+      var rRow = document.createElement('div'); rRow.className = 'vs-row';
+      var rLbl = document.createElement('span'); rLbl.className = 'vs-lbl'; rLbl.textContent = mt('voiceRate');
+      rRow.appendChild(rLbl);
+      var rChips = document.createElement('div'); rChips.className = 'vs-chips';
+      [0.85, 1.0, 1.15, 1.3].forEach(function (rateVal) {
+        var rb = document.createElement('button'); rb.type = 'button';
+        var isCur = Math.abs(vs.rate - rateVal) < 0.05;
+        rb.className = 'sort-chip' + (isCur ? ' active' : '');
+        rb.setAttribute('aria-pressed', isCur ? 'true' : 'false');
+        rb.textContent = (rateVal === 1.0 ? '1.0' : String(rateVal)) + '×';
+        rb.addEventListener('click', function () {
+          WCVoiceNav.setSettings({ rate: rateVal });
+          renderRoutePanel();
+        });
+        rChips.appendChild(rb);
+      });
+      rRow.appendChild(rChips);
+      vBody.appendChild(rRow);
+
+      var volRow = document.createElement('div'); volRow.className = 'vs-row';
+      var volLbl = document.createElement('span'); volLbl.className = 'vs-lbl';
+      volLbl.textContent = mt('voiceVolume') + ' (' + Math.round(vs.volume * 100) + '%)';
+      var volIn = document.createElement('input');
+      volIn.type = 'range'; volIn.min = '0.3'; volIn.max = '1'; volIn.step = '0.1';
+      volIn.value = String(vs.volume);
+      volIn.className = 'vs-range';
+      volIn.setAttribute('aria-label', mt('voiceVolume'));
+      volIn.addEventListener('input', function () {
+        var nv = Number(volIn.value);
+        WCVoiceNav.setSettings({ volume: nv });
+        volLbl.textContent = mt('voiceVolume') + ' (' + Math.round(nv * 100) + '%)';
+      });
+      volRow.appendChild(volLbl); volRow.appendChild(volIn);
+      vBody.appendChild(volRow);
+
+      var tRow = document.createElement('div'); tRow.className = 'vs-toggles';
+      var chBtn = document.createElement('button'); chBtn.type = 'button';
+      chBtn.className = 'sort-chip' + (vs.chime ? ' active' : '');
+      chBtn.setAttribute('aria-pressed', vs.chime ? 'true' : 'false');
+      chBtn.textContent = (vs.chime ? '🔔 ' : '🔕 ') + mt('voiceChime');
+      chBtn.addEventListener('click', function () {
+        var next = !WCVoiceNav.getSettings().chime;
+        WCVoiceNav.setSettings({ chime: next });
+        if (next) { WCVoiceNav.resumeAudio(); WCVoiceNav.playChime('prep'); }
+        renderRoutePanel();
+      });
+      var snBtn = document.createElement('button'); snBtn.type = 'button';
+      snBtn.className = 'sort-chip' + (vs.streetNames ? ' active' : '');
+      snBtn.setAttribute('aria-pressed', vs.streetNames ? 'true' : 'false');
+      snBtn.textContent = '🛣️ ' + mt('voiceStreetNames');
+      snBtn.addEventListener('click', function () {
+        WCVoiceNav.setSettings({ streetNames: !WCVoiceNav.getSettings().streetNames });
+        renderRoutePanel();
+      });
+      var tstBtn = document.createElement('button'); tstBtn.type = 'button';
+      tstBtn.className = 'sort-chip vs-test-btn';
+      tstBtn.textContent = '▶ ' + mt('voiceTestBtn');
+      tstBtn.addEventListener('click', function () {
+        WCVoiceNav.resumeAudio();
+        WCVoiceNav.announce(mt('voiceTestSample'), routeVoiceLocale(), 'now');
+      });
+      tRow.appendChild(chBtn); tRow.appendChild(snBtn); tRow.appendChild(tstBtn);
+      vBody.appendChild(tRow);
+
+      vFold.appendChild(vBody);
+      el.body.appendChild(vFold);
+    }
+
     if (lastRouteStraight) {
       var note = document.createElement('p'); note.className = 'route-note';
       note.textContent = mt('straightLineNote', { dir: compassDir(bearingDeg(origin.lat, origin.lon, dest.lat, dest.lon)) });
@@ -1109,15 +1234,16 @@
         if (sIdx === activeIdx) li.className = 'is-current-step';
         var ico = document.createElement('span'); ico.className = 'step-ico'; ico.setAttribute('aria-hidden', 'true');
         ico.textContent = stepArrow(st.maneuver && st.maneuver.type, st.maneuver && st.maneuver.modifier);
-        var tx = document.createElement('span'); tx.className = 'step-txt'; tx.textContent = stepText(st);
+        var tx = document.createElement('span'); tx.className = 'step-txt'; tx.textContent = stepText(st, true);
         var ds = document.createElement('span'); ds.className = 'step-dist'; ds.textContent = st.distance > 0 ? fmtDist(st.distance) : '';
         li.appendChild(ico); li.appendChild(tx); li.appendChild(ds);
         if (window.WCVoiceNav && WCVoiceNav.canSpeak()) {
           li.classList.add('is-speakable');
           li.title = mt('voiceTapStepHint');
           li.addEventListener('click', function () {
-            var line = st.distance > 15 ? mt('voiceTurnPrep', { dist: fmtDist(st.distance), act: stepText(st) }) : stepText(st);
-            WCVoiceNav.speakText(line, routeVoiceLocale());
+            var incSt = voiceIncludeStreet();
+            var line = st.distance > 15 ? mt('voiceTurnPrep', { dist: fmtDist(st.distance), act: stepText(st, incSt) }) : stepText(st, incSt);
+            WCVoiceNav.announce(line, routeVoiceLocale(), 'prep');
             highlightActiveStep(sIdx);
           });
         }
@@ -1130,6 +1256,15 @@
     askBtn.textContent = '💬 ' + mt('askStaffShort');
     askBtn.addEventListener('click', function () { closeSheet(); if (opts.onGoPhrases) opts.onGoPhrases(); });
     qa.appendChild(askBtn);
+
+    if (window.WCFavorites && WCFavorites.openNoteEditor) {
+      var rNoteA = document.createElement('button'); rNoteA.type = 'button'; rNoteA.className = 'btn btn-line';
+      rNoteA.textContent = '📝 ' + opts.trSection('personal', 'noteBtn');
+      rNoteA.addEventListener('click', function () {
+        WCFavorites.openNoteEditor({ label: dest.name, lat: dest.lat, lon: dest.lon }, function () { renderRoutePanel(); });
+      });
+      qa.appendChild(rNoteA);
+    }
 
     var shareBtn = document.createElement('button'); shareBtn.type = 'button'; shareBtn.className = 'btn btn-line';
     shareBtn.textContent = '↗ ' + nt('sharePlaceBtn');

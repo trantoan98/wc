@@ -259,7 +259,14 @@
     "voiceTurnNow": "{act} now.",
     "voiceArrive": "You have arrived at your destination.",
     "voiceOffRoute": "Off route. Recalculating directions.",
-    "voiceTapStepHint": "Tap to hear this step"
+    "voiceTapStepHint": "Tap to hear this step",
+    "voiceSettingsTitle": "Voice & chime settings",
+    "voiceRate": "Speech speed",
+    "voiceVolume": "Volume",
+    "voiceChime": "Chime alert",
+    "voiceStreetNames": "Read street names",
+    "voiceTestBtn": "Test chime & voice",
+    "voiceTestSample": "In 50 meters, turn right."
   },
   "weather": {
     "hourlyTitle": "Next 24 hours",
@@ -325,7 +332,26 @@
     "cacheSummary": "Cached: {wc} WC tiles · {map} map tiles",
     "clearMapCacheBtn": "Clear map cache",
     "clearWcCacheBtn": "Clear WC tiles",
-    "cacheClearedToast": "Offline cache cleared!"
+    "cacheClearedToast": "Offline cache cleared!",
+    "notesSectionTitle": "My WC notes",
+    "notesEmpty": "No notes yet. Tap 📝 on any toilet card to record cleanliness, exact entrance, or key info.",
+    "noteBtn": "Note",
+    "noteEditTitle": "Personal note",
+    "notePlaceholder": "e.g. Clean, B1F near West Exit, ask staff for key…",
+    "noteSaveBtn": "Save note",
+    "noteDeleteBtn": "Delete",
+    "noteCancelBtn": "Cancel",
+    "noteSavedToast": "Note saved!",
+    "noteDeletedToast": "Note deleted",
+    "noteTagClean": "Clean",
+    "noteTagSpacious": "Spacious",
+    "noteTagQuiet": "Quiet",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "Key needed",
+    "noteTagAvoid": "Avoid",
+    "feedbackTitle": "Feedback & Bug Report",
+    "feedbackHint": "Send feedback or report a bug on GitHub (no GPS coordinates included).",
+    "feedbackBtn": "Send feedback / Report bug"
   },
   "phrasesUi": {
     "tabAll": "All",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "Top of dial is North (N). Tap \"Compass\" to point relative to your phone.",
     "compassNoMag": "No absolute magnetic compass — showing North-up bearing (N at top).",
     "collapseListBtn": "Collapse",
-    "expandListBtn": "Expand"
+    "expandListBtn": "Expand",
+    "filterSeated": "Western / seated",
+    "filterSquat": "Squat (和式)",
+    "filterWashlet": "Washlet / bidet",
+    "extraSeated": "Seated",
+    "extraSquat": "Squat (和式)",
+    "extraWashlet": "Washlet"
   }
 }

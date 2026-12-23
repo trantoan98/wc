@@ -259,7 +259,14 @@
     "voiceTurnNow": "现在{act}。",
     "voiceArrive": "您已到达目的地。",
     "voiceOffRoute": "您已偏离路线，正在重新规划。",
-    "voiceTapStepHint": "点击播报此步骤"
+    "voiceTapStepHint": "点击播报此步骤",
+    "voiceSettingsTitle": "语音与提示音设置",
+    "voiceRate": "语速",
+    "voiceVolume": "音量",
+    "voiceChime": "提示音",
+    "voiceStreetNames": "播报路名",
+    "voiceTestBtn": "测试提示音和语音",
+    "voiceTestSample": "前方50米右转。"
   },
   "weather": {
     "hourlyTitle": "未来 24 小时预报",
@@ -325,7 +332,26 @@
     "cacheSummary": "已缓存：{wc} 个厕所区块 · {map} 张地图瓦片",
     "clearMapCacheBtn": "清除地图缓存",
     "clearWcCacheBtn": "清除厕所缓存",
-    "cacheClearedToast": "已清除离线缓存！"
+    "cacheClearedToast": "已清除离线缓存！",
+    "notesSectionTitle": "我的厕所备注",
+    "notesEmpty": "暂无备注。点击任意厕所卡片上的 📝 记录卫生情况、入口位置或借钥匙说明。",
+    "noteBtn": "备注",
+    "noteEditTitle": "个人备注",
+    "notePlaceholder": "例：干净，B1F西口附近，需向店员借钥匙…",
+    "noteSaveBtn": "保存备注",
+    "noteDeleteBtn": "删除",
+    "noteCancelBtn": "取消",
+    "noteSavedToast": "备注已保存！",
+    "noteDeletedToast": "备注已删除",
+    "noteTagClean": "干净",
+    "noteTagSpacious": "宽敞",
+    "noteTagQuiet": "人少",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "需借钥匙",
+    "noteTagAvoid": "慎去",
+    "feedbackTitle": "意见反馈与报错",
+    "feedbackHint": "在 GitHub 提交反馈或报错（不包含 GPS 坐标）。",
+    "feedbackBtn": "发送反馈 / 报告问题"
   },
   "phrasesUi": {
     "tabAll": "全部",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "表盘顶部为正北（N）。点击“指南针”可随手机朝向旋转。",
     "compassNoMag": "设备无绝对磁力计，当前按上北（N）方向显示。",
     "collapseListBtn": "收起列表",
-    "expandListBtn": "展开列表"
+    "expandListBtn": "展开列表",
+    "filterSeated": "坐便器（洋式）",
+    "filterSquat": "蹲便器（和式）",
+    "filterWashlet": "智能马桶盖 (Washlet)",
+    "extraSeated": "坐便",
+    "extraSquat": "蹲便 (和式)",
+    "extraWashlet": "Washlet"
   }
 }

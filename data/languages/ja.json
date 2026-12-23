@@ -259,7 +259,14 @@
     "voiceTurnNow": "まもなく{act}。",
     "voiceArrive": "目的地に到着しました。",
     "voiceOffRoute": "ルートを外れました。再検索します。",
-    "voiceTapStepHint": "タップで読み上げ"
+    "voiceTapStepHint": "タップで読み上げ",
+    "voiceSettingsTitle": "音声・チャイム設定",
+    "voiceRate": "読み上げ速度",
+    "voiceVolume": "音量",
+    "voiceChime": "通知チャイム",
+    "voiceStreetNames": "通り名を読む",
+    "voiceTestBtn": "チャイム・音声テスト",
+    "voiceTestSample": "50メートル先、右折です。"
   },
   "weather": {
     "hourlyTitle": "24時間予報",
@@ -325,7 +332,26 @@
     "cacheSummary": "保存済み：WCタイル {wc}件 ・ 地図タイル {map}件",
     "clearMapCacheBtn": "地図キャッシュ削除",
     "clearWcCacheBtn": "WCキャッシュ削除",
-    "cacheClearedToast": "キャッシュを削除しました"
+    "cacheClearedToast": "キャッシュを削除しました",
+    "notesSectionTitle": "マイトイレメモ",
+    "notesEmpty": "メモはまだありません。各トイレの 📝 を押して清潔さや場所・鍵の有無などを記録できます。",
+    "noteBtn": "メモ",
+    "noteEditTitle": "個人メモ",
+    "notePlaceholder": "例：清潔、B1F西口そば、店員さんに鍵を借りる必要あり…",
+    "noteSaveBtn": "保存",
+    "noteDeleteBtn": "削除",
+    "noteCancelBtn": "キャンセル",
+    "noteSavedToast": "メモを保存しました！",
+    "noteDeletedToast": "メモを削除しました",
+    "noteTagClean": "清潔",
+    "noteTagSpacious": "広い",
+    "noteTagQuiet": "空いている",
+    "noteTagWashlet": "ウォシュレット",
+    "noteTagKeyReq": "鍵が必要",
+    "noteTagAvoid": "避けたい",
+    "feedbackTitle": "ご意見・不具合報告",
+    "feedbackHint": "GitHubでフィードバックや不具合を送信できます（GPS座標は含みません）。",
+    "feedbackBtn": "ご意見・報告を送る"
   },
   "phrasesUi": {
     "tabAll": "すべて",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "円の上側が北（N）です。「コンパス」を押すとスマホの向きに連動します。",
     "compassNoMag": "磁気コンパス非対応のため、上＝北（N）基準で表示しています。",
     "collapseListBtn": "折りたたむ",
-    "expandListBtn": "展開する"
+    "expandListBtn": "展開する",
+    "filterSeated": "洋式（座る）",
+    "filterSquat": "和式",
+    "filterWashlet": "ウォシュレット",
+    "extraSeated": "洋式",
+    "extraSquat": "和式",
+    "extraWashlet": "ウォシュレット"
   }
 }

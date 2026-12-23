@@ -780,7 +780,7 @@ test('WCStations offline search, WCProviders.clusterPoints, QUICK_FILTERS, and W
   assert.ok(cl16.every((g) => g.type === 'point'));
 
   // Extended quick filters
-  assert.deepEqual(nb.QUICK_FILTERS.map((f) => f.id), ['openOsm', 'gateInside', 'gateOutside', 'nursing', 'ostomate']);
+  assert.deepEqual(nb.QUICK_FILTERS.map((f) => f.id), ['openOsm', 'gateInside', 'gateOutside', 'nursing', 'ostomate', 'seated', 'washlet', 'squat']);
   assert.equal(nb.matchesWcFilter({ hoursConfidence: 'high', hoursState: 'open' }, 'openOsm'), true);
   assert.equal(nb.matchesWcFilter({ hoursConfidence: 'low', hoursState: 'unknown' }, 'openOsm'), false);
   assert.equal(nb.matchesWcFilter({ is24h: true, hoursConfidence: 'low', hoursState: 'unknown' }, 'openOsm'), true);
@@ -823,7 +823,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v20'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v21'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1090,6 +1090,142 @@ await testAsync('WCProviders.fetchOsrm routes bicycle via routed-bike and 50cc m
     globalThis.fetch = origFetch;
     pv.resetState();
   }
+});
+
+// 31. v21: Voice settings & chimes, personal WC notes CRUD + backup, seated/squat/Washlet parsing & filtering
+test('WCVoiceNav settings/chimes, WCFavorites notes CRUD & backup, and seated/squat/Washlet parsing work', () => {
+  const vn = require(path.join(ROOT, 'assets/js/voice-nav.js'));
+  const fav = require(path.join(ROOT, 'assets/js/favorites.js'));
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const maps = read('assets/js/maps.js');
+  const origLS = globalThis.localStorage;
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+  try {
+    // Voice settings clamp & persistence
+    assert.equal(vn.THRESHOLDS.moped50.prep, 150);
+    assert.ok(vn.CHIME_PATTERNS.prep && vn.CHIME_PATTERNS.now.length === 2 && vn.CHIME_PATTERNS.arrive.length === 3);
+    const updated = vn.setSettings({ rate: 1.25, volume: 0.7, chime: false, streetNames: false });
+    assert.deepEqual(updated, { rate: 1.25, volume: 0.7, chime: false, streetNames: false });
+    assert.equal(vn.shouldReadStreetNames(), false);
+    assert.deepEqual(JSON.parse(mem.get(vn.SETTINGS_KEY)), updated);
+    const clamped = vn.setSettings({ rate: 5, volume: 0.01 });
+    assert.equal(clamped.rate, 1.5);
+    assert.equal(clamped.volume, 0.2);
+    assert.equal(vn.playChime('now'), false); // disabled or no AudioContext
+    vn.setSettings({ rate: 1.0, volume: 1.0, chime: true, streetNames: true });
+    assert.match(maps, /voiceSettingsTitle/);
+    assert.match(maps, /voiceIncludeStreet/);
+
+    // Personal WC notes CRUD + auto-delete when empty + backup validation
+    const n1 = fav.setPlaceNote(35.68961, 139.70062, { label: 'Shinjuku B1F', text: 'Clean, West Exit', tags: ['clean', 'washlet', 'invalidTag'] });
+    assert.ok(n1 && n1.id === '35.68961,139.70062');
+    assert.deepEqual(n1.tags, ['clean', 'washlet']);
+    assert.equal(fav.getPlaceNote(35.68961, 139.70062).text, 'Clean, West Exit');
+    assert.equal(fav.listPlaceNotes().length, 1);
+    assert.match(fav.formatNoteBadge(n1), /Clean, West Exit/);
+    assert.equal(fav.setPlaceNote(35.68961, 139.70062, { text: '   ', tags: [] }), null);
+    assert.equal(fav.getPlaceNote(35.68961, 139.70062), null);
+    fav.setPlaceNote(35.68123, 139.76712, { label: 'Tokyo Sta', text: 'Ask key', tags: ['keyReq'] });
+    assert.equal(fav.deletePlaceNote(35.68123, 139.76712), true);
+    assert.equal(fav.listPlaceNotes().length, 0);
+
+    const parsed = fav.parseBackupPayload(JSON.stringify({
+      app: 'wc-gan-day',
+      version: 2,
+      placeNotes: [
+        { label: 'Good', lat: 35.6896, lon: 139.7006, text: 'Quiet', tags: ['quiet', 'bogus'] },
+        { label: 'Empty', lat: 35.69, lon: 139.70, text: '', tags: [] },
+        { label: 'BadCoord', lat: 999, lon: 0, text: 'nope', tags: ['clean'] }
+      ]
+    }));
+    assert.ok(parsed && parsed.placeNotes.length === 1);
+    assert.deepEqual(parsed.placeNotes[0].tags, ['quiet']);
+
+    // Seated / squat / Washlet OSM parsing & filters
+    const full = pv.formatOverpassItem({
+      type: 'node', id: 777, lat: 35.6896, lon: 139.7006,
+      tags: { amenity: 'toilets', name: 'Station WC', 'toilets:position': 'seated;squat', 'toilets:bidet': 'yes' }
+    }, 'wcNearby');
+    assert.equal(full.hasSeated, true);
+    assert.equal(full.hasSquat, true);
+    assert.equal(full.hasWashlet, true);
+    assert.equal(nb.matchesWcFilter(full, 'seated'), true);
+    assert.equal(nb.matchesWcFilter(full, 'washlet'), true);
+    assert.equal(nb.matchesWcFilter(full, 'squat'), true);
+
+    const heated = pv.formatOverpassItem({
+      type: 'node', id: 778, lat: 35.6897, lon: 139.7007,
+      tags: { amenity: 'toilets', heated_seat: 'yes', 'toilets:position': 'seated' }
+    }, 'wcNearby');
+    assert.equal(heated.hasWashlet, true);
+    assert.equal(heated.hasSeated, true);
+    assert.equal(heated.hasSquat, false);
+
+    const plain = pv.formatOverpassItem({
+      type: 'node', id: 779, lat: 35.6898, lon: 139.7008,
+      tags: { amenity: 'toilets', 'toilets:bidet': 'no' }
+    }, 'wcNearby');
+    assert.equal(plain.hasSeated, false);
+    assert.equal(plain.hasSquat, false);
+    assert.equal(plain.hasWashlet, false);
+    assert.equal(nb.matchesWcFilter(plain, 'washlet'), false);
+    assert.equal(nb.matchesWcFilter(plain, 'seated'), false);
+
+    const jaKw = pv.formatOverpassItem({
+      type: 'node', id: 780, lat: 35.6899, lon: 139.7009,
+      tags: { amenity: 'toilets', description: 'ウォシュレット付き' }
+    }, 'wcNearby');
+    assert.equal(jaKw.hasWashlet, true);
+  } finally {
+    globalThis.localStorage = origLS;
+  }
+});
+
+// 32. v21: SEO files (robots.txt, sitemap.xml, JSON-LD WebApplication) & feedback Issue URL privacy
+test('SEO files (robots.txt, sitemap.xml, JSON-LD) and feedback URL builder are valid', () => {
+  const fav = require(path.join(ROOT, 'assets/js/favorites.js'));
+  const sw = read('sw.js');
+  const html = read('index.html');
+  assert.ok(exists('robots.txt'), 'Missing robots.txt');
+  assert.ok(exists('sitemap.xml'), 'Missing sitemap.xml');
+
+  const robots = read('robots.txt');
+  assert.match(robots, /User-agent:\s*\*/);
+  assert.match(robots, /Allow:\s*\//);
+  assert.match(robots, /Sitemap:\s*https:\/\/trantoan98\.github\.io\/wc\/sitemap\.xml/);
+
+  const sitemap = read('sitemap.xml');
+  assert.match(sitemap, /<urlset[\s\S]*xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
+  assert.equal((sitemap.match(/<url>/g) || []).length, 1 + LANGS.length);
+  for (const lang of LANGS) {
+    assert.ok(sitemap.includes(`?lang=${lang}`), `sitemap.xml missing ?lang=${lang}`);
+    assert.ok(sitemap.includes(`hreflang="${lang}"`), `sitemap.xml missing hreflang="${lang}"`);
+  }
+  assert.ok(sitemap.includes('hreflang="x-default"'));
+
+  const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Missing JSON-LD script in index.html');
+  const ld = JSON.parse(ldMatch[1]);
+  assert.equal(ld['@type'], 'WebApplication');
+  assert.equal(ld.name, 'WC gần đây');
+  assert.equal(ld.offers.price, '0');
+  assert.equal(ld.author.name, 'Trần Quốc Toản');
+  assert.equal(ld.inLanguage.length, LANGS.length);
+
+  // Feedback URL matches sw.js version and carries no coordinates
+  const swVer = (sw.match(/const\s+VERSION\s*=\s*'(wc-v\d+)'/) || [])[1];
+  assert.equal(fav.APP_VERSION, swVer, `APP_VERSION (${fav.APP_VERSION}) should match sw.js (${swVer})`);
+  const fbUrl = fav.buildFeedbackUrl('en', swVer, 'TestBrowser/1.0');
+  assert.match(fbUrl, /^https:\/\/github\.com\/trantoan98\/wc\/issues\/new\?/);
+  assert.ok(decodeURIComponent(fbUrl).includes(swVer));
+  assert.ok(decodeURIComponent(fbUrl).includes('Language: en'));
+  assert.doesNotMatch(decodeURIComponent(fbUrl), /35\.\d+|139\.\d+/);
 });
 
 if (process.exitCode) {

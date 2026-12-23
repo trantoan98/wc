@@ -259,7 +259,14 @@
     "voiceTurnNow": "ယခု {act}။",
     "voiceArrive": "ပန်းတိုင်သို့ ရောက်ရှိပါပြီ။",
     "voiceOffRoute": "လမ်းကြောင်းလွဲသွားပါသည်၊ လမ်းပြန်တွက်နေပါသည်။",
-    "voiceTapStepHint": "နားထောင်ရန် နှိပ်ပါ"
+    "voiceTapStepHint": "နားထောင်ရန် နှိပ်ပါ",
+    "voiceSettingsTitle": "အသံနှင့် ခေါင်းလောင်း ဆက်တင်",
+    "voiceRate": "ဖတ်နှုန်း",
+    "voiceVolume": "အသံအကျယ်",
+    "voiceChime": "အချက်ပေးသံ",
+    "voiceStreetNames": "လမ်းအမည်ဖတ်မည်",
+    "voiceTestBtn": "ခေါင်းလောင်းနှင့် အသံစမ်းမည်",
+    "voiceTestSample": "မီတာ ၅၀ အကွာတွင် ညာဘက်ကွေ့ပါ။"
   },
   "weather": {
     "hourlyTitle": "လာမည့် ၂၄ နာရီ ခန့်မှန်းချက်",
@@ -325,7 +332,26 @@
     "cacheSummary": "သိမ်းထားသည်- WC အကွက် {wc} ခု · မြေပုံအကွက် {map} ခု",
     "clearMapCacheBtn": "မြေပုံ Cache ရှင်းမည်",
     "clearWcCacheBtn": "WC Cache ရှင်းမည်",
-    "cacheClearedToast": "အော့ဖ်လိုင်း Cache ရှင်းလင်းပြီးပါပြီ!"
+    "cacheClearedToast": "အော့ဖ်လိုင်း Cache ရှင်းလင်းပြီးပါပြီ!",
+    "notesSectionTitle": "ကျွန်ုပ်၏ WC မှတ်စုများ",
+    "notesEmpty": "မှတ်စု မရှိသေးပါ။ သန့်ရှင်းမှု၊ ဝင်ပေါက် သို့မဟုတ် သော့အချက်အလက်မှတ်ရန် မည်သည့် WC တွင်မဆို 📝 ကိုနှိပ်ပါ။",
+    "noteBtn": "မှတ်စု",
+    "noteEditTitle": "ကိုယ်ပိုင်မှတ်စု",
+    "notePlaceholder": "ဥပမာ - သန့်ရှင်းသည်၊ B1F အနောက်ထွက်ပေါက်အနီး၊ သော့တောင်းရမည်…",
+    "noteSaveBtn": "သိမ်းမည်",
+    "noteDeleteBtn": "ဖျက်မည်",
+    "noteCancelBtn": "ပယ်ဖျက်မည်",
+    "noteSavedToast": "မှတ်စု သိမ်းပြီးပါပြီ!",
+    "noteDeletedToast": "မှတ်စု ဖျက်ပြီးပါပြီ",
+    "noteTagClean": "သန့်ရှင်း",
+    "noteTagSpacious": "ကျယ်ဝန်း",
+    "noteTagQuiet": "လူနည်း",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "သော့လို",
+    "noteTagAvoid": "ရှောင်ရန်",
+    "feedbackTitle": "အကြံပြုချက်နှင့် ချို့ယွင်းချက်တင်ပြရန်",
+    "feedbackHint": "GitHub တွင် အကြံပြုချက်ပို့ပါ (GPS တည်နေရာ မပါဝင်ပါ)။",
+    "feedbackBtn": "အကြံပြုချက် ပို့မည်"
   },
   "phrasesUi": {
     "tabAll": "အားလုံး",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "အပေါ်ဘက်သည် မြောက်အရပ် (N) ဖြစ်သည်။ ဖုန်းဦးတည်ရာအတိုင်းလှည့်ရန် \"သံလိုက်အိမ်မြှောင်\" နှိပ်ပါ။",
     "compassNoMag": "သံလိုက်အာရုံခံကိရိယာ မရှိပါ — မြောက်အရပ် (N) အပေါ်ထား၍ ပြသထားသည်။",
     "collapseListBtn": "ခေါက်သိမ်းမည်",
-    "expandListBtn": "ပြန်ဖွင့်မည်"
+    "expandListBtn": "ပြန်ဖွင့်မည်",
+    "filterSeated": "ထိုင်အိမ်သာ (Western)",
+    "filterSquat": "ထိုင်ချ (和式)",
+    "filterWashlet": "Washlet / ရေဆေး",
+    "extraSeated": "ထိုင်အိမ်သာ",
+    "extraSquat": "和式",
+    "extraWashlet": "Washlet"
   }
 }

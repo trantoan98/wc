@@ -259,7 +259,14 @@
     "voiceTurnNow": "अहिले {act}।",
     "voiceArrive": "तपाईं गन्तव्यमा पुग्नुभयो।",
     "voiceOffRoute": "मार्गबाट बाहिरिनुभयो, पुनः मार्ग गणना हुँदैछ।",
-    "voiceTapStepHint": "सुन्नको लागि ट्याप गर्नुहोस्"
+    "voiceTapStepHint": "सुन्नको लागि ट्याप गर्नुहोस्",
+    "voiceSettingsTitle": "आवाज र घण्टी सेटिङ",
+    "voiceRate": "बोल्ने गति",
+    "voiceVolume": "आवाज स्तर",
+    "voiceChime": "घण्टी संकेत",
+    "voiceStreetNames": "सडकको नाम पढ्नुहोस्",
+    "voiceTestBtn": "घण्टी र आवाज परीक्षण",
+    "voiceTestSample": "५० मिटर पछि दायाँ मोडिनुहोस्।"
   },
   "weather": {
     "hourlyTitle": "आगामी २४ घण्टाको पूर्वानुमान",
@@ -325,7 +332,26 @@
     "cacheSummary": "सुरक्षित: {wc} शौचालय टाइल · {map} नक्सा टाइल",
     "clearMapCacheBtn": "नक्सा क्यास खाली गर्नुहोस्",
     "clearWcCacheBtn": "शौचालय क्यास खाली गर्नुहोस्",
-    "cacheClearedToast": "अफलाइन क्यास खाली गरियो!"
+    "cacheClearedToast": "अफलाइन क्यास खाली गरियो!",
+    "notesSectionTitle": "मेरा WC नोटहरू",
+    "notesEmpty": "कुनै नोट छैन। सरसफाइ, प्रवेशद्वार वा चाबीको जानकारी राख्न कुनै पनि WC मा 📝 थिच्नुहोस्।",
+    "noteBtn": "नोट",
+    "noteEditTitle": "व्यक्तिगत नोट",
+    "notePlaceholder": "जस्तै: सफा छ, B1F पश्चिम निकास नजिक, चाबी माग्नुपर्छ…",
+    "noteSaveBtn": "सुरक्षित गर्नुहोस्",
+    "noteDeleteBtn": "हटाउनुहोस्",
+    "noteCancelBtn": "रद्द गर्नुहोस्",
+    "noteSavedToast": "नोट सुरक्षित भयो!",
+    "noteDeletedToast": "नोट हटाइयो",
+    "noteTagClean": "सफा",
+    "noteTagSpacious": "फराकिलो",
+    "noteTagQuiet": "शान्त",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "चाबी चाहिन्छ",
+    "noteTagAvoid": "नजानुहोस्",
+    "feedbackTitle": "सुझाव र समस्या रिपोर्ट",
+    "feedbackHint": "GitHub मा सुझाव वा समस्या पठाउनुहोस् (GPS स्थान समावेश हुँदैन)।",
+    "feedbackBtn": "सुझाव / समस्या पठाउनुहोस्"
   },
   "phrasesUi": {
     "tabAll": "सबै",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "माथितिर उत्तर (N) हो। फोनको दिशाअनुसार घुमाउन \"कम्पास\" थिच्नुहोस्।",
     "compassNoMag": "चुम्बकीय सेन्सर उपलब्ध छैन — उत्तर (N) माथि राखेर देखाइएको छ।",
     "collapseListBtn": "संकुचित गर्नुहोस्",
-    "expandListBtn": "विस्तार गर्नुहोस्"
+    "expandListBtn": "विस्तार गर्नुहोस्",
+    "filterSeated": "बस्ने (Western)",
+    "filterSquat": "स्क्वाट (和式)",
+    "filterWashlet": "Washlet / बिडेट",
+    "extraSeated": "बस्ने",
+    "extraSquat": "स्क्वाट (和式)",
+    "extraWashlet": "Washlet"
   }
 }

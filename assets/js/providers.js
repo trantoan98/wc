@@ -166,6 +166,15 @@
     var hwRaw = String(t['toilets:handwashing'] || '').trim().toLowerCase();
     var handwashStatus = (hwRaw === 'yes' || hwRaw === 'no') ? hwRaw : 'unknown';
     var isIndoor = String(t.indoor || '').toLowerCase() === 'yes' || /^(indoor|underground)$/i.test(String(t.location || ''));
+    var posTokens = String(t['toilets:position'] || '').toLowerCase().split(';').map(function (x) { return x.trim(); }).filter(Boolean);
+    var hasSeated = posTokens.indexOf('seated') >= 0 || String(t['toilets:seated'] || '').trim().toLowerCase() === 'yes';
+    var hasSquat = posTokens.indexOf('squat') >= 0 || String(t['toilets:squat'] || '').trim().toLowerCase() === 'yes';
+    var isWashletTag = function (v) { var s = String(v || '').trim().toLowerCase(); return s === 'yes' || s === 'electronic' || s === 'electric'; };
+    var hasWashlet = isWashletTag(t['toilets:bidet']) || isWashletTag(t.bidet) ||
+      isWashletTag(t.washlet) || isWashletTag(t['toilets:washlet']) ||
+      isWashletTag(t['toilets:warm_water']) || isWashletTag(t.heated_seat) ||
+      isWashletTag(t['toilets:heated_seat']) ||
+      /(washlet|ウォシュレット|シャワートイレ|温水洗浄便座)/i.test(rawName + ' ' + String(t.description || ''));
 
     if (hasIndoorToilet) badges.push('🚻 ' + nt('indoorWcBadge'));
     if (level) badges.push('🏢 ' + level);
@@ -174,6 +183,8 @@
     if (is24h) badges.push(mt('badge24h'));
     if (isWheelchair) badges.push(mt('badgeWheelchair'));
     if (feeStatus === 'free') badges.push(mt('badgeFree'));
+    if (hasSeated) badges.push('🚽 ' + nt('extraSeated'));
+    if (hasWashlet) badges.push('💦 ' + nt('extraWashlet'));
 
     var nb = (typeof window !== 'undefined' && window.WCNearby) || (typeof root !== 'undefined' && root.WCNearby);
     var accessClass = nb ? nb.classifyToilet({ tags: t, catKey: catKey }) : 'unknown';
@@ -187,6 +198,7 @@
       hasIndoorToilet: hasIndoorToilet,
       level: level, gateStatus: gateStatus,
       hasNursing: hasNursing, paperStatus: paperStatus, handwashStatus: handwashStatus, isIndoor: isIndoor,
+      hasSeated: hasSeated, hasSquat: hasSquat, hasWashlet: hasWashlet,
       osmType: elItem.type || '', osmId: elItem.id || null,
       accessClass: accessClass, dataSource: 'overpass'
     };
@@ -269,6 +281,7 @@
               hasIndoorToilet: false,
               level: '', gateStatus: '',
               hasNursing: false, paperStatus: 'unknown', handwashStatus: 'unknown', isIndoor: false,
+              hasSeated: false, hasSquat: false, hasWashlet: false,
               osmType: row.osm_type || '', osmId: row.osm_id || null,
               accessClass: acc, dataSource: 'nominatim'
             };
@@ -470,6 +483,9 @@
         paperStatus: it.paperStatus || 'unknown',
         handwashStatus: it.handwashStatus || 'unknown',
         isIndoor: !!it.isIndoor,
+        hasSeated: !!it.hasSeated,
+        hasSquat: !!it.hasSquat,
+        hasWashlet: !!it.hasWashlet,
         osmType: it.osmType || '',
         osmId: it.osmId || null,
         isNamed: !!it.isNamed,
@@ -490,6 +506,7 @@
       (it.openingHours ? 1 : 0) +
       (it.wheelchairStatus && it.wheelchairStatus !== 'unknown' ? 1 : 0) +
       (it.isMale || it.isFemale || it.isUnisex ? 1 : 0) +
+      (it.hasSeated || it.hasSquat || it.hasWashlet ? 1 : 0) +
       (it.level ? 1 : 0) + (it.gateStatus ? 1 : 0);
     return (it.isNamed ? 4 : 0) + (it.sub ? 2 : 0) + (it.badges ? it.badges.length : 0) + accBonus + srcBonus + metaBonus;
   }
@@ -506,6 +523,9 @@
     if (!winner.gateStatus && loser.gateStatus) winner.gateStatus = loser.gateStatus;
     if (!winner.hasNursing && loser.hasNursing) winner.hasNursing = true;
     if (!winner.isOstomate && loser.isOstomate) winner.isOstomate = true;
+    if (!winner.hasSeated && loser.hasSeated) winner.hasSeated = true;
+    if (!winner.hasSquat && loser.hasSquat) winner.hasSquat = true;
+    if (!winner.hasWashlet && loser.hasWashlet) winner.hasWashlet = true;
     if (winner.feeStatus === 'unknown' && loser.feeStatus !== 'unknown') winner.feeStatus = loser.feeStatus;
     if (winner.wheelchairStatus === 'unknown' && loser.wheelchairStatus !== 'unknown') {
       winner.wheelchairStatus = loser.wheelchairStatus;
@@ -604,6 +624,7 @@
             hasIndoorToilet: hasIndoorToilet,
             level: level, gateStatus: gateStatus,
             hasNursing: hasNursing, paperStatus: paperStatus, handwashStatus: handwashStatus, isIndoor: isIndoor,
+            hasSeated: false, hasSquat: false, hasWashlet: false,
             osmType: '', osmId: null,
             accessClass: accessClass, dataSource: 'local'
           };
@@ -626,6 +647,7 @@
             level: it.level || '', gateStatus: it.gateStatus || '',
             hasNursing: !!it.hasNursing, paperStatus: it.paperStatus || 'unknown',
             handwashStatus: it.handwashStatus || 'unknown', isIndoor: !!it.isIndoor,
+            hasSeated: !!it.hasSeated, hasSquat: !!it.hasSquat, hasWashlet: !!it.hasWashlet,
             osmType: it.osmType || '', osmId: it.osmId || null,
             accessClass: it.accessClass, dataSource: it.dataSource || 'unknown'
           };

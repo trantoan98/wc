@@ -259,7 +259,14 @@
     "voiceTurnNow": "{act} sekarang.",
     "voiceArrive": "Anda telah tiba di tujuan.",
     "voiceOffRoute": "Keluar dari rute. Menghitung ulang jalur.",
-    "voiceTapStepHint": "Ketuk untuk mendengar langkah ini"
+    "voiceTapStepHint": "Ketuk untuk mendengar langkah ini",
+    "voiceSettingsTitle": "Pengaturan suara & bel",
+    "voiceRate": "Kecepatan baca",
+    "voiceVolume": "Volume",
+    "voiceChime": "Bel peringatan",
+    "voiceStreetNames": "Sebut nama jalan",
+    "voiceTestBtn": "Tes bel & suara",
+    "voiceTestSample": "Dalam 50 meter, belok kanan."
   },
   "weather": {
     "hourlyTitle": "Prakiraan 24 jam ke depan",
@@ -325,7 +332,26 @@
     "cacheSummary": "Tersimpan: {wc} ubin WC · {map} ubin peta",
     "clearMapCacheBtn": "Hapus cache peta",
     "clearWcCacheBtn": "Hapus cache WC",
-    "cacheClearedToast": "Cache offline berhasil dibersihkan!"
+    "cacheClearedToast": "Cache offline berhasil dibersihkan!",
+    "notesSectionTitle": "Catatan WC saya",
+    "notesEmpty": "Belum ada catatan. Ketuk 📝 pada kartu WC mana pun untuk mencatat kebersihan, pintu masuk, atau kunci.",
+    "noteBtn": "Catatan",
+    "noteEditTitle": "Catatan pribadi",
+    "notePlaceholder": "Misal: Bersih, B1F dekat West Exit, minta kunci ke staf…",
+    "noteSaveBtn": "Simpan",
+    "noteDeleteBtn": "Hapus",
+    "noteCancelBtn": "Batal",
+    "noteSavedToast": "Catatan disimpan!",
+    "noteDeletedToast": "Catatan dihapus",
+    "noteTagClean": "Bersih",
+    "noteTagSpacious": "Luas",
+    "noteTagQuiet": "Sepi",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "Perlu kunci",
+    "noteTagAvoid": "Hindari",
+    "feedbackTitle": "Masukan & Lapor Bug",
+    "feedbackHint": "Kirim masukan atau lapor bug di GitHub (tanpa koordinat GPS).",
+    "feedbackBtn": "Kirim masukan / Lapor bug"
   },
   "phrasesUi": {
     "tabAll": "Semua",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "Atas lingkaran adalah Utara (N). Tekan \"Kompas\" agar mengikuti arah ponsel.",
     "compassNoMag": "Sensor kompas magnetik tidak tersedia — menampilkan arah Utara (N di atas).",
     "collapseListBtn": "Tutup daftar",
-    "expandListBtn": "Buka daftar"
+    "expandListBtn": "Buka daftar",
+    "filterSeated": "Kloset duduk",
+    "filterSquat": "Kloset jongkok (和式)",
+    "filterWashlet": "Washlet / bidet",
+    "extraSeated": "Duduk",
+    "extraSquat": "Jongkok (和式)",
+    "extraWashlet": "Washlet"
   }
 }

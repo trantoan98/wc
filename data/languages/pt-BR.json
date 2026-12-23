@@ -259,7 +259,14 @@
     "voiceTurnNow": "{act} agora.",
     "voiceArrive": "Você chegou ao destino.",
     "voiceOffRoute": "Fora da rota. Recalculando caminho.",
-    "voiceTapStepHint": "Toque para ouvir esta etapa"
+    "voiceTapStepHint": "Toque para ouvir esta etapa",
+    "voiceSettingsTitle": "Configurações de voz e alerta",
+    "voiceRate": "Velocidade",
+    "voiceVolume": "Volume",
+    "voiceChime": "Sinal sonoro",
+    "voiceStreetNames": "Ler nomes das ruas",
+    "voiceTestBtn": "Testar som e voz",
+    "voiceTestSample": "Em 50 metros, vire à direita."
   },
   "weather": {
     "hourlyTitle": "Próximas 24 horas",
@@ -325,7 +332,26 @@
     "cacheSummary": "Salvo: {wc} blocos de WC · {map} blocos do mapa",
     "clearMapCacheBtn": "Limpar cache do mapa",
     "clearWcCacheBtn": "Limpar blocos de WC",
-    "cacheClearedToast": "Cache offline limpo!"
+    "cacheClearedToast": "Cache offline limpo!",
+    "notesSectionTitle": "Minhas notas de WC",
+    "notesEmpty": "Nenhuma nota ainda. Toque em 📝 em qualquer WC para anotar limpeza, entrada ou chave.",
+    "noteBtn": "Nota",
+    "noteEditTitle": "Nota pessoal",
+    "notePlaceholder": "Ex.: Limpo, B1F perto da saída Oeste, pedir chave à equipe…",
+    "noteSaveBtn": "Salvar nota",
+    "noteDeleteBtn": "Excluir",
+    "noteCancelBtn": "Cancelar",
+    "noteSavedToast": "Nota salva!",
+    "noteDeletedToast": "Nota excluída",
+    "noteTagClean": "Limpo",
+    "noteTagSpacious": "Espaçoso",
+    "noteTagQuiet": "Tranquilo",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "Precisa chave",
+    "noteTagAvoid": "Evitar",
+    "feedbackTitle": "Feedback e Erros",
+    "feedbackHint": "Envie sugestões ou relate erros no GitHub (sem coordenadas GPS).",
+    "feedbackBtn": "Enviar feedback / Relatar erro"
   },
   "phrasesUi": {
     "tabAll": "Todas",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "O topo é o Norte (N). Toque em \"Bússola\" para girar conforme a frente do celular.",
     "compassNoMag": "Sem bússola magnética absoluta — exibindo com Norte (N) no topo.",
     "collapseListBtn": "Recolher",
-    "expandListBtn": "Expandir"
+    "expandListBtn": "Expandir",
+    "filterSeated": "Vaso ocidental",
+    "filterSquat": "Agachamento (和式)",
+    "filterWashlet": "Washlet / ducha",
+    "extraSeated": "Assento",
+    "extraSquat": "Agachamento (和式)",
+    "extraWashlet": "Washlet"
   }
 }

@@ -2,11 +2,13 @@
 (function (root) {
   'use strict';
 
+  var SETTINGS_KEY = 'wc-voice-settings';
+  var DEFAULT_SETTINGS = { rate: 1.0, volume: 1.0, chime: true, streetNames: true };
   var THRESHOLDS = {
     walk:    { prep: 45,  now: 18, arrive: 20, offRoute: 65  },
-    bike:    { prep: 90,  now: 25, arrive: 25, offRoute: 80  },
-    moped50: { prep: 130, now: 35, arrive: 30, offRoute: 95  },
-    drive:   { prep: 180, now: 45, arrive: 35, offRoute: 110 }
+    bike:    { prep: 95,  now: 28, arrive: 25, offRoute: 80  },
+    moped50: { prep: 150, now: 40, arrive: 30, offRoute: 95  },
+    drive:   { prep: 190, now: 48, arrive: 35, offRoute: 110 }
   };
 
   function haversine(lat1, lon1, lat2, lon2) {
@@ -125,6 +127,118 @@
   var curState = createProgressState();
   var wakeLock = null;
   var hooks = null;
+  var audioCtx = null;
+  var pendingSpeakTimer = null;
+
+  function clamp(num, lo, hi, fallback) {
+    var n = Number(num);
+    if (!isFinite(n)) return fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function sanitizeSettings(raw) {
+    var obj = raw && typeof raw === 'object' ? raw : {};
+    return {
+      rate: Math.round(clamp(obj.rate, 0.7, 1.5, DEFAULT_SETTINGS.rate) * 100) / 100,
+      volume: Math.round(clamp(obj.volume, 0.2, 1.0, DEFAULT_SETTINGS.volume) * 100) / 100,
+      chime: typeof obj.chime === 'boolean' ? obj.chime : DEFAULT_SETTINGS.chime,
+      streetNames: typeof obj.streetNames === 'boolean' ? obj.streetNames : DEFAULT_SETTINGS.streetNames
+    };
+  }
+
+  function loadSettings() {
+    try {
+      if (typeof localStorage === 'undefined') return sanitizeSettings(null);
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      return raw ? sanitizeSettings(JSON.parse(raw)) : sanitizeSettings(null);
+    } catch (e) {
+      return sanitizeSettings(null);
+    }
+  }
+
+  var settings = loadSettings();
+
+  function getSettings() {
+    return Object.assign({}, settings);
+  }
+
+  function setSettings(patch) {
+    settings = sanitizeSettings(Object.assign({}, settings, patch || {}));
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (e) {}
+    return getSettings();
+  }
+
+  function clearPendingSpeak() {
+    if (pendingSpeakTimer !== null) {
+      clearTimeout(pendingSpeakTimer);
+      pendingSpeakTimer = null;
+    }
+  }
+
+  function getAudioCtx() {
+    if (typeof window === 'undefined') return null;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) {
+      try { audioCtx = new Ctx(); } catch (e) { return null; }
+    }
+    return audioCtx;
+  }
+
+  function resumeAudio() {
+    var ctx = getAudioCtx();
+    if (!ctx) return false;
+    try {
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(function () {});
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var CHIME_PATTERNS = {
+    start:    [{ f: 659.25, t: 0,    d: 0.12, g: 0.18 }],
+    prep:     [{ f: 880.00, t: 0,    d: 0.13, g: 0.24 }],
+    now:      [{ f: 987.77, t: 0,    d: 0.10, g: 0.34 }, { f: 1318.51, t: 0.12, d: 0.14, g: 0.36 }],
+    arrive:   [{ f: 523.25, t: 0,    d: 0.11, g: 0.26 }, { f: 659.25, t: 0.12, d: 0.11, g: 0.28 }, { f: 783.99, t: 0.24, d: 0.20, g: 0.30 }],
+    offroute: [{ f: 440.00, t: 0,    d: 0.12, g: 0.28 }, { f: 349.23, t: 0.14, d: 0.16, g: 0.28 }]
+  };
+
+  function playChime(kind) {
+    if (!settings.chime) return false;
+    var ctx = getAudioCtx();
+    if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return false;
+    try {
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(function () {});
+      }
+      var notes = CHIME_PATTERNS[kind] || CHIME_PATTERNS.prep;
+      var base = ctx.currentTime + 0.01;
+      var volScale = clamp(settings.volume, 0.2, 1.0, 1.0);
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = kind === 'now' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(n.f, base + n.t);
+        var peak = Math.min(0.45, n.g * volScale);
+        gain.gain.setValueAtTime(0.0001, base + n.t);
+        gain.gain.linearRampToValueAtTime(peak, base + n.t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, base + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(base + n.t);
+        osc.stop(base + n.t + n.d + 0.02);
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 
   function canSpeak() {
     return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -139,7 +253,8 @@
       var target = String(locale || 'vi-VN').replace('_', '-');
       var base = target.split('-')[0].toLowerCase();
       u.lang = target;
-      u.rate = 0.96;
+      u.rate = clamp(settings.rate, 0.7, 1.5, DEFAULT_SETTINGS.rate);
+      u.volume = clamp(settings.volume, 0.2, 1.0, DEFAULT_SETTINGS.volume);
       u.pitch = 1.0;
       var voices = window.speechSynthesis.getVoices() || [];
       var exact = null, prefix = null;
@@ -154,6 +269,21 @@
     } catch (e) {
       return false;
     }
+  }
+
+  function announce(text, locale, kind) {
+    clearPendingSpeak();
+    var chimed = settings.chime && kind ? playChime(kind) : false;
+    if (!text) return chimed;
+    if (chimed) {
+      var delay = kind === 'arrive' ? 420 : ((kind === 'now' || kind === 'offroute') ? 300 : 210);
+      pendingSpeakTimer = setTimeout(function () {
+        pendingSpeakTimer = null;
+        speakText(text, locale);
+      }, delay);
+      return true;
+    }
+    return speakText(text, locale);
   }
 
   function requestWakeLock() {
@@ -182,8 +312,9 @@
     curMode = hooks.mode || 'walk';
     curState = createProgressState();
     active = true;
+    resumeAudio();
     requestWakeLock();
-    if (hooks.introText) speakText(hooks.introText, hooks.locale);
+    if (hooks.introText) announce(hooks.introText, hooks.locale, 'start');
     return true;
   }
 
@@ -191,13 +322,14 @@
     curRoute = route || null;
     curMode = mode || curMode;
     curState = createProgressState();
-    if (active && introText) speakText(introText, locale);
+    if (active && introText) announce(introText, locale, 'start');
   }
 
   function stop() {
     active = false;
     curRoute = null;
     curState = createProgressState();
+    clearPendingSpeak();
     releaseWakeLock();
     if (canSpeak()) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
@@ -211,7 +343,8 @@
     if (!ev.event) return ev;
     if (hooks && hooks.formatSpeech) {
       var line = hooks.formatSpeech(ev);
-      if (line) speakText(line, locale || (hooks && hooks.locale));
+      if (line) announce(line, locale || (hooks && hooks.locale), ev.event);
+      else if (settings.chime) playChime(ev.event);
     }
     if (ev.event === 'offroute' && hooks && hooks.onOffRoute) {
       hooks.onOffRoute(gps);
@@ -220,13 +353,23 @@
   }
 
   var api = {
+    SETTINGS_KEY: SETTINGS_KEY,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    CHIME_PATTERNS: CHIME_PATTERNS,
     THRESHOLDS: THRESHOLDS,
     minDistToRouteMeters: minDistToRouteMeters,
     getNavigableSteps: getNavigableSteps,
     createProgressState: createProgressState,
     evaluateProgress: evaluateProgress,
+    getSettings: getSettings,
+    setSettings: setSettings,
+    loadSettings: function () { settings = loadSettings(); return getSettings(); },
+    shouldReadStreetNames: function () { return !!settings.streetNames; },
+    resumeAudio: resumeAudio,
+    playChime: playChime,
     canSpeak: canSpeak,
     speakText: speakText,
+    announce: announce,
     start: start,
     setRoute: setRoute,
     stop: stop,

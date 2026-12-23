@@ -259,7 +259,14 @@
     "voiceTurnNow": "{act} ngay bây giờ.",
     "voiceArrive": "Bạn đã đến nơi.",
     "voiceOffRoute": "Bạn đã đi lệch tuyến, đang tính lại đường đi.",
-    "voiceTapStepHint": "Chạm để nghe bước này"
+    "voiceTapStepHint": "Chạm để nghe bước này",
+    "voiceSettingsTitle": "Cài đặt giọng nói & chuông",
+    "voiceRate": "Tốc độ đọc",
+    "voiceVolume": "Âm lượng",
+    "voiceChime": "Chuông báo",
+    "voiceStreetNames": "Đọc tên đường",
+    "voiceTestBtn": "Thử chuông & giọng",
+    "voiceTestSample": "Sau 50 mét, rẽ phải."
   },
   "weather": {
     "hourlyTitle": "Dự báo 24 giờ tới",
@@ -325,7 +332,26 @@
     "cacheSummary": "Đã lưu {wc} ô dữ liệu WC · {map} ô bản đồ",
     "clearMapCacheBtn": "Xóa cache bản đồ",
     "clearWcCacheBtn": "Xóa cache ô WC",
-    "cacheClearedToast": "Đã dọn bộ nhớ đệm!"
+    "cacheClearedToast": "Đã dọn bộ nhớ đệm!",
+    "notesSectionTitle": "Ghi chú cá nhân WC",
+    "notesEmpty": "Chưa có ghi chú nào. Bấm 📝 trên bất kỳ WC nào để ghi lại độ sạch, vị trí cửa, mã khóa…",
+    "noteBtn": "Ghi chú",
+    "noteEditTitle": "Ghi chú cá nhân",
+    "notePlaceholder": "Vd: Sạch sẽ, tầng B1F cạnh cửa Tây, cần hỏi nhân viên lấy chìa khóa…",
+    "noteSaveBtn": "Lưu ghi chú",
+    "noteDeleteBtn": "Xóa ghi chú",
+    "noteCancelBtn": "Hủy",
+    "noteSavedToast": "Đã lưu ghi chú!",
+    "noteDeletedToast": "Đã xóa ghi chú",
+    "noteTagClean": "Sạch",
+    "noteTagSpacious": "Rộng",
+    "noteTagQuiet": "Vắng",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "Cần chìa khóa",
+    "noteTagAvoid": "Nên tránh",
+    "feedbackTitle": "Góp ý & Báo lỗi",
+    "feedbackHint": "Gửi phản hồi hoặc báo lỗi trên GitHub (không đính kèm vị trí GPS).",
+    "feedbackBtn": "Gửi góp ý / Báo lỗi"
   },
   "phrasesUi": {
     "tabAll": "Tất cả",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "Đỉnh vòng tròn là hướng Bắc (N). Bấm \"La bàn\" để xoay theo hướng cầm máy.",
     "compassNoMag": "Thiết bị thiếu cảm biến từ kế tuyệt đối — đang hiển thị theo hướng Bắc (N ở trên).",
     "collapseListBtn": "Thu gọn",
-    "expandListBtn": "Mở rộng"
+    "expandListBtn": "Mở rộng",
+    "filterSeated": "Bồn ngồi bệt",
+    "filterSquat": "Ngồi xổm (和式)",
+    "filterWashlet": "Washlet (rửa tự động)",
+    "extraSeated": "Ngồi bệt",
+    "extraSquat": "Ngồi xổm (和式)",
+    "extraWashlet": "Washlet"
   }
 }

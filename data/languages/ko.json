@@ -259,7 +259,14 @@
     "voiceTurnNow": "지금 {act}.",
     "voiceArrive": "목적지에 도착했습니다.",
     "voiceOffRoute": "경로를 이탈하여 다시 탐색합니다.",
-    "voiceTapStepHint": "탭하여 이 단계 듣기"
+    "voiceTapStepHint": "탭하여 이 단계 듣기",
+    "voiceSettingsTitle": "음성 및 알림음 설정",
+    "voiceRate": "말하기 속도",
+    "voiceVolume": "음량",
+    "voiceChime": "알림음",
+    "voiceStreetNames": "도로명 읽기",
+    "voiceTestBtn": "알림음·음성 테스트",
+    "voiceTestSample": "50미터 앞 우회전입니다."
   },
   "weather": {
     "hourlyTitle": "향후 24시간 예보",
@@ -325,7 +332,26 @@
     "cacheSummary": "저장됨: 화장실 타일 {wc}개 · 지도 타일 {map}개",
     "clearMapCacheBtn": "지도 캐시 삭제",
     "clearWcCacheBtn": "화장실 캐시 삭제",
-    "cacheClearedToast": "오프라인 캐시를 삭제했습니다!"
+    "cacheClearedToast": "오프라인 캐시를 삭제했습니다!",
+    "notesSectionTitle": "내 화장실 메모",
+    "notesEmpty": "메모가 없습니다. 화장실 카드의 📝 버튼을 눌러 청결도, 입구 위치, 열쇠 여부를 기록하세요.",
+    "noteBtn": "메모",
+    "noteEditTitle": "개인 메모",
+    "notePlaceholder": "예: 깨끗함, B1F 서쪽 출구 옆, 직원에게 열쇠 문의…",
+    "noteSaveBtn": "저장",
+    "noteDeleteBtn": "삭제",
+    "noteCancelBtn": "취소",
+    "noteSavedToast": "메모가 저장되었습니다!",
+    "noteDeletedToast": "메모가 삭제되었습니다",
+    "noteTagClean": "깨끗함",
+    "noteTagSpacious": "넓음",
+    "noteTagQuiet": "한적함",
+    "noteTagWashlet": "워시렛",
+    "noteTagKeyReq": "열쇠 필요",
+    "noteTagAvoid": "비추천",
+    "feedbackTitle": "의견 및 오류 제보",
+    "feedbackHint": "GitHub에서 의견이나 오류를 보낼 수 있습니다 (GPS 좌표 미포함).",
+    "feedbackBtn": "의견 보내기 / 오류 제보"
   },
   "phrasesUi": {
     "tabAll": "전체",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "원 위쪽이 북쪽(N)입니다. \"나침반\"을 누르면 휴대폰 방향에 맞춰 회전합니다.",
     "compassNoMag": "절대 자기 나침반이 없어 북쪽(N) 기준으로 표시합니다.",
     "collapseListBtn": "접기",
-    "expandListBtn": "펼치기"
+    "expandListBtn": "펼치기",
+    "filterSeated": "양변기(좌식)",
+    "filterSquat": "화식(쪼그려)",
+    "filterWashlet": "비데/워시렛",
+    "extraSeated": "양변기",
+    "extraSquat": "화식",
+    "extraWashlet": "워시렛"
   }
 }

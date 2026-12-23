@@ -2,9 +2,12 @@
 (function () {
   'use strict';
 
+  var APP_VERSION = 'wc-v21';
+  var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
     favPlaces: 'wc-fav-places',
+    placeNotes: 'wc-place-notes',
     history: 'wc-history',
     favPhrases: 'wc-fav-phrases',
     homeCfg: 'wc-home-cfg',
@@ -22,7 +25,17 @@
     } catch (e) {}
   }
   var MAX_FAVS = 20;
+  var MAX_NOTES = 100;
   var MAX_HIST = 15;
+  var NOTE_TAGS = [
+    { id: 'clean',    key: 'noteTagClean' },
+    { id: 'spacious', key: 'noteTagSpacious' },
+    { id: 'quiet',    key: 'noteTagQuiet' },
+    { id: 'washlet',  key: 'noteTagWashlet' },
+    { id: 'keyReq',   key: 'noteTagKeyReq' },
+    { id: 'avoid',    key: 'noteTagAvoid' }
+  ];
+  var NOTE_TAG_IDS = NOTE_TAGS.map(function (t) { return t.id; });
   var DEFAULT_GRID_ORDER = [
     'supermarket', 'homeCenter', 'gasStation', 'park', 'station',
     'roadside', 'drugstore', 'atm', 'laundry', 'hospital'
@@ -117,6 +130,196 @@
     saveJson(KEYS.favPlaces, list);
     renderPanel();
     return saved;
+  }
+
+  function noteId(lat, lon) { return Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5); }
+  function loadNotesMap() {
+    var m = loadJson(KEYS.placeNotes, {});
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function sanitizeTags(tags) {
+    if (!Array.isArray(tags)) return [];
+    var seen = Object.create(null), out = [];
+    for (var i = 0; i < tags.length; i++) {
+      var id = String(tags[i] || '').trim();
+      if (NOTE_TAG_IDS.indexOf(id) >= 0 && !seen[id]) { seen[id] = 1; out.push(id); }
+    }
+    return out;
+  }
+  function getPlaceNote(lat, lon) {
+    if (lat == null || lon == null || !isFinite(Number(lat)) || !isFinite(Number(lon))) return null;
+    var map = loadNotesMap();
+    var entry = map[noteId(lat, lon)];
+    return entry && (entry.text || (Array.isArray(entry.tags) && entry.tags.length)) ? entry : null;
+  }
+  function listPlaceNotes() {
+    var map = loadNotesMap();
+    return Object.keys(map).map(function (k) { return map[k]; }).filter(function (n) {
+      return n && isFinite(Number(n.lat)) && isFinite(Number(n.lon)) && (n.text || (Array.isArray(n.tags) && n.tags.length));
+    }).sort(function (a, b) { return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0); });
+  }
+  function trimNotesMap(map) {
+    var keys = Object.keys(map);
+    if (keys.length <= MAX_NOTES) return map;
+    keys.sort(function (a, b) { return (Number(map[b].updatedAt) || 0) - (Number(map[a].updatedAt) || 0); });
+    var out = {};
+    for (var i = 0; i < MAX_NOTES; i++) out[keys[i]] = map[keys[i]];
+    return out;
+  }
+  function setPlaceNote(lat, lon, data) {
+    if (lat == null || lon == null || !isFinite(Number(lat)) || !isFinite(Number(lon))) return null;
+    var id = noteId(lat, lon);
+    var map = loadNotesMap();
+    var text = String((data && data.text) || '').trim().slice(0, 240);
+    var tags = sanitizeTags(data && data.tags);
+    if (!text && !tags.length) {
+      delete map[id];
+      saveJson(KEYS.placeNotes, map);
+      renderPanel();
+      return null;
+    }
+    var prev = map[id];
+    var entry = {
+      id: id,
+      label: String((data && data.label) || (prev && prev.label) || id).slice(0, 80),
+      lat: Number(lat),
+      lon: Number(lon),
+      text: text,
+      tags: tags,
+      updatedAt: Date.now()
+    };
+    map[id] = entry;
+    saveJson(KEYS.placeNotes, trimNotesMap(map));
+    renderPanel();
+    return entry;
+  }
+  function deletePlaceNote(lat, lon) {
+    if (lat == null || lon == null) return false;
+    var id = noteId(lat, lon);
+    var map = loadNotesMap();
+    if (!(id in map)) return false;
+    delete map[id];
+    saveJson(KEYS.placeNotes, map);
+    renderPanel();
+    return true;
+  }
+  function noteTagLabel(tagId) {
+    for (var i = 0; i < NOTE_TAGS.length; i++) {
+      if (NOTE_TAGS[i].id === tagId) return pt(NOTE_TAGS[i].key);
+    }
+    return tagId;
+  }
+  function formatNoteBadge(note) {
+    if (!note) return '';
+    var parts = [];
+    if (Array.isArray(note.tags) && note.tags.length) {
+      parts.push(note.tags.map(noteTagLabel).join(', '));
+    }
+    if (note.text) parts.push(String(note.text));
+    return parts.length ? ('📝 ' + parts.join(' · ')) : '';
+  }
+
+  var noteDialog = null;
+  function openNoteEditor(place, onSaved) {
+    if (!place || place.lat == null || place.lon == null || typeof document === 'undefined') return;
+    var existing = getPlaceNote(place.lat, place.lon);
+    var picked = Object.create(null);
+    if (existing && Array.isArray(existing.tags)) existing.tags.forEach(function (t) { picked[t] = true; });
+    if (noteDialog && noteDialog.parentNode) noteDialog.parentNode.removeChild(noteDialog);
+    var dlg = document.createElement('dialog');
+    dlg.className = 'note-dialog';
+    dlg.setAttribute('aria-label', pt('noteEditTitle'));
+    var box = document.createElement('div');
+    box.className = 'note-dialog-box';
+    var h = document.createElement('h3');
+    h.className = 'note-dialog-title';
+    h.textContent = '📝 ' + pt('noteEditTitle');
+    var sub = document.createElement('p');
+    sub.className = 'note-dialog-place';
+    sub.textContent = String(place.label || place.name || noteId(place.lat, place.lon));
+    var tagRow = document.createElement('div');
+    tagRow.className = 'note-tags-row';
+    NOTE_TAGS.forEach(function (tg) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sort-chip' + (picked[tg.id] ? ' active' : '');
+      b.setAttribute('aria-pressed', picked[tg.id] ? 'true' : 'false');
+      b.textContent = pt(tg.key);
+      b.addEventListener('click', function () {
+        if (picked[tg.id]) delete picked[tg.id];
+        else picked[tg.id] = true;
+        var on = !!picked[tg.id];
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      tagRow.appendChild(b);
+    });
+    var ta = document.createElement('textarea');
+    ta.className = 'note-textarea';
+    ta.rows = 3;
+    ta.maxLength = 240;
+    ta.placeholder = pt('notePlaceholder');
+    ta.value = existing ? (existing.text || '') : '';
+    var acts = document.createElement('div');
+    acts.className = 'note-dialog-actions';
+    var saveB = document.createElement('button');
+    saveB.type = 'button'; saveB.className = 'btn btn-solid';
+    saveB.textContent = pt('noteSaveBtn');
+    saveB.addEventListener('click', function () {
+      var tags = NOTE_TAG_IDS.filter(function (id) { return !!picked[id]; });
+      var saved = setPlaceNote(place.lat, place.lon, { label: place.label || place.name || '', text: ta.value, tags: tags });
+      if (opts && opts.toast) opts.toast(pt(saved ? 'noteSavedToast' : 'noteDeletedToast'), saved ? 'ok' : '');
+      closeDlg();
+      if (typeof onSaved === 'function') onSaved(saved);
+    });
+    var cancelB = document.createElement('button');
+    cancelB.type = 'button'; cancelB.className = 'btn btn-line';
+    cancelB.textContent = pt('noteCancelBtn');
+    cancelB.addEventListener('click', closeDlg);
+    acts.appendChild(saveB);
+    if (existing) {
+      var delB = document.createElement('button');
+      delB.type = 'button'; delB.className = 'btn btn-line p-danger';
+      delB.textContent = pt('noteDeleteBtn');
+      delB.addEventListener('click', function () {
+        deletePlaceNote(place.lat, place.lon);
+        if (opts && opts.toast) opts.toast(pt('noteDeletedToast'));
+        closeDlg();
+        if (typeof onSaved === 'function') onSaved(null);
+      });
+      acts.appendChild(delB);
+    }
+    acts.appendChild(cancelB);
+    box.appendChild(h); box.appendChild(sub); box.appendChild(tagRow); box.appendChild(ta); box.appendChild(acts);
+    dlg.appendChild(box);
+    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) closeDlg(); });
+    function closeDlg() {
+      try { if (dlg.open && typeof dlg.close === 'function') dlg.close(); } catch (e) {}
+      if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
+      if (noteDialog === dlg) noteDialog = null;
+    }
+    noteDialog = dlg;
+    document.body.appendChild(dlg);
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+    ta.focus();
+  }
+
+  function buildFeedbackUrl(lang, version, userAgent) {
+    var l = lang || (opts && opts.getLang && opts.getLang()) || 'vi';
+    var v = version || APP_VERSION;
+    var ua = userAgent != null ? String(userAgent) : (typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '');
+    var title = '[Góp ý / Bug] WC gần đây (' + v + ')';
+    var body = [
+      '### Mô tả góp ý hoặc lỗi',
+      '',
+      '',
+      '### Thông tin ứng dụng (không chứa tọa độ GPS)',
+      '- Version: ' + v,
+      '- Language: ' + l,
+      ua ? ('- User-Agent: ' + ua.slice(0, 180)) : ''
+    ].filter(function (x, i, a) { return x !== '' || i < 3; }).join('\n');
+    return FEEDBACK_REPO + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
   }
 
   function getHistory() { var a = loadJson(KEYS.history, []); return Array.isArray(a) ? a : []; }
@@ -271,6 +474,47 @@
     }
     panelBody.appendChild(secFav);
 
+    /* 3b. Personal WC notes */
+    var secNotes = document.createElement('div'); secNotes.className = 'personal-sec';
+    var hNotes = document.createElement('h3'); hNotes.textContent = pt('notesSectionTitle');
+    secNotes.appendChild(hNotes);
+    var notesList = listPlaceNotes();
+    if (!notesList.length) {
+      var en = document.createElement('p'); en.className = 'p-empty'; en.textContent = pt('notesEmpty');
+      secNotes.appendChild(en);
+    } else {
+      var ulN = document.createElement('ul'); ulN.className = 'p-list';
+      notesList.forEach(function (ntObj) {
+        var li = document.createElement('li'); li.className = 'p-item';
+        var main = document.createElement('button'); main.type = 'button'; main.className = 'p-item-main';
+        var st = document.createElement('strong'); st.textContent = '📝 ' + ntObj.label;
+        main.appendChild(st);
+        var desc = formatNoteBadge(ntObj).replace(/^📝\s*/, '');
+        if (desc) { var sm = document.createElement('small'); sm.textContent = desc; main.appendChild(sm); }
+        main.addEventListener('click', function () {
+          if (opts.onSelectPlace) opts.onSelectPlace({ label: ntObj.label, lat: ntObj.lat, lon: ntObj.lon, sub: '' });
+          var det = document.getElementById('personal-panel'); if (det) det.open = false;
+        });
+        var ed = document.createElement('button'); ed.type = 'button'; ed.className = 'p-mini-btn'; ed.textContent = '✎';
+        ed.setAttribute('aria-label', pt('noteEditTitle'));
+        ed.addEventListener('click', function () {
+          openNoteEditor({ label: ntObj.label, lat: ntObj.lat, lon: ntObj.lon }, function () {
+            if (opts.onDataCleared) opts.onDataCleared();
+          });
+        });
+        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'p-mini-btn'; rm.textContent = '✕';
+        rm.setAttribute('aria-label', pt('noteDeleteBtn'));
+        rm.addEventListener('click', function () {
+          deletePlaceNote(ntObj.lat, ntObj.lon);
+          if (opts.toast) opts.toast(pt('noteDeletedToast'));
+          if (opts.onDataCleared) opts.onDataCleared();
+        });
+        li.appendChild(main); li.appendChild(ed); li.appendChild(rm); ulN.appendChild(li);
+      });
+      secNotes.appendChild(ulN);
+    }
+    panelBody.appendChild(secNotes);
+
     /* 4. Search history */
     var secHist = document.createElement('div'); secHist.className = 'personal-sec';
     var hHist = document.createElement('h3');
@@ -366,9 +610,10 @@
     rAll.textContent = pt('clearAllData');
     rAll.addEventListener('click', function () {
       if (!confirm(pt('clearConfirm'))) return;
-      [KEYS.favPlaces, KEYS.history, KEYS.favPhrases, KEYS.homeCfg, KEYS.theme, KEYS.lastWeather].forEach(function (k) {
+      [KEYS.favPlaces, KEYS.placeNotes, KEYS.history, KEYS.favPhrases, KEYS.homeCfg, KEYS.theme, KEYS.lastWeather, 'wc-voice-settings'].forEach(function (k) {
         try { localStorage.removeItem(k); } catch (e) {}
       });
+      if (typeof window !== 'undefined' && window.WCVoiceNav && window.WCVoiceNav.loadSettings) window.WCVoiceNav.loadSettings();
       applyTheme('auto'); applyHomeCfg(); renderPanel();
       if (opts.onDataCleared) opts.onDataCleared();
       if (opts.toast) opts.toast(pt('clearedToast'));
@@ -460,6 +705,23 @@
       secCache.appendChild(cRow);
       panelBody.appendChild(secCache);
     }
+
+    /* 8. Feedback / Bug Report */
+    var secFb = document.createElement('div'); secFb.className = 'personal-sec';
+    var hFb = document.createElement('h3'); hFb.textContent = pt('feedbackTitle');
+    secFb.appendChild(hFb);
+    var fbHint = document.createElement('p'); fbHint.className = 'p-empty'; fbHint.textContent = pt('feedbackHint');
+    secFb.appendChild(fbHint);
+    var fbRow = document.createElement('div'); fbRow.className = 'p-reset-row';
+    var fbLink = document.createElement('a');
+    fbLink.className = 'btn btn-line fb-issue-btn';
+    fbLink.target = '_blank';
+    fbLink.rel = 'noopener noreferrer';
+    fbLink.href = buildFeedbackUrl();
+    fbLink.textContent = '💬 ' + pt('feedbackBtn');
+    fbRow.appendChild(fbLink);
+    secFb.appendChild(fbRow);
+    panelBody.appendChild(secFb);
   }
 
   var VALID_LANGS = ['vi', 'ja', 'en', 'zh', 'ko', 'fil', 'ne', 'id', 'my', 'pt-BR'];
@@ -479,6 +741,26 @@
           var lat = Number(p.lat), lon = Number(p.lon);
           return { id: placeId(lat, lon), label: String(p.label || placeId(lat, lon)).slice(0, 80), sub: String(p.sub || '').slice(0, 120), lat: lat, lon: lon };
         });
+      }
+      if (Array.isArray(obj.placeNotes)) {
+        out.placeNotes = obj.placeNotes.filter(function (n) {
+          return n && isFinite(Number(n.lat)) && isFinite(Number(n.lon)) &&
+            Number(n.lat) >= -90 && Number(n.lat) <= 90 && Number(n.lon) >= -180 && Number(n.lon) <= 180;
+        }).slice(0, MAX_NOTES).map(function (n) {
+          var lat = Number(n.lat), lon = Number(n.lon);
+          var id = noteId(lat, lon);
+          var text = String(n.text || '').trim().slice(0, 240);
+          var tags = sanitizeTags(n.tags);
+          return {
+            id: id,
+            label: String(n.label || id).slice(0, 80),
+            lat: lat,
+            lon: lon,
+            text: text,
+            tags: tags,
+            updatedAt: isFinite(Number(n.updatedAt)) ? Number(n.updatedAt) : Date.now()
+          };
+        }).filter(function (n) { return n.text || n.tags.length; });
       }
       if (Array.isArray(obj.favPhrases)) {
         out.favPhrases = obj.favPhrases.filter(function (id) { return typeof id === 'string' && id.length > 0 && id.length <= 40; }).slice(0, 50);
@@ -518,11 +800,12 @@
     try { savedLang = localStorage.getItem(KEYS.lang); } catch (e) {}
     var payload = {
       app: 'wc-gan-day',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       theme: getTheme(),
       lang: savedLang || 'auto',
       favPlaces: getFavPlaces(),
+      placeNotes: listPlaceNotes(),
       favPhrases: getFavPhrases(),
       history: getHistory(),
       homeCfg: getHomeCfg()
@@ -547,6 +830,11 @@
     var parsed = parseBackupPayload(rawText);
     if (!parsed) return false;
     if (parsed.favPlaces) saveJson(KEYS.favPlaces, parsed.favPlaces);
+    if (parsed.placeNotes) {
+      var nMap = {};
+      parsed.placeNotes.forEach(function (n) { nMap[n.id] = n; });
+      saveJson(KEYS.placeNotes, trimNotesMap(nMap));
+    }
     if (parsed.favPhrases) saveJson(KEYS.favPhrases, parsed.favPhrases);
     if (parsed.history) saveJson(KEYS.history, parsed.history);
     if (parsed.homeCfg) saveJson(KEYS.homeCfg, parsed.homeCfg);
@@ -564,6 +852,8 @@
   }
 
   var api = {
+    APP_VERSION: APP_VERSION,
+    NOTE_TAGS: NOTE_TAGS,
     init: function (config) {
       opts = config;
       panelBody = document.getElementById('personal-body');
@@ -585,6 +875,13 @@
     applyTheme: applyTheme,
     isFavPlace: isFavPlace,
     toggleFavPlace: toggleFavPlace,
+    getPlaceNote: getPlaceNote,
+    setPlaceNote: setPlaceNote,
+    deletePlaceNote: deletePlaceNote,
+    listPlaceNotes: listPlaceNotes,
+    formatNoteBadge: formatNoteBadge,
+    openNoteEditor: openNoteEditor,
+    buildFeedbackUrl: buildFeedbackUrl,
     addHistory: addHistory,
     isFavPhrase: isFavPhrase,
     toggleFavPhrase: toggleFavPhrase,

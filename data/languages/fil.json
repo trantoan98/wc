@@ -259,7 +259,14 @@
     "voiceTurnNow": "{act} ngayon.",
     "voiceArrive": "Nakarating ka na sa destinasyon.",
     "voiceOffRoute": "Lumihis sa ruta. Kinakalkula muli ang daan.",
-    "voiceTapStepHint": "I-tap upang marinig ito"
+    "voiceTapStepHint": "I-tap upang marinig ito",
+    "voiceSettingsTitle": "Mga setting ng boses at tunog",
+    "voiceRate": "Bilis ng boses",
+    "voiceVolume": "Lakas",
+    "voiceChime": "Tunog bago magsalita",
+    "voiceStreetNames": "Basahin ang pangalan ng kalye",
+    "voiceTestBtn": "Subukan ang tunog at boses",
+    "voiceTestSample": "Sa 50 metro, lumiko sa kanan."
   },
   "weather": {
     "hourlyTitle": "Susunod na 24 oras",
@@ -325,7 +332,26 @@
     "cacheSummary": "Naka-save: {wc} WC tile · {map} map tile",
     "clearMapCacheBtn": "Burahin ang map cache",
     "clearWcCacheBtn": "Burahin ang WC cache",
-    "cacheClearedToast": "Nabura na ang offline cache!"
+    "cacheClearedToast": "Nabura na ang offline cache!",
+    "notesSectionTitle": "Mga tala ko sa WC",
+    "notesEmpty": "Wala pang tala. Pindutin ang 📝 sa anumang WC upang itala ang kalinisan, pasukan, o susi.",
+    "noteBtn": "Tala",
+    "noteEditTitle": "Personal na tala",
+    "notePlaceholder": "Hal: Malinis, B1F malapit sa West Exit, humingi ng susi…",
+    "noteSaveBtn": "I-save",
+    "noteDeleteBtn": "Burahin",
+    "noteCancelBtn": "Kanselahin",
+    "noteSavedToast": "Na-save ang tala!",
+    "noteDeletedToast": "Nabura ang tala",
+    "noteTagClean": "Malinis",
+    "noteTagSpacious": "Maluwag",
+    "noteTagQuiet": "Tahimik",
+    "noteTagWashlet": "Washlet",
+    "noteTagKeyReq": "Kailangan ng susi",
+    "noteTagAvoid": "Iwasan",
+    "feedbackTitle": "Feedback at Ulat ng Bug",
+    "feedbackHint": "Magpadala ng feedback sa GitHub (walang kasamang GPS).",
+    "feedbackBtn": "Magpadala ng feedback"
   },
   "phrasesUi": {
     "tabAll": "Lahat",
@@ -616,6 +642,12 @@
     "compassMapNorthHint": "Hilaga (N) ang itaas. Pindutin ang \"Compass\" upang sumunod sa harap ng telepono.",
     "compassNoMag": "Walang magnetic compass — nakabatay sa Hilaga (N sa itaas).",
     "collapseListBtn": "Isara",
-    "expandListBtn": "Palawakin"
+    "expandListBtn": "Palawakin",
+    "filterSeated": "Nakaupo (Western)",
+    "filterSquat": "Squat (和式)",
+    "filterWashlet": "Washlet / bidet",
+    "extraSeated": "Nakaupo",
+    "extraSquat": "Squat (和式)",
+    "extraWashlet": "Washlet"
   }
 }

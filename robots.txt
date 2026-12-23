@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trantoan98.github.io/wc/sitemap.xml

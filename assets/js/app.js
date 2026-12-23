@@ -506,6 +506,7 @@
         onDataCleared: function () {
           if (window.WCSpeech) WCSpeech.onLanguageChange();
           if (window.WCWeather) WCWeather.syncFavBtn();
+          if (window.WCNearby && WCNearby.refreshNotes) WCNearby.refreshNotes();
         }
       });
     }
