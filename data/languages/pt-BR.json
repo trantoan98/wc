@@ -161,7 +161,13 @@
     "errorGeneric": "Ocorreu um erro. Tente novamente.",
     "searchErrRetry": "Não foi possível carregar os dados. Verifique sua rede e tente de novo.",
     "phrasesEmptyFav": "Nenhuma frase favorita ainda. Toque em ☆ para salvar.",
-    "gmapsBtn": "Google Maps ↗"
+    "gmapsBtn": "Google Maps ↗",
+    "updateAvailable": "Uma nova versão está disponível.",
+    "updateBtn": "Atualizar",
+    "savedOfflineAt": "Salvo offline às",
+    "storageErr": "Não foi possível salvar no armazenamento do dispositivo.",
+    "ariaMoveUp": "Mover para cima",
+    "ariaMoveDown": "Mover para baixo"
   },
   "map": {
     "addrPlaceholder": "Digite um endereço para buscar perto (ex.: Shinjuku)…",

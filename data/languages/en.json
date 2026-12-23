@@ -161,7 +161,13 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "searchErrRetry": "Could not load data. Check your connection and retry.",
     "phrasesEmptyFav": "No saved phrases yet. Tap ☆ on any phrase to add it to Favorites.",
-    "gmapsBtn": "Google Maps ↗"
+    "gmapsBtn": "Google Maps ↗",
+    "updateAvailable": "A new version is available.",
+    "updateBtn": "Update",
+    "savedOfflineAt": "Saved offline at",
+    "storageErr": "Could not save to device storage.",
+    "ariaMoveUp": "Move up",
+    "ariaMoveDown": "Move down"
   },
   "map": {
     "addrPlaceholder": "Enter any address to search nearby (e.g. Shinjuku)…",

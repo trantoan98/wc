@@ -53,7 +53,7 @@ test('Modular directory structure matches spec and obsolete files removed', () =
     assert.ok(exists(req), `Missing required file: ${req}`);
   }
   const htmlSize = fs.statSync(path.join(ROOT, 'index.html')).size;
-  assert.ok(htmlSize < 35000, `index.html should be lean (<35KB), got ${htmlSize} bytes`);
+  assert.ok(htmlSize < 40000, `index.html should be lean (<40KB), got ${htmlSize} bytes`);
 });
 
 // 3. manifest.json references valid assets
@@ -229,6 +229,84 @@ test('Static getElementById targets exist in index.html', () => {
       if (dynamicOrExternal.has(id)) continue;
       assert.ok(htmlIds.has(id), `${rel} references missing #${id} in index.html`);
     }
+  }
+});
+
+// 13. iPhone & Android PWA installability criteria
+test('PWA manifest and iOS/Android meta tags meet installability requirements', () => {
+  const html = read('index.html');
+  const m = readJson('manifest.json');
+  assert.equal(m.display, 'standalone');
+  assert.ok(m.id && m.name && m.short_name && m.start_url && m.scope && m.theme_color && m.background_color);
+  assert.ok(m.icons.some((i) => i.sizes === '192x192' && i.purpose === 'any'));
+  assert.ok(m.icons.some((i) => i.sizes === '512x512' && i.purpose === 'any'));
+  assert.ok(m.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable'));
+  assert.match(html, /rel="apple-touch-icon"\s+sizes="180x180"\s+href="assets\/icons\/apple-touch-icon\.png"/);
+  assert.match(html, /name="apple-mobile-web-app-capable"\s+content="yes"/);
+  assert.match(html, /name="mobile-web-app-capable"\s+content="yes"/);
+  assert.match(html, /viewport-fit=cover/);
+  function pngSize(rel) {
+    const buf = fs.readFileSync(path.join(ROOT, rel));
+    assert.equal(buf.subarray(1, 4).toString('ascii'), 'PNG', `${rel} is not a valid PNG`);
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), colorType: buf[25] };
+  }
+  const ati = pngSize('assets/icons/apple-touch-icon.png');
+  assert.deepEqual([ati.w, ati.h, ati.colorType], [180, 180, 2], 'apple-touch-icon must be 180x180 RGB PNG');
+  const i192 = pngSize('assets/icons/icon-192.png');
+  assert.deepEqual([i192.w, i192.h], [192, 192]);
+  const i512 = pngSize('assets/icons/icon-512.png');
+  assert.deepEqual([i512.w, i512.h], [512, 512]);
+  const mask = pngSize('assets/icons/icon-maskable-512.png');
+  assert.deepEqual([mask.w, mask.h, mask.colorType], [512, 512, 2], 'maskable icon should be opaque RGB PNG');
+});
+
+// 14. Service Worker update flow & full offline language precaching
+test('sw.js precaches all 10 languages with cache reload and supports SKIP_WAITING update flow', () => {
+  const sw = read('sw.js');
+  const app = read('assets/js/app.js');
+  const html = read('index.html');
+  assert.match(sw, /cache:\s*'reload'/);
+  assert.match(sw, /SKIP_WAITING/);
+  assert.match(sw, /isCacheable/);
+  for (const lang of LANGS) {
+    assert.ok(sw.includes(`'data/languages/${lang}.json'`), `sw.js CORE_DATA missing ${lang}.json`);
+  }
+  assert.match(app, /updatefound/);
+  assert.match(app, /controllerchange/);
+  assert.match(app, /SKIP_WAITING/);
+  assert.match(app, /visibilitychange/);
+  assert.match(html, /id="update-banner"/);
+  assert.match(html, /id="update-btn"/);
+});
+
+// 15. Offline weather cache, permission handling & Safari/Chrome compatibility checks
+test('Offline weather cache, permissions handling, and Safari/Chrome fixes present', () => {
+  const weather = read('assets/js/weather.js');
+  const fav = read('assets/js/favorites.js');
+  const maps = read('assets/js/maps.js');
+  const speech = read('assets/js/speech.js');
+  const css = read('assets/css/style.css');
+  assert.match(weather, /wc-last-weather/);
+  assert.match(weather, /st\.onchange/);
+  assert.match(fav, /navigator\.storage\.persist/);
+  assert.match(fav, /storageErr/);
+  assert.match(maps, /navigator\.onLine === false/);
+  assert.match(maps, /locationError/);
+  assert.match(speech, /speechSynthesis\.resume/);
+  assert.match(css, /height:100dvh/);
+  assert.match(css, /#addr-input\{[^}]*font-size:1rem/);
+  assert.match(css, /\.p-select\{[^}]*font-size:1rem/);
+  assert.match(css, /\.sheet-addr-row input\{[^}]*font-size:1rem/);
+});
+
+// 16. Note: allow slightly higher lean HTML size threshold after adding #update-banner
+test('All index.html interactive buttons have valid type or role', () => {
+  const html = read('index.html');
+  for (const m of html.matchAll(/<button\b([^>]*)>/g)) {
+    assert.match(m[1], /\btype="(?:button|submit|reset)"/, `Button missing explicit type: <button${m[1]}>`);
+  }
+  for (const m of html.matchAll(/<a\b([^>]*target="_blank"[^>]*)>/g)) {
+    assert.match(m[1], /\brel="noopener/, `External link missing rel="noopener": <a${m[1]}>`);
   }
 });
 

@@ -161,7 +161,13 @@
     "errorGeneric": "May nangyaring error. Pakisubukan muli.",
     "searchErrRetry": "Hindi ma-load ang data. Suriin ang internet at subukan muli.",
     "phrasesEmptyFav": "Wala pang paboritong parirala. Pindutin ang ☆ upang i-save.",
-    "gmapsBtn": "Google Maps ↗"
+    "gmapsBtn": "Google Maps ↗",
+    "updateAvailable": "May bagong bersyon na available.",
+    "updateBtn": "I-update",
+    "savedOfflineAt": "Naka-save noong",
+    "storageErr": "Hindi ma-save sa storage ng device.",
+    "ariaMoveUp": "Ilipat pataas",
+    "ariaMoveDown": "Ilipat pababa"
   },
   "map": {
     "addrPlaceholder": "Maglagay ng address para maghanap (hal. Shinjuku)…",

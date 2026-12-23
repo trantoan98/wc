@@ -1,9 +1,10 @@
 /* WC gần đây – service worker
  * - Mở trang, tài nguyên & dữ liệu từ bộ nhớ đệm ngay lập tức (xem được khi mất mạng / sóng yếu).
- * - Luôn tải ngầm bản mới (stale-while-revalidate) cho cả giao diện lẫn dữ liệu JSON ở data/.
+ * - Khi cài đặt bản mới: tải mới hoàn toàn (cache: 'reload') tất cả tài nguyên CORE và toàn bộ 10 gói ngôn ngữ.
  * - Khi kích hoạt: CHỈ xóa các cache bắt đầu bằng "wc-" không còn dùng.
+ * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v7';
+const VERSION = 'wc-v8';
 const DATA_CACHE = 'wc-data-v1';
 const PAGE = 'index.html';
 const CORE = [
@@ -26,18 +27,45 @@ const CORE = [
 const CORE_DATA = [
   'data/index.json',
   'data/locations.json',
-  'data/languages/vi.json'
+  'data/languages/vi.json',
+  'data/languages/ja.json',
+  'data/languages/en.json',
+  'data/languages/zh.json',
+  'data/languages/ko.json',
+  'data/languages/fil.json',
+  'data/languages/ne.json',
+  'data/languages/id.json',
+  'data/languages/my.json',
+  'data/languages/pt-BR.json'
 ];
 
+function precacheFresh(cache, url) {
+  return fetch(new Request(url, { cache: 'reload' })).then((res) => {
+    if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status) + ' ' + url);
+    return cache.put(url, res);
+  });
+}
+
 self.addEventListener('install', (event) => {
+  const isFirstInstall = !self.registration.active;
   event.waitUntil(
     Promise.all([
-      caches.open(VERSION).then((cache) => cache.addAll(CORE)),
+      caches.open(VERSION).then((cache) => Promise.all(
+        CORE.map((url) => precacheFresh(cache, url))
+      )),
       caches.open(DATA_CACHE).then((cache) => Promise.all(
-        CORE_DATA.map((url) => cache.add(url).catch(() => {}))
+        CORE_DATA.map((url) => precacheFresh(cache, url).catch(() => {}))
       ))
-    ]).then(() => self.skipWaiting())
+    ]).then(() => {
+      if (isFirstInstall) return self.skipWaiting();
+    })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -53,10 +81,14 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function isCacheable(res) {
+  return !!(res && res.ok && (res.type === 'basic' || res.type === 'cors'));
+}
+
 function staleWhileRevalidate(event, cacheName, matchKey, fetchUrl, ignoreSearch) {
   const refresh = caches.open(cacheName)
     .then((cache) => fetch(fetchUrl, { cache: 'no-cache' }).then((res) => {
-      if (res && res.ok) cache.put(matchKey, res.clone());
+      if (isCacheable(res)) cache.put(matchKey, res.clone());
       return res;
     }))
     .catch(() => null);

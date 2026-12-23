@@ -26,7 +26,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WC gần đây">
@@ -129,6 +129,13 @@
         <span data-i18n="offlineBody">Bạn vẫn xem được câu tiếng Nhật, hướng dẫn toilet Nhật, dữ liệu toilet đã lưu, địa điểm yêu thích và lịch sử tìm kiếm.</span>
         <a href="#hoi" data-i18n="offlineLink">Xem câu tiếng Nhật</a>
       </div>
+    </div>
+    <div id="update-banner" class="banner update" role="status" aria-live="polite" hidden>
+      <span class="banner-ico" aria-hidden="true">✨</span>
+      <div>
+        <strong data-i18n="updateAvailable">Đã có phiên bản mới của ứng dụng.</strong>
+      </div>
+      <button type="button" id="update-btn" class="banner-btn" data-i18n="updateBtn">Cập nhật</button>
     </div>
   </div>
 </header>

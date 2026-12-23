@@ -8,8 +8,19 @@
     history: 'wc-history',
     favPhrases: 'wc-fav-phrases',
     homeCfg: 'wc-home-cfg',
-    lang: 'wc-language'
+    lang: 'wc-language',
+    lastWeather: 'wc-last-weather'
   };
+  var persistRequested = false;
+  function requestPersistStorage() {
+    if (persistRequested) return;
+    persistRequested = true;
+    try {
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(function () {});
+      }
+    } catch (e) {}
+  }
   var MAX_FAVS = 20;
   var MAX_HIST = 15;
   var DEFAULT_GRID_ORDER = [
@@ -37,7 +48,14 @@
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
   }
   function saveJson(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      requestPersistStorage();
+      return true;
+    } catch (e) {
+      if (opts && opts.toast && opts.trCore) opts.toast(opts.trCore('storageErr'));
+      return false;
+    }
   }
 
   function getTheme() {
@@ -317,12 +335,14 @@
       lbl.appendChild(cb); lbl.appendChild(sp);
 
       var up = document.createElement('button'); up.type = 'button'; up.className = 'p-mini-btn'; up.textContent = '↑';
+      up.setAttribute('aria-label', opts.trCore('ariaMoveUp') + ': ' + opts.trCore(catId));
       up.disabled = idx === 0;
       up.addEventListener('click', function () {
         var c = getHomeCfg(); var t = c.order[idx - 1]; c.order[idx - 1] = c.order[idx]; c.order[idx] = t;
         saveJson(KEYS.homeCfg, c); applyHomeCfg(); renderPanel();
       });
       var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'p-mini-btn'; dn.textContent = '↓';
+      dn.setAttribute('aria-label', opts.trCore('ariaMoveDown') + ': ' + opts.trCore(catId));
       dn.disabled = idx === cfg.order.length - 1;
       dn.addEventListener('click', function () {
         var c = getHomeCfg(); var t = c.order[idx + 1]; c.order[idx + 1] = c.order[idx]; c.order[idx] = t;
@@ -344,7 +364,7 @@
     rAll.textContent = pt('clearAllData');
     rAll.addEventListener('click', function () {
       if (!confirm(pt('clearConfirm'))) return;
-      [KEYS.favPlaces, KEYS.history, KEYS.favPhrases, KEYS.homeCfg, KEYS.theme].forEach(function (k) {
+      [KEYS.favPlaces, KEYS.history, KEYS.favPhrases, KEYS.homeCfg, KEYS.theme, KEYS.lastWeather].forEach(function (k) {
         try { localStorage.removeItem(k); } catch (e) {}
       });
       applyTheme('auto'); applyHomeCfg(); renderPanel();

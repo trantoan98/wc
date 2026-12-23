@@ -161,7 +161,13 @@
     "errorGeneric": "エラーが発生しました。もう一度お試しください。",
     "searchErrRetry": "データを取得できません。通信状態を確認して再試行してください。",
     "phrasesEmptyFav": "お気に入りフレーズはありません。☆ を押して保存できます。",
-    "gmapsBtn": "Google マップ ↗"
+    "gmapsBtn": "Google マップ ↗",
+    "updateAvailable": "新しいバージョンが利用できます。",
+    "updateBtn": "更新",
+    "savedOfflineAt": "保存時刻:",
+    "storageErr": "端末に保存できませんでした。",
+    "ariaMoveUp": "上へ移動",
+    "ariaMoveDown": "下へ移動"
   },
   "map": {
     "addrPlaceholder": "住所や駅名を入力して周辺検索（例：新宿駅）…",

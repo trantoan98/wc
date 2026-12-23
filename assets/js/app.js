@@ -265,8 +265,15 @@
   if (!standalone) {
     if (isIOS) { inst.hidden = false; instIos.hidden = false; }
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; inst.hidden = false; instBtn.hidden = false; });
-    instBtn.addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { deferred = null; inst.hidden = true; }); });
-    window.addEventListener('appinstalled', function () { inst.hidden = true; });
+    instBtn.addEventListener('click', function () {
+      if (!deferred) return;
+      var promptEvt = deferred; deferred = null; instBtn.hidden = true;
+      promptEvt.prompt();
+      promptEvt.userChoice.then(function (choice) {
+        if (choice && choice.outcome === 'accepted') inst.hidden = true;
+      }).catch(function () {});
+    });
+    window.addEventListener('appinstalled', function () { deferred = null; inst.hidden = true; });
   }
   $('#share').addEventListener('click', function () {
     var base = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -294,8 +301,57 @@
     }, { timeout: 15000, maximumAge: 300000 });
   });
 
+  /* Service Worker registration & safe interactive update flow */
+  var updateBanner = $('#update-banner'), updateBtn = $('#update-btn');
+  var waitingWorker = null, lastSwCheck = 0, reloadingForSw = false;
+  function showUpdateBanner(worker) {
+    waitingWorker = worker;
+    if (updateBanner) updateBanner.hidden = false;
+  }
+  if (updateBtn) {
+    updateBtn.addEventListener('click', function () {
+      updateBanner.hidden = true;
+      if (waitingWorker) {
+        try { waitingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
+      } else {
+        location.reload();
+      }
+    });
+  }
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController && !reloadingForSw) {
+        reloadingForSw = true;
+        location.reload();
+      }
+    });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        lastSwCheck = Date.now();
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateBanner(nw);
+            }
+          });
+        });
+        function checkUpdate() {
+          if (navigator.onLine === false) return;
+          var now = Date.now();
+          if (now - lastSwCheck < 300000) return;
+          lastSwCheck = now;
+          reg.update().catch(function () {});
+        }
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') checkUpdate();
+        });
+        window.addEventListener('online', checkUpdate);
+      }).catch(function () {});
+    });
   }
 
   /* Bootstrap in exact order: load initial language pack FIRST, then initialize all modules */
@@ -361,7 +417,11 @@
             if (window.WCWeather) { WCWeather.setCustomActive(true); WCWeather.loadAt(origin.lat, origin.lon, origin.label); }
             updateModeDistances(origin);
           } else {
-            if (window.WCWeather) { WCWeather.setCustomActive(false); WCWeather.fetchCurrent(); }
+            if (window.WCWeather) {
+              WCWeather.setCustomActive(false);
+              if (origin && origin.lat != null && origin.lon != null) WCWeather.loadAt(origin.lat, origin.lon, null);
+              else WCWeather.fetchCurrent();
+            }
             if (origin) updateModeDistances(origin);
           }
         },

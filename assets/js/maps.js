@@ -350,6 +350,9 @@
       }).catch(function () { return []; });
     }
     function tryRadius(r) {
+      if (navigator.onLine === false) {
+        return queryLocalFallback(r).then(function (localItems) { return { items: localItems, radius: r }; });
+      }
       return queryOverpass(catKey, lat, lon, r)
         .catch(function () {
           return queryLocalFallback(r).then(function (localItems) { return localItems.length ? localItems : queryNominatimPlaces(catKey, lat, lon, r); });
@@ -370,7 +373,7 @@
   }
   function toggleFollowGps(btn) {
     if (watchId !== null) { stopFollowGps(); btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps'); return; }
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) { if (opts && opts.toast) opts.toast(opts.trCore('noGeo')); return; }
     btn.classList.add('on'); btn.textContent = '● ' + mt('followingGps');
     watchId = navigator.geolocation.watchPosition(function (p) {
       var lat = p.coords.latitude, lon = p.coords.longitude;
@@ -380,7 +383,10 @@
         else gpsDotMarker.setLatLng([lat, lon]);
         map.panTo([lat, lon], { animate: true });
       }
-    }, function () { stopFollowGps(); btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+    }, function (e) {
+      stopFollowGps(); btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps');
+      if (opts && opts.toast) opts.toast(opts.trCore(e && e.code === 1 ? 'denied' : 'locationError'));
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
   }
 
   function clearLayers() { markerRefs = []; if (markersLayer) markersLayer.clearLayers(); if (routeLayer) routeLayer.clearLayers(); }
@@ -497,10 +503,14 @@
         var rFav = document.createElement('button'); rFav.type = 'button';
         var isRF = WCFavorites.isFavPlace(it.lat, it.lon);
         rFav.className = 'fav-btn' + (isRF ? ' on' : ''); rFav.textContent = isRF ? '★' : '☆';
+        rFav.setAttribute('aria-pressed', isRF ? 'true' : 'false');
+        rFav.setAttribute('aria-label', WCFavorites.saveBtnLabel(isRF));
         rFav.addEventListener('click', function (ev) {
           ev.stopPropagation();
           var now = WCFavorites.toggleFavPlace({ label: it.name, sub: it.sub || '', lat: it.lat, lon: it.lon });
           rFav.classList.toggle('on', now); rFav.textContent = now ? '★' : '☆';
+          rFav.setAttribute('aria-pressed', now ? 'true' : 'false');
+          rFav.setAttribute('aria-label', WCFavorites.saveBtnLabel(now));
         });
         grp.appendChild(rFav);
       }
@@ -673,11 +683,11 @@
     el.sheetSub.textContent = (origin.isCustom ? mt('originCustom') + ' ' : '🎯 ') + origin.label;
     setMapOverlay(mt('searchingPlaces'), true);
     el.body.textContent = '';
-    Promise.all([ensureMap().catch(function () { return null; }), findNearby(catKey, origin.lat, origin.lon).catch(function () { return { items: [], radius: (CATS[catKey].radii || [1200])[0] }; })]).then(function (pair) {
+    Promise.all([navigator.onLine === false ? Promise.resolve(null) : ensureMap().catch(function () { return null; }), findNearby(catKey, origin.lat, origin.lon).catch(function () { return { items: [], radius: (CATS[catKey].radii || [1200])[0] }; })]).then(function (pair) {
       if (rid !== searchReqId) return;
       var L = pair[0], res = pair[1];
       currentResults = res.items || []; currentRadius = res.radius || 1200;
-      if (!L) setMapOverlay(mt('mapLibError'), false);
+      if (!L) setMapOverlay(navigator.onLine === false ? mt('offlineMapMsg') : mt('mapLibError'), false);
       else { setMapOverlay(null); plotResults(origin, currentResults, -1); }
       renderResultsList();
     });
@@ -754,12 +764,16 @@
         if (navigator.geolocation) {
           showAddrMsg(mt('gettingGps'));
           requestGpsOnce().then(function (g) { hideAddrUI(); if (opts.onOriginChanged) opts.onOriginChanged({ lat: g.lat, lon: g.lon, label: g.label, isCustom: false }); })
-            .catch(function () { showAddrMsg(opts.trCore('denied')); });
+            .catch(function (e) {
+              var k = e && e.message === 'nogeo' ? 'noGeo' : (e && e.code === 1 ? 'denied' : 'locationError');
+              showAddrMsg(opts.trCore(k));
+            });
         } else showAddrMsg(opts.trCore('noGeo'));
         renderOriginStatus(); updateCardGmapsLinks();
       });
       el.closeBtn.addEventListener('click', closeSheet);
       el.sheet.addEventListener('close', stopFollowGps);
+      el.sheet.addEventListener('click', function (e) { if (e.target === el.sheet) closeSheet(); });
 
       var btns = document.querySelectorAll('[data-cat]');
       for (var i = 0; i < btns.length; i++) {

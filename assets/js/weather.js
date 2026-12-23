@@ -25,10 +25,31 @@
     return 0;
   }
 
+  var WEATHER_CACHE_KEY = 'wc-last-weather';
   var opts = null;
   var lastWeather = null, lastPlace = null, lastCoords = null, customWeatherActive = false;
   var descKey = 'noData', placeKey = 'weatherTapPrompt', statusKey = null, updatedAt = null;
   var placeReqId = 0;
+
+  function saveWeatherCache() {
+    if (!lastWeather) return;
+    try {
+      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
+        data: lastWeather,
+        place: lastPlace,
+        coords: lastCoords,
+        updatedAt: updatedAt ? updatedAt.toISOString() : new Date().toISOString()
+      }));
+    } catch (e) {}
+  }
+  function loadWeatherCache() {
+    try {
+      var raw = localStorage.getItem(WEATHER_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.data && parsed.data.current ? parsed : null;
+    } catch (e) { return null; }
+  }
 
   function $id(id) { return document.getElementById(id); }
   function wt(key, vars) {
@@ -50,12 +71,12 @@
     var el = $id('status');
     if (!el) return;
     if (!statusKey) { el.textContent = ''; return; }
-    if (statusKey === 'updated' && updatedAt) {
+    if ((statusKey === 'updated' || statusKey === 'savedOfflineAt') && updatedAt) {
       var locale = (opts.getLangMeta() && opts.getLangMeta().locale) || 'vi-VN';
       var t;
       try { t = updatedAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }); }
       catch (e) { t = updatedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
-      el.textContent = tr('updated') + ' ' + t;
+      el.textContent = tr(statusKey) + ' ' + t;
     } else {
       el.textContent = tr(statusKey);
     }
@@ -68,6 +89,8 @@
     fb.hidden = false;
     var on = WCFavorites.isFavPlace(lastCoords.lat, lastCoords.lon);
     fb.classList.toggle('on', on);
+    fb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    fb.setAttribute('aria-label', WCFavorites.saveBtnLabel(on));
     fb.textContent = on ? '★' : '☆';
   }
 
@@ -241,8 +264,8 @@
     if (btn) btn.classList.add('is-loading');
     fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&' + API_PARAMS)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { showWeather(d); updatedAt = new Date(); msg('updated'); })
-      .catch(function () { if (!lastWeather) { descKey = 'noData'; $id('desc').textContent = tr(descKey); } msg('loadError'); })
+      .then(function (d) { showWeather(d); updatedAt = new Date(); saveWeatherCache(); msg('updated'); })
+      .catch(function () { if (!lastWeather) { descKey = 'noData'; $id('desc').textContent = tr(descKey); } msg(lastWeather && updatedAt ? 'savedOfflineAt' : 'loadError'); })
       .then(function () { if (btn) btn.classList.remove('is-loading'); });
   }
 
@@ -283,12 +306,27 @@
           syncFavBtn();
         });
       }
-      $id('place').textContent = tr(placeKey);
-      $id('desc').textContent = tr(descKey);
       var uvLbl = $id('uv-label'); if (uvLbl) uvLbl.textContent = wt('uvLabel');
+      var cached = loadWeatherCache();
+      if (cached) {
+        lastCoords = cached.coords || null;
+        lastPlace = cached.place || null;
+        updatedAt = cached.updatedAt ? new Date(cached.updatedAt) : null;
+        if (lastPlace) placeNameText(lastPlace); else $id('place').textContent = tr(placeKey);
+        showWeather(cached.data);
+        syncFavBtn();
+        statusKey = 'savedOfflineAt';
+        renderStatus();
+      } else {
+        $id('place').textContent = tr(placeKey);
+        $id('desc').textContent = tr(descKey);
+      }
       if (navigator.permissions && navigator.permissions.query) {
         navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
-          if (st.state === 'granted') fetchCurrent();
+          if (st.state === 'granted' && navigator.onLine !== false) fetchCurrent();
+          st.onchange = function () {
+            if (st.state === 'granted' && !customWeatherActive && navigator.onLine !== false) fetchCurrent();
+          };
         }).catch(function () {});
       }
     },

@@ -161,7 +161,13 @@
     "errorGeneric": "केही त्रुटि भयो। फेरि प्रयास गर्नुहोस्।",
     "searchErrRetry": "डाटा लोड हुन सकेन। इन्टरनेट जाँच गरी पुनः प्रयास गर्नुहोस्।",
     "phrasesEmptyFav": "कुनै मनपर्ने वाक्य छैन। सेभ गर्न ☆ थिच्नुहोस्।",
-    "gmapsBtn": "Google Maps ↗"
+    "gmapsBtn": "Google Maps ↗",
+    "updateAvailable": "नयाँ संस्करण उपलब्ध छ।",
+    "updateBtn": "अपडेट गर्नुहोस्",
+    "savedOfflineAt": "अफलाइन सुरक्षित समय:",
+    "storageErr": "उपकरणको मेमोरीमा सुरक्षित गर्न सकिएन।",
+    "ariaMoveUp": "माथि सार्नुहोस्",
+    "ariaMoveDown": "तल सार्नुहोस्"
   },
   "map": {
     "addrPlaceholder": "खोज्नको लागि कुनै ठेगाना लेख्नुहोस् (जस्तै: 新宿駅)…",

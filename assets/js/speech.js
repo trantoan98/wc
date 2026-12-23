@@ -33,6 +33,7 @@
     if (!canSpeak) return;
     try {
       speechSynthesis.cancel();
+      if (typeof speechSynthesis.resume === 'function') speechSynthesis.resume();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
       u.rate = 0.85;
@@ -42,6 +43,9 @@
       }
       speechSynthesis.speak(u);
     } catch (e) {}
+  }
+  if (canSpeak) {
+    try { speechSynthesis.getVoices(); if ('onvoiceschanged' in speechSynthesis) speechSynthesis.addEventListener('voiceschanged', function () { speechSynthesis.getVoices(); }); } catch (e) {}
   }
 
   function fallbackCopy(text) {
@@ -162,11 +166,13 @@
         var isF = WCFavorites.isFavPhrase(ph.id);
         bFav.className = 'btn btn-line btn-fav' + (isF ? ' on' : '');
         bFav.setAttribute('aria-pressed', isF ? 'true' : 'false');
+        bFav.setAttribute('aria-label', WCFavorites.saveBtnLabel(isF));
         bFav.textContent = isF ? '★' : '☆';
         bFav.addEventListener('click', function () {
           var now = WCFavorites.toggleFavPhrase(ph.id);
           bFav.classList.toggle('on', now);
           bFav.setAttribute('aria-pressed', now ? 'true' : 'false');
+          bFav.setAttribute('aria-label', WCFavorites.saveBtnLabel(now));
           bFav.textContent = now ? '★' : '☆';
           renderTabs();
           if (activeTopic === 'fav' && !now) renderList();

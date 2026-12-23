@@ -161,7 +161,13 @@
     "errorGeneric": "出错了，请重试。",
     "searchErrRetry": "无法加载数据，请检查网络后重试。",
     "phrasesEmptyFav": "暂无收藏短语。点击任意短语旁的 ☆ 即可收藏。",
-    "gmapsBtn": "Google 地图 ↗"
+    "gmapsBtn": "Google 地图 ↗",
+    "updateAvailable": "有新版本可用。",
+    "updateBtn": "更新",
+    "savedOfflineAt": "离线保存于",
+    "storageErr": "无法保存到设备存储。",
+    "ariaMoveUp": "上移",
+    "ariaMoveDown": "下移"
   },
   "map": {
     "addrPlaceholder": "输入任意地址搜索周边（如：新宿站、涩谷）…",

@@ -161,7 +161,13 @@
     "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
     "searchErrRetry": "Gagal memuat data. Periksa koneksi lalu coba lagi.",
     "phrasesEmptyFav": "Belum ada frasa favorit. Ketuk ☆ pada frasa mana pun untuk menyimpan.",
-    "gmapsBtn": "Google Maps ↗"
+    "gmapsBtn": "Google Maps ↗",
+    "updateAvailable": "Versi baru tersedia.",
+    "updateBtn": "Perbarui",
+    "savedOfflineAt": "Disimpan offline pukul",
+    "storageErr": "Tidak dapat menyimpan ke penyimpanan perangkat.",
+    "ariaMoveUp": "Pindah ke atas",
+    "ariaMoveDown": "Pindah ke bawah"
   },
   "map": {
     "addrPlaceholder": "Masukkan alamat untuk cari sekitar (mis. Shinjuku)…",

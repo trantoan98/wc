@@ -161,7 +161,13 @@
     "errorGeneric": "Đã xảy ra lỗi. Vui lòng thử lại.",
     "searchErrRetry": "Không tải được dữ liệu. Kiểm tra mạng và bấm Thử lại.",
     "phrasesEmptyFav": "Chưa lưu câu nào. Bấm ☆ ở bất kỳ câu nào để thêm vào Yêu thích.",
-    "gmapsBtn": "Google Maps ↗"
+    "gmapsBtn": "Google Maps ↗",
+    "updateAvailable": "Đã có phiên bản mới của ứng dụng.",
+    "updateBtn": "Cập nhật",
+    "savedOfflineAt": "Dữ liệu đã lưu lúc",
+    "storageErr": "Không lưu được vào bộ nhớ thiết bị.",
+    "ariaMoveUp": "Di chuyển lên",
+    "ariaMoveDown": "Di chuyển xuống"
   },
   "map": {
     "addrPlaceholder": "Nhập địa chỉ để tìm quanh đó (vd: 新宿駅, Shibuya)…",
