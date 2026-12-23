@@ -556,18 +556,25 @@
   };
 
   var CATS = {
-    konbini:      { labelKey: 'convenience',  ja: 'コンビニ',         ov: ['nwr["shop"="convenience"]'],                                       nom: '[shop=convenience]',     radii: [900, 2200, 5000] },
-    publicToilet: { labelKey: 'publicToilet', ja: '公衆トイレ',       ov: ['nwr["amenity"="toilets"]'],                                        nom: '[amenity=toilets]',      radii: [1000, 2500, 6000] },
-    supermarket:  { labelKey: 'supermarket',  ja: 'スーパー',         ov: ['nwr["shop"="supermarket"]'],                                       nom: '[shop=supermarket]',     radii: [1500, 3500, 8000] },
-    homeCenter:   { labelKey: 'homeCenter',   ja: 'ホームセンター',   ov: ['nwr["shop"~"^(doityourself|hardware)$"]'],                           nom: '[shop=doityourself]',    radii: [3500, 8000, 16000] },
-    gasStation:   { labelKey: 'gasStation',   ja: 'ガソリンスタンド', ov: ['nwr["amenity"="fuel"]'],                                           nom: '[amenity=fuel]',         radii: [2500, 6000, 15000] },
-    park:         { labelKey: 'park',         ja: '公園トイレ',       ov: ['nwr["leisure"="park"]'],                                           nom: '[leisure=park]',         radii: [1200, 3000, 7000] },
-    station:      { labelKey: 'station',      ja: '駅',               ov: ['nwr["railway"="station"]'],                                        nom: '[railway=station]',      radii: [1800, 4500, 12000] },
-    roadside:     { labelKey: 'roadside',     ja: '道の駅',           ov: ['nwr["highway"~"^(rest_area|services)$"]', 'nwr["name"~"道の駅"]'], nom: '[highway=services]',     radii: [8000, 20000, 40000] },
-    drugstore:    { labelKey: 'drugstore',    ja: 'ドラッグストア',   ov: ['nwr["shop"~"^(chemist|drugstore)$"]', 'nwr["amenity"="pharmacy"]'], nom: '[amenity=pharmacy]',     radii: [1500, 3500, 8000] },
-    atm:          { labelKey: 'atm',          ja: 'ATM',              ov: ['nwr["amenity"="atm"]'],                                            nom: '[amenity=atm]',          radii: [1000, 2500, 6000] },
-    laundry:      { labelKey: 'laundry',      ja: 'コインランドリー', ov: ['nwr["shop"="laundry"]'],                                           nom: '[shop=laundry]',         radii: [2000, 5000, 10000] },
-    hospital:     { labelKey: 'hospital',     ja: '病院',             ov: ['nwr["amenity"~"^(hospital|clinic)$"]'],                            nom: '[amenity=hospital]',     radii: [2500, 6000, 15000] }
+    konbini:          { labelKey: 'convenience',      ja: 'コンビニ',                       ov: ['nwr["shop"="convenience"]'],                                       nom: '[shop=convenience]',     radii: [900, 2200, 5000] },
+    publicToilet:     { labelKey: 'publicToilet',     ja: '公衆トイレ',                     ov: ['nwr["amenity"="toilets"]'],                                        nom: '[amenity=toilets]',      radii: [1000, 2500, 6000], local: 'all' },
+    wheelchairToilet: { labelKey: 'wheelchairToilet', ja: '多目的トイレ バリアフリートイレ', ov: ['nwr["amenity"="toilets"]["wheelchair"="yes"]'],                    nom: '[amenity=toilets]',      radii: [1500, 4000, 10000], local: 'w' },
+    ostomateToilet:   { labelKey: 'ostomateToilet',   ja: 'オストメイト対応トイレ',          ov: ['nwr["amenity"="toilets"]["toilets:ostomate"="yes"]','nwr["amenity"="toilets"]["ostomate"="yes"]','nwr["amenity"="toilets"]["ostomy"="yes"]','nwr["amenity"="toilets"]["name"~"オストメイト"]'], nom: 'オストメイト', radii: [5000, 15000, 35000], local: 'o' },
+    babyToilet:       { labelKey: 'babyToilet',       ja: 'おむつ交換台 トイレ',             ov: ['nwr["amenity"="toilets"]["changing_table"="yes"]','nwr["amenity"="toilets"]["diaper"="yes"]'], nom: '[amenity=toilets]', radii: [2000, 5000, 12000], local: 'b' },
+    stationToilet:    { labelKey: 'stationToilet',    ja: '駅 トイレ',                      ov: ['nwr["railway"="station"]'],                                        nom: '[railway=station]',      radii: [1800, 4500, 12000] },
+    mallToilet:       { labelKey: 'mallToilet',       ja: 'ショッピングモール トイレ',       ov: ['nwr["shop"~"^(mall|department_store)$"]'],                         nom: '[shop=mall]',            radii: [3000, 8000, 18000] },
+    toilet24h:        { labelKey: 'toilet24h',        ja: '24時間 トイレ',                  ov: ['nwr["amenity"="toilets"]["opening_hours"="24/7"]'],                nom: '[amenity=toilets]',      radii: [2000, 5000, 12000], local: '24h' },
+    parking:          { labelKey: 'parking',          ja: '駐車場',                         ov: ['nwr["amenity"="parking"]'],                                        nom: '[amenity=parking]',      radii: [1200, 3000, 8000] },
+    supermarket:      { labelKey: 'supermarket',      ja: 'スーパー',                       ov: ['nwr["shop"="supermarket"]'],                                       nom: '[shop=supermarket]',     radii: [1500, 3500, 8000] },
+    homeCenter:       { labelKey: 'homeCenter',       ja: 'ホームセンター',                 ov: ['nwr["shop"~"^(doityourself|hardware)$"]'],                         nom: '[shop=doityourself]',    radii: [3500, 8000, 16000] },
+    gasStation:       { labelKey: 'gasStation',       ja: 'ガソリンスタンド',               ov: ['nwr["amenity"="fuel"]'],                                           nom: '[amenity=fuel]',         radii: [2500, 6000, 15000] },
+    park:             { labelKey: 'park',             ja: '公園トイレ',                     ov: ['nwr["leisure"="park"]'],                                           nom: '[leisure=park]',         radii: [1200, 3000, 7000] },
+    station:          { labelKey: 'station',          ja: '駅',                             ov: ['nwr["railway"="station"]'],                                        nom: '[railway=station]',      radii: [1800, 4500, 12000] },
+    roadside:         { labelKey: 'roadside',         ja: '道の駅',                         ov: ['nwr["highway"~"^(rest_area|services)$"]','nwr["name"~"道の駅"]'],  nom: '[highway=services]',     radii: [8000, 20000, 40000] },
+    drugstore:        { labelKey: 'drugstore',        ja: 'ドラッグストア',                 ov: ['nwr["shop"~"^(chemist|drugstore)$"]','nwr["amenity"="pharmacy"]'], nom: '[amenity=pharmacy]',     radii: [1500, 3500, 8000] },
+    atm:              { labelKey: 'atm',              ja: 'ATM',                            ov: ['nwr["amenity"="atm"]'],                                            nom: '[amenity=atm]',          radii: [1000, 2500, 6000] },
+    laundry:          { labelKey: 'laundry',          ja: 'コインランドリー',               ov: ['nwr["shop"="laundry"]'],                                           nom: '[shop=laundry]',         radii: [2000, 5000, 10000] },
+    hospital:         { labelKey: 'hospital',         ja: '病院',                           ov: ['nwr["amenity"~"^(hospital|clinic)$"]'],                            nom: '[amenity=hospital]',     radii: [2500, 6000, 15000] }
   };
 
   var opts = null;
@@ -757,6 +764,7 @@
         el.addrInput.value = '';
         hideAddrUI();
         renderOriginStatus();
+        updateCardGmapsLinks();
         if (opts && opts.onOriginChanged) opts.onOriginChanged(originGps);
       });
       el.originStatus.appendChild(resetBtn);
@@ -787,6 +795,7 @@
     el.addrInput.value = shortLabel;
     hideAddrUI();
     renderOriginStatus();
+    updateCardGmapsLinks();
     if (opts && opts.onOriginChanged) opts.onOriginChanged({ lat: originCustom.lat, lon: originCustom.lon, label: shortLabel, isCustom: true });
     if (opts && opts.toast) opts.toast(mt('addrSetToast') + ': ' + shortLabel);
     if (el.sheet.open && currentCat) {
@@ -1008,9 +1017,36 @@
     var cat = CATS[catKey];
     var r0 = cat.radii[0], r1 = cat.radii[1], r2 = cat.radii[2];
 
+    function queryLocalFallback(r) {
+      if (!cat.local || !opts.findLocalToilets) return Promise.resolve([]);
+      return opts.findLocalToilets(cat.local, lat, lon, r, MAX_RESULTS).then(function (rows) {
+        return rows.map(function (row) {
+          var badges = [];
+          if (row.hours === '24/7') badges.push(mt('badge24h'));
+          else if (row.hours) badges.push(row.hours);
+          if (row.flags && row.flags.indexOf('w') >= 0) badges.push(mt('badgeWheelchair'));
+          if (row.flags && row.flags.indexOf('f') >= 0) badges.push(mt('badgeFree'));
+          return {
+            name: row.name || opts.trCore(cat.labelKey) || mt('unnamedPlace'),
+            sub: '',
+            lat: row.lat,
+            lon: row.lon,
+            dist: row.dist,
+            badges: badges,
+            source: 'local'
+          };
+        });
+      }).catch(function () { return []; });
+    }
+
     function tryRadius(r) {
       return queryOverpass(catKey, lat, lon, r)
-        .catch(function () { return queryNominatimPlaces(catKey, lat, lon, r); })
+        .catch(function () {
+          return queryLocalFallback(r).then(function (localItems) {
+            if (localItems && localItems.length) return localItems;
+            return queryNominatimPlaces(catKey, lat, lon, r);
+          });
+        })
         .then(function (items) { return { items: items, radius: r }; });
     }
 
@@ -1544,13 +1580,15 @@
   function openCategory(catKey, fallbackUrl) {
     if (!CATS[catKey]) return;
     currentCat = catKey;
-    currentFallbackUrl = fallbackUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('近くの' + CATS[catKey].ja));
+    var curOrg = getActiveOrigin();
+    var gQuery = (curOrg && curOrg.isCustom ? curOrg.label + ' ' : '') + '近くの' + CATS[catKey].ja;
+    currentFallbackUrl = fallbackUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(gQuery));
     currentResults = [];
     selectedIdx = -1;
     openSheet();
     el.sheetTitle.textContent = opts.trCore(CATS[catKey].labelKey);
 
-    if (navigator.onLine === false) {
+    if (navigator.onLine === false && !(CATS[catKey].local && opts.findLocalToilets)) {
       renderOfflineState();
       return;
     }
@@ -1569,6 +1607,18 @@
     }).catch(function () {
       if (el.sheet.open && currentCat === catKey) renderNeedOriginPrompt();
     });
+  }
+
+  function updateCardGmapsLinks() {
+    var active = getActiveOrigin();
+    var links = document.querySelectorAll('a[data-gmaps-cat]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var cat = CATS[a.getAttribute('data-gmaps-cat')];
+      if (!cat) continue;
+      var q = active && active.isCustom ? (active.label + ' 近くの' + cat.ja) : ('近くの' + cat.ja);
+      a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+    }
   }
 
   function applyStaticI18n() {
@@ -1628,15 +1678,18 @@
       el.closeBtn.addEventListener('click', closeSheet);
       el.sheet.addEventListener('close', stopFollowGps);
 
-      var btns = document.querySelectorAll('a[data-cat]');
+      var btns = document.querySelectorAll('[data-cat]');
       for (var i = 0; i < btns.length; i++) {
-        (function (a) {
-          a.addEventListener('click', function (e) {
-            e.preventDefault();
-            openCategory(a.getAttribute('data-cat'), a.href);
+        (function (node) {
+          node.addEventListener('click', function (e) {
+            if (node.tagName === 'A') e.preventDefault();
+            var cat = node.getAttribute('data-cat');
+            var fallback = node.tagName === 'A' ? node.href : node.getAttribute('data-gmaps');
+            openCategory(cat, fallback);
           });
         })(btns[i]);
       }
+      updateCardGmapsLinks();
 
       applyStaticI18n();
     },
@@ -1652,6 +1705,7 @@
         originGps.label = label;
         if (!originCustom) renderOriginStatus();
       }
-    }
+    },
+    updateCardGmapsLinks: updateCardGmapsLinks
   };
 })();

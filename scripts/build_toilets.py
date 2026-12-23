@@ -82,6 +82,16 @@ def build_flags(tags):
         flags.append("c")
     if tags.get("changing_table") == "yes" or tags.get("diaper") == "yes":
         flags.append("b")
+    name_txt = str(tags.get("name") or "") + " " + str(tags.get("description") or "") + " " + str(tags.get("name:en") or "")
+    if (
+        tags.get("toilets:ostomate") == "yes"
+        or tags.get("ostomate") == "yes"
+        or tags.get("ostomy") == "yes"
+        or tags.get("toilets:disposal") == "ostomy"
+        or "オストメイト" in name_txt
+        or "ostomate" in name_txt.lower()
+    ):
+        flags.append("o")
     return "".join(flags)
 
 
