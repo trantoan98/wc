@@ -172,6 +172,8 @@
 <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
 <div class="nearby-head">
 <h2 id="nearby-title">Địa điểm xung quanh tôi</h2>
+<div class="nearby-head-actions">
+<button type="button" id="nearby-collapse-btn" class="nearby-collapse-btn" hidden>▲ Thu gọn</button>
 <details id="nearby-legend-fold" class="legend-fold-inline">
 <summary><span id="nearby-legend-summary">Phân loại</span><svg class="guide-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
 <div class="legend-pop">
@@ -179,6 +181,7 @@
 <div id="nearby-legend" class="nearby-legend"></div>
 </div>
 </details>
+</div>
 </div>
 <div id="nearby-tabs" class="nearby-tabs" role="tablist"></div>
 <div class="nearby-cta-row">
@@ -194,6 +197,7 @@
 </details>
 <p id="nearby-status" class="nearby-status" role="status" aria-live="polite"></p>
 <ul id="nearby-list" class="nearby-list"></ul>
+<button type="button" id="nearby-collapse-bottom" class="btn btn-line nearby-collapse-bottom" hidden>▲ Thu gọn</button>
 <p id="nearby-source" class="osm-attr">Nguồn vị trí &amp; phân loại: © OpenStreetMap contributors (ODbL).</p>
 </section>
 <details class="guide home-fold" id="wc-modes">
@@ -439,6 +443,13 @@
 </div>
 <p class="cap" data-i18n="forecast">Dự báo 4 ngày. Thanh xanh là khả năng mưa.</p>
 <ul id="days"></ul>
+<div id="neighbor-weather-wrap" class="neighbor-weather-wrap" hidden>
+<div class="neighbor-weather-head">
+<p id="neighbor-weather-title" class="hourly-title"></p>
+<span id="neighbor-pref-cur" class="neighbor-pref-cur"></span>
+</div>
+<div id="neighbor-weather-grid" class="neighbor-weather-grid"></div>
+</div>
 <button id="refresh" type="button" class="btn btn-solid"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="refresh">Cập nhật vị trí</span></button>
 <p id="status" role="status" aria-live="polite"></p>
 </div>
@@ -582,6 +593,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script defer src="assets/js/favorites.js"></script>
 <script defer src="assets/js/speech.js"></script>
+<script defer src="assets/js/prefectures.js"></script>
 <script defer src="assets/js/weather.js"></script>
 <script defer src="assets/js/jp-addr.js"></script>
 <script defer src="assets/js/camera.js"></script>
@@ -590,6 +602,7 @@
 <script defer src="assets/js/stations.js"></script>
 <script defer src="assets/js/geocode.js"></script>
 <script defer src="assets/js/providers.js"></script>
+<script defer src="assets/js/voice-nav.js"></script>
 <script defer src="assets/js/nearby.js"></script>
 <script defer src="assets/js/maps.js"></script>
 <script defer src="assets/js/emergency.js"></script>

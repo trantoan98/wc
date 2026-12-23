@@ -129,6 +129,7 @@
         lastPlace = { locality: g.locality, city: g.city, principalSubdivision: g.principalSubdivision, coords: coords, lang: opts.getLang() };
         placeNameText(lastPlace);
         saveWeatherCache();
+        if (g.principalSubdivision) loadNeighborWeather(lat, lon, g.principalSubdivision);
         if (window.WCMaps && !customWeatherActive) WCMaps.updateGpsLabel([g.locality || g.city, g.principalSubdivision].filter(Boolean).join(', '));
       })
       .catch(function () {});
@@ -270,7 +271,116 @@
     }
   }
 
-  function loadAt(lat, lon, labelOverride) {
+  var neighborCache = Object.create(null);
+  var NEIGHBOR_TTL_MS = 15 * 60 * 1000;
+  var neighborReqId = 0;
+  var lastNeighborData = null;
+
+  function renderNeighborWeather() {
+    var wrap = $id('neighbor-weather-wrap');
+    var titleEl = $id('neighbor-weather-title');
+    var curEl = $id('neighbor-pref-cur');
+    var grid = $id('neighbor-weather-grid');
+    if (!wrap || !grid) return;
+    if (!lastNeighborData || !lastNeighborData.items || !lastNeighborData.items.length) {
+      wrap.hidden = true;
+      return;
+    }
+    var lang = opts ? opts.getLang() : 'vi';
+    if (titleEl) titleEl.textContent = wt('neighborsTitle');
+    if (curEl && lastNeighborData.current && window.WCPrefectures) {
+      curEl.textContent = WCPrefectures.formatName(lastNeighborData.current, lang);
+    }
+    grid.textContent = '';
+    lastNeighborData.items.forEach(function (entry) {
+      var pref = entry.pref;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nb-pref-card';
+      btn.setAttribute('aria-label', (window.WCPrefectures ? WCPrefectures.formatName(pref, lang) : pref.en) + ' ' + Math.round(entry.temp) + '°C');
+
+      var top = document.createElement('div'); top.className = 'nb-pref-top';
+      var nm = document.createElement('strong'); nm.className = 'nb-pref-name';
+      nm.textContent = lang === 'ja' ? pref.ja : pref.en;
+      var sub = document.createElement('span'); sub.className = 'nb-pref-ja';
+      sub.textContent = lang === 'ja' ? '' : pref.ja;
+      top.appendChild(nm);
+      if (sub.textContent) top.appendChild(sub);
+
+      var mid = document.createElement('div'); mid.className = 'nb-pref-mid';
+      var ico = document.createElement('span'); ico.className = 'nb-pref-ico'; ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = W(entry.code)[0];
+      var tmp = document.createElement('span'); tmp.className = 'nb-pref-temp';
+      tmp.textContent = Math.round(entry.temp) + '°';
+      mid.appendChild(ico); mid.appendChild(tmp);
+
+      var bot = document.createElement('div'); bot.className = 'nb-pref-bot';
+      var hilo = document.createElement('span');
+      hilo.textContent = Math.round(entry.min) + '° / ' + Math.round(entry.max) + '°';
+      var rain = document.createElement('span'); rain.className = 'nb-pref-rain';
+      rain.textContent = '💧' + Math.round(entry.rainProb || 0) + '%';
+      bot.appendChild(hilo); bot.appendChild(rain);
+
+      btn.appendChild(top); btn.appendChild(mid); btn.appendChild(bot);
+      btn.addEventListener('click', function () {
+        customWeatherActive = true;
+        var lbl = window.WCPrefectures ? WCPrefectures.formatName(pref, lang) : pref.en;
+        loadAt(pref.lat, pref.lon, lbl, pref.ja);
+      });
+      grid.appendChild(btn);
+    });
+    wrap.hidden = false;
+  }
+
+  function loadNeighborWeather(lat, lon, hintName) {
+    if (!window.WCPrefectures || navigator.onLine === false) return;
+    var info = WCPrefectures.getNeighbors(lat, lon, hintName, 6);
+    if (!info || !info.neighbors || !info.neighbors.length) {
+      lastNeighborData = null;
+      renderNeighborWeather();
+      return;
+    }
+    var cacheKey = info.current.id;
+    var cached = neighborCache[cacheKey];
+    if (cached && (Date.now() - cached.ts) < NEIGHBOR_TTL_MS) {
+      lastNeighborData = cached.payload;
+      renderNeighborWeather();
+      return;
+    }
+    var nrid = ++neighborReqId;
+    var lats = info.neighbors.map(function (p) { return p.lat.toFixed(4); }).join(',');
+    var lons = info.neighbors.map(function (p) { return p.lon.toFixed(4); }).join(',');
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons +
+      '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto';
+    fetchWithTimeout(url, 8000)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (res) {
+        if (nrid !== neighborReqId) return;
+        var arr = Array.isArray(res) ? res : (res && res.current ? [res] : []);
+        var items = [];
+        for (var i = 0; i < info.neighbors.length && i < arr.length; i++) {
+          var d = arr[i];
+          if (!d || !d.current) continue;
+          var daily = d.daily || {};
+          items.push({
+            pref: info.neighbors[i],
+            temp: d.current.temperature_2m,
+            code: d.current.weather_code,
+            max: (daily.temperature_2m_max && daily.temperature_2m_max[0] != null) ? daily.temperature_2m_max[0] : d.current.temperature_2m,
+            min: (daily.temperature_2m_min && daily.temperature_2m_min[0] != null) ? daily.temperature_2m_min[0] : d.current.temperature_2m,
+            rainProb: (daily.precipitation_probability_max && daily.precipitation_probability_max[0]) || 0
+          });
+        }
+        if (!items.length) return;
+        var payload = { current: info.current, items: items };
+        neighborCache[cacheKey] = { ts: Date.now(), payload: payload };
+        lastNeighborData = payload;
+        renderNeighborWeather();
+      })
+      .catch(function () {});
+  }
+
+  function loadAt(lat, lon, labelOverride, prefHint) {
     var reqId = ++weatherReqId;
     lastCoords = { lat: lat, lon: lon };
     syncFavBtn();
@@ -278,6 +388,7 @@
       lastPlace = { locality: labelOverride, coords: lat.toFixed(2) + ', ' + lon.toFixed(2), lang: opts.getLang() };
       placeNameText(lastPlace);
     } else placeName(lat, lon);
+    loadNeighborWeather(lat, lon, prefHint || labelOverride || (lastPlace && lastPlace.principalSubdivision));
     msg('loadingWeather');
     var btn = $id('refresh');
     if (btn) btn.classList.add('is-loading');
@@ -345,6 +456,9 @@
         syncFavBtn();
         statusKey = 'savedOfflineAt';
         renderStatus();
+        if (lastPlace && (lastPlace.principalSubdivision || lastPlace.locality)) {
+          loadNeighborWeather(null, null, lastPlace.principalSubdivision || lastPlace.locality);
+        }
       } else {
         $id('place').textContent = tr(placeKey);
         $id('desc').textContent = tr(descKey);
@@ -361,6 +475,7 @@
     onLanguageChange: function () {
       var uvLbl = $id('uv-label'); if (uvLbl) uvLbl.textContent = wt('uvLabel');
       if (lastWeather) showWeather(lastWeather); else $id('desc').textContent = tr(descKey);
+      renderNeighborWeather();
       if (lastPlace) {
         placeNameText(lastPlace);
         if (lastCoords && lastPlace.lang !== opts.getLang() && navigator.onLine !== false) placeName(lastCoords.lat, lastCoords.lon);

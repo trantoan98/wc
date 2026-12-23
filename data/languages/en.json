@@ -244,7 +244,22 @@
     "showAllBtn": "Show all",
     "expandRadiusBtn": "Expand radius",
     "findWcHereBtn": "🚻 Find nearest WC",
-    "clearAddr": "Clear address"
+    "clearAddr": "Clear address",
+    "modeBike": "🚲 Bicycle",
+    "modeMoped50": "🛵 50cc Moped",
+    "moped50Note": "🛵 50cc Moped (Gentsuki) route: avoids expressways & tolls, 30 km/h legal limit, watch for two-stage right turns at major intersections.",
+    "moped50FallbackNote": "(Using fallback car route — watch for expressway/moped-ban signs.)",
+    "voiceNavBtn": "Voice nav",
+    "voiceNavOn": "Voice active",
+    "voiceReadStep": "Read next",
+    "voiceHeadphoneHint": "Headphone voice guidance & live GPS tracking started.",
+    "voiceUnsupported": "Voice synthesis is not supported in this browser.",
+    "voiceStart": "Starting {mode} guidance, {dist}, about {dur}.",
+    "voiceTurnPrep": "In {dist}, {act}.",
+    "voiceTurnNow": "{act} now.",
+    "voiceArrive": "You have arrived at your destination.",
+    "voiceOffRoute": "Off route. Recalculating directions.",
+    "voiceTapStepHint": "Tap to hear this step"
   },
   "weather": {
     "hourlyTitle": "Next 24 hours",
@@ -264,7 +279,8 @@
     "heatCautionBody": "Warm conditions ({t}°C feels like). Drink water regularly while walking.",
     "snowAlertTitle": "Snow warning",
     "snowAlertBody": "Snow now or within the next few hours ({mm} cm). Watch for slippery roads and stay warm.",
-    "nowLabel": "Now"
+    "nowLabel": "Now",
+    "neighborsTitle": "Nearby prefectures weather"
   },
   "personal": {
     "panelTitle": "Personal & Settings",
@@ -591,6 +607,15 @@
     "rerouteBtn": "Reroute",
     "sharedTitle": "Shared location",
     "sharedRouteBtn": "Route from my location",
-    "sharedAroundBtn": "Find more WCs nearby"
+    "sharedAroundBtn": "Find more WCs nearby",
+    "compassPhoneFront": "Front of phone",
+    "compassAligned": "On target! Walk straight ahead",
+    "compassTurnRight": "Turn right about {deg}°",
+    "compassTurnLeft": "Turn left about {deg}°",
+    "compassTurnBack": "Turn around (behind you)",
+    "compassMapNorthHint": "Top of dial is North (N). Tap \"Compass\" to point relative to your phone.",
+    "compassNoMag": "No absolute magnetic compass — showing North-up bearing (N at top).",
+    "collapseListBtn": "Collapse",
+    "expandListBtn": "Expand"
   }
 }

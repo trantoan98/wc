@@ -244,7 +244,22 @@
     "showAllBtn": "Tampilkan semua",
     "expandRadiusBtn": "Perluas radius",
     "findWcHereBtn": "🚻 Cari WC terdekat",
-    "clearAddr": "Hapus alamat"
+    "clearAddr": "Hapus alamat",
+    "modeBike": "🚲 Sepeda",
+    "modeMoped50": "🛵 Motor 50cc",
+    "moped50Note": "🛵 Rute motor 50cc (Gentsuki): hindari jalan tol/ekspres, batas 30 km/jam, perhatikan belok kanan 2 tahap di persimpangan besar.",
+    "moped50FallbackNote": "(Menggunakan rute mobil cadangan — hindari rambu larangan 50cc/tol.)",
+    "voiceNavBtn": "Panduan suara",
+    "voiceNavOn": "Suara aktif",
+    "voiceReadStep": "Bacakan lanjut",
+    "voiceHeadphoneHint": "Panduan suara earphone & pelacakan GPS langsung aktif.",
+    "voiceUnsupported": "Browser ini belum mendukung panduan suara.",
+    "voiceStart": "Memulai panduan {mode}, jarak {dist}, sekitar {dur}.",
+    "voiceTurnPrep": "Dalam {dist}, {act}.",
+    "voiceTurnNow": "{act} sekarang.",
+    "voiceArrive": "Anda telah tiba di tujuan.",
+    "voiceOffRoute": "Keluar dari rute. Menghitung ulang jalur.",
+    "voiceTapStepHint": "Ketuk untuk mendengar langkah ini"
   },
   "weather": {
     "hourlyTitle": "Prakiraan 24 jam ke depan",
@@ -264,7 +279,8 @@
     "heatCautionBody": "Cuaca agak gerah ({t}°C). Minum air secara teratur saat berjalan.",
     "snowAlertTitle": "Peringatan salju",
     "snowAlertBody": "Ada salju saat ini atau beberapa jam lagi ({mm} cm). Hati-hati jalan licin dan jaga kehangatan.",
-    "nowLabel": "Kini"
+    "nowLabel": "Kini",
+    "neighborsTitle": "Cuaca prefektur sekitar"
   },
   "personal": {
     "panelTitle": "Pribadi & Pengaturan",
@@ -591,6 +607,15 @@
     "rerouteBtn": "Hitung ulang",
     "sharedTitle": "Lokasi dibagikan",
     "sharedRouteBtn": "Rute dari lokasi saya",
-    "sharedAroundBtn": "Cari WC lain di sekitar sini"
+    "sharedAroundBtn": "Cari WC lain di sekitar sini",
+    "compassPhoneFront": "Arah depan ponsel",
+    "compassAligned": "Arah sudah tepat! Jalan lurus ke depan",
+    "compassTurnRight": "Putar ke kanan sekitar {deg}°",
+    "compassTurnLeft": "Putar ke kiri sekitar {deg}°",
+    "compassTurnBack": "Berbalik arah (di belakang Anda)",
+    "compassMapNorthHint": "Atas lingkaran adalah Utara (N). Tekan \"Kompas\" agar mengikuti arah ponsel.",
+    "compassNoMag": "Sensor kompas magnetik tidak tersedia — menampilkan arah Utara (N di atas).",
+    "collapseListBtn": "Tutup daftar",
+    "expandListBtn": "Buka daftar"
   }
 }

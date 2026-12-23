@@ -46,11 +46,16 @@
   var startOrigin = null;
   var watchId = null;
   var compassOn = false;
+  var compassAbsolute = false;
   var heading = null;
+  var wasAligned = false;
   var reqId = 0;
 
   function pv() {
     return (typeof window !== 'undefined' && window.WCProviders) || (root && root.WCProviders);
+  }
+  function loc() {
+    return (typeof window !== 'undefined' && window.WCLocate) || (root && root.WCLocate);
   }
   function mt(key, vars) {
     var s = (opts && opts.trSection('map', key)) || key;
@@ -96,7 +101,9 @@
     }
     if (window.WCLocate && WCLocate.stopCompass) WCLocate.stopCompass();
     compassOn = false;
+    compassAbsolute = false;
     heading = null;
+    wasAligned = false;
   }
 
   function closeEmergency() {
@@ -110,15 +117,61 @@
     if (!origin || !candidates[activeIdx]) return;
     var dest = candidates[activeIdx];
     var m = computeLiveMetrics(origin, startOrigin, dest);
+    var liveHeading = compassOn && compassAbsolute && heading != null;
+    var deg = liveHeading ? ((m.bearing - heading + 360) % 360) : m.bearing;
+    var turn = liveHeading && loc() && loc().relativeTurn ? loc().relativeTurn(m.bearing, heading) : null;
+    var aligned = !!(turn && turn.state === 'ahead');
+
     if (el.arrow) {
-      var deg = compassOn && heading != null ? ((m.bearing - heading + 360) % 360) : m.bearing;
       el.arrow.style.transform = 'rotate(' + deg.toFixed(0) + 'deg)';
     }
+    if (el.rose) {
+      el.rose.style.transform = liveHeading ? ('rotate(' + ((-heading).toFixed(0)) + 'deg)') : 'rotate(0deg)';
+    }
+    if (el.dial) {
+      el.dial.classList.toggle('is-aligned', aligned);
+      el.dial.classList.toggle('is-live', liveHeading);
+    }
+    if (el.topMarker) {
+      el.topMarker.classList.toggle('is-aligned', aligned);
+      el.topMarker.textContent = liveHeading ? ('▲ ' + nt('compassPhoneFront')) : ('▲ ' + mt('dirN') + ' (N)');
+    }
+    if (aligned && !wasAligned && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(35); } catch (e) {}
+    }
+    wasAligned = aligned;
+
+    if (el.cue) {
+      el.cue.className = 'emg-cue';
+      if (liveHeading && turn) {
+        if (turn.state === 'ahead') {
+          el.cue.classList.add('is-ahead');
+          el.cue.textContent = '✅ ' + nt('compassAligned');
+        } else if (turn.state === 'right') {
+          el.cue.classList.add('is-turn');
+          el.cue.textContent = '↪ ' + nt('compassTurnRight', { deg: turn.absDeg });
+        } else if (turn.state === 'left') {
+          el.cue.classList.add('is-turn');
+          el.cue.textContent = '↩ ' + nt('compassTurnLeft', { deg: turn.absDeg });
+        } else {
+          el.cue.classList.add('is-back');
+          el.cue.textContent = '🔄 ' + nt('compassTurnBack');
+        }
+      } else if (compassOn && !compassAbsolute && heading != null) {
+        el.cue.classList.add('is-hint');
+        el.cue.textContent = '⚠️ ' + nt('compassNoMag');
+      } else {
+        el.cue.classList.add('is-hint');
+        el.cue.textContent = '🧭 ' + nt('compassMapNorthHint');
+      }
+    }
+
     if (el.distEl) {
       el.distEl.textContent = (m.isWalk ? '🚶 ' : '') + fmtDist(m.distM) + ' · ~' + fmtDur(m.durS);
     }
     if (el.dirLabel) {
-      el.dirLabel.textContent = compassDir(m.bearing) + (compassOn ? (' · ' + nt('compassOn')) : '');
+      var brgRounded = Math.round(m.bearing);
+      el.dirLabel.textContent = compassDir(m.bearing) + ' (' + brgRounded + '°)' + (liveHeading ? (' · ' + nt('compassOn')) : '');
     }
   }
 
@@ -132,11 +185,33 @@
     }
     var it = candidates[activeIdx];
 
+    var dialWrap = document.createElement('div'); dialWrap.className = 'emg-dial-wrap';
+    var topMarker = document.createElement('div'); topMarker.className = 'emg-top-marker';
+    el.topMarker = topMarker;
+    dialWrap.appendChild(topMarker);
+
     var dial = document.createElement('div'); dial.className = 'emg-dial';
+    el.dial = dial;
+    var notch = document.createElement('div'); notch.className = 'emg-notch'; notch.setAttribute('aria-hidden', 'true');
+    dial.appendChild(notch);
+
+    var rose = document.createElement('div'); rose.className = 'emg-rose'; rose.setAttribute('aria-hidden', 'true');
+    [['n', 'N'], ['e', 'E'], ['s', 'S'], ['w', 'W']].forEach(function (pair) {
+      var sp = document.createElement('span'); sp.className = 'emg-cardinal emg-c-' + pair[0]; sp.textContent = pair[1];
+      rose.appendChild(sp);
+    });
+    el.rose = rose;
+    dial.appendChild(rose);
+
     var arrow = document.createElement('div'); arrow.className = 'emg-arrow'; arrow.textContent = '⬆';
     el.arrow = arrow;
     dial.appendChild(arrow);
-    el.body.appendChild(dial);
+    dialWrap.appendChild(dial);
+    el.body.appendChild(dialWrap);
+
+    var cue = document.createElement('div'); cue.className = 'emg-cue'; cue.setAttribute('role', 'status'); cue.setAttribute('aria-live', 'polite');
+    el.cue = cue;
+    el.body.appendChild(cue);
 
     var distEl = document.createElement('div'); distEl.className = 'emg-dist';
     el.distEl = distEl;
@@ -170,9 +245,19 @@
       var cmp = document.createElement('button'); cmp.type = 'button'; cmp.className = 'btn ' + (compassOn ? 'btn-solid' : 'btn-line');
       cmp.textContent = '🧭 ' + nt(compassOn ? 'compassOn' : 'compassBtn');
       cmp.addEventListener('click', function () {
-        if (compassOn) { WCLocate.stopCompass(); compassOn = false; heading = null; renderEmergencyCard(); return; }
-        WCLocate.startCompass(function (h) { heading = h; updateLiveGuidance(); }).then(function () {
-          compassOn = true; renderEmergencyCard();
+        if (compassOn) {
+          WCLocate.stopCompass();
+          compassOn = false; compassAbsolute = false; heading = null; wasAligned = false;
+          renderEmergencyCard();
+          return;
+        }
+        WCLocate.startCompass(function (h, info) {
+          heading = h;
+          compassAbsolute = !!(info && info.absolute);
+          updateLiveGuidance();
+        }).then(function () {
+          compassOn = true;
+          renderEmergencyCard();
         }).catch(function () { if (opts && opts.toast) opts.toast(nt('compassNoSensor')); });
       });
       acts.appendChild(cmp);
@@ -200,6 +285,7 @@
       nxt.textContent = '⏭ ' + nt('urgentNextBtn') + ' (' + (activeIdx + 1) + '/' + Math.min(candidates.length, 6) + ')';
       nxt.addEventListener('click', function () {
         activeIdx = (activeIdx + 1) % Math.min(candidates.length, 6);
+        wasAligned = false;
         renderEmergencyCard();
       });
       acts.appendChild(nxt);
@@ -236,6 +322,19 @@
     el.body.appendChild(ld);
     if (typeof el.sheet.showModal === 'function') { if (!el.sheet.open) el.sheet.showModal(); }
     else el.sheet.setAttribute('open', '');
+
+    // Auto-start magnetic compass on devices that don't require iOS permission gesture (only uses absolute true-north events)
+    if (window.WCLocate && WCLocate.startCompass && typeof window.DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+      WCLocate.startCompass(function (h, info) {
+        if (rid !== reqId) return;
+        if (info && info.absolute) {
+          heading = h;
+          compassAbsolute = true;
+          compassOn = true;
+          updateLiveGuidance();
+        }
+      }).catch(function () {});
+    }
 
     var active = window.WCMaps ? WCMaps.getActiveOrigin() : null;
     var orgP = active ? Promise.resolve(active) : (window.WCMaps ? WCMaps.requestGps(false) : Promise.reject(new Error('nogeo')));

@@ -10,8 +10,10 @@
   var NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
   var OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/';
   var OSRM_FOOT_TABLE = 'https://routing.openstreetmap.de/routed-foot/table/v1/foot/';
+  var OSRM_BIKE = 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/';
   var OSRM_CAR = 'https://routing.openstreetmap.de/routed-car/route/v1/driving/';
   var OSRM_CAR_FALLBACK = 'https://router.project-osrm.org/route/v1/driving/';
+  var VALHALLA_URL = 'https://valhalla1.openstreetmap.de/route';
 
   var MAX_CANDIDATES = 25;
   var WALK_TABLE_CAP = 30;
@@ -310,21 +312,122 @@
       });
   }
 
+  function decodePolyline6(str) {
+    var coords = [], index = 0, lat = 0, lon = 0, len = str ? str.length : 0;
+    while (index < len) {
+      var b, shift = 0, result = 0;
+      do { b = str.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20 && index < len);
+      lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+      shift = 0; result = 0;
+      do { b = str.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20 && index < len);
+      lon += (result & 1) ? ~(result >> 1) : (result >> 1);
+      coords.push([lon / 1e6, lat / 1e6]);
+    }
+    return coords;
+  }
+
+  function mapValhallaManeuver(t) {
+    if (t === 1 || t === 2 || t === 3) return { type: 'depart', modifier: '' };
+    if (t === 4 || t === 5 || t === 6) return { type: 'arrive', modifier: '' };
+    if (t === 9 || t === 18 || t === 20 || t === 23) return { type: 'turn', modifier: 'slight right' };
+    if (t === 10) return { type: 'turn', modifier: 'right' };
+    if (t === 11) return { type: 'turn', modifier: 'sharp right' };
+    if (t === 12 || t === 13) return { type: 'turn', modifier: 'uturn' };
+    if (t === 14) return { type: 'turn', modifier: 'sharp left' };
+    if (t === 15) return { type: 'turn', modifier: 'left' };
+    if (t === 16 || t === 19 || t === 21 || t === 24) return { type: 'turn', modifier: 'slight left' };
+    if (t === 26 || t === 27) return { type: 'roundabout', modifier: '' };
+    return { type: 'continue', modifier: 'straight' };
+  }
+
+  function valhallaToOsrmRoute(trip, isMoped50) {
+    if (!trip || !Array.isArray(trip.legs) || !trip.legs[0]) throw new Error('no valhalla route');
+    var leg = trip.legs[0];
+    var coords = decodePolyline6(leg.shape || '');
+    if (coords.length < 2) throw new Error('bad valhalla shape');
+    var distM = Number(trip.summary && trip.summary.length ? trip.summary.length : 0) * 1000;
+    var durS = Number(trip.summary && trip.summary.time ? trip.summary.time : 0);
+    if (isMoped50 && distM > 0) {
+      // Legal 50cc top speed in Japan is 30 km/h; keep realistic urban average <= 24 km/h
+      durS = Math.max(durS, Math.round((distM / 1000) / 24 * 3600));
+    }
+    var steps = (leg.maneuvers || []).map(function (m) {
+      var mapped = mapValhallaManeuver(m.type);
+      var pt = coords[Math.min(Math.max(0, m.begin_shape_index || 0), coords.length - 1)];
+      var street = Array.isArray(m.street_names) && m.street_names.length ? m.street_names[0] : '';
+      return {
+        distance: Number(m.length || 0) * 1000,
+        duration: Number(m.time || 0),
+        name: street,
+        maneuver: { type: mapped.type, modifier: mapped.modifier, location: pt }
+      };
+    });
+    return {
+      distance: distM,
+      duration: durS,
+      geometry: { type: 'LineString', coordinates: coords },
+      legs: [{ steps: steps }],
+      meta: {
+        engine: 'valhalla',
+        avoidHighways: !!isMoped50,
+        hasHighway: !!(trip.summary && trip.summary.has_highway),
+        hasToll: !!(trip.summary && trip.summary.has_toll)
+      }
+    };
+  }
+
+  function fetchValhalla(origin, dest, costing, costingOpts, isMoped50) {
+    var payload = {
+      locations: [{ lat: origin.lat, lon: origin.lon }, { lat: dest.lat, lon: dest.lon }],
+      costing: costing,
+      units: 'kilometers'
+    };
+    if (costingOpts) {
+      payload.costing_options = {};
+      payload.costing_options[costing] = costingOpts;
+    }
+    return fetchWithTimeout(VALHALLA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    }, 8500)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (json) { return valhallaToOsrmRoute(json && json.trip, isMoped50); });
+  }
+
   function fetchOsrm(origin, dest, mode) {
-    var cacheKey = mode + ':' + origin.lat.toFixed(4) + ',' + origin.lon.toFixed(4) + '->' + dest.lat.toFixed(4) + ',' + dest.lon.toFixed(4);
+    var m = mode || 'walk';
+    var cacheKey = m + ':' + origin.lat.toFixed(4) + ',' + origin.lon.toFixed(4) + '->' + dest.lat.toFixed(4) + ',' + dest.lon.toFixed(4);
     if (routeCache[cacheKey]) return Promise.resolve(routeCache[cacheKey]);
     var coords = origin.lon.toFixed(6) + ',' + origin.lat.toFixed(6) + ';' + dest.lon.toFixed(6) + ',' + dest.lat.toFixed(6);
     var suffix = '?overview=full&geometries=geojson&steps=true';
-    var url = (mode === 'drive' ? OSRM_CAR : OSRM_FOOT) + coords + suffix;
     function parse(json) { if (!json || json.code !== 'Ok' || !json.routes || !json.routes[0]) throw new Error('no route'); return json.routes[0]; }
-    return fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, 8500)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(parse)
-      .catch(function (err) {
-        if (mode !== 'drive') throw err;
-        return fetchWithTimeout(OSRM_CAR_FALLBACK + coords + suffix, { headers: { Accept: 'application/json' } }, 8500)
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(parse);
-      })
-      .then(function (route) { putBounded(routeCache, cacheKey, route, CACHE_CAPS.route); return route; });
+    function getOsrm(base) {
+      return fetchWithTimeout(base + coords + suffix, { headers: { Accept: 'application/json' } }, 8500)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(parse);
+    }
+
+    var req;
+    if (m === 'moped50') {
+      req = fetchValhalla(origin, dest, 'motor_scooter', { top_speed: 30, use_highways: 0, use_tolls: 0 }, true)
+        .catch(function () {
+          return getOsrm(OSRM_CAR).catch(function () { return getOsrm(OSRM_CAR_FALLBACK); }).then(function (rt) {
+            rt.duration = Math.max(rt.duration || 0, Math.round((rt.distance / 1000) / 24 * 3600));
+            rt.meta = { engine: 'osrm-car-fallback', fallbackCar: true };
+            return rt;
+          });
+        });
+    } else if (m === 'bike') {
+      req = getOsrm(OSRM_BIKE).catch(function () {
+        return fetchValhalla(origin, dest, 'bicycle', { use_roads: 0.4, use_hills: 0.4 }, false);
+      });
+    } else if (m === 'drive') {
+      req = getOsrm(OSRM_CAR).catch(function () { return getOsrm(OSRM_CAR_FALLBACK); });
+    } else {
+      req = getOsrm(OSRM_FOOT);
+    }
+
+    return req.then(function (route) { putBounded(routeCache, cacheKey, route, CACHE_CAPS.route); return route; });
   }
 
   function effectiveDist(it) {
@@ -701,6 +804,8 @@
     queryNominatimPlaces: queryNominatimPlaces,
     fetchWalkTable: fetchWalkTable,
     fetchOsrm: fetchOsrm,
+    decodePolyline6: decodePolyline6,
+    valhallaToOsrmRoute: valhallaToOsrmRoute,
     findNearby: findNearby,
     searchNearbyWithWalk: searchNearbyWithWalk,
     mergeNearbyCandidates: mergeNearbyCandidates,
@@ -711,6 +816,8 @@
     resetState: resetState,
     OVERPASS_URLS: OVERPASS_URLS,
     OVERPASS_TIMEOUT_MS: OVERPASS_TIMEOUT_MS,
+    OSRM_BIKE: OSRM_BIKE,
+    VALHALLA_URL: VALHALLA_URL,
     WALK_TABLE_CAP: WALK_TABLE_CAP,
     CACHE_CAPS: CACHE_CAPS
   };

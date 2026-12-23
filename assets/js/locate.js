@@ -89,28 +89,60 @@
   var compassHandler = null;
   var compassEventName = null;
   var compassFallbackTimer = null;
+  var lastSmoothHeading = null;
+
+  function screenAngle() {
+    if (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.angle === 'number') {
+      return screen.orientation.angle;
+    }
+    if (typeof window !== 'undefined' && typeof window.orientation === 'number') {
+      return window.orientation;
+    }
+    return 0;
+  }
+
+  function smoothAngle(prevDeg, nextDeg, alpha) {
+    if (prevDeg == null || !isFinite(prevDeg)) return ((nextDeg % 360) + 360) % 360;
+    var a = typeof alpha === 'number' ? alpha : 0.35;
+    var r1 = prevDeg * Math.PI / 180;
+    var r2 = nextDeg * Math.PI / 180;
+    var x = (1 - a) * Math.cos(r1) + a * Math.cos(r2);
+    var y = (1 - a) * Math.sin(r1) + a * Math.sin(r2);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  function relativeTurn(bearingDeg, headingDeg) {
+    var delta = (((bearingDeg - headingDeg) % 360) + 540) % 360 - 180;
+    var absDeg = Math.round(Math.abs(delta));
+    var state = 'ahead';
+    if (absDeg > 150) state = 'back';
+    else if (delta > 20) state = 'right';
+    else if (delta < -20) state = 'left';
+    return { delta: delta, absDeg: absDeg, state: state };
+  }
 
   function stopCompass() {
     if (compassFallbackTimer) {
       clearTimeout(compassFallbackTimer);
       compassFallbackTimer = null;
     }
+    lastSmoothHeading = null;
     if (typeof window === 'undefined' || !compassHandler || !compassEventName) return;
     window.removeEventListener(compassEventName, compassHandler, true);
     compassHandler = null;
     compassEventName = null;
   }
 
-  function extractHeading(e) {
+  function extractHeadingInfo(e) {
     if (!e) return null;
+    var rot = screenAngle();
     if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading)) {
-      return (e.webkitCompassHeading + 360) % 360;
-    }
-    if (typeof e.alpha === 'number' && isFinite(e.alpha) && e.absolute !== false) {
-      return (360 - e.alpha) % 360;
+      if (typeof e.webkitCompassAccuracy === 'number' && e.webkitCompassAccuracy < 0) return null;
+      return { heading: (e.webkitCompassHeading + rot + 360) % 360, absolute: true };
     }
     if (typeof e.alpha === 'number' && isFinite(e.alpha)) {
-      return (360 - e.alpha) % 360;
+      var isAbs = e.absolute === true || e.type === 'deviceorientationabsolute';
+      return { heading: (360 - e.alpha + rot + 360) % 360, absolute: isAbs };
     }
     return null;
   }
@@ -120,15 +152,19 @@
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
       return Promise.reject(new Error('no_compass'));
     }
+    function handleEvent(e) {
+      var info = extractHeadingInfo(e);
+      if (!info) return false;
+      lastSmoothHeading = smoothAngle(lastSmoothHeading, info.heading, 0.35);
+      onHeading(lastSmoothHeading, { absolute: info.absolute, raw: info.heading });
+      return true;
+    }
     function bind() {
       return new Promise(function (resolve) {
         var gotFirst = false;
         compassEventName = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
         compassHandler = function (e) {
-          var h = extractHeading(e);
-          if (h == null) return;
-          gotFirst = true;
-          onHeading(h);
+          if (handleEvent(e)) gotFirst = true;
         };
         window.addEventListener(compassEventName, compassHandler, true);
         compassFallbackTimer = setTimeout(function () {
@@ -136,10 +172,7 @@
           if (!gotFirst && compassEventName === 'deviceorientationabsolute') {
             stopCompass();
             compassEventName = 'deviceorientation';
-            compassHandler = function (e) {
-              var h = extractHeading(e);
-              if (h != null) onHeading(h);
-            };
+            compassHandler = function (e) { handleEvent(e); };
             window.addEventListener(compassEventName, compassHandler, true);
           }
         }, 1200);
@@ -161,7 +194,10 @@
     formatAccuracyText: formatAccuracyText,
     locateByIp: locateByIp,
     startCompass: startCompass,
-    stopCompass: stopCompass
+    stopCompass: stopCompass,
+    smoothAngle: smoothAngle,
+    relativeTurn: relativeTurn,
+    extractHeadingInfo: extractHeadingInfo
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -10,6 +10,7 @@ const LANGS = ['vi', 'ja', 'en', 'zh', 'ko', 'fil', 'ne', 'id', 'my', 'pt-BR'];
 const JS_FILES = [
   'assets/js/favorites.js',
   'assets/js/speech.js',
+  'assets/js/prefectures.js',
   'assets/js/weather.js',
   'assets/js/jp-addr.js',
   'assets/js/camera.js',
@@ -18,6 +19,7 @@ const JS_FILES = [
   'assets/js/stations.js',
   'assets/js/geocode.js',
   'assets/js/providers.js',
+  'assets/js/voice-nav.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/emergency.js',
@@ -122,6 +124,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
   assert.deepEqual(scripts, [
     'assets/js/favorites.js',
     'assets/js/speech.js',
+    'assets/js/prefectures.js',
     'assets/js/weather.js',
     'assets/js/jp-addr.js',
     'assets/js/camera.js',
@@ -130,6 +133,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/stations.js',
     'assets/js/geocode.js',
     'assets/js/providers.js',
+    'assets/js/voice-nav.js',
     'assets/js/nearby.js',
     'assets/js/maps.js',
     'assets/js/emergency.js',
@@ -819,7 +823,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v19'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v20'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -939,6 +943,149 @@ await testAsync('WCProviders.findNearby handles Overpass 429/500 failover, coold
     assert.equal(fm.isOstomate, true);
     assert.equal(fm.hasIndoorToilet, true);
     assert.ok(nomCalls >= 1);
+  } finally {
+    globalThis.fetch = origFetch;
+    pv.resetState();
+  }
+});
+
+// 29. v20 features: Compass relativeTurn/smoothAngle, collapsible nearby hub, 47 prefectures adjacency, and WCVoiceNav proximity engine
+test('Compass alignment cues, collapsible nearby hub, 47 prefectures neighbors, and WCVoiceNav progress work', () => {
+  const wcl = require(path.join(ROOT, 'assets/js/locate.js'));
+  const prf = require(path.join(ROOT, 'assets/js/prefectures.js'));
+  const vn = require(path.join(ROOT, 'assets/js/voice-nav.js'));
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const html = read('index.html');
+  const emg = read('assets/js/emergency.js');
+  const weather = read('assets/js/weather.js');
+  const maps = read('assets/js/maps.js');
+
+  // Compass alignment & circular wrap-around smoothing
+  assert.equal(wcl.relativeTurn(10, 358).state, 'ahead');
+  assert.equal(wcl.relativeTurn(90, 20).state, 'right');
+  assert.equal(wcl.relativeTurn(90, 20).absDeg, 70);
+  assert.equal(wcl.relativeTurn(300, 10).state, 'left');
+  assert.equal(wcl.relativeTurn(300, 10).absDeg, 70);
+  assert.equal(wcl.relativeTurn(190, 10).state, 'back');
+  const sm = wcl.smoothAngle(355, 5, 0.5);
+  assert.ok(sm < 5 || sm > 355, `Expected circular average near 0°, got ${sm}`);
+
+  // All 47 prefectures valid with valid neighbor IDs & lookup
+  assert.equal(prf.PREFS.length, 47);
+  for (const p of prf.PREFS) {
+    assert.ok(p.lat >= 24 && p.lat <= 46 && p.lon >= 122 && p.lon <= 146, `Bad pref coords: ${p.en}`);
+    assert.ok(Array.isArray(p.n) && p.n.length >= 3, `Pref ${p.en} needs >=3 neighbors`);
+    for (const nid of p.n) assert.ok(prf.BY_ID[nid], `Unknown neighbor id ${nid} in ${p.en}`);
+  }
+  const tokyoNb = prf.getNeighbors(35.6895, 139.6917, 'Tokyo');
+  assert.equal(tokyoNb.current.id, '13');
+  assert.ok(tokyoNb.neighbors.some((x) => x.en === 'Kanagawa'));
+  assert.ok(tokyoNb.neighbors.some((x) => x.en === 'Saitama'));
+  assert.ok(tokyoNb.neighbors.some((x) => x.en === 'Chiba'));
+  assert.equal(prf.getNeighbors(40.7128, -74.006, 'New York'), null);
+
+  // Voice nav proximity alerts: prep -> now -> arrive & off-route detection
+  const route = {
+    geometry: {
+      type: 'LineString',
+      coordinates: [[139.7000, 35.6900], [139.7000, 35.6920], [139.7020, 35.6920]]
+    },
+    legs: [{
+      steps: [
+        { distance: 0, maneuver: { type: 'depart', location: [139.7000, 35.6900] } },
+        { distance: 222, name: 'Meiji-dori', maneuver: { type: 'turn', modifier: 'right', location: [139.7000, 35.6920] } },
+        { distance: 180, name: '', maneuver: { type: 'arrive', location: [139.7020, 35.6920] } }
+      ]
+    }]
+  };
+  const st = vn.createProgressState();
+  // ~75m before turn on moped50 (prep threshold 130m) -> prep
+  const evPrep = vn.evaluateProgress({ lat: 35.69132, lon: 139.7000 }, route, st, 'moped50', 100000);
+  assert.equal(evPrep.event, 'prep');
+  // Repeat at same spot does NOT re-speak prep
+  const evDup = vn.evaluateProgress({ lat: 35.69132, lon: 139.7000 }, route, st, 'moped50', 101000);
+  assert.equal(evDup.event, null);
+  // ~20m before turn (now threshold 35m) -> now
+  const evNow = vn.evaluateProgress({ lat: 35.69182, lon: 139.7000 }, route, st, 'moped50', 102000);
+  assert.equal(evNow.event, 'now');
+  // Off-route (~180m west of polyline) -> offroute
+  const evOff = vn.evaluateProgress({ lat: 35.6910, lon: 139.6980 }, route, st, 'moped50', 120000);
+  assert.equal(evOff.event, 'offroute');
+  // At destination (~5m away) -> arrive
+  const evArr = vn.evaluateProgress({ lat: 35.6920, lon: 139.70196 }, route, st, 'moped50', 140000);
+  assert.equal(evArr.event, 'arrive');
+
+  // Google Maps bicycling URL + UI DOM IDs & hooks
+  assert.match(nb.buildGmapsDirectionsUrl({ lat: 35.68, lon: 139.70 }, { lat: 35.69, lon: 139.71 }, 'bike'), /travelmode=bicycling/);
+  assert.match(html, /id="nearby-collapse-btn"/);
+  assert.match(html, /id="nearby-collapse-bottom"/);
+  assert.match(html, /id="neighbor-weather-wrap"/);
+  assert.match(emg, /compassAligned/);
+  assert.match(emg, /emg-top-marker/);
+  assert.match(weather, /loadNeighborWeather/);
+  assert.match(maps, /modeMoped50/);
+  assert.match(maps, /modeBike/);
+  assert.match(maps, /toggleVoiceNav/);
+});
+
+// 30. Real async mock-fetch routing test: bicycle (OSRM bike) & 50cc moped (Valhalla motor_scooter avoiding highways + 30 km/h cap)
+await testAsync('WCProviders.fetchOsrm routes bicycle via routed-bike and 50cc moped via Valhalla motor_scooter with car fallback', async () => {
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const origFetch = globalThis.fetch;
+  let lastValhallaBody = null;
+  let bikeUrlHit = '';
+
+  try {
+    pv.resetState();
+    globalThis.fetch = async (url, opts) => {
+      const u = String(url);
+      if (u.includes('routed-bike')) {
+        bikeUrlHit = u;
+        return {
+          ok: true, status: 200,
+          json: async () => ({
+            code: 'Ok',
+            routes: [{ distance: 1200, duration: 320, geometry: { type: 'LineString', coordinates: [[139.70, 35.69], [139.71, 35.695]] }, legs: [{ steps: [] }] }]
+          })
+        };
+      }
+      if (u.includes('valhalla1.openstreetmap.de')) {
+        lastValhallaBody = JSON.parse(opts.body);
+        return {
+          ok: true, status: 200,
+          json: async () => ({
+            trip: {
+              summary: { length: 2.4, time: 180, has_highway: false, has_toll: false },
+              legs: [{
+                shape: 'glhacA_~smiG}CoYeCaS',
+                maneuvers: [
+                  { type: 3, length: 1.2, time: 90, street_names: ['甲州街道'], begin_shape_index: 0 },
+                  { type: 10, length: 1.2, time: 90, street_names: ['明治通り'], begin_shape_index: 1 },
+                  { type: 4, length: 0, time: 0, begin_shape_index: 2 }
+                ]
+              }]
+            }
+          })
+        };
+      }
+      return { ok: false, status: 500, json: async () => ({}) };
+    };
+
+    const bikeRt = await pv.fetchOsrm({ lat: 35.6896, lon: 139.7006 }, { lat: 35.695, lon: 139.71 }, 'bike');
+    assert.ok(bikeUrlHit.includes('routed-bike'));
+    assert.equal(bikeRt.distance, 1200);
+
+    const mopedRt = await pv.fetchOsrm({ lat: 35.6896, lon: 139.7006 }, { lat: 35.695, lon: 139.71 }, 'moped50');
+    assert.equal(lastValhallaBody.costing, 'motor_scooter');
+    assert.equal(lastValhallaBody.costing_options.motor_scooter.top_speed, 30);
+    assert.equal(lastValhallaBody.costing_options.motor_scooter.use_highways, 0);
+    assert.equal(lastValhallaBody.costing_options.motor_scooter.use_tolls, 0);
+    assert.equal(mopedRt.distance, 2400);
+    // 2.4 km at <=24 km/h realistic urban 50cc average => >= 360s even when raw time was 180s
+    assert.ok(mopedRt.duration >= 360, `Expected 50cc speed-capped duration >=360s, got ${mopedRt.duration}`);
+    assert.equal(mopedRt.legs[0].steps[1].maneuver.modifier, 'right');
+    assert.equal(mopedRt.legs[0].steps[1].name, '明治通り');
+    assert.equal(mopedRt.meta.avoidHighways, true);
   } finally {
     globalThis.fetch = origFetch;
     pv.resetState();

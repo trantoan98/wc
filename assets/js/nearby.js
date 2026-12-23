@@ -95,7 +95,9 @@
   }
 
   function buildGmapsDirectionsUrl(origin, dest, mode) {
-    var travel = mode === 'driving' ? 'driving' : 'walking';
+    var travel = mode === 'driving' || mode === 'drive' || mode === 'moped50'
+      ? 'driving'
+      : (mode === 'bicycling' || mode === 'bike' ? 'bicycling' : 'walking');
     var url = 'https://www.google.com/maps/dir/?api=1';
     if (origin && origin.lat != null && origin.lon != null) {
       url += '&origin=' + encodeURIComponent(origin.lat + ',' + origin.lon);
@@ -207,8 +209,13 @@
   var lastApiState = null;
   var reqId = 0;
   var hasSearched = false;
+  var isCollapsed = false;
 
-  function nt(key) { return (opts && opts.trSection('nearby', key)) || key; }
+  function nt(key, vars) {
+    var s = (opts && opts.trSection('nearby', key)) || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', String(vars[k])); });
+    return s;
+  }
   function mt(key, vars) {
     var s = (opts && opts.trSection('map', key)) || key;
     if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', String(vars[k])); });
@@ -250,10 +257,15 @@
       b.setAttribute('aria-selected', activeTab === tb.cat ? 'true' : 'false');
       b.textContent = tb.ico + ' ' + nt(tb.key);
       b.addEventListener('click', function () {
-        if (activeTab === tb.cat && hasSearched) return;
+        if (activeTab === tb.cat && hasSearched) {
+          isCollapsed = !isCollapsed;
+          renderResults();
+          return;
+        }
         activeTab = tb.cat;
         activeClassFilter = 'all';
         activeWcFilter = 'all';
+        isCollapsed = false;
         renderTabs();
         var activeOrg = window.WCMaps ? WCMaps.getActiveOrigin() : null;
         if (hasSearched || activeOrg) runSearch(false);
@@ -354,28 +366,29 @@
     if (el.openMapBtn) { el.openMapBtn.textContent = '🗺️ ' + nt('openMapBtn'); el.openMapBtn.hidden = !hasSearched && !activeOrg; }
 
     if (!hasSearched) {
+      if (el.collapseBtn) el.collapseBtn.hidden = true;
+      if (el.collapseBottom) el.collapseBottom.hidden = true;
       if (el.filtersFold) el.filtersFold.hidden = true;
       if (el.classFilters) el.classFilters.hidden = true;
       if (el.wcFilters) el.wcFilters.hidden = true;
+      el.list.hidden = false;
       if (el.status) el.status.textContent = nt('emptyPrompt');
       return;
     }
 
-    renderClassFilters(tabDef);
-    renderWcFilters(tabDef);
-    if (el.filtersFold) {
-      el.filtersFold.hidden = !tabDef.isWc || !lastItems.length;
-      if (el.filtersSummary) {
-        var baseLbl = String(nt('filterTitle')).replace(/[:：]\s*$/, '');
-        var activeCount = (activeClassFilter !== 'all' ? 1 : 0) + (activeWcFilter !== 'all' ? 1 : 0);
-        el.filtersSummary.textContent = '🎛️ ' + baseLbl + (activeCount ? (' (' + activeCount + ')') : '');
-      }
-    }
     var shown = lastItems.filter(function (it) {
       if (tabDef.isWc && activeClassFilter !== 'all' && (it.accessClass || 'unknown') !== activeClassFilter) return false;
       if (tabDef.isWc && activeWcFilter !== 'all' && !matchesWcFilter(it, activeWcFilter)) return false;
       return true;
     }).slice(0, 10);
+
+    if (el.collapseBtn) {
+      el.collapseBtn.hidden = false;
+      el.collapseBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      el.collapseBtn.textContent = isCollapsed
+        ? ('▼ ' + nt('expandListBtn') + (shown.length ? (' (' + shown.length + ')') : ''))
+        : ('▲ ' + nt('collapseListBtn'));
+    }
 
     var apiBusy = !!(lastApiState && (lastApiState.rateLimited || lastApiState.overloaded));
     if (el.status) {
@@ -391,7 +404,29 @@
       }
     }
 
+    if (isCollapsed) {
+      if (el.filtersFold) el.filtersFold.hidden = true;
+      if (el.classFilters) el.classFilters.hidden = true;
+      if (el.wcFilters) el.wcFilters.hidden = true;
+      el.list.hidden = true;
+      if (el.collapseBottom) el.collapseBottom.hidden = true;
+      return;
+    }
+
+    el.list.hidden = false;
+    renderClassFilters(tabDef);
+    renderWcFilters(tabDef);
+    if (el.filtersFold) {
+      el.filtersFold.hidden = !tabDef.isWc || !lastItems.length;
+      if (el.filtersSummary) {
+        var baseLbl = String(nt('filterTitle')).replace(/[:：]\s*$/, '');
+        var activeCount = (activeClassFilter !== 'all' ? 1 : 0) + (activeWcFilter !== 'all' ? 1 : 0);
+        el.filtersSummary.textContent = '🎛️ ' + baseLbl + (activeCount ? (' (' + activeCount + ')') : '');
+      }
+    }
+
     if (lastItems.length && !shown.length) {
+      if (el.collapseBottom) el.collapseBottom.hidden = true;
       var resetLi = document.createElement('li');
       resetLi.className = 'nearby-empty-filter';
       var resetBtn = document.createElement('button');
@@ -520,12 +555,18 @@
       li.appendChild(acts);
       el.list.appendChild(li);
     });
+
+    if (el.collapseBottom) {
+      el.collapseBottom.hidden = shown.length === 0;
+      el.collapseBottom.textContent = '▲ ' + nt('collapseListBtn');
+    }
   }
 
   function runSearch(forceFreshGps) {
     if (!window.WCMaps || !WCMaps.searchNearbyWithWalk) return;
     var rid = ++reqId;
     hasSearched = true;
+    isCollapsed = false;
     lastApiState = null;
     el.status.textContent = nt('loading');
     el.findBtn.classList.add('is-loading');
@@ -574,6 +615,8 @@
     el.tabs = document.getElementById('nearby-tabs');
     el.findBtn = document.getElementById('nearby-find-btn');
     el.openMapBtn = document.getElementById('nearby-map-btn');
+    el.collapseBtn = document.getElementById('nearby-collapse-btn');
+    el.collapseBottom = document.getElementById('nearby-collapse-bottom');
     el.legendFold = document.getElementById('nearby-legend-fold');
     el.legendSummary = document.getElementById('nearby-legend-summary');
     el.legend = document.getElementById('nearby-legend');
@@ -593,6 +636,15 @@
     el.openMapBtn.addEventListener('click', function () {
       if (window.WCMaps) WCMaps.openCategory(activeTab);
     });
+    function toggleCollapse() {
+      isCollapsed = !isCollapsed;
+      renderResults();
+      if (isCollapsed && el.title && el.title.scrollIntoView) {
+        try { el.title.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }
+    }
+    if (el.collapseBtn) el.collapseBtn.addEventListener('click', toggleCollapse);
+    if (el.collapseBottom) el.collapseBottom.addEventListener('click', toggleCollapse);
     applyStaticI18n();
   };
   api.onLanguageChange = applyStaticI18n;

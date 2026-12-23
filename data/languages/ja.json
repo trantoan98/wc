@@ -244,7 +244,22 @@
     "showAllBtn": "すべて表示",
     "expandRadiusBtn": "範囲を広げる",
     "findWcHereBtn": "🚻 近くのトイレ",
-    "clearAddr": "住所を消去"
+    "clearAddr": "住所を消去",
+    "modeBike": "🚲 自転車",
+    "modeMoped50": "🛵 原付50cc",
+    "moped50Note": "🛵 原付一種（50cc）ルート：高速・有料道路を回避、法定速度30km/h、大きい交差点では二段階右折にご注意ください。",
+    "moped50FallbackNote": "（車ルートで代替中：自動車専用道路に入らないようご注意ください）",
+    "voiceNavBtn": "音声案内",
+    "voiceNavOn": "音声案内中",
+    "voiceReadStep": "次を読む",
+    "voiceHeadphoneHint": "イヤホン対応の音声案内とGPS追従を開始しました。",
+    "voiceUnsupported": "このブラウザは音声読み上げに対応していません。",
+    "voiceStart": "{mode}の案内を開始します。距離は{dist}、目安は{dur}です。",
+    "voiceTurnPrep": "{dist}先、{act}。",
+    "voiceTurnNow": "まもなく{act}。",
+    "voiceArrive": "目的地に到着しました。",
+    "voiceOffRoute": "ルートを外れました。再検索します。",
+    "voiceTapStepHint": "タップで読み上げ"
   },
   "weather": {
     "hourlyTitle": "24時間予報",
@@ -264,7 +279,8 @@
     "heatCautionBody": "やや蒸し暑い（体感 {t}°C）。移動中は定期的に水分を摂りましょう。",
     "snowAlertTitle": "雪の注意報",
     "snowAlertBody": "現在または数時間以内に降雪予報（{mm} cm）。路面の凍結・転倒と防寒に注意してください。",
-    "nowLabel": "現在"
+    "nowLabel": "現在",
+    "neighborsTitle": "近隣都道府県の天気"
   },
   "personal": {
     "panelTitle": "マイ設定・お気に入り",
@@ -591,6 +607,15 @@
     "rerouteBtn": "再ルート",
     "sharedTitle": "共有された場所",
     "sharedRouteBtn": "現在地からルート案内",
-    "sharedAroundBtn": "この周辺のトイレを探す"
+    "sharedAroundBtn": "この周辺のトイレを探す",
+    "compassPhoneFront": "スマホの正面方向",
+    "compassAligned": "正しい方向です！このまま直進してください",
+    "compassTurnRight": "右へ約{deg}°回転してください",
+    "compassTurnLeft": "左へ約{deg}°回転してください",
+    "compassTurnBack": "後ろ方向です（振り返ってください）",
+    "compassMapNorthHint": "円の上側が北（N）です。「コンパス」を押すとスマホの向きに連動します。",
+    "compassNoMag": "磁気コンパス非対応のため、上＝北（N）基準で表示しています。",
+    "collapseListBtn": "折りたたむ",
+    "expandListBtn": "展開する"
   }
 }

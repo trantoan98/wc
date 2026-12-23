@@ -362,6 +362,7 @@
   function stopFollowGps() {
     if (watchId !== null && navigator.geolocation) { try { navigator.geolocation.clearWatch(watchId); } catch (e) {} watchId = null; }
     if (window.WCLocate && WCLocate.stopCompass) WCLocate.stopCompass();
+    if (window.WCVoiceNav && WCVoiceNav.stop) WCVoiceNav.stop();
     compassActive = false; routeCompassHeading = null; routeCompassArrow = null;
     if (map && pinClickHandler) { map.off('click', pinClickHandler); pinClickHandler = null; }
     if (pinMarker && markersLayer) { try { markersLayer.removeLayer(pinMarker); } catch (e) {} pinMarker = null; }
@@ -430,16 +431,8 @@
     }).catch(function () { setMapOverlay(mt('mapLibError'), false); });
   }
 
-  function toggleFollowGps(btn) {
-    if (watchId !== null) {
-      try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
-      watchId = null;
-      btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps');
-      if (viewMode === 'route') renderRoutePanel();
-      return;
-    }
-    if (!navigator.geolocation) { if (opts && opts.toast) opts.toast(opts.trCore('noGeo')); return; }
-    btn.classList.add('on'); btn.textContent = '● ' + mt('followingGps');
+  function startFollowGpsWatch() {
+    if (watchId !== null || !navigator.geolocation) return false;
     watchId = navigator.geolocation.watchPosition(function (p) {
       var lat = p.coords.latitude, lon = p.coords.longitude;
       originGps = { lat: lat, lon: lon, label: (originGps && originGps.label) || mt('originGps'), acc: p.coords.accuracy || null };
@@ -449,11 +442,30 @@
         map.panTo([lat, lon], { animate: true });
       }
       updateRouteCompassArrow();
+      if (window.WCVoiceNav && WCVoiceNav.isActive()) {
+        var loc = (opts.getLangMeta() && opts.getLangMeta().locale) || 'vi-VN';
+        WCVoiceNav.onPosition({ lat: lat, lon: lon }, loc);
+      }
     }, function (e) {
       try { navigator.geolocation.clearWatch(watchId); } catch (er) {}
-      watchId = null; btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps');
+      watchId = null;
+      if (viewMode === 'route') renderRoutePanel();
       if (opts && opts.toast) opts.toast(opts.trCore(e && e.code === 1 ? 'denied' : 'locationError'));
-    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+    }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 15000 });
+    return true;
+  }
+
+  function toggleFollowGps(btn) {
+    if (watchId !== null) {
+      try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
+      watchId = null;
+      if (btn) { btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps'); }
+      if (viewMode === 'route') renderRoutePanel();
+      return;
+    }
+    if (!navigator.geolocation) { if (opts && opts.toast) opts.toast(opts.trCore('noGeo')); return; }
+    if (btn) { btn.classList.add('on'); btn.textContent = '● ' + mt('followingGps'); }
+    startFollowGpsWatch();
     if (viewMode === 'route') renderRoutePanel();
   }
 
@@ -888,6 +900,91 @@
     refreshMapSize();
   }
 
+  function gmapsTravelMode(mode) {
+    if (mode === 'bike') return 'bicycling';
+    return (mode === 'drive' || mode === 'moped50') ? 'driving' : 'walking';
+  }
+
+  function straightSpeedMpm(mode) {
+    if (mode === 'drive') return 500;
+    if (mode === 'moped50') return 400;
+    if (mode === 'bike') return 230;
+    return 75;
+  }
+
+  function routeVoiceLocale() {
+    return (opts && opts.getLangMeta && opts.getLangMeta() && opts.getLangMeta().locale) || 'vi-VN';
+  }
+
+  function formatVoiceEvent(ev) {
+    if (!ev || !ev.event) return '';
+    if (ev.event === 'arrive') return mt('voiceArrive');
+    if (ev.event === 'offroute') return mt('voiceOffRoute');
+    var act = ev.step ? stepText(ev.step) : '';
+    if (ev.event === 'now') return mt('voiceTurnNow', { act: act });
+    if (ev.event === 'prep') return mt('voiceTurnPrep', { dist: fmtDist(ev.distToTurn || 0), act: act });
+    return '';
+  }
+
+  function buildVoiceIntro(origin, dest) {
+    var modeLbl = mt(travelMode === 'bike' ? 'modeBike' : (travelMode === 'moped50' ? 'modeMoped50' : (travelMode === 'drive' ? 'modeDrive' : 'modeWalk'))).replace(/^[^\p{L}\p{N}]+/u, '');
+    if (lastRouteData && !lastRouteStraight) {
+      var steps = window.WCVoiceNav ? WCVoiceNav.getNavigableSteps(lastRouteData) : [];
+      var intro = mt('voiceStart', { mode: modeLbl, dist: fmtDist(lastRouteData.distance), dur: fmtDur(lastRouteData.duration) });
+      if (steps.length) {
+        var st0 = steps[0];
+        var nextLine = st0.distance > 15
+          ? mt('voiceTurnPrep', { dist: fmtDist(st0.distance), act: stepText(st0) })
+          : stepText(st0);
+        intro += ' ' + nextLine;
+      }
+      return intro;
+    }
+    if (origin && dest) {
+      var sm = haversine(origin.lat, origin.lon, dest.lat, dest.lon);
+      return mt('straightLineNote', { dir: compassDir(bearingDeg(origin.lat, origin.lon, dest.lat, dest.lon)) }) + ' ' + fmtDist(sm);
+    }
+    return '';
+  }
+
+  function highlightActiveStep(idx) {
+    var list = el.body ? el.body.querySelector('.steps-list') : null;
+    if (!list) return;
+    var items = list.children;
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('is-current-step', i === idx);
+    }
+  }
+
+  function toggleVoiceNav(origin, dest) {
+    if (!window.WCVoiceNav || !WCVoiceNav.canSpeak()) {
+      if (opts && opts.toast) opts.toast(mt('voiceUnsupported'));
+      return;
+    }
+    if (WCVoiceNav.isActive()) {
+      WCVoiceNav.stop();
+      renderRoutePanel();
+      return;
+    }
+    var loc = routeVoiceLocale();
+    WCVoiceNav.start({
+      route: lastRouteData,
+      mode: travelMode,
+      locale: loc,
+      introText: buildVoiceIntro(origin, dest),
+      formatSpeech: formatVoiceEvent,
+      onProgress: function (ev) { if (ev && typeof ev.stepIdx === 'number') highlightActiveStep(ev.stepIdx); },
+      onOffRoute: function (gps) {
+        if (currentRouteDest) {
+          startRoute({ lat: gps.lat, lon: gps.lon, label: (originGps && originGps.label) || mt('originGps') }, currentRouteDest);
+        }
+      }
+    });
+    if (watchId === null && navigator.geolocation) startFollowGpsWatch();
+    if (opts && opts.toast) opts.toast(mt('voiceHeadphoneHint'), 'ok');
+    renderRoutePanel();
+  }
+
   function renderRoutePanel() {
     viewMode = 'route';
     if (el.searchAreaBtn) el.searchAreaBtn.hidden = true;
@@ -911,14 +1008,20 @@
     var card = document.createElement('div'); card.className = 'route-dest';
     var h3 = document.createElement('h3'); h3.textContent = dest.name; card.appendChild(h3);
     if (dest.sub) { var sub = document.createElement('p'); sub.textContent = dest.sub; card.appendChild(sub); }
-    var tabs = document.createElement('div'); tabs.className = 'mode-tabs';
-    [['walk', 'modeWalk'], ['drive', 'modeDrive']].forEach(function (pair) {
+    var tabs = document.createElement('div'); tabs.className = 'mode-tabs mode-tabs-4';
+    [['walk', 'modeWalk'], ['bike', 'modeBike'], ['moped50', 'modeMoped50'], ['drive', 'modeDrive']].forEach(function (pair) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'mode-tab' + (travelMode === pair[0] ? ' active' : '');
       b.textContent = mt(pair[1]);
       b.addEventListener('click', function () { if (travelMode !== pair[0]) { travelMode = pair[0]; startRoute(origin, dest); } });
       tabs.appendChild(b);
     });
     card.appendChild(tabs); el.body.appendChild(card);
+
+    if (travelMode === 'moped50') {
+      var mNote = document.createElement('p'); mNote.className = 'route-note route-moped-note';
+      mNote.textContent = mt('moped50Note') + (lastRouteData && lastRouteData.meta && lastRouteData.meta.fallbackCar ? (' ' + mt('moped50FallbackNote')) : '');
+      el.body.appendChild(mNote);
+    }
 
     var summary = document.createElement('div'); summary.className = 'route-summary';
     var stats = document.createElement('div'); stats.className = 'route-stats';
@@ -927,19 +1030,41 @@
     if (lastRouteData && !lastRouteStraight) { eta.textContent = fmtDur(lastRouteData.duration); dist.textContent = '· ' + fmtDist(lastRouteData.distance); }
     else if (lastRouteStraight) {
       var sm = haversine(origin.lat, origin.lon, dest.lat, dest.lon);
-      eta.textContent = '~' + fmtDur((sm / (travelMode === 'drive' ? 500 : 75)) * 60); dist.textContent = '· ' + fmtDist(sm);
+      eta.textContent = '~' + fmtDur((sm / straightSpeedMpm(travelMode)) * 60); dist.textContent = '· ' + fmtDist(sm);
     } else eta.textContent = mt('routingLoading');
     stats.appendChild(eta); stats.appendChild(dist); summary.appendChild(stats);
+
+    var ctrlRow = document.createElement('div'); ctrlRow.className = 'route-ctrl-row';
+    if (window.WCVoiceNav && WCVoiceNav.canSpeak()) {
+      var vOn = WCVoiceNav.isActive();
+      var vBtn = document.createElement('button'); vBtn.type = 'button'; vBtn.className = 'follow-btn voice-btn' + (vOn ? ' on' : '');
+      vBtn.setAttribute('aria-pressed', vOn ? 'true' : 'false');
+      vBtn.textContent = vOn ? ('🔊 ' + mt('voiceNavOn')) : ('🎧 ' + mt('voiceNavBtn'));
+      vBtn.addEventListener('click', function () { toggleVoiceNav(origin, dest); });
+      ctrlRow.appendChild(vBtn);
+      if (vOn) {
+        var readBtn = document.createElement('button'); readBtn.type = 'button'; readBtn.className = 'follow-btn';
+        readBtn.textContent = '▶ ' + mt('voiceReadStep');
+        readBtn.addEventListener('click', function () {
+          var steps = lastRouteData ? WCVoiceNav.getNavigableSteps(lastRouteData) : [];
+          var idx = WCVoiceNav.getActiveStepIdx();
+          var st = steps[idx] || steps[0];
+          var txt = st ? (st.distance > 15 ? mt('voiceTurnPrep', { dist: fmtDist(st.distance), act: stepText(st) }) : stepText(st)) : buildVoiceIntro(origin, dest);
+          WCVoiceNav.speakText(txt, routeVoiceLocale());
+        });
+        ctrlRow.appendChild(readBtn);
+      }
+    }
     if (navigator.geolocation) {
       var fol = document.createElement('button'); fol.type = 'button'; fol.className = 'follow-btn' + (watchId !== null ? ' on' : '');
       fol.textContent = watchId !== null ? '● ' + mt('followingGps') : '🎯 ' + mt('followGps');
       fol.addEventListener('click', function () { toggleFollowGps(fol); });
-      summary.appendChild(fol);
+      ctrlRow.appendChild(fol);
       if (watchId !== null && originGps) {
         var reroute = document.createElement('button'); reroute.type = 'button'; reroute.className = 'follow-btn';
         reroute.textContent = '↻ ' + nt('rerouteBtn');
         reroute.addEventListener('click', function () { startRoute({ lat: originGps.lat, lon: originGps.lon, label: originGps.label || mt('originGps') }, dest); });
-        summary.appendChild(reroute);
+        ctrlRow.appendChild(reroute);
       }
     }
     if (window.WCLocate && WCLocate.startCompass && typeof window.DeviceOrientationEvent !== 'undefined') {
@@ -966,8 +1091,9 @@
           if (opts && opts.toast) opts.toast(nt('compassNoSensor'));
         });
       });
-      summary.appendChild(cmpBtn);
+      ctrlRow.appendChild(cmpBtn);
     }
+    summary.appendChild(ctrlRow);
     el.body.appendChild(summary);
 
     if (lastRouteStraight) {
@@ -976,14 +1102,26 @@
       el.body.appendChild(note);
     } else if (lastRouteData && lastRouteData.legs && lastRouteData.legs[0] && Array.isArray(lastRouteData.legs[0].steps)) {
       var ol = document.createElement('ol'); ol.className = 'steps-list';
-      lastRouteData.legs[0].steps.forEach(function (st) {
-        if (st.distance === 0 && st.maneuver && st.maneuver.type === 'depart') return;
+      var activeIdx = (window.WCVoiceNav && WCVoiceNav.isActive()) ? WCVoiceNav.getActiveStepIdx() : -1;
+      var navSteps = window.WCVoiceNav ? WCVoiceNav.getNavigableSteps(lastRouteData) : lastRouteData.legs[0].steps.filter(function (st) { return !(st.distance === 0 && st.maneuver && st.maneuver.type === 'depart'); });
+      navSteps.forEach(function (st, sIdx) {
         var li = document.createElement('li');
+        if (sIdx === activeIdx) li.className = 'is-current-step';
         var ico = document.createElement('span'); ico.className = 'step-ico'; ico.setAttribute('aria-hidden', 'true');
         ico.textContent = stepArrow(st.maneuver && st.maneuver.type, st.maneuver && st.maneuver.modifier);
         var tx = document.createElement('span'); tx.className = 'step-txt'; tx.textContent = stepText(st);
         var ds = document.createElement('span'); ds.className = 'step-dist'; ds.textContent = st.distance > 0 ? fmtDist(st.distance) : '';
-        li.appendChild(ico); li.appendChild(tx); li.appendChild(ds); ol.appendChild(li);
+        li.appendChild(ico); li.appendChild(tx); li.appendChild(ds);
+        if (window.WCVoiceNav && WCVoiceNav.canSpeak()) {
+          li.classList.add('is-speakable');
+          li.title = mt('voiceTapStepHint');
+          li.addEventListener('click', function () {
+            var line = st.distance > 15 ? mt('voiceTurnPrep', { dist: fmtDist(st.distance), act: stepText(st) }) : stepText(st);
+            WCVoiceNav.speakText(line, routeVoiceLocale());
+            highlightActiveStep(sIdx);
+          });
+        }
+        ol.appendChild(li);
       });
       el.body.appendChild(ol);
     }
@@ -1006,7 +1144,7 @@
     el.body.appendChild(qa);
 
     var gmUrl = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(origin.lat + ',' + origin.lon) +
-      '&destination=' + encodeURIComponent(dest.lat + ',' + dest.lon) + '&travelmode=' + (travelMode === 'drive' ? 'driving' : 'walking');
+      '&destination=' + encodeURIComponent(dest.lat + ',' + dest.lon) + '&travelmode=' + gmapsTravelMode(travelMode);
     el.body.appendChild(makeGmapsLink(gmUrl));
   }
 
@@ -1027,6 +1165,9 @@
       } else {
         lastRouteData = null; lastRouteStraight = true;
         if (L) drawRouteOnMap(origin, dest, [[origin.lat, origin.lon], [dest.lat, dest.lon]], true);
+      }
+      if (window.WCVoiceNav && WCVoiceNav.isActive()) {
+        WCVoiceNav.setRoute(lastRouteData, travelMode, routeVoiceLocale(), buildVoiceIntro(origin, dest));
       }
       renderRoutePanel();
     });
@@ -1118,10 +1259,10 @@
   function openRouteTo(origin, dest, mode) {
     if (!origin || !dest) return;
     currentCat = null;
-    travelMode = mode === 'drive' ? 'drive' : 'walk';
+    travelMode = (mode === 'drive' || mode === 'bike' || mode === 'moped50') ? mode : 'walk';
     currentFallbackUrl = window.WCNearby
-      ? WCNearby.buildGmapsDirectionsUrl(origin, dest, travelMode === 'drive' ? 'driving' : 'walking')
-      : ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest.lat + ',' + dest.lon));
+      ? WCNearby.buildGmapsDirectionsUrl(origin, dest, gmapsTravelMode(travelMode))
+      : ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest.lat + ',' + dest.lon) + '&travelmode=' + gmapsTravelMode(travelMode));
     openSheet();
     startRoute(origin, dest);
   }

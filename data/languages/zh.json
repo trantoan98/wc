@@ -244,7 +244,22 @@
     "showAllBtn": "显示全部",
     "expandRadiusBtn": "扩大范围",
     "findWcHereBtn": "🚻 查找附近厕所",
-    "clearAddr": "清除地址"
+    "clearAddr": "清除地址",
+    "modeBike": "🚲 自行车",
+    "modeMoped50": "🛵 50cc助力车",
+    "moped50Note": "🛵 50cc原付路线：避开高速与收费道路，限速30km/h，大路口请注意二段右转（二段階右折）。",
+    "moped50FallbackNote": "（暂用汽车路线替代，请注意避开禁行高速路段。）",
+    "voiceNavBtn": "语音导航",
+    "voiceNavOn": "语音播报中",
+    "voiceReadStep": "播报下一步",
+    "voiceHeadphoneHint": "已开启耳机语音导航并自动追踪GPS。",
+    "voiceUnsupported": "当前浏览器不支持语音播报。",
+    "voiceStart": "开始{mode}导航，全程约{dist}，预计{dur}。",
+    "voiceTurnPrep": "前方{dist}，{act}。",
+    "voiceTurnNow": "现在{act}。",
+    "voiceArrive": "您已到达目的地。",
+    "voiceOffRoute": "您已偏离路线，正在重新规划。",
+    "voiceTapStepHint": "点击播报此步骤"
   },
   "weather": {
     "hourlyTitle": "未来 24 小时预报",
@@ -264,7 +279,8 @@
     "heatCautionBody": "天气较闷热（体感 {t}°C）。步行时请定时饮水。",
     "snowAlertTitle": "降雪提醒",
     "snowAlertBody": "当前或未来几小时有降雪（{mm} cm）。注意路面湿滑及防寒保暖。",
-    "nowLabel": "现在"
+    "nowLabel": "现在",
+    "neighborsTitle": "周边都道府县天气"
   },
   "personal": {
     "panelTitle": "个人收藏与设置",
@@ -591,6 +607,15 @@
     "rerouteBtn": "重新规划",
     "sharedTitle": "分享的位置",
     "sharedRouteBtn": "从当前位置导航",
-    "sharedAroundBtn": "查找附近更多洗手间"
+    "sharedAroundBtn": "查找附近更多洗手间",
+    "compassPhoneFront": "手机正前方",
+    "compassAligned": "方向正确！请直行向前",
+    "compassTurnRight": "请向右转约 {deg}°",
+    "compassTurnLeft": "请向左转约 {deg}°",
+    "compassTurnBack": "在您身后，请掉头",
+    "compassMapNorthHint": "表盘顶部为正北（N）。点击“指南针”可随手机朝向旋转。",
+    "compassNoMag": "设备无绝对磁力计，当前按上北（N）方向显示。",
+    "collapseListBtn": "收起列表",
+    "expandListBtn": "展开列表"
   }
 }

@@ -244,7 +244,22 @@
     "showAllBtn": "Ipakita lahat",
     "expandRadiusBtn": "Palawakin ang radius",
     "findWcHereBtn": "🚻 Hanapin pinakamalapit na WC",
-    "clearAddr": "Burahin ang address"
+    "clearAddr": "Burahin ang address",
+    "modeBike": "🚲 Bisikleta",
+    "modeMoped50": "🛵 50cc Moped",
+    "moped50Note": "🛵 Ruta para sa 50cc moped (Gentsuki): iwas sa expressway at toll, 30 km/h limit, mag-ingat sa two-stage right turn sa malalaking kanto.",
+    "moped50FallbackNote": "(Fallback na ruta ng kotse — iwasan ang mga expressway.)",
+    "voiceNavBtn": "Boses na gabay",
+    "voiceNavOn": "Aktibo ang boses",
+    "voiceReadStep": "Basahin ang susunod",
+    "voiceHeadphoneHint": "Naka-on na ang voice guidance para sa earphones at live GPS.",
+    "voiceUnsupported": "Hindi suportado ang voice speech sa browser na ito.",
+    "voiceStart": "Nagsisimula ng gabay para sa {mode}, {dist}, mga {dur}.",
+    "voiceTurnPrep": "Sa {dist}, {act}.",
+    "voiceTurnNow": "{act} ngayon.",
+    "voiceArrive": "Nakarating ka na sa destinasyon.",
+    "voiceOffRoute": "Lumihis sa ruta. Kinakalkula muli ang daan.",
+    "voiceTapStepHint": "I-tap upang marinig ito"
   },
   "weather": {
     "hourlyTitle": "Susunod na 24 oras",
@@ -264,7 +279,8 @@
     "heatCautionBody": "Medyo mainit ({t}°C). Regular na uminom habang naglalakad.",
     "snowAlertTitle": "Babala sa niyebe",
     "snowAlertBody": "May niyebe ngayon o sa ilang oras ({mm} cm). Mag-ingat sa madulas na daan.",
-    "nowLabel": "Ngayon"
+    "nowLabel": "Ngayon",
+    "neighborsTitle": "Panahon sa mga kalapit na prepektura"
   },
   "personal": {
     "panelTitle": "Personal at Settings",
@@ -591,6 +607,15 @@
     "rerouteBtn": "I-reroute",
     "sharedTitle": "Ibinahaging lokasyon",
     "sharedRouteBtn": "Ruta mula sa lokasyon ko",
-    "sharedAroundBtn": "Maghanap ng WC sa paligid"
+    "sharedAroundBtn": "Maghanap ng WC sa paligid",
+    "compassPhoneFront": "Harap ng telepono",
+    "compassAligned": "Tamang direksyon! Dumiretso lang",
+    "compassTurnRight": "Umikot pakanan nang mga {deg}°",
+    "compassTurnLeft": "Umikot pakaliwa nang mga {deg}°",
+    "compassTurnBack": "Umikot pabalik (nasa likod mo)",
+    "compassMapNorthHint": "Hilaga (N) ang itaas. Pindutin ang \"Compass\" upang sumunod sa harap ng telepono.",
+    "compassNoMag": "Walang magnetic compass — nakabatay sa Hilaga (N sa itaas).",
+    "collapseListBtn": "Isara",
+    "expandListBtn": "Palawakin"
   }
 }

@@ -244,7 +244,22 @@
     "showAllBtn": "Hiện tất cả",
     "expandRadiusBtn": "Mở rộng bán kính",
     "findWcHereBtn": "🚻 Tìm WC gần đây",
-    "clearAddr": "Xóa địa chỉ"
+    "clearAddr": "Xóa địa chỉ",
+    "modeBike": "🚲 Xe đạp",
+    "modeMoped50": "🛵 Xe 50cc",
+    "moped50Note": "🛵 Lộ trình xe máy 50cc (原付): tránh đường cao tốc & thu phí, giới hạn 30 km/h và chú ý rẽ phải 2 bước (二段階右折) tại ngã tư lớn.",
+    "moped50FallbackNote": "(Đang dùng đường ô tô dự phòng — nhớ tránh biển cấm xe máy 50cc.)",
+    "voiceNavBtn": "Giọng nói",
+    "voiceNavOn": "Đang dẫn đường",
+    "voiceReadStep": "Đọc bước tiếp",
+    "voiceHeadphoneHint": "Đã bật dẫn đường bằng giọng nói (hỗ trợ tai nghe) và tự động theo dõi GPS.",
+    "voiceUnsupported": "Trình duyệt này chưa hỗ trợ đọc giọng nói.",
+    "voiceStart": "Bắt đầu chỉ đường {mode}, khoảng {dist}, dự kiến {dur}.",
+    "voiceTurnPrep": "Sau {dist}, {act}.",
+    "voiceTurnNow": "{act} ngay bây giờ.",
+    "voiceArrive": "Bạn đã đến nơi.",
+    "voiceOffRoute": "Bạn đã đi lệch tuyến, đang tính lại đường đi.",
+    "voiceTapStepHint": "Chạm để nghe bước này"
   },
   "weather": {
     "hourlyTitle": "Dự báo 24 giờ tới",
@@ -264,7 +279,8 @@
     "heatCautionBody": "Trời khá oi ({t}°C). Uống nước đều đặn khi đi bộ.",
     "snowAlertTitle": "Cảnh báo tuyết rơi",
     "snowAlertBody": "Có tuyết hiện tại hoặc trong vài giờ tới ({mm} cm). Đường có thể trơn trượt, chú ý giữ ấm.",
-    "nowLabel": "Hiện tại"
+    "nowLabel": "Hiện tại",
+    "neighborsTitle": "Thời tiết các tỉnh lân cận"
   },
   "personal": {
     "panelTitle": "Cá nhân & Cài đặt",
@@ -591,6 +607,15 @@
     "rerouteBtn": "Tính lại",
     "sharedTitle": "Vị trí được chia sẻ",
     "sharedRouteBtn": "Chỉ đường từ vị trí của tôi",
-    "sharedAroundBtn": "Tìm thêm WC quanh điểm này"
+    "sharedAroundBtn": "Tìm thêm WC quanh điểm này",
+    "compassPhoneFront": "Phía trước điện thoại",
+    "compassAligned": "Đúng hướng! Đi thẳng phía trước",
+    "compassTurnRight": "Xoay sang phải khoảng {deg}°",
+    "compassTurnLeft": "Xoay sang trái khoảng {deg}°",
+    "compassTurnBack": "Quay ngược lại (ở phía sau bạn)",
+    "compassMapNorthHint": "Đỉnh vòng tròn là hướng Bắc (N). Bấm \"La bàn\" để xoay theo hướng cầm máy.",
+    "compassNoMag": "Thiết bị thiếu cảm biến từ kế tuyệt đối — đang hiển thị theo hướng Bắc (N ở trên).",
+    "collapseListBtn": "Thu gọn",
+    "expandListBtn": "Mở rộng"
   }
 }

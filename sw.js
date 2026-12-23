@@ -5,7 +5,7 @@
  * - Lưu đệm Cache-First giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến và tôn trọng OSM Tile Usage Policy.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v19';
+const VERSION = 'wc-v20';
 const DATA_CACHE = 'wc-data-v1';
 const TILE_CACHE = 'wc-tiles-v1';
 const MAX_MAP_TILES = 120;
@@ -24,6 +24,7 @@ const CORE = [
   'assets/vendor/leaflet/images/layers-2x.png',
   'assets/js/favorites.js',
   'assets/js/speech.js',
+  'assets/js/prefectures.js',
   'assets/js/weather.js',
   'assets/js/jp-addr.js',
   'assets/js/camera.js',
@@ -32,6 +33,7 @@ const CORE = [
   'assets/js/stations.js',
   'assets/js/geocode.js',
   'assets/js/providers.js',
+  'assets/js/voice-nav.js',
   'assets/js/nearby.js',
   'assets/js/maps.js',
   'assets/js/emergency.js',

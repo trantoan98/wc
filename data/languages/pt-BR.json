@@ -244,7 +244,22 @@
     "showAllBtn": "Mostrar todos",
     "expandRadiusBtn": "Ampliar raio",
     "findWcHereBtn": "🚻 Buscar WC próximo",
-    "clearAddr": "Limpar endereço"
+    "clearAddr": "Limpar endereço",
+    "modeBike": "🚲 Bicicleta",
+    "modeMoped50": "🛵 Moto 50cc",
+    "moped50Note": "🛵 Rota 50cc (Gentsuki): evita rodovias expressas e pedágios, limite de 30 km/h e atenção à conversão à direita em 2 etapas em grandes cruzamentos.",
+    "moped50FallbackNote": "(Usando rota de carro alternativa — evite vias expressas proibidas para 50cc.)",
+    "voiceNavBtn": "Voz (fones)",
+    "voiceNavOn": "Voz ativa",
+    "voiceReadStep": "Ler próximo",
+    "voiceHeadphoneHint": "Navegação por voz (fones) e GPS ao vivo ativados.",
+    "voiceUnsupported": "Síntese de voz não suportada neste navegador.",
+    "voiceStart": "Iniciando rota de {mode}, {dist}, cerca de {dur}.",
+    "voiceTurnPrep": "Em {dist}, {act}.",
+    "voiceTurnNow": "{act} agora.",
+    "voiceArrive": "Você chegou ao destino.",
+    "voiceOffRoute": "Fora da rota. Recalculando caminho.",
+    "voiceTapStepHint": "Toque para ouvir esta etapa"
   },
   "weather": {
     "hourlyTitle": "Próximas 24 horas",
@@ -264,7 +279,8 @@
     "heatCautionBody": "Clima abafado ({t}°C). Beba água regularmente ao caminhar.",
     "snowAlertTitle": "Alerta de neve",
     "snowAlertBody": "Neve agora ou nas próximas horas ({mm} cm). Cuidado com pisos escorregadios e agasalhe-se.",
-    "nowLabel": "Agora"
+    "nowLabel": "Agora",
+    "neighborsTitle": "Clima nas províncias vizinhas"
   },
   "personal": {
     "panelTitle": "Pessoal e Configurações",
@@ -591,6 +607,15 @@
     "rerouteBtn": "Recalcular",
     "sharedTitle": "Local compartilhado",
     "sharedRouteBtn": "Rota da minha localização",
-    "sharedAroundBtn": "Buscar mais banheiros aqui"
+    "sharedAroundBtn": "Buscar mais banheiros aqui",
+    "compassPhoneFront": "Frente do celular",
+    "compassAligned": "Direção certa! Siga reto à frente",
+    "compassTurnRight": "Vire à direita cerca de {deg}°",
+    "compassTurnLeft": "Vire à esquerda cerca de {deg}°",
+    "compassTurnBack": "Dê meia-volta (está atrás de você)",
+    "compassMapNorthHint": "O topo é o Norte (N). Toque em \"Bússola\" para girar conforme a frente do celular.",
+    "compassNoMag": "Sem bússola magnética absoluta — exibindo com Norte (N) no topo.",
+    "collapseListBtn": "Recolher",
+    "expandListBtn": "Expandir"
   }
 }

@@ -244,7 +244,22 @@
     "showAllBtn": "전체 보기",
     "expandRadiusBtn": "반경 넓히기",
     "findWcHereBtn": "🚻 근처 화장실 찾기",
-    "clearAddr": "주소 지우기"
+    "clearAddr": "주소 지우기",
+    "modeBike": "🚲 자전거",
+    "modeMoped50": "🛵 50cc 오토바이",
+    "moped50Note": "🛵 50cc 원동기(原付) 경로: 고속·유료도로 회피, 법정속도 30km/h, 큰 교차로 2단계 우회전(二段階右折) 주의.",
+    "moped50FallbackNote": "(대체 자동차 경로 표시 중 — 고속도로 진입 금지 표지판에 주의하세요.)",
+    "voiceNavBtn": "음성 안내",
+    "voiceNavOn": "음성 안내 중",
+    "voiceReadStep": "다음 안내 듣기",
+    "voiceHeadphoneHint": "이어폰 음성 안내 및 실시간 GPS 추적을 시작했습니다.",
+    "voiceUnsupported": "이 브라우저에서는 음성 안내를 지원하지 않습니다.",
+    "voiceStart": "{mode} 안내를 시작합니다. 거리 {dist}, 예상 시간 {dur}.",
+    "voiceTurnPrep": "{dist} 앞에서 {act}.",
+    "voiceTurnNow": "지금 {act}.",
+    "voiceArrive": "목적지에 도착했습니다.",
+    "voiceOffRoute": "경로를 이탈하여 다시 탐색합니다.",
+    "voiceTapStepHint": "탭하여 이 단계 듣기"
   },
   "weather": {
     "hourlyTitle": "향후 24시간 예보",
@@ -264,7 +279,8 @@
     "heatCautionBody": "다소 후덥지근합니다(체감 {t}°C). 이동 중 물을 자주 마시세요.",
     "snowAlertTitle": "눈 경보",
     "snowAlertBody": "현재 또는 곧 눈이 예상됩니다({mm} cm). 미끄러운 길과 보온에 주의하세요.",
-    "nowLabel": "현재"
+    "nowLabel": "현재",
+    "neighborsTitle": "인근 도도부현 날씨"
   },
   "personal": {
     "panelTitle": "개인 설정 · 즐겨찾기",
@@ -591,6 +607,15 @@
     "rerouteBtn": "경로 재탐색",
     "sharedTitle": "공유된 위치",
     "sharedRouteBtn": "내 위치에서 길찾기",
-    "sharedAroundBtn": "이 주변 화장실 더 찾기"
+    "sharedAroundBtn": "이 주변 화장실 더 찾기",
+    "compassPhoneFront": "스마트폰 정면 방향",
+    "compassAligned": "정확한 방향입니다! 앞으로 직진하세요",
+    "compassTurnRight": "오른쪽으로 약 {deg}° 돌리세요",
+    "compassTurnLeft": "왼쪽으로 약 {deg}° 돌리세요",
+    "compassTurnBack": "뒤쪽 방향입니다 (뒤로 도세요)",
+    "compassMapNorthHint": "원 위쪽이 북쪽(N)입니다. \"나침반\"을 누르면 휴대폰 방향에 맞춰 회전합니다.",
+    "compassNoMag": "절대 자기 나침반이 없어 북쪽(N) 기준으로 표시합니다.",
+    "collapseListBtn": "접기",
+    "expandListBtn": "펼치기"
   }
 }

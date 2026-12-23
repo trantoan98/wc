@@ -10,9 +10,10 @@
   - Tìm WC gần nhất (bao gồm `amenity=toilets`, `toilets=yes`, `toilets:access=customers`, Konbini, siêu thị, nhà hàng), Combini, cây xăng, ATM, bãi đỗ xe, sắp xếp theo quãng đường đi bộ thực tế.
   - Phân loại minh bạch 3 mức: **Công cộng** (đã xác minh), **Khách hàng**, **Chưa xác minh**, kèm 8 bộ lọc cốt lõi (`Tất cả`, `Miễn phí`, `Có phí`, `24h`, `Xe lăn`, `Nam`, `Nữ`, `Đa năng`) và 5 bộ lọc nhanh mở rộng (`Trong giờ OSM`, `Trong cổng`, `Ngoài cổng`, `Phòng cho con bú`, `Ostomate`).
   - Hiển thị thông tin tầng (`level` / `addr:floor`), cổng soát vé ga (`改札内` / `改札外`), phòng cho con bú, giấy vệ sinh, bồn rửa tay và khung giờ hoạt động OSM theo giờ Nhật (`Asia/Tokyo`, chỉ báo trong/ngoài khung giờ khi chuỗi giờ đầy đủ và rõ ràng).
-  - Gom cụm marker theo mức zoom trên bản đồ Leaflet và nút nổi **Tìm ở khu vực này** khi kéo bản đồ sang khu vực khác.
+  - Gom cụm marker theo mức zoom trên bản đồ Leaflet, nút nổi **Tìm ở khu vực này**, và nút **Thu gọn / Mở rộng** danh sách kết quả trong mục Địa điểm xung quanh tôi.
+  - **Chỉ đường 4 phương tiện & dẫn đường bằng giọng nói (tai nghe)**: hỗ trợ **Đi bộ**, **Xe đạp** (`OSRM routed-bike`), **Xe máy 50cc / 原付** (Valhalla `motor_scooter` tránh đường cao tốc & thu phí, giới hạn 30 km/h, nhắc rẽ phải 2 bước) và **Ô tô**, kèm đọc chỉ đường từng ngã rẽ theo GPS trực tiếp bằng giọng nói & giữ sáng màn hình (`Wake Lock`).
 - **Chế độ "Gấp lắm!" 1 chạm & Thẻ hỗ trợ đặc biệt**:
-  - Tự chọn WC phù hợp gần nhất, mở màn hình la bàn lớn xoay theo hướng đi + cập nhật khoảng cách & thời gian đi bộ theo GPS trực tiếp + đọc câu hỏi WC hoặc phóng to thẻ tiếng Nhật toàn màn hình.
+  - Tự chọn WC phù hợp gần nhất, mở màn hình la bàn có vạch đỉnh **▲ Phía trước điện thoại**, vòng N/E/S/W xoay theo từ kế tuyệt đối, **chuyển màu xanh lá + rung nhẹ** khi đúng hướng và hiện hướng dẫn rõ (`Đúng hướng! Đi thẳng`, `Xoay sang phải/trái ~X°`, `Quay ngược lại`) + cập nhật khoảng cách & thời gian đi bộ theo GPS trực tiếp + đọc câu hỏi WC hoặc phóng to thẻ tiếng Nhật toàn màn hình.
   - Dải nút 1 chạm hỗ trợ **Xe lăn**, **Mẹ & Bé** và **Ostomate** (tìm nhanh WC chuyên biệt hoặc mở ngay thẻ tiếng Nhật lịch sự toàn màn hình).
 - **Tìm 597 ga tàu lớn tại Nhật 100% offline & Công nghệ định vị bổ sung**:
   - Dữ liệu 597 ga lớn tại Nhật từ Wikidata CC0 (`data/stations.json`) hỗ trợ tìm kiếm Kanji / Kana / Romaji / Tiếng Anh ngay cả khi mất mạng.
@@ -22,7 +23,7 @@
   - Dữ liệu toilet toàn Nhật Bản được chia theo 8 vùng (`data/toilets/*.json`) và lưới chi tiết `0.25°×0.25°` (`data/tiles/*.json`, ~862 ô) để tải nhẹ hơn 50% trên điện thoại, kèm nút **Tải sẵn khu vực dùng offline** và mục **Quản lý bộ nhớ ngoại tuyến** trong tab Cá nhân.
 - **Trợ lý tiếng Nhật, Thời tiết & Cá nhân**:
   - 19 câu giao tiếp theo chủ đề (kèm Romaji, phát âm, phóng to toàn màn hình, sao chép), hướng dẫn cách dùng toilet Nhật và nút bồn cầu.
-  - Dự báo thời tiết theo giờ, cảnh báo mưa 1–3 giờ, nắng nóng/sốc nhiệt, tuyết, UV, gió (Open-Meteo + BigDataCloud).
+  - Dự báo thời tiết theo giờ, cảnh báo mưa 1–3 giờ, nắng nóng/sốc nhiệt, tuyết, UV, gió (Open-Meteo + BigDataCloud) và **thời tiết các tỉnh lân cận** (47 tỉnh Nhật Bản qua 1 truy vấn batch Open-Meteo, chạm để xem chi tiết).
   - Yêu thích, lịch sử tìm kiếm, chế độ sáng/tối (kèm bộ lọc tối cho bản đồ), chia sẻ deep-link ghim đúng WC (`?lat=...&lon=...&name=...`), nút báo lỗi nhanh trên OpenStreetMap và **sao lưu / khôi phục JSON**.
 
 ## Cấu trúc mã nguồn
@@ -39,17 +40,19 @@ wc/
 │   └── js/
 │       ├── favorites.js        # LocalStorage, tùy chỉnh trang chủ, xuất/nhập JSON backup & quản lý cache
 │       ├── speech.js           # Thư viện câu tiếng Nhật, thẻ phóng to toàn màn hình & Web Speech API
-│       ├── weather.js          # Thời tiết Open-Meteo & cảnh báo (kèm timeout & chống race condition)
+│       ├── prefectures.js      # Dữ liệu 47 tỉnh thành Nhật Bản & danh sách tỉnh lân cận
+│       ├── weather.js          # Thời tiết Open-Meteo, cảnh báo & thời tiết các tỉnh lân cận
 │       ├── jp-addr.js          # Chuyển đổi Kanji/Kana/Romaji & tách địa chỉ OCR
 │       ├── camera.js           # Chụp ảnh & nhận diện chữ Tesseract.js (tự dọn worker khi nhàn rỗi)
-│       ├── locate.js           # Phân loại độ chính xác, parse tọa độ, IP tùy chọn, la bàn
+│       ├── locate.js           # Phân loại độ chính xác, parse tọa độ, IP tùy chọn, la bàn tuyệt đối
 │       ├── hours.js            # Parser opening_hours OSM theo giờ Nhật (Asia/Tokyo)
 │       ├── stations.js         # Tra cứu 597 ga tàu lớn tại Nhật 100% offline (Kanji/Kana/Romaji/Anh)
 │       ├── geocode.js          # Geocoding đa nguồn (Offline stations, Zipcloud, GSI, Nominatim, Photon)
-│       ├── providers.js        # Overpass failover, Nominatim, local fallback, OSRM, clustering & LRU cache
-│       ├── nearby.js           # Module Địa điểm xung quanh tôi, phân loại 3 mức & bộ lọc mở rộng
-│       ├── maps.js             # UI bản đồ Leaflet, cụm marker, chỉ đường + tính lại tuyến, ghim, chia sẻ
-│       ├── emergency.js        # Chế độ la bàn khẩn cấp cập nhật GPS trực tiếp & thẻ hỗ trợ đặc biệt
+│       ├── providers.js        # Overpass failover, Nominatim, local fallback, OSRM/Valhalla 4 phương tiện & clustering
+│       ├── voice-nav.js        # Dẫn đường bằng giọng nói qua tai nghe theo GPS trực tiếp & Wake Lock
+│       ├── nearby.js           # Module Địa điểm xung quanh tôi (thu gọn/mở rộng), phân loại 3 mức & bộ lọc
+│       ├── maps.js             # UI bản đồ Leaflet, cụm marker, chỉ đường 4 chế độ + giọng nói, ghim, chia sẻ
+│       ├── emergency.js        # Chế độ la bàn khẩn cấp (chỉ báo đúng hướng xanh lá) & thẻ hỗ trợ đặc biệt
 │       └── app.js              # Khởi động, tải lưới offline 0.25°, điều hướng tab & SW update
 ├── data/
 │   ├── index.json              # Chỉ mục 8 vùng & lưới 0.25°×0.25°
