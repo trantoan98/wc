@@ -17,11 +17,11 @@
   - Dải nút 1 chạm hỗ trợ **Xe lăn**, **Mẹ & Bé** và **Ostomate** (tìm nhanh WC chuyên biệt hoặc mở ngay thẻ tiếng Nhật lịch sự toàn màn hình).
 - **Tìm 597 ga tàu lớn tại Nhật & Chỉ tầng WC trong nhà ga 100% offline (Không mạng · Không GPS)**:
   - Dữ liệu 597 ga lớn tại Nhật từ Wikidata CC0 (`data/stations.json`) hỗ trợ tìm kiếm Kanji / Kana / Romaji / Tiếng Anh ngay cả khi mất mạng.
-  - **Chỉ tầng WC trong nhà ga (Offline · Không GPS)**: precache sẵn `data/station-floors.json` (485 ga, 2.294 WC, ~102 KB) từ OpenStreetMap; liệt kê rõ những tầng nào có nhà vệ sinh (`B3F–5F`), cho chọn tầng hiện tại để chỉ chính xác **Cùng tầng / Đi lên X tầng / Đi xuống X tầng**, kết hợp **la bàn từ kế offline** (kèm cảnh báo nhiễu thép/tàu điện dưới hầm), thẻ tiếng Nhật hỏi tầng (`すみません、この駅のトイレは何階にありますか？`) và tách riêng trung thực các WC chưa gắn tầng trên OSM.
+  - **Chỉ tầng WC, Thang máy & Lối ra trong nhà ga (Offline · Không GPS)**: precache sẵn `data/station-floors.json` (485 ga, 2.294 WC, 869 thang máy tại 280 ga và 1.395 lối ra `出口` tại 227 ga, ~197 KB) từ OpenStreetMap; gồm 3 tab **🚻 WC**, **🛗 Thang máy** và **🚪 Lối ra · 出口** (tìm lọc theo hướng Đông/Tây/Nam/Bắc/Kanji & lọc `♿`), tự gợi ý **thang máy kết nối tầng gần nhất** khi cần đổi tầng, kết hợp **la bàn từ kế offline** và thẻ hỏi tiếng Nhật theo ngữ cảnh (`トイレは何階` / `エレベーター` / `出口`).
   - Nhận diện độ chính xác lai (GPS / Wi-Fi-Di động / thô), dán trực tiếp tọa độ hoặc link Google Maps, chọn ghim trên bản đồ, ước tính vị trí IP tùy chọn (không lưu), nhận diện địa chỉ đa bảng chữ Nhật & OCR bằng camera.
-- **Bản đồ ngoại tuyến & dữ liệu lưới 0.25°**:
+- **Bản đồ ngoại tuyến, dữ liệu lưới 0.25° & Tải sẵn Offline theo Tỉnh**:
   - Tự lưu thư viện Leaflet cục bộ trong repo (`assets/vendor/leaflet/`) và cache **Cache-First** tối đa 120 ô bản đồ OSM đã xem (`wc-tiles-v1`) tuân thủ OSM Tile Usage Policy.
-  - Dữ liệu toilet toàn Nhật Bản được chia theo 8 vùng (`data/toilets/*.json`) và lưới chi tiết `0.25°×0.25°` (`data/tiles/*.json`, ~862 ô) để tải nhẹ hơn 50% trên điện thoại, kèm nút **Tải sẵn khu vực dùng offline** và mục **Quản lý bộ nhớ ngoại tuyến** trong tab Cá nhân.
+  - Dữ liệu toilet toàn Nhật Bản được chia theo 8 vùng (`data/toilets/*.json`) và lưới chi tiết `0.25°×0.25°` (`data/tiles/*.json`, ~862 ô) để tải nhẹ hơn 50% trên điện thoại, kèm **bộ tải sẵn Offline theo 47 tỉnh Nhật Bản** (chọn nhanh 8 tỉnh phổ biến hoặc danh sách đủ 47 tỉnh, xem trước số ô/số WC/dung lượng KB, thanh tiến trình tải vào `wc-data-v1`, cập nhật hoặc xóa từng tỉnh mà không làm mất ô biên giới dùng chung) ngay trong mục **Toilet gần nhất** và **Quản lý bộ nhớ ngoại tuyến** ở tab Cá nhân.
 - **Trợ lý tiếng Nhật, Thời tiết, Cá nhân & SEO**:
   - 19 câu giao tiếp theo chủ đề (kèm Romaji, phát âm, phóng to toàn màn hình, sao chép), hướng dẫn cách dùng toilet Nhật và nút bồn cầu.
   - Dự báo thời tiết theo giờ, cảnh báo mưa 1–3 giờ, nắng nóng/sốc nhiệt, tuyết, UV, gió (Open-Meteo + BigDataCloud) và **thời tiết các tỉnh lân cận** (47 tỉnh Nhật Bản qua 1 truy vấn batch Open-Meteo, chạm để xem chi tiết).
@@ -42,9 +42,9 @@ wc/
 │   ├── vendor/leaflet/         # Leaflet 1.9.4 lưu cục bộ để chạy offline
 │   ├── icons/                  # Biểu tượng PWA, iOS, maskable & Open Graph
 │   └── js/
-│       ├── favorites.js        # LocalStorage, ghi chú cá nhân WC, xuất/nhập JSON backup, cache manager & nút góp ý
+│       ├── favorites.js        # LocalStorage, ghi chú cá nhân WC, xuất/nhập JSON backup, cache manager + tải gói theo tỉnh & góp ý
 │       ├── speech.js           # Thư viện câu tiếng Nhật, thẻ phóng to toàn màn hình & Web Speech API
-│       ├── prefectures.js      # Dữ liệu 47 tỉnh thành Nhật Bản & danh sách tỉnh lân cận
+│       ├── prefectures.js      # Dữ liệu 47 tỉnh Nhật Bản, khung tọa độ (bounding boxes), map ô 0.25° & danh sách tỉnh lân cận
 │       ├── weather.js          # Thời tiết Open-Meteo, cảnh báo & thời tiết các tỉnh lân cận
 │       ├── jp-addr.js          # Chuyển đổi Kanji/Kana/Romaji & tách địa chỉ OCR
 │       ├── camera.js           # Chụp ảnh & nhận diện chữ Tesseract.js (tự dọn worker khi nhàn rỗi)
@@ -57,20 +57,20 @@ wc/
 │       ├── nearby.js           # Module Địa điểm xung quanh tôi (WC, Konbini, gửi xe đạp/50cc, cây xăng, ATM, bãi đỗ), phân loại 3 mức & bộ lọc
 │       ├── maps.js             # UI bản đồ Leaflet, cụm marker, chỉ đường 4 chế độ + WC dọc tuyến + bãi gửi xe gần đích
 │       ├── emergency.js        # Chế độ la bàn khẩn cấp (chỉ báo đúng hướng xanh lá) & thẻ hỗ trợ đặc biệt
-│       ├── station-floors.js   # Chỉ tầng WC trong nhà ga 100% offline (bảng tầng thang máy + bước lên/xuống + la bàn từ kế)
-│       └── app.js              # Khởi động, tải lưới offline 0.25° (theo điểm & theo vùng tuyến), điều hướng tab & SW update
+│       ├── station-floors.js   # Tra cứu tầng WC, thang máy & lối ra (出口) trong nhà ga 100% offline + la bàn từ kế
+│       └── app.js              # Khởi động, bộ tải gói offline theo 47 tỉnh (WCOfflinePacks), lưới 0.25°, điều hướng tab & SW update
 ├── data/
 │   ├── index.json              # Chỉ mục 8 vùng & lưới 0.25°×0.25°
 │   ├── locations.json          # Cấu hình 22 danh mục tìm kiếm (gồm gửi xe đạp & xe 50cc) & ga gợi ý
 │   ├── stations.json           # 597 ga tàu lớn tại Nhật (Wikidata CC0) dùng offline
-│   ├── station-floors.json     # Chỉ mục tầng WC tại 485 ga tàu Nhật Bản (~102 KB, precache offline)
+│   ├── station-floors.json     # Chỉ mục tầng WC, thang máy & lối ra (出口) tại 485 ga tàu Nhật Bản (~197 KB, precache offline)
 │   ├── languages/*.json        # 10 gói ngôn ngữ đồng bộ khóa
 │   ├── toilets/*.json          # Dữ liệu OSM theo 8 vùng Nhật Bản
 │   └── tiles/*.json            # Dữ liệu OSM chia nhỏ theo ô 0.25°×0.25°
 ├── scripts/
 │   ├── build_toilets.py        # Lọc dữ liệu Geofabrik OSM bằng osmium-tool & xuất lưới 0.25°
 │   ├── build_stations.py       # Xây dựng danh sách ga tàu Nhật Bản offline từ Wikidata SPARQL (CC0)
-│   └── build_station_floors.py # Tạo chỉ mục tầng WC trong nhà ga offline (data/station-floors.json)
+│   └── build_station_floors.py # Tạo chỉ mục tầng WC, thang máy & lối ra (出口) offline (data/station-floors.json)
 ├── tests/
 │   └── check.mjs               # Bộ kiểm thử tự động & mock-fetch failover (Node.js thuần)
 └── .github/workflows/
@@ -90,8 +90,8 @@ python3 -m py_compile scripts/build_toilets.py scripts/build_stations.py scripts
 # Tải dữ liệu OSM Nhật Bản mới nhất (yêu cầu osmium-tool)
 python3 scripts/build_toilets.py --fetch-regions --out data
 
-# Tạo lại chỉ mục tầng WC trong nhà ga offline
-python3 scripts/build_station_floors.py --out data/station-floors.json
+# Tạo lại chỉ mục tầng WC, thang máy & lối ra trong nhà ga offline
+python3 scripts/build_station_floors.py --fetch-access --out data/station-floors.json
 
 # Hoặc chỉ tạo lại lưới 0.25° và data/index.json từ data/toilets/*.json sẵn có
 python3 scripts/build_toilets.py --rebuild-tiles --out data

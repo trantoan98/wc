@@ -16,11 +16,28 @@
     ja: 'すみません、この駅のトイレは何階にありますか？',
     ro: 'Sumimasen, kono eki no toire wa nankai ni arimasu ka?'
   };
+  var ASK_ELEV_CARD = {
+    ja: 'すみません、エレベーターはどこですか？',
+    ro: 'Sumimasen, erebētā wa doko desu ka?'
+  };
+  var ASK_EXIT_CARD = {
+    ja: 'すみません、出口はどこですか？',
+    ro: 'Sumimasen, deguchi wa doko desu ka?'
+  };
+  var DIR_ALIASES = [
+    ['đông', '東'], ['dong', '東'], ['east', '東'],
+    ['tây', '西'], ['tay', '西'], ['west', '西'],
+    ['nam', '南'], ['south', '南'],
+    ['bắc', '北'], ['bac', '北'], ['north', '北'],
+    ['trung tâm', '中央'], ['trung tam', '中央'], ['central', '中央'], ['center', '中央'],
+    ['cổng', '改札'], ['cong', '改札'], ['gate', '改札']
+  ];
   var COMMON_FLOORS = [-3, -2, -1, 1, 2, 3];
 
   var opts = null, el = {}, floorData = null, floorDataPromise = null;
-  var activeStation = null, currentFloorNum = null, selectedFloorKey = null, aimedWcId = null;
-  var searchHits = [], searchQuery = '', lastOriginKey = '';
+  var activeStation = null, activeView = 'wc', currentFloorNum = null, selectedFloorKey = null;
+  var aimedWcId = null, aimedElevId = null, aimedExitId = null;
+  var searchHits = [], searchQuery = '', exitQuery = '', exitWcOnly = false, lastOriginKey = '';
   var compassOn = false, compassAbsolute = false, heading = null, wasAligned = false, liveRefs = null;
 
   function pv() { return (typeof window !== 'undefined' && window.WCProviders) || (root && root.WCProviders); }
@@ -268,6 +285,85 @@
     };
   }
 
+  function unpackAccessRow(station, row, idx, kind) {
+    var isArr = Array.isArray(row);
+    var lat = Number(isArr ? row[0] : row.lat), lon = Number(isArr ? row[1] : row.lon);
+    var name = String((isArr ? row[2] : row.name) || '');
+    var rawLevel = String((isArr ? row[3] : row.level) || '');
+    var flags = String((isArr ? row[4] : row.flags) || '');
+    var gate = flags.indexOf('k') >= 0 ? 'outside' : (flags.indexOf('g') >= 0 ? 'inside' : '');
+    return {
+      id: station.ja + ':' + kind + ':' + idx + ':' + lat.toFixed(5) + ',' + lon.toFixed(5),
+      kind: kind,
+      lat: lat, lon: lon, name: name, rawLevel: rawLevel, flags: flags,
+      floors: parseFloors(rawLevel, name),
+      dist: haversine(station.lat, station.lon, lat, lon),
+      bearing: bearingDeg(station.lat, station.lon, lat, lon),
+      gateStatus: gate,
+      isWheelchair: flags.indexOf('w') >= 0,
+      isSubway: flags.indexOf('s') >= 0,
+      isTrain: flags.indexOf('t') >= 0
+    };
+  }
+
+  function formatFloorSpan(floors) {
+    if (!floors || !floors.length) return '';
+    if (floors.length === 1) return floors[0].label;
+    var sorted = floors.slice().sort(function (a, b) { return a.num - b.num; });
+    return sorted[0].label + ' ↔ ' + sorted[sorted.length - 1].label;
+  }
+
+  function elevatorConnectsFloor(elItem, floorNum) {
+    if (!elItem || floorNum == null || !elItem.floors || !elItem.floors.length) return false;
+    var minN = Infinity, maxN = -Infinity;
+    for (var i = 0; i < elItem.floors.length; i++) {
+      var n = elItem.floors[i].num;
+      if (n === floorNum) return true;
+      if (n < minN) minN = n;
+      if (n > maxN) maxN = n;
+    }
+    return elItem.floors.length >= 2 && floorNum >= minN && floorNum <= maxN;
+  }
+
+  function findConnectingElevator(elevators, fromFloorNum, toFloorNum) {
+    if (!Array.isArray(elevators) || !elevators.length) return null;
+    var best = null, bestScore = Infinity;
+    for (var i = 0; i < elevators.length; i++) {
+      var ev = elevators[i];
+      var hasFrom = fromFloorNum != null && elevatorConnectsFloor(ev, fromFloorNum);
+      var hasTo = toFloorNum != null && elevatorConnectsFloor(ev, toFloorNum);
+      var both = hasFrom && hasTo;
+      var tierPenalty = both ? 0 : ((hasFrom || hasTo) ? 600 : 1200);
+      var score = tierPenalty + (ev.dist || 0) - (ev.isWheelchair ? 25 : 0) - (ev.floors.length >= 2 ? 20 : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { item: ev, connectsBoth: both, connectsFrom: hasFrom, connectsTo: hasTo };
+      }
+    }
+    return best;
+  }
+
+  function filterExits(exits, query, wcOnly) {
+    var list = Array.isArray(exits) ? exits : [];
+    var q = toAsciiDigits(String(query || '')).trim().toLowerCase();
+    var aliasHits = [];
+    if (q) {
+      for (var a = 0; a < DIR_ALIASES.length; a++) {
+        if (q.indexOf(DIR_ALIASES[a][0]) >= 0) aliasHits.push(DIR_ALIASES[a][1]);
+      }
+    }
+    return list.filter(function (ex) {
+      if (wcOnly && !ex.isWheelchair) return false;
+      if (!q) return true;
+      var hay = toAsciiDigits((ex.name || '') + ' ' + (ex.rawLevel || '') + ' ' + formatFloorSpan(ex.floors)).toLowerCase();
+      if (hay.indexOf(q) >= 0) return true;
+      for (var k = 0; k < aliasHits.length; k++) {
+        if ((ex.name || '').indexOf(aliasHits[k]) >= 0) return true;
+      }
+      return false;
+    });
+  }
+
   function loadData() {
     if (floorData) return Promise.resolve(floorData);
     if (floorDataPromise) return floorDataPromise;
@@ -369,7 +465,8 @@
   function selectStationByJa(ja, fallbackStation) {
     var st = (stMod() && stMod().getByJaSync && stMod().getByJaSync(ja)) || fallbackStation || null;
     if (!st) return;
-    activeStation = st; selectedFloorKey = null; aimedWcId = null; searchHits = [];
+    activeStation = st; selectedFloorKey = null; aimedWcId = null; aimedElevId = null; aimedExitId = null;
+    searchHits = []; exitQuery = ''; exitWcOnly = false;
     render();
   }
 
@@ -424,13 +521,38 @@
     parent.appendChild(pickBox);
   }
 
-  function renderCurrentFloorSelector(parent, grouped) {
-    if (!grouped.floors.length) return;
-    var curBox = mk('div', 'sf-cur-floor');
-    curBox.appendChild(mk('div', 'sf-sec-label', '📍 ' + nt('sfCurFloorLabel')));
+  function renderModeTabs(parent, wcCount, elevCount, exitCount) {
+    var tabs = mk('div', 'sf-mode-tabs');
+    tabs.setAttribute('role', 'tablist');
+    [
+      { id: 'wc', label: '🚻 ' + nt('sfTabWc') + ' (' + wcCount + ')' },
+      { id: 'elevators', label: '🛗 ' + nt('sfTabElevators') + ' (' + elevCount + ')' },
+      { id: 'exits', label: '🚪 ' + nt('sfTabExits') + ' (' + exitCount + ')' }
+    ].forEach(function (tb) {
+      var on = activeView === tb.id;
+      var btn = mkBtn('sf-mode-tab' + (on ? ' active' : ''), tb.label, function () {
+        if (activeView === tb.id) return;
+        activeView = tb.id;
+        render();
+      });
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs.appendChild(btn);
+    });
+    parent.appendChild(tabs);
+  }
+
+  function renderCurrentFloorSelector(parent, grouped, elevators) {
     var set = Object.create(null);
     COMMON_FLOORS.forEach(function (n) { set[n] = true; });
-    grouped.floors.forEach(function (f) { if (Number.isInteger(f.num) && f.num >= -5 && f.num <= 12) set[f.num] = true; });
+    (grouped.floors || []).forEach(function (f) { if (Number.isInteger(f.num) && f.num >= -5 && f.num <= 12) set[f.num] = true; });
+    (elevators || []).forEach(function (ev) {
+      (ev.floors || []).forEach(function (f) { if (Number.isInteger(f.num) && f.num >= -5 && f.num <= 12) set[f.num] = true; });
+    });
+    if (activeView === 'wc' && !grouped.floors.length) return;
+    if (activeView === 'elevators' && !(elevators && elevators.length)) return;
+    var curBox = mk('div', 'sf-cur-floor');
+    curBox.appendChild(mk('div', 'sf-sec-label', '📍 ' + nt('sfCurFloorLabel')));
     var floorOpts = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
 
     var pills = mk('div', 'sf-floor-pills');
@@ -438,8 +560,10 @@
       currentFloorNum = null; selectedFloorKey = null; aimedWcId = null; render();
     }));
     floorOpts.forEach(function (fn) {
-      var hasWc = grouped.floors.some(function (f) { return f.num === fn; });
-      pills.appendChild(mkBtn('sort-chip' + (currentFloorNum === fn ? ' active' : ''), formatFloorNum(fn) + (hasWc ? ' 🚻' : ''), function () {
+      var mark = activeView === 'elevators'
+        ? ((elevators || []).some(function (ev) { return elevatorConnectsFloor(ev, fn); }) ? ' 🛗' : '')
+        : (grouped.floors.some(function (f) { return f.num === fn; }) ? ' 🚻' : '');
+      pills.appendChild(mkBtn('sort-chip' + (currentFloorNum === fn ? ' active' : ''), formatFloorNum(fn) + mark, function () {
         currentFloorNum = fn; selectedFloorKey = null; aimedWcId = null; render();
       }));
     });
@@ -447,31 +571,7 @@
     parent.appendChild(curBox);
   }
 
-  function renderBestCard(parent, targetObj) {
-    if (!targetObj || !targetObj.item) return;
-    var tItem = targetObj.item;
-    var card = mk('section', 'sf-best-card');
-    var cardTop = mk('div', 'sf-best-top');
-    cardTop.appendChild(mk('div', 'sf-floor-hero' + (targetObj.floor ? '' : ' is-unknown'),
-      targetObj.floor ? ('🏢 ' + nt('sfTargetFloor', { floor: targetObj.floor.label })) : ('❓ ' + nt('sfUnknownFloor'))));
-    cardTop.appendChild(mk('span', 'sf-best-tag', aimedWcId ? ('🎯 ' + nt('sfAiming')) : ('⭐ ' + nt('sfBestBadge'))));
-    card.appendChild(cardTop);
-
-    if (targetObj.floor && currentFloorNum != null) {
-      var stepInfo = stepBadgeInfo(targetObj.stepDiff, currentFloorNum, targetObj.floor.label);
-      if (stepInfo) card.appendChild(mk('div', 'sf-vert-banner ' + stepInfo.cls, stepInfo.text));
-    }
-
-    card.appendChild(mk('div', 'sf-target-name', makeWcDisplayName(activeStation, tItem)));
-    var dInfo = compassDir(tItem.bearing);
-    card.appendChild(mk('div', 'sf-target-dist', dInfo.arrow + ' ' + nt('sfFromCenter', { dist: fmtDist(tItem.dist), dir: dInfo.label })));
-
-    var tBadges = mk('div', 'sf-badges');
-    if (tItem.floors.length > 1) tBadges.appendChild(mk('span', 'res-badge', '🏢 ' + tItem.floors.map(function (f) { return f.label; }).join('·')));
-    appendWcBadges(tBadges, tItem);
-    if (tBadges.childNodes.length) card.appendChild(tBadges);
-    renderPersonalNote(card, tItem);
-
+  function buildCompassWidget(card, bearing) {
     var cmpWrap = mk('div', 'sf-compass-box');
     var dialCol = mk('div', 'sf-dial-col');
     var topMk = mk('div', 'emg-top-marker sf-top-mk');
@@ -504,9 +604,215 @@
     cmpWrap.appendChild(cmpInfo);
     card.appendChild(cmpWrap);
 
-    liveRefs = { arrow: arrow, rose: rose, dial: dial, topMarker: topMk, cue: cue, dirLabel: dirLbl, bearing: tItem.bearing };
+    liveRefs = { arrow: arrow, rose: rose, dial: dial, topMarker: topMk, cue: cue, dirLabel: dirLbl, bearing: bearing };
     updateLiveCompass();
+  }
+
+  function renderBestCard(parent, targetObj, elevators) {
+    if (!targetObj || !targetObj.item) return;
+    var tItem = targetObj.item;
+    var card = mk('section', 'sf-best-card');
+    var cardTop = mk('div', 'sf-best-top');
+    cardTop.appendChild(mk('div', 'sf-floor-hero' + (targetObj.floor ? '' : ' is-unknown'),
+      targetObj.floor ? ('🏢 ' + nt('sfTargetFloor', { floor: targetObj.floor.label })) : ('❓ ' + nt('sfUnknownFloor'))));
+    cardTop.appendChild(mk('span', 'sf-best-tag', aimedWcId ? ('🎯 ' + nt('sfAiming')) : ('⭐ ' + nt('sfBestBadge'))));
+    card.appendChild(cardTop);
+
+    if (targetObj.floor && currentFloorNum != null) {
+      var stepInfo = stepBadgeInfo(targetObj.stepDiff, currentFloorNum, targetObj.floor.label);
+      if (stepInfo) card.appendChild(mk('div', 'sf-vert-banner ' + stepInfo.cls, stepInfo.text));
+      if (targetObj.stepDiff !== 0 && elevators && elevators.length) {
+        var conn = findConnectingElevator(elevators, currentFloorNum, targetObj.floor.num);
+        if (conn && conn.item) {
+          var ev = conn.item;
+          var eDir = compassDir(ev.bearing);
+          var span = formatFloorSpan(ev.floors);
+          var eHint = mk('div', 'sf-elev-hint');
+          var eTxt = '🛗 ' + nt('sfNearestElevHint', {
+            span: span ? (span + ' · ') : '',
+            dist: fmtDist(ev.dist),
+            dir: eDir.arrow + ' ' + eDir.label
+          });
+          eHint.appendChild(mk('span', 'sf-elev-hint-txt', eTxt));
+          eHint.appendChild(mkBtn('sort-chip sf-elev-jump', '🧭 ' + nt('sfAimElevShort'), function () {
+            activeView = 'elevators';
+            aimedElevId = ev.id;
+            render();
+            if (el.body) el.body.scrollTop = 0;
+          }));
+          card.appendChild(eHint);
+        }
+      }
+    }
+
+    card.appendChild(mk('div', 'sf-target-name', makeWcDisplayName(activeStation, tItem)));
+    var dInfo = compassDir(tItem.bearing);
+    card.appendChild(mk('div', 'sf-target-dist', dInfo.arrow + ' ' + nt('sfFromCenter', { dist: fmtDist(tItem.dist), dir: dInfo.label })));
+
+    var tBadges = mk('div', 'sf-badges');
+    if (tItem.floors.length > 1) tBadges.appendChild(mk('span', 'res-badge', '🏢 ' + tItem.floors.map(function (f) { return f.label; }).join('·')));
+    appendWcBadges(tBadges, tItem);
+    if (tBadges.childNodes.length) card.appendChild(tBadges);
+    renderPersonalNote(card, tItem);
+    buildCompassWidget(card, tItem.bearing);
     parent.appendChild(card);
+  }
+
+  function renderAccessCompassCard(parent, item, kind) {
+    if (!item) return;
+    var card = mk('section', 'sf-best-card');
+    var cardTop = mk('div', 'sf-best-top');
+    var span = formatFloorSpan(item.floors);
+    var heroTxt = kind === 'elevator'
+      ? (span ? ('🛗 ' + span) : ('🛗 ' + nt('sfElevatorDefault')))
+      : ('🚪 ' + (item.name || nt('sfExitDefault')));
+    cardTop.appendChild(mk('div', 'sf-floor-hero' + (kind === 'elevator' && !span ? ' is-unknown' : ''), heroTxt));
+    cardTop.appendChild(mk('span', 'sf-best-tag', '🎯 ' + nt('sfAiming')));
+    card.appendChild(cardTop);
+
+    var title = kind === 'elevator'
+      ? (item.name || (nt('sfElevatorDefault') + (span ? (' (' + span + ')') : '')))
+      : (item.name || nt('sfExitDefault'));
+    if (kind === 'elevator' && item.name) card.appendChild(mk('div', 'sf-target-name', title));
+    var dInfo = compassDir(item.bearing);
+    card.appendChild(mk('div', 'sf-target-dist', dInfo.arrow + ' ' + nt('sfFromCenter', { dist: fmtDist(item.dist), dir: dInfo.label })));
+
+    var bdg = mk('div', 'sf-badges');
+    if (kind === 'exit' && span) bdg.appendChild(mk('span', 'res-badge', '🏢 ' + span));
+    if (kind === 'elevator' && currentFloorNum != null && elevatorConnectsFloor(item, currentFloorNum)) {
+      bdg.appendChild(mk('span', 'res-badge sf-b-match', '✅ ' + nt('sfElevMatchesFloor', { floor: formatFloorNum(currentFloorNum) })));
+    }
+    if (item.gateStatus === 'inside') bdg.appendChild(mk('span', 'res-badge sf-b-gate', '🎫 ' + nt('gateInsideShort')));
+    else if (item.gateStatus === 'outside') bdg.appendChild(mk('span', 'res-badge sf-b-gate', '🚶 ' + nt('gateOutsideShort')));
+    if (item.isWheelchair) bdg.appendChild(mk('span', 'res-badge', mt('badgeWheelchair')));
+    if (item.isSubway) bdg.appendChild(mk('span', 'res-badge', '🚇 ' + nt('sfExitSubway')));
+    else if (item.isTrain) bdg.appendChild(mk('span', 'res-badge', '🚉 ' + nt('sfExitTrain')));
+    if (bdg.childNodes.length) card.appendChild(bdg);
+
+    buildCompassWidget(card, item.bearing);
+    parent.appendChild(card);
+  }
+
+  function renderElevatorsView(parent, elevators, grouped) {
+    renderCurrentFloorSelector(parent, grouped, elevators);
+    if (!elevators.length) {
+      parent.appendChild(mk('div', 'sf-empty-note', 'ℹ️ ' + nt('sfNoElevators')));
+      return;
+    }
+    var sorted = elevators.slice().sort(function (a, b) {
+      var ma = (currentFloorNum != null && elevatorConnectsFloor(a, currentFloorNum)) ? 0 : 1;
+      var mb = (currentFloorNum != null && elevatorConnectsFloor(b, currentFloorNum)) ? 0 : 1;
+      if (ma !== mb) return ma - mb;
+      return a.dist - b.dist;
+    });
+    var aimed = sorted.filter(function (x) { return x.id === aimedElevId; })[0] || sorted[0];
+    renderAccessCompassCard(parent, aimed, 'elevator');
+
+    var sec = mk('section', 'sf-dir-sec');
+    sec.appendChild(mk('h4', 'sf-sec-label', '🛗 ' + nt('sfElevDirTitle', { n: sorted.length })));
+    var ul = mk('ul', 'sf-wc-list sf-access-list');
+    sorted.forEach(function (ev, idx) {
+      var isAimed = aimed && aimed.id === ev.id;
+      var matchesCur = currentFloorNum != null && elevatorConnectsFloor(ev, currentFloorNum);
+      var li = mk('li', 'sf-wc-item' + (isAimed ? ' is-aimed' : ''));
+      var head = mk('div', 'sf-wc-head');
+      var span = formatFloorSpan(ev.floors);
+      var label = ev.name || (nt('sfElevatorDefault') + ' #' + (idx + 1) + (span ? (' · ' + span) : ''));
+      head.appendChild(mk('strong', null, '🛗 ' + label));
+      var di = compassDir(ev.bearing);
+      head.appendChild(mk('span', 'sf-wc-dist', di.arrow + ' ' + fmtDist(ev.dist)));
+      li.appendChild(head);
+
+      var bdg = mk('div', 'sf-badges');
+      if (span) bdg.appendChild(mk('span', 'res-badge sf-b-gate', '🏢 ' + span));
+      else bdg.appendChild(mk('span', 'res-badge', '❓ ' + nt('sfUnknownFloor')));
+      if (matchesCur) bdg.appendChild(mk('span', 'res-badge sf-b-match', '✅ ' + nt('sfElevMatchesFloor', { floor: formatFloorNum(currentFloorNum) })));
+      if (ev.isWheelchair) bdg.appendChild(mk('span', 'res-badge', mt('badgeWheelchair')));
+      if (ev.gateStatus === 'inside') bdg.appendChild(mk('span', 'res-badge', '🎫 ' + nt('gateInsideShort')));
+      else if (ev.gateStatus === 'outside') bdg.appendChild(mk('span', 'res-badge', '🚶 ' + nt('gateOutsideShort')));
+      li.appendChild(bdg);
+
+      var actRow = mk('div', 'sf-wc-actions');
+      actRow.appendChild(mkBtn('btn ' + (isAimed ? 'btn-solid' : 'btn-line') + ' sf-aim-btn',
+        isAimed ? ('🎯 ' + nt('sfAiming')) : ('🧭 ' + nt('sfAimElev')),
+        function () { aimedElevId = ev.id; render(); if (el.body) el.body.scrollTop = 0; }));
+      li.appendChild(actRow);
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    parent.appendChild(sec);
+  }
+
+  function renderExitsView(parent, exits) {
+    if (!exits.length) {
+      parent.appendChild(mk('div', 'sf-empty-note', 'ℹ️ ' + nt('sfNoExits')));
+      return;
+    }
+    var aimed = exits.filter(function (x) { return x.id === aimedExitId; })[0] || exits[0];
+    renderAccessCompassCard(parent, aimed, 'exit');
+
+    var sec = mk('section', 'sf-dir-sec');
+    sec.appendChild(mk('h4', 'sf-sec-label', '🚪 ' + nt('sfExitDirTitle', { n: exits.length })));
+
+    var filterBar = mk('div', 'sf-exit-filter');
+    var inp = mk('input', 'sf-search-input sf-exit-input');
+    inp.type = 'search'; inp.placeholder = nt('sfExitSearchPh'); inp.value = exitQuery;
+    inp.setAttribute('autocomplete', 'off'); inp.setAttribute('aria-label', nt('sfExitSearchPh'));
+    filterBar.appendChild(inp);
+
+    var wcCount = exits.filter(function (x) { return x.isWheelchair; }).length;
+    if (wcCount > 0) {
+      var wcBtn = mkBtn('sort-chip' + (exitWcOnly ? ' active' : ''), '♿ ' + nt('filterWheelchair') + ' (' + wcCount + ')', function () {
+        exitWcOnly = !exitWcOnly;
+        wcBtn.classList.toggle('active', exitWcOnly);
+        wcBtn.setAttribute('aria-pressed', exitWcOnly ? 'true' : 'false');
+        fillExitList();
+      });
+      wcBtn.setAttribute('aria-pressed', exitWcOnly ? 'true' : 'false');
+      filterBar.appendChild(wcBtn);
+    }
+    sec.appendChild(filterBar);
+
+    var ul = mk('ul', 'sf-wc-list sf-access-list');
+    function fillExitList() {
+      ul.textContent = '';
+      var shown = filterExits(exits, exitQuery, exitWcOnly);
+      if (!shown.length) {
+        ul.appendChild(mk('li', 'sf-empty-note', nt('sfExitNoMatch')));
+        return;
+      }
+      shown.forEach(function (ex) {
+        var isAimed = aimed && aimed.id === ex.id;
+        var li = mk('li', 'sf-wc-item' + (isAimed ? ' is-aimed' : ''));
+        var head = mk('div', 'sf-wc-head');
+        head.appendChild(mk('strong', null, '🚪 ' + ex.name));
+        var di = compassDir(ex.bearing);
+        head.appendChild(mk('span', 'sf-wc-dist', di.arrow + ' ' + fmtDist(ex.dist)));
+        li.appendChild(head);
+
+        var bdg = mk('div', 'sf-badges');
+        var span = formatFloorSpan(ex.floors);
+        if (span) bdg.appendChild(mk('span', 'res-badge sf-b-gate', '🏢 ' + span));
+        if (ex.isSubway) bdg.appendChild(mk('span', 'res-badge', '🚇 ' + nt('sfExitSubway')));
+        else if (ex.isTrain) bdg.appendChild(mk('span', 'res-badge', '🚉 ' + nt('sfExitTrain')));
+        if (ex.isWheelchair) bdg.appendChild(mk('span', 'res-badge', mt('badgeWheelchair')));
+        if (bdg.childNodes.length) li.appendChild(bdg);
+
+        var actRow = mk('div', 'sf-wc-actions');
+        actRow.appendChild(mkBtn('btn ' + (isAimed ? 'btn-solid' : 'btn-line') + ' sf-aim-btn',
+          isAimed ? ('🎯 ' + nt('sfAiming')) : ('🧭 ' + nt('sfAimExit')),
+          function () { aimedExitId = ex.id; render(); if (el.body) el.body.scrollTop = 0; }));
+        li.appendChild(actRow);
+        ul.appendChild(li);
+      });
+    }
+    inp.addEventListener('input', function () {
+      exitQuery = inp.value;
+      fillExitList();
+    });
+    fillExitList();
+    sec.appendChild(ul);
+    parent.appendChild(sec);
   }
 
   function renderFloorDirectory(parent, grouped, targetObj) {
@@ -598,12 +904,18 @@
   function renderHelpBox(parent) {
     var helpBox = mk('section', 'sf-help-box');
     var askRow = mk('div', 'sf-ask-row');
-    askRow.appendChild(mkBtn('btn btn-line', '🔊 ' + nt('sfAskFloorSpeak'), function () {
-      if (window.WCSpeech && WCSpeech.say) WCSpeech.say(ASK_FLOOR_CARD.ja);
+    var cardCfg = activeView === 'elevators'
+      ? { card: ASK_ELEV_CARD, speakKey: 'sfAskElevSpeak', showKey: 'sfAskElevCard', meanKey: 'sfAskElevMeaning' }
+      : (activeView === 'exits'
+        ? { card: ASK_EXIT_CARD, speakKey: 'sfAskExitSpeak', showKey: 'sfAskExitCard', meanKey: 'sfAskExitMeaning' }
+        : { card: ASK_FLOOR_CARD, speakKey: 'sfAskFloorSpeak', showKey: 'sfAskFloorCard', meanKey: 'sfAskFloorMeaning' });
+
+    askRow.appendChild(mkBtn('btn btn-line', '🔊 ' + nt(cardCfg.speakKey), function () {
+      if (window.WCSpeech && WCSpeech.say) WCSpeech.say(cardCfg.card.ja);
     }));
-    askRow.appendChild(mkBtn('btn btn-solid', '📺 ' + nt('sfAskFloorCard'), function () {
+    askRow.appendChild(mkBtn('btn btn-solid', '📺 ' + nt(cardCfg.showKey), function () {
       close();
-      if (window.WCSpeech && WCSpeech.showCard) WCSpeech.showCard(ASK_FLOOR_CARD.ja, ASK_FLOOR_CARD.ro, nt('sfAskFloorMeaning'));
+      if (window.WCSpeech && WCSpeech.showCard) WCSpeech.showCard(cardCfg.card.ja, cardCfg.card.ro, nt(cardCfg.meanKey));
     }));
     helpBox.appendChild(askRow);
 
@@ -644,7 +956,13 @@
     if (!activeStation) return;
 
     var rawRows = (floorData && floorData.stations && floorData.stations[activeStation.ja]) || [];
+    var rawElevs = (floorData && floorData.elevators && floorData.elevators[activeStation.ja]) || [];
+    var rawExits = (floorData && floorData.exits && floorData.exits[activeStation.ja]) || [];
     var grouped = groupByFloor(activeStation, rawRows, currentFloorNum);
+    var elevators = rawElevs.map(function (r, idx) { return unpackAccessRow(activeStation, r, idx, 'elevator'); })
+      .sort(function (a, b) { return a.dist - b.dist; });
+    var exits = rawExits.map(function (r, idx) { return unpackAccessRow(activeStation, r, idx, 'exit'); })
+      .sort(function (a, b) { return a.dist - b.dist; });
 
     var stHead = mk('div', 'sf-station-head');
     stHead.appendChild(mk('h3', 'sf-station-name', '🚉 ' + activeStation.ja + (activeStation.en ? (' · ' + activeStation.en.replace(/\s+Station$/i, '')) : '')));
@@ -655,10 +973,18 @@
     }
     el.body.appendChild(stHead);
 
-    renderCurrentFloorSelector(el.body, grouped);
-    var targetObj = resolveTarget(grouped);
-    renderBestCard(el.body, targetObj);
-    renderFloorDirectory(el.body, grouped, targetObj);
+    renderModeTabs(el.body, grouped.totalCount, elevators.length, exits.length);
+
+    if (activeView === 'elevators') {
+      renderElevatorsView(el.body, elevators, grouped);
+    } else if (activeView === 'exits') {
+      renderExitsView(el.body, exits);
+    } else {
+      renderCurrentFloorSelector(el.body, grouped, elevators);
+      var targetObj = resolveTarget(grouped);
+      renderBestCard(el.body, targetObj, elevators);
+      renderFloorDirectory(el.body, grouped, targetObj);
+    }
     renderHelpBox(el.body);
   }
 
@@ -675,7 +1001,7 @@
     Promise.all([stLoad, loadData()]).then(function () {
       if (initialStationJa && stMod() && stMod().getByJaSync) {
         var found = stMod().getByJaSync(initialStationJa);
-        if (found) { activeStation = found; selectedFloorKey = null; aimedWcId = null; }
+        if (found) { activeStation = found; selectedFloorKey = null; aimedWcId = null; aimedElevId = null; aimedExitId = null; }
       } else if (opts && opts.getActiveOrigin && stMod() && stMod().findNearestSync) {
         var org = opts.getActiveOrigin();
         if (org && isFinite(org.lat) && isFinite(org.lon)) {
@@ -683,7 +1009,7 @@
           if (!activeStation || oKey !== lastOriginKey) {
             lastOriginKey = oKey;
             var nearSt = stMod().findNearestSync(org.lat, org.lon, 900);
-            if (nearSt) { activeStation = nearSt; selectedFloorKey = null; aimedWcId = null; }
+            if (nearSt) { activeStation = nearSt; selectedFloorKey = null; aimedWcId = null; aimedElevId = null; aimedExitId = null; }
           }
         }
       }
@@ -729,7 +1055,9 @@
     refreshNotes: function () { if (el.sheet && el.sheet.open) render(); },
     loadData: loadData, setData: setData,
     parseFloors: parseFloors, floorStepDiff: floorStepDiff, formatFloorNum: formatFloorNum, groupByFloor: groupByFloor,
-    QUICK_STATIONS: QUICK_STATIONS, ASK_FLOOR_CARD: ASK_FLOOR_CARD
+    unpackAccessRow: unpackAccessRow, formatFloorSpan: formatFloorSpan,
+    elevatorConnectsFloor: elevatorConnectsFloor, findConnectingElevator: findConnectingElevator, filterExits: filterExits,
+    QUICK_STATIONS: QUICK_STATIONS, ASK_FLOOR_CARD: ASK_FLOOR_CARD, ASK_ELEV_CARD: ASK_ELEV_CARD, ASK_EXIT_CARD: ASK_EXIT_CARD
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

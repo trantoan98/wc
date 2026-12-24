@@ -98,6 +98,7 @@
     if (window.WCSpeech) WCSpeech.onLanguageChange();
     if (window.WCWeather) WCWeather.onLanguageChange();
     if (window.WCFavorites) WCFavorites.onLanguageChange();
+    if (window.WCOfflinePacks) WCOfflinePacks.onLanguageChange();
     if (lastNearOrigin && lastNearItems) renderNearToilets(lastNearOrigin, lastNearItems, lastNearRegion);
   }
 
@@ -259,6 +260,7 @@
         var msg = trSection('nearby', 'offlinePackDone').replace('{tiles}', String(good.length)).replace('{n}', String(cnt));
         if (st) st.textContent = msg;
         toast(msg, 'ok');
+        notifyPrefPackListeners();
       }
       if (!keys.length) {
         var hits = matchRegions(idx.regions || [], origin.lat, origin.lon);
@@ -270,7 +272,7 @@
       var chain = Promise.resolve();
       keys.forEach(function (k) {
         chain = chain.then(function () {
-          return loadTileJson(idx.tilesDir, k).then(function (d) { if (d) saved.push(d); }, function () {});
+          return fetchAndCacheTile(idx.tilesDir, k, false).then(function (d) { if (d) saved.push(d); }, function () {});
         });
       });
       return chain.then(function () {
@@ -286,6 +288,477 @@
       if (btn) btn.disabled = false;
     });
   }
+
+  /* 47-Prefecture Offline WC Pack Manager (stores tiles in wc-data-v1 matching sw.js) */
+  var DATA_CACHE_NAME = 'wc-data-v1';
+  var prefPackListeners = [];
+  var prefSelectedId = '13';
+  var prefManualChoice = false;
+  var prefBusyId = null;
+  var prefBusyProgress = null;
+
+  function resolveTileUrl(dir, key) {
+    var rel = (dir || 'data/tiles') + '/' + key + '.json';
+    try { return new URL(rel, location.href).href; } catch (e) { return rel; }
+  }
+
+  function fetchAndCacheTile(dir, key, forceFresh) {
+    var rel = (dir || 'data/tiles') + '/' + key + '.json';
+    var absUrl = resolveTileUrl(dir, key);
+    if (!forceFresh && tileDataCache[key] && typeof caches === 'undefined') {
+      return Promise.resolve(tileDataCache[key]);
+    }
+    var reqOpts = { headers: { 'X-WC-Pack': '1' } };
+    if (forceFresh) reqOpts.cache = 'no-cache';
+    return fetch(rel, reqOpts).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
+      var putP = (typeof caches !== 'undefined')
+        ? caches.open(DATA_CACHE_NAME).then(function (c) { return c.put(absUrl, res.clone()); }).catch(function () {})
+        : Promise.resolve();
+      return res.json().then(function (d) {
+        tileDataCache[key] = d;
+        return putP.then(function () { return d; });
+      });
+    });
+  }
+
+  function getCachedTileSet() {
+    var set = Object.create(null);
+    if (typeof caches === 'undefined') {
+      Object.keys(tileDataCache).forEach(function (k) { set[k] = true; });
+      return Promise.resolve(set);
+    }
+    return caches.open(DATA_CACHE_NAME)
+      .then(function (c) { return c.keys(); })
+      .then(function (reqs) {
+        reqs.forEach(function (req) {
+          var m = /\/data\/tiles\/([^/?#]+)\.json(?:[?#]|$)/.exec(req.url || '');
+          if (m && m[1]) set[m[1]] = true;
+        });
+        return set;
+      })
+      .catch(function () { return set; });
+  }
+
+  function buildPrefStat(pref, idx, cachedSet) {
+    var P = window.WCPrefectures;
+    var info = (P && P.getPrefectureTileKeys) ? P.getPrefectureTileKeys(pref, idx) : { tileKeys: [], toiletCount: 0, estKb: 0 };
+    var cachedCount = 0;
+    for (var i = 0; i < info.tileKeys.length; i++) {
+      if (cachedSet[info.tileKeys[i]]) cachedCount++;
+    }
+    return {
+      pref: pref,
+      tileKeys: info.tileKeys,
+      toiletCount: info.toiletCount,
+      estKb: info.estKb,
+      cachedCount: cachedCount,
+      isComplete: info.tileKeys.length > 0 && cachedCount === info.tileKeys.length
+    };
+  }
+
+  function getAllPrefStats() {
+    var P = window.WCPrefectures;
+    if (!P || !P.PREFS) return Promise.resolve({ idx: null, cachedSet: Object.create(null), list: [], byId: Object.create(null), downloaded: [] });
+    return Promise.all([loadOsmIndex(), getCachedTileSet()]).then(function (pair) {
+      var idx = pair[0], cachedSet = pair[1];
+      var byId = Object.create(null), list = [], downloaded = [];
+      for (var i = 0; i < P.PREFS.length; i++) {
+        var st = buildPrefStat(P.PREFS[i], idx, cachedSet);
+        byId[st.pref.id] = st;
+        list.push(st);
+        if (st.isComplete) downloaded.push(st);
+      }
+      return { idx: idx, cachedSet: cachedSet, list: list, byId: byId, downloaded: downloaded };
+    });
+  }
+
+  function notifyPrefPackListeners(fastOnly) {
+    var alive = [];
+    for (var i = 0; i < prefPackListeners.length; i++) {
+      var entry = prefPackListeners[i];
+      if (entry.el && entry.el.isConnected === false) continue;
+      alive.push(entry);
+      try { entry.fn(!!fastOnly); } catch (e) {}
+    }
+    prefPackListeners = alive;
+  }
+
+  function downloadPrefecture(prefId, onProgress, forceFresh) {
+    var P = window.WCPrefectures;
+    var pref = P && P.BY_ID && P.BY_ID[prefId];
+    if (!pref) return Promise.reject(new Error('invalid_pref'));
+    if (prefBusyId) return Promise.reject(new Error('busy'));
+    prefBusyId = prefId;
+    prefBusyProgress = { prefId: prefId, done: 0, total: 0 };
+    notifyPrefPackListeners(true);
+
+    return Promise.all([loadOsmIndex(), getCachedTileSet()]).then(function (pair) {
+      var idx = pair[0], cachedSet = pair[1];
+      var info = P.getPrefectureTileKeys(pref, idx);
+      var keys = info.tileKeys;
+      var total = keys.length;
+      if (!total) throw new Error('no_tiles');
+      var queue = forceFresh ? keys.slice() : keys.filter(function (k) { return !cachedSet[k]; });
+      var done = total - queue.length;
+      var failed = 0;
+      prefBusyProgress = { prefId: prefId, done: done, total: total };
+      if (onProgress) onProgress({ done: done, total: total, prefId: prefId, failed: failed });
+      notifyPrefPackListeners(true);
+
+      var cursor = 0;
+      var CONCURRENCY = 3;
+      function worker() {
+        if (cursor >= queue.length) return Promise.resolve();
+        var k = queue[cursor++];
+        return fetchAndCacheTile(idx.tilesDir, k, !!forceFresh)
+          .then(function () { done++; }, function () { failed++; })
+          .then(function () {
+            prefBusyProgress = { prefId: prefId, done: done, total: total };
+            if (onProgress) onProgress({ done: done, total: total, prefId: prefId, failed: failed });
+            notifyPrefPackListeners(true);
+            return worker();
+          });
+      }
+      var runners = [];
+      var nRunners = Math.min(CONCURRENCY, Math.max(1, queue.length));
+      for (var r = 0; r < nRunners; r++) runners.push(worker());
+      return Promise.all(runners).then(function () {
+        try {
+          if (navigator.storage && typeof navigator.storage.persist === 'function') {
+            navigator.storage.persist().catch(function () {});
+          }
+        } catch (e) {}
+        return { pref: pref, total: total, done: done, failed: failed, toiletCount: info.toiletCount };
+      });
+    }).then(function (res) {
+      prefBusyId = null;
+      prefBusyProgress = null;
+      notifyPrefPackListeners();
+      return res;
+    }, function (err) {
+      prefBusyId = null;
+      prefBusyProgress = null;
+      notifyPrefPackListeners();
+      throw err;
+    });
+  }
+
+  function removePrefecture(prefId) {
+    var P = window.WCPrefectures;
+    var pref = P && P.BY_ID && P.BY_ID[prefId];
+    if (!pref) return Promise.resolve({ pref: null, removed: 0 });
+    return getAllPrefStats().then(function (snap) {
+      var target = snap.byId[prefId];
+      if (!target || !target.tileKeys.length) return { pref: pref, removed: 0 };
+      // Preserve shared border tiles still belonging to another downloaded prefecture
+      var keepMap = Object.create(null);
+      snap.downloaded.forEach(function (st) {
+        if (st.pref.id === prefId) return;
+        st.tileKeys.forEach(function (k) { keepMap[k] = true; });
+      });
+      var toDelete = Object.create(null);
+      var delCount = 0;
+      target.tileKeys.forEach(function (k) {
+        if (!keepMap[k]) {
+          toDelete[k] = true;
+          delete tileDataCache[k];
+          delCount++;
+        }
+      });
+      if (typeof caches === 'undefined' || !delCount) {
+        notifyPrefPackListeners();
+        return { pref: pref, removed: delCount };
+      }
+      return caches.open(DATA_CACHE_NAME).then(function (c) {
+        return c.keys().then(function (reqs) {
+          return Promise.all(reqs.filter(function (req) {
+            var m = /\/data\/tiles\/([^/?#]+)\.json(?:[?#]|$)/.exec(req.url || '');
+            return !!(m && toDelete[m[1]]);
+          }).map(function (req) { return c.delete(req); }));
+        });
+      }).then(function () {
+        notifyPrefPackListeners();
+        return { pref: pref, removed: delCount };
+      });
+    });
+  }
+
+  function renderPrefPackWidget(container, widgetOpts) {
+    var P = window.WCPrefectures;
+    if (!container || !P || !P.PREFS) return;
+    var cbChanged = widgetOpts && widgetOpts.onChanged;
+    var lastStatus = null;
+
+    function pt(key, vars) {
+      var s = trSection('nearby', key);
+      if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
+      return s;
+    }
+
+    function fmtPrefName(pref) {
+      return P.formatName ? P.formatName(pref, currentLang) : (pref.en + ' (' + pref.ja + ')');
+    }
+
+    function locNum(n) {
+      try { return Number(n).toLocaleString(getLangMeta().locale || 'en-US'); } catch (e) { return String(n); }
+    }
+
+    function formatLastStatus() {
+      if (!lastStatus) return '';
+      if (lastStatus.key === 'prefPackDone') {
+        return pt('prefPackDone', { pref: fmtPrefName(lastStatus.pref), tiles: lastStatus.tiles, n: locNum(lastStatus.count) });
+      }
+      if (lastStatus.key === 'prefPackRemoved') {
+        return pt('prefPackRemoved', { pref: fmtPrefName(lastStatus.pref) });
+      }
+      return pt(lastStatus.key);
+    }
+
+    function draw(snap) {
+      if (!container.isConnected) return;
+      container.textContent = '';
+      var box = document.createElement('div');
+      box.className = 'pref-pack-box';
+
+      var head = document.createElement('div');
+      head.className = 'pref-pack-head';
+      var title = document.createElement('strong');
+      title.textContent = '🗾 ' + pt('prefPackTitle');
+      head.appendChild(title);
+      box.appendChild(head);
+
+      var hint = document.createElement('p');
+      hint.className = 'pref-pack-hint';
+      hint.textContent = pt('prefPackHint');
+      box.appendChild(hint);
+
+      var popularIds = P.POPULAR_IDS || ['13', '27', '26', '14', '23', '40', '01', '47'];
+      var chips = document.createElement('div');
+      chips.className = 'pref-pack-chips';
+      popularIds.forEach(function (id) {
+        var st = snap && snap.byId ? snap.byId[id] : null;
+        var p = st ? st.pref : P.BY_ID[id];
+        if (!p) return;
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        var isSaved = !!(st && st.isComplete);
+        chip.className = 'pref-pack-chip' + (isSaved ? ' is-saved' : '') + (prefSelectedId === id ? ' is-active' : '');
+        chip.textContent = (isSaved ? '✓ ' : '') + (currentLang === 'ja' ? p.ja.replace(/[都道府県]$/, '') : p.en);
+        chip.setAttribute('aria-pressed', prefSelectedId === id ? 'true' : 'false');
+        chip.addEventListener('click', function () {
+          prefSelectedId = id;
+          prefManualChoice = true;
+          lastStatus = null;
+          notifyPrefPackListeners();
+        });
+        chips.appendChild(chip);
+      });
+      box.appendChild(chips);
+
+      var row = document.createElement('div');
+      row.className = 'pref-pack-row';
+      var sel = document.createElement('select');
+      sel.className = 'p-select pref-pack-select';
+      sel.setAttribute('aria-label', pt('prefPackSelectLabel'));
+      P.PREFS.forEach(function (p) {
+        var st = snap && snap.byId ? snap.byId[p.id] : null;
+        var opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = fmtPrefName(p) + (st && st.isComplete ? ' ✓' : '');
+        if (p.id === prefSelectedId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('change', function () {
+        prefSelectedId = sel.value;
+        prefManualChoice = true;
+        lastStatus = null;
+        notifyPrefPackListeners();
+      });
+      row.appendChild(sel);
+      box.appendChild(row);
+
+      var curStat = snap && snap.byId ? snap.byId[prefSelectedId] : null;
+      var meta = document.createElement('div');
+      meta.className = 'pref-pack-meta';
+      if (curStat) {
+        var txt = document.createElement('span');
+        txt.textContent = pt('prefPackStats', {
+          tiles: curStat.tileKeys.length,
+          n: locNum(curStat.toiletCount),
+          kb: locNum(curStat.estKb)
+        });
+        meta.appendChild(txt);
+        if (curStat.isComplete) {
+          var badge = document.createElement('span');
+          badge.className = 'pref-pack-badge';
+          badge.textContent = '✅ ' + pt('prefPackSavedTag');
+          meta.appendChild(badge);
+        } else if (curStat.cachedCount > 0) {
+          var part = document.createElement('span');
+          part.className = 'pref-pack-partial';
+          part.textContent = pt('prefPackPartial', { cached: curStat.cachedCount, total: curStat.tileKeys.length });
+          meta.appendChild(part);
+        }
+      } else {
+        meta.textContent = trCore('loadingGeneric');
+      }
+      box.appendChild(meta);
+
+      var acts = document.createElement('div');
+      acts.className = 'pref-pack-acts';
+      var isBusy = !!prefBusyId;
+      var dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = 'btn ' + (curStat && curStat.isComplete ? 'btn-line' : 'btn-solid') + ' pref-pack-dl';
+      dlBtn.disabled = isBusy || !curStat;
+      dlBtn.textContent = (curStat && curStat.isComplete)
+        ? ('↻ ' + pt('prefPackUpdateBtn'))
+        : ('📥 ' + pt('prefPackDownloadBtn'));
+      dlBtn.addEventListener('click', function () {
+        if (!curStat || prefBusyId) return;
+        var force = !!curStat.isComplete;
+        lastStatus = null;
+        downloadPrefecture(curStat.pref.id, null, force).then(function (res) {
+          if (res.failed > 0 && res.done < res.total) {
+            lastStatus = { key: 'prefPackErr', ok: false };
+          } else {
+            lastStatus = { key: 'prefPackDone', pref: res.pref, tiles: res.total, count: res.toiletCount, ok: true };
+            toast(formatLastStatus(), 'ok');
+          }
+          if (cbChanged) cbChanged();
+          notifyPrefPackListeners();
+        }).catch(function () {
+          lastStatus = { key: 'prefPackErr', ok: false };
+          notifyPrefPackListeners();
+        });
+      });
+      acts.appendChild(dlBtn);
+
+      if (curStat && curStat.cachedCount > 0) {
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn btn-line pref-pack-rm';
+        rmBtn.disabled = isBusy;
+        rmBtn.textContent = '🗑️ ' + pt('prefPackRemoveBtn');
+        rmBtn.addEventListener('click', function () {
+          if (prefBusyId) return;
+          removePrefecture(curStat.pref.id).then(function (res) {
+            lastStatus = { key: 'prefPackRemoved', pref: res.pref || curStat.pref, ok: false };
+            toast(formatLastStatus());
+            if (cbChanged) cbChanged();
+            notifyPrefPackListeners();
+          });
+        });
+        acts.appendChild(rmBtn);
+      }
+      box.appendChild(acts);
+
+      if (prefBusyProgress && prefBusyProgress.total > 0) {
+        var progWrap = document.createElement('div');
+        progWrap.className = 'pref-pack-progress';
+        var progTxt = document.createElement('span');
+        progTxt.textContent = '⏳ ' + pt('prefPackProgress', { done: prefBusyProgress.done, total: prefBusyProgress.total });
+        var bar = document.createElement('progress');
+        bar.className = 'pref-pack-bar';
+        bar.max = prefBusyProgress.total;
+        bar.value = prefBusyProgress.done;
+        progWrap.appendChild(progTxt);
+        progWrap.appendChild(bar);
+        box.appendChild(progWrap);
+      } else if (lastStatus) {
+        var stEl = document.createElement('p');
+        stEl.className = 'pref-pack-status' + (lastStatus.ok ? ' is-ok' : '');
+        stEl.setAttribute('role', 'status');
+        stEl.textContent = formatLastStatus();
+        box.appendChild(stEl);
+      }
+
+      if (snap && snap.downloaded && snap.downloaded.length) {
+        var savedWrap = document.createElement('div');
+        savedWrap.className = 'pref-pack-saved';
+        var savedLbl = document.createElement('span');
+        savedLbl.className = 'pref-pack-saved-lbl';
+        savedLbl.textContent = '✅ ' + pt('prefPackSavedList', { n: snap.downloaded.length });
+        savedWrap.appendChild(savedLbl);
+        snap.downloaded.forEach(function (st) {
+          var pill = document.createElement('span');
+          pill.className = 'pref-saved-pill';
+          var nmBtn = document.createElement('button');
+          nmBtn.type = 'button';
+          nmBtn.className = 'pref-saved-name';
+          nmBtn.textContent = currentLang === 'ja' ? st.pref.ja : st.pref.en;
+          nmBtn.addEventListener('click', function () {
+            prefSelectedId = st.pref.id;
+            prefManualChoice = true;
+            notifyPrefPackListeners();
+          });
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'pref-saved-del';
+          delBtn.textContent = '×';
+          delBtn.setAttribute('aria-label', pt('prefPackRemoveBtn') + ' ' + fmtPrefName(st.pref));
+          delBtn.disabled = isBusy;
+          delBtn.addEventListener('click', function () {
+            if (prefBusyId) return;
+            removePrefecture(st.pref.id).then(function (res) {
+              lastStatus = { key: 'prefPackRemoved', pref: res.pref || st.pref, ok: false };
+              toast(formatLastStatus());
+              if (cbChanged) cbChanged();
+              notifyPrefPackListeners();
+            });
+          });
+          pill.appendChild(nmBtn);
+          pill.appendChild(delBtn);
+          savedWrap.appendChild(pill);
+        });
+        box.appendChild(savedWrap);
+      }
+
+      container.appendChild(box);
+    }
+
+    var latestSnap = null;
+    function refresh(fastOnly) {
+      if (!container.isConnected) return;
+      if (latestSnap) draw(latestSnap);
+      if (fastOnly && latestSnap) return;
+      getAllPrefStats().then(function (snap) {
+        latestSnap = snap;
+        draw(snap);
+        if (cbChanged) cbChanged();
+      }).catch(function () {
+        draw(null);
+      });
+    }
+
+    // Replace any existing listener registered for this exact container
+    prefPackListeners = prefPackListeners.filter(function (e) { return e.el !== container && e.el && e.el.isConnected !== false; });
+    prefPackListeners.push({ el: container, fn: refresh });
+    refresh(false);
+  }
+
+  window.WCOfflinePacks = {
+    getCachedTileSet: getCachedTileSet,
+    getAllPrefStats: getAllPrefStats,
+    downloadPrefecture: downloadPrefecture,
+    removePrefecture: removePrefecture,
+    renderPrefPackWidget: renderPrefPackWidget,
+    clearMemoryTileCache: function () {
+      tileDataCache = Object.create(null);
+      notifyPrefPackListeners();
+    },
+    suggestOrigin: function (origin) {
+      if (prefManualChoice || !origin || !window.WCPrefectures) return;
+      var p = WCPrefectures.findPrefecture(origin.lat, origin.lon, origin.label);
+      if (p && p.id !== prefSelectedId) {
+        prefSelectedId = p.id;
+        notifyPrefPackListeners();
+      }
+    },
+    onLanguageChange: notifyPrefPackListeners,
+    notify: notifyPrefPackListeners
+  };
   var lastModeOriginKey = '';
   function updateModeDistances(origin) {
     if (!origin || !isFinite(origin.lat) || !isFinite(origin.lon)) return;
@@ -630,6 +1103,7 @@
             }
             if (origin) updateModeDistances(origin);
           }
+          if (origin && window.WCOfflinePacks) WCOfflinePacks.suggestOrigin(origin);
           if (window.WCNearby) WCNearby.onOriginChanged(origin);
         },
         onReady: function () {
@@ -671,8 +1145,20 @@
         getDays: getDays,
         trCore: trCore,
         trSection: trSection,
-        onGpsCoords: updateModeDistances
+        onGpsCoords: function (o) {
+          updateModeDistances(o);
+          if (window.WCOfflinePacks) WCOfflinePacks.suggestOrigin(o);
+        }
       });
+    }
+    var offGuideBody = $('#offline-wc .guide-body');
+    if (offGuideBody && window.WCOfflinePacks) {
+      var homePrefHost = document.createElement('div');
+      homePrefHost.className = 'pref-pack-host';
+      var osmAttr = $('.osm-attr', offGuideBody);
+      if (osmAttr) offGuideBody.insertBefore(homePrefHost, osmAttr);
+      else offGuideBody.appendChild(homePrefHost);
+      WCOfflinePacks.renderPrefPackWidget(homePrefHost);
     }
   }).catch(function () {
     var msg = $('#offline'); if (msg) msg.hidden = false;

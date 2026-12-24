@@ -41,7 +41,7 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: |
           python3 scripts/build_toilets.py --fetch-regions --out data
-          python3 scripts/build_station_floors.py --out data/station-floors.json
+          python3 scripts/build_station_floors.py --fetch-access --out data/station-floors.json
 
       - name: Validate updated data before pushing
         run: node tests/check.mjs

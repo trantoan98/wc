@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v25';
+  var APP_VERSION = 'wc-v26';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -719,13 +719,20 @@
             }).map(function (req) { return c.delete(req); }));
           });
         }).then(function () {
+          if (window.WCOfflinePacks && WCOfflinePacks.clearMemoryTileCache) WCOfflinePacks.clearMemoryTileCache();
           refreshCacheStats();
           if (opts && opts.toast) opts.toast(pt('cacheClearedToast'), 'ok');
         }).catch(function () {});
       });
       cRow.appendChild(clrMapBtn); cRow.appendChild(clrWcBtn);
       secCache.appendChild(cRow);
+      var prefHost = document.createElement('div');
+      prefHost.className = 'pref-pack-host';
+      secCache.appendChild(prefHost);
       panelBody.appendChild(secCache);
+      if (window.WCOfflinePacks && WCOfflinePacks.renderPrefPackWidget) {
+        WCOfflinePacks.renderPrefPackWidget(prefHost, { onChanged: refreshCacheStats });
+      }
     }
 
     /* 8. Feedback / Bug Report */

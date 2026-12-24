@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -825,7 +826,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v25'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v26'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1542,12 +1543,12 @@ await testAsync('v24 audit fixes: voice-nav long straightaway advance, geocode r
     geo.clearCache();
   }
 
-  // 4. Station-floors fixed personal note wiring (openNoteEditor + formatNoteBadge) & lean refactored bundle (<24KB)
+  // 4. Station-floors fixed personal note wiring (openNoteEditor + formatNoteBadge) & lean bundle (<56KB with elevators/exits)
   assert.match(sfSrc, /WCFavorites\.openNoteEditor/);
   assert.match(sfSrc, /WCFavorites\.formatNoteBadge/);
   assert.doesNotMatch(sfSrc, /openNoteDialog|formatNoteTag/);
   const sfBytes = fs.statSync(path.join(ROOT, 'assets/js/station-floors.js')).size;
-  assert.ok(sfBytes < 36000, `Expected refactored station-floors.js <36KB, got ${sfBytes} bytes`);
+  assert.ok(sfBytes < 56000, `Expected station-floors.js <56KB, got ${sfBytes} bytes`);
 
   // 5. Structural checks for fixed leaks, race guards, and performance caches
   assert.match(mapsSrc, /addrReqId/);
@@ -1683,6 +1684,157 @@ test('v25 Gói A: night-safe hours/filter/ranking, bike & 50cc parking, and geom
   assert.match(mapsSrc, /route-corridor-fold/);
   assert.match(mapsSrc, /route-park-box/);
   assert.match(nbSrc, /night-mode-note/);
+});
+
+// 37. v26: Offline station elevators & exits (出口) + 47-prefecture offline WC pack downloader
+await testAsync('v26: station elevators/exits offline dataset & helpers + 47-prefecture offline pack mapper, E2E cache & wiring', async () => {
+  const sf = require(path.join(ROOT, 'assets/js/station-floors.js'));
+  const pref = require(path.join(ROOT, 'assets/js/prefectures.js'));
+  const sfData = readJson('data/station-floors.json');
+  const osmIdx = readJson('data/index.json');
+  const appSrc = read('assets/js/app.js');
+  const favSrc = read('assets/js/favorites.js');
+  const swSrc = read('sw.js');
+  const updSrc = read('.github/workflows/update-toilets.yml');
+
+  // 1. Station-floors offline dataset includes real OSM elevators & exits across major stations
+  const elevStations = Object.keys(sfData.elevators || {});
+  const exitStations = Object.keys(sfData.exits || {});
+  assert.ok(elevStations.length >= 200, `Expected >=200 stations with elevators, got ${elevStations.length}`);
+  assert.ok(exitStations.length >= 200, `Expected >=200 stations with exits, got ${exitStations.length}`);
+  for (const major of ['新宿駅', '渋谷駅', '東京駅', '大阪駅', '京都駅']) {
+    const evs = sfData.elevators[major];
+    const exs = sfData.exits[major];
+    assert.ok(Array.isArray(evs) && evs.length >= 3, `Expected >=3 elevators at ${major}`);
+    assert.ok(Array.isArray(exs) && exs.length >= 5, `Expected >=5 exits at ${major}`);
+    assert.ok(Number.isFinite(evs[0][0]) && Number.isFinite(evs[0][1]), `Valid coords for ${major} elevator`);
+    assert.ok(Number.isFinite(exs[0][0]) && Number.isFinite(exs[0][1]), `Valid coords for ${major} exit`);
+  }
+
+  // 2. WCStationFloors pure helpers for elevators, floor spans, connecting-elevator selection, and exit search
+  const shinjuku = { lat: 35.69083, lon: 139.70028, ja: '新宿駅', en: 'Shinjuku Station' };
+  const evUnpacked = [
+    sf.unpackAccessRow(shinjuku, [35.69085, 139.70030, 'Surface Only EV', '0;1', 'w'], 0, 'elevator'),
+    sf.unpackAccessRow(shinjuku, [35.69110, 139.70040, 'Full Shaft EV', '-2;1', 'w'], 1, 'elevator')
+  ];
+  assert.equal(sf.formatFloorSpan(evUnpacked[0].floors), '1F ↔ 2F');
+  assert.equal(sf.formatFloorSpan(evUnpacked[1].floors), 'B2F ↔ 2F');
+  assert.equal(sf.elevatorConnectsFloor(evUnpacked[1], -1), true, 'B2F–2F elevator spans intermediate B1F');
+  assert.equal(sf.elevatorConnectsFloor(evUnpacked[0], -2), false, '1F–2F elevator does not reach B2F');
+  const connEv = sf.findConnectingElevator(evUnpacked, -2, 1);
+  assert.ok(connEv && connEv.item && connEv.item.name === 'Full Shaft EV' && connEv.connectsBoth === true, 'Should pick connecting elevator spanning B2F -> 1F over closer 1F-2F elevator');
+
+  const exUnpacked = [
+    sf.unpackAccessRow(shinjuku, [35.6909, 139.7009, 'JR中央東口', '0', 'tw'], 0, 'exit'),
+    sf.unpackAccessRow(shinjuku, [35.6902, 139.7002, 'A12 (西口)', '-1', 's'], 1, 'exit'),
+    sf.unpackAccessRow(shinjuku, [35.6895, 139.7004, '南口改札', '1', 'tw'], 2, 'exit')
+  ];
+  assert.deepEqual(sf.filterExits(exUnpacked, 'đông', false).map((x) => x.name), ['JR中央東口']);
+  assert.deepEqual(sf.filterExits(exUnpacked, 'south', false).map((x) => x.name), ['南口改札']);
+  assert.deepEqual(sf.filterExits(exUnpacked, 'a12', false).map((x) => x.name), ['A12 (西口)']);
+  assert.equal(sf.filterExits(exUnpacked, '', true).length, 2, 'Wheelchair filter keeps only flag w exits');
+  assert.ok(sf.ASK_ELEV_CARD && sf.ASK_ELEV_CARD.ja.includes('エレベーター'));
+  assert.ok(sf.ASK_EXIT_CARD && sf.ASK_EXIT_CARD.ja.includes('出口'));
+
+  // 3. WCPrefectures bounding boxes & 0.25-deg offline tile mapper across all 47 prefectures
+  assert.equal(pref.PREFS.length, 47);
+  assert.ok(Array.isArray(pref.POPULAR_IDS) && pref.POPULAR_IDS.length >= 8);
+  assert.ok(pref.POPULAR_IDS.includes('13') && pref.POPULAR_IDS.includes('27'));
+  const tileSets = {};
+  for (const p of pref.PREFS) {
+    assert.ok(Array.isArray(p.b) && p.b.length === 4, `Missing bounds on ${p.en}`);
+    const [minLa, minLo, maxLa, maxLo] = p.b;
+    assert.ok(minLa < maxLa && minLo < maxLo, `Invalid bounds order on ${p.en}`);
+    assert.ok(p.lat >= minLa && p.lat <= maxLa && p.lon >= minLo && p.lon <= maxLo, `Capital outside bounds for ${p.en}`);
+    const info = pref.getPrefectureTileKeys(p, osmIdx);
+    assert.ok(info.tileKeys.length >= 10, `Expected >=10 tiles for ${p.en}, got ${info.tileKeys.length}`);
+    assert.ok(info.toiletCount > 0, `Expected >0 toilets for ${p.en}`);
+    assert.ok(info.estKb >= 1, `Expected estKb >=1 for ${p.en}`);
+    tileSets[p.id] = new Set(info.tileKeys);
+  }
+  for (const a of pref.PREFS) {
+    for (const b of pref.PREFS) {
+      if (a.id === b.id) continue;
+      let allIn = true;
+      for (const k of tileSets[a.id]) {
+        if (!tileSets[b.id].has(k)) { allIn = false; break; }
+      }
+      assert.equal(allIn, false, `${a.en} tile set should not be a strict subset of ${b.en}`);
+    }
+  }
+
+  // 4. End-to-end WCOfflinePacks CacheStorage runtime test (Tokyo download, Kanagawa download, shared border preservation on remove)
+  const cacheStore = new Map();
+  const mockCache = {
+    put: async (url, res) => { cacheStore.set(typeof url === 'string' ? url : url.url, res); },
+    keys: async () => Array.from(cacheStore.keys()).map((u) => ({ url: u })),
+    delete: async (req) => cacheStore.delete(typeof req === 'string' ? req : req.url)
+  };
+  const mockEl = () => ({
+    hidden: false, textContent: '', className: '', value: '', open: false, isConnected: true,
+    classList: { add() {}, remove() {}, toggle() {} },
+    setAttribute() {}, getAttribute() { return ''; },
+    addEventListener() {}, appendChild() {}, insertBefore() {}
+  });
+  const sandbox = {
+    console, setTimeout, clearTimeout, URL, URLSearchParams, Promise, Object, Array, Number, String, Math, Error, isFinite, encodeURIComponent,
+    location: { href: 'https://trantoan98.github.io/wc/', origin: 'https://trantoan98.github.io', pathname: '/wc/', search: '', hash: '' },
+    navigator: { onLine: true, language: 'vi', languages: ['vi'], userAgent: 'node', platform: 'Linux', maxTouchPoints: 0 },
+    localStorage: { getItem() { return null; }, setItem() {} },
+    document: {
+      documentElement: { lang: 'vi' }, title: '', head: { appendChild() {} },
+      querySelector: mockEl, querySelectorAll: () => [], getElementById: () => null,
+      createElement: mockEl, addEventListener() {}
+    },
+    caches: { open: async () => mockCache },
+    fetch: async (rel) => {
+      const cleanRel = String(rel).replace(/^https:\/\/trantoan98\.github\.io\/wc\//, '');
+      const txt = fs.readFileSync(path.join(ROOT, cleanRel), 'utf8');
+      const makeRes = () => ({ ok: true, status: 200, clone: makeRes, json: async () => JSON.parse(txt) });
+      return makeRes();
+    },
+    WCPrefectures: pref
+  };
+  sandbox.window = sandbox;
+  sandbox.window.addEventListener = () => {};
+  vm.runInNewContext(appSrc, sandbox);
+  const packs = sandbox.window.WCOfflinePacks;
+  assert.ok(packs && typeof packs.downloadPrefecture === 'function');
+
+  const rTokyo = await packs.downloadPrefecture('13');
+  assert.equal(rTokyo.total, 10);
+  assert.equal(rTokyo.done, 10);
+  assert.equal(rTokyo.failed, 0);
+  assert.equal(cacheStore.size, 10);
+  let snap = await packs.getAllPrefStats();
+  assert.equal(snap.byId['13'].isComplete, true);
+  assert.equal(snap.downloaded.map((x) => x.pref.id).join(','), '13');
+
+  const rKana = await packs.downloadPrefecture('14');
+  assert.equal(rKana.failed, 0);
+  snap = await packs.getAllPrefStats();
+  assert.equal(snap.byId['13'].isComplete, true);
+  assert.equal(snap.byId['14'].isComplete, true);
+
+  const rmKana = await packs.removePrefecture('14');
+  assert.ok(rmKana.removed > 0);
+  snap = await packs.getAllPrefStats();
+  assert.equal(snap.byId['14'].isComplete, false);
+  assert.equal(snap.byId['13'].isComplete, true, 'Removing Kanagawa must preserve Tokyo shared border tiles');
+  assert.equal(cacheStore.size, 10);
+
+  const rmTokyo = await packs.removePrefecture('13');
+  assert.equal(rmTokyo.removed, 10);
+  assert.equal(cacheStore.size, 0);
+
+  // 5. App, Favorites, SW & Workflow wiring checks
+  assert.match(appSrc, /window\.WCOfflinePacks\s*=/);
+  assert.match(appSrc, /X-WC-Pack/);
+  assert.match(swSrc, /X-WC-Pack/);
+  assert.match(appSrc, /#offline-wc \.guide-body/);
+  assert.match(favSrc, /WCOfflinePacks\.renderPrefPackWidget/);
+  assert.match(favSrc, /WCOfflinePacks\.clearMemoryTileCache/);
+  assert.match(updSrc, /build_station_floors\.py\s+--fetch-access/);
 });
 
 if (process.exitCode) {
