@@ -169,7 +169,9 @@
     "ariaMoveUp": "Di chuyển lên",
     "ariaMoveDown": "Di chuyển xuống",
     "wcNearby": "WC xung quanh tôi",
-    "notesTitle": "Lưu ý & Quyền riêng tư"
+    "notesTitle": "Lưu ý & Quyền riêng tư",
+    "bikeParking": "Bãi gửi xe đạp",
+    "mopedParking": "Bãi gửi xe 50cc / xe máy"
   },
   "map": {
     "addrPlaceholder": "Nhập địa chỉ (Anh, Nhật, Hiragana, Katakana, Romaji)…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "Hiện thẻ hỏi tầng",
     "sfAskFloorMeaning": "“Xin lỗi, nhà vệ sinh của nhà ga này ở tầng mấy ạ?”",
     "sfTipsTitle": "Mẹo định vị tầng trong ga Nhật khi mất GPS",
-    "sfTipsBody": "• WC thường nằm ở tầng cổng soát vé (改札階: B1F, 1F hoặc 2F), ít khi nằm trên sân ga (ホーム).\n• Xem số tầng hiện tại trên cột sân ga (地下1階=B1F, 1階=1F) và bản đồ 構内図 cạnh thang cuốn.\n• Đi theo biển treo trần 🚻 トイレ / 化粧室 và chữ 改札内 (trong cổng) hoặc 改札外 (ngoài cổng)."
+    "sfTipsBody": "• WC thường nằm ở tầng cổng soát vé (改札階: B1F, 1F hoặc 2F), ít khi nằm trên sân ga (ホーム).\n• Xem số tầng hiện tại trên cột sân ga (地下1階=B1F, 1階=1F) và bản đồ 構内図 cạnh thang cuốn.\n• Đi theo biển treo trần 🚻 トイレ / 化粧室 và chữ 改札内 (trong cổng) hoặc 改札外 (ngoài cổng).",
+    "tabBikePark": "Gửi xe đạp",
+    "tabMopedPark": "Gửi xe 50cc",
+    "filterNightSafe": "WC ban đêm (22h–5h)",
+    "nightModeHint": "Hiển thị WC gắn nhãn 24/7, mở xuyên đêm/trạm dừng trên OSM và Konbini gần đây. Lưu ý: nhiều konbini trung tâm có thể đóng WC từ 22:00–05:00 — hãy kiểm tra tại chỗ.",
+    "nightBadge": "Mở khuya",
+    "routeWcTitle": "WC dọc tuyến đường ({n})",
+    "routeWcLoading": "Đang tìm WC dọc tuyến…",
+    "routeWcEmpty": "Chưa thấy WC phù hợp sát tuyến đường này (dữ liệu OSM offline).",
+    "routeWcNightOnly": "Chỉ WC ban đêm",
+    "routeWcStopMeta": "Tại {along} · lệch tuyến {detour}",
+    "routeWcDetourBtn": "Ghé WC này",
+    "routeWcReturnBtn": "Quay lại tuyến tới {dest}",
+    "routeParkBikeBtn": "Tìm bãi gửi xe đạp gần đích",
+    "routeParkMopedBtn": "Tìm bãi gửi xe 50cc gần đích",
+    "routeParkLoading": "Đang tìm bãi gửi xe quanh điểm đến…",
+    "routeParkEmpty": "Chưa thấy bãi gửi xe được gắn trên OSM gần điểm đến.",
+    "routeParkDist": "Cách đích {dist}",
+    "routeParkCovered": "Có mái che",
+    "routeParkGoBtn": "Tới bãi gửi",
+    "routeParkTip": "Lưu ý ở Nhật: Đỗ xe đạp/xe 50cc sai quy định ngoài khu 駐輪場 có thể bị cẩu xe và phạt phí thu hồi (撤去)."
   }
 }

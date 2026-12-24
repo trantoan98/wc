@@ -193,10 +193,40 @@
     return { state: 'closed', is24h: false, confidence: 'high' };
   }
 
+  function isJapanLateNight(nowDate) {
+    var now = getTokyoNow(nowDate);
+    return now.mins >= 22 * 60 || now.mins < 5 * 60;
+  }
+
+  /**
+   * Honest check: returns true ONLY when unambiguous OSM opening_hours confirms access
+   * during Japan late-night hours (22:00-05:00): 24/7, overnight range, closing >= 23:00, or opening <= 05:00.
+   */
+  function isNightAccessible(raw) {
+    var norm = normalizeHours(raw);
+    if (!norm) return false;
+    if (/^(?:24\/7|00:00-24:00|Mo-Su\s+00:00-24:00|Mo-Su\s+00:00-00:00)$/i.test(norm)) return true;
+    if (AMBIGUOUS_RE.test(norm)) return false;
+    var parts = norm.split(';').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!parts.length) return false;
+    for (var i = 0; i < parts.length; i++) {
+      var parsed = parseRule(parts[i]);
+      if (!parsed) return false;
+      if (parsed.off) continue;
+      for (var r = 0; r < parsed.ranges.length; r++) {
+        var rg = parsed.ranges[r];
+        if (rg.fullDay || rg.overnight || rg.end >= 23 * 60 || rg.start <= 5 * 60) return true;
+      }
+    }
+    return false;
+  }
+
   var api = {
     evaluate: evaluate,
     getTokyoNow: getTokyoNow,
-    normalizeHours: normalizeHours
+    normalizeHours: normalizeHours,
+    isNightAccessible: isNightAccessible,
+    isJapanLateNight: isJapanLateNight
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

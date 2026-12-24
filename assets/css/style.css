@@ -1149,6 +1149,32 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .sf-tips-fold[open]>summary::after{content:"▴"}
 .sf-tips-body{padding:4px 12px 10px;border-top:1px solid var(--line);display:grid;gap:5px}
 .sf-tips-body p{margin:0;font-size:.8rem;line-height:1.4;color:var(--fg)}
+/* v25: Night-safe WC caveat, along-route WC corridor panel & markers, bike/50cc destination parking */
+.night-mode-note{margin:4px 0 6px;padding:8px 11px;border-radius:11px;background:rgba(10,79,156,.1);border:1.5px solid var(--blue);color:var(--fg);font-size:.79rem;font-weight:700;line-height:1.4;list-style:none;box-sizing:border-box}
+.corridor-return-btn{background:var(--yellow)!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important;font-weight:900!important}
+.route-corridor-fold{margin:8px 0;border:1.5px solid var(--blue);border-radius:12px;background:var(--bg);overflow:hidden}
+.route-corridor-fold>summary{padding:9px 12px;font-size:.84rem;font-weight:800;color:var(--blue-text);cursor:pointer;list-style:none}
+.route-corridor-fold>summary::-webkit-details-marker{display:none}
+.route-corridor-fold>summary::after{content:"▾";float:right;color:var(--muted)}
+.route-corridor-fold[open]>summary::after{content:"▴"}
+.corridor-body{display:grid;gap:8px;padding:8px 10px 10px;border-top:1px solid var(--line)}
+.corridor-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.corridor-head-row .sort-chip{min-height:34px;padding:4px 10px;font-size:.79rem}
+.corridor-rad-hint{font-size:.74rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.corridor-empty{margin:0;font-size:.8rem;color:var(--muted);font-weight:700;line-height:1.35}
+.corridor-list,.route-park-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.corridor-item,.route-park-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:11px;background:var(--surface);border:1px solid var(--line);min-width:0;box-sizing:border-box}
+.corridor-info{flex:1 1 160px;min-width:0;display:grid;gap:3px;cursor:pointer}
+.corridor-name{font-size:.86rem;font-weight:800;color:var(--fg);line-height:1.25;word-break:break-word}
+.corridor-meta{font-size:.75rem;font-weight:700;color:var(--blue-text);font-variant-numeric:tabular-nums;line-height:1.3}
+.corridor-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.corridor-detour-btn{flex:none;min-height:36px;padding:5px 10px;font-size:.78rem}
+.wc-pin-corridor{width:26px;height:26px;font-size:13px;background:var(--ok);color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.34)}
+.route-park-box{margin:8px 0;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);display:grid;gap:7px;min-width:0;box-sizing:border-box}
+.route-park-btn{width:100%;min-height:42px;font-size:.84rem;padding:6px 10px}
+.route-park-tip{margin:0;font-size:.74rem;color:var(--muted);line-height:1.38;font-weight:600}
+.route-park-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.route-park-acts .res-dir-btn,.route-park-acts .res-gmaps-btn{min-height:34px;padding:4px 9px;font-size:.77rem}
 [data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.92)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.92)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

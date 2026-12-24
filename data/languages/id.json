@@ -169,7 +169,9 @@
     "ariaMoveUp": "Pindah ke atas",
     "ariaMoveDown": "Pindah ke bawah",
     "wcNearby": "WC di sekitar",
-    "notesTitle": "Catatan & Privasi"
+    "notesTitle": "Catatan & Privasi",
+    "bikeParking": "Parkir sepeda",
+    "mopedParking": "Parkir motor 50cc"
   },
   "map": {
     "addrPlaceholder": "Masukkan alamat (Inggris, Kanji, Kana, Romaji)…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "Tampilkan kartu tanya",
     "sfAskFloorMeaning": "“Permisi, toilet di stasiun ini ada di lantai berapa ya?”",
     "sfTipsTitle": "Tips mencari lantai toilet di stasiun Jepang tanpa GPS",
-    "sfTipsBody": "• Toilet stasiun Jepang umumnya berada di lantai gerbang tiket (改札階: B1F, 1F, atau 2F), jarang di peron (ホーム).\n• Cek lantai saat ini di tiang peron (地下1階=B1F, 1階=1F) dan peta stasiun (構内図) di dekat eskalator.\n• Ikuti papan gantung 🚻 トイレ / 化粧室 serta tanda 改札内 (dalam gerbang) atau 改札外 (luar gerbang)."
+    "sfTipsBody": "• Toilet stasiun Jepang umumnya berada di lantai gerbang tiket (改札階: B1F, 1F, atau 2F), jarang di peron (ホーム).\n• Cek lantai saat ini di tiang peron (地下1階=B1F, 1階=1F) dan peta stasiun (構内図) di dekat eskalator.\n• Ikuti papan gantung 🚻 トイレ / 化粧室 serta tanda 改札内 (dalam gerbang) atau 改札外 (luar gerbang).",
+    "tabBikePark": "Parkir sepeda",
+    "tabMopedPark": "Parkir 50cc",
+    "filterNightSafe": "WC larut malam (22–05)",
+    "nightModeHint": "Menampilkan WC 24/7, jam malam/rest area di OSM, dan konbini terdekat. Catatan: sebagian konbini di kota menutup toilet pukul 22:00–05:00 — cek langsung di lokasi.",
+    "nightBadge": "Buka malam",
+    "routeWcTitle": "WC di sepanjang rute ({n})",
+    "routeWcLoading": "Mencari WC di sepanjang rute…",
+    "routeWcEmpty": "Tidak ada WC yang cocok di dekat rute ini (data OSM offline).",
+    "routeWcNightOnly": "Khusus WC malam",
+    "routeWcStopMeta": "Di {along} · {detour} dari rute",
+    "routeWcDetourBtn": "Mampir sini",
+    "routeWcReturnBtn": "Kembali ke rute ke {dest}",
+    "routeParkBikeBtn": "Cari parkir sepeda dekat tujuan",
+    "routeParkMopedBtn": "Cari parkir motor 50cc dekat tujuan",
+    "routeParkLoading": "Mencari tempat parkir dekat tujuan…",
+    "routeParkEmpty": "Belum ada parkir terdaftar di OSM dekat tujuan.",
+    "routeParkDist": "{dist} dari tujuan",
+    "routeParkCovered": "Beratap",
+    "routeParkGoBtn": "Ke parkir",
+    "routeParkTip": "Tips Jepang: Parkir sepeda/motor 50cc di luar zona 駐輪場 berisiko diangkut petugas (撤去) dan kena biaya tebus."
   }
 }

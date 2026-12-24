@@ -185,6 +185,16 @@
     return (cat && opts && opts.trCore && opts.trCore(cat.labelKey)) || mt('unnamedPlace');
   }
 
+  var KONBINI_RE = /(7-?eleven|seven-?eleven|セブン-?イレブン|family\s?mart|ファミリーマート|ファミマ|lawson|ローソン|ministop|ミニストップ|daily\s?yamazaki|デイリーヤマザキ|seicomart|セイコーマート|newdays|ニューデイズ|poplar|ポプラ)/i;
+  var ROADSIDE_RE = /(道の駅|サービスエリア|パーキングエリア|michinoeki|\bSA\b|\bPA\b)/i;
+
+  function evalNightInfo(openingHours, is24h, isKonbini, isRoadside) {
+    var mod = (typeof window !== 'undefined' && window.WCHours) || (typeof root !== 'undefined' && root.WCHours);
+    var nightHours = !!(mod && mod.isNightAccessible && mod.isNightAccessible(openingHours));
+    var tier = (is24h || nightHours || isRoadside) ? 'confirmed' : (isKonbini ? 'konbini' : '');
+    return { isNightSafe: !!tier, nightTier: tier, isNightHours: nightHours };
+  }
+
   function formatOverpassItem(elItem, catKey) {
     var t = (elItem && elItem.tags) || {};
     var iLat = elItem.lat != null ? elItem.lat : (elItem.center && elItem.center.lat);
@@ -238,14 +248,25 @@
       isWashletTag(t['toilets:warm_water']) || isWashletTag(t.heated_seat) ||
       isWashletTag(t['toilets:heated_seat']) ||
       /(washlet|ウォシュレット|シャワートイレ|温水洗浄便座)/i.test(rawName + ' ' + String(t.description || ''));
+    var isKonbini = t.shop === 'convenience' || catKey === 'konbini' || KONBINI_RE.test(rawName + ' ' + String(t.brand || ''));
+    var isRoadside = t.highway === 'rest_area' || t.highway === 'services' || catKey === 'roadside' || ROADSIDE_RE.test(rawName);
+    var nightInfo = evalNightInfo(openingHours, is24h, isKonbini, isRoadside);
+    var isCovered = String(t.covered || '').trim().toLowerCase() === 'yes' ||
+      /^(building|shed|underground|lockers)$/i.test(String(t.bicycle_parking || '').trim());
+    var capacity = /^\d+$/.test(String(t.capacity || '').trim()) ? String(t.capacity).trim() : '';
 
     if (hasIndoorToilet) badges.push('🚻 ' + nt('indoorWcBadge'));
     if (level) badges.push('🏢 ' + level);
     if (gateStatus === 'inside') badges.push('🎫 ' + nt('gateInsideShort'));
     else if (gateStatus === 'outside') badges.push('🚶 ' + nt('gateOutsideShort'));
     if (is24h) badges.push(mt('badge24h'));
+    else if (nightInfo.nightTier === 'confirmed') badges.push('🌙 ' + nt('nightBadge'));
     if (isWheelchair) badges.push(mt('badgeWheelchair'));
     if (feeStatus === 'free') badges.push(mt('badgeFree'));
+    if (catKey === 'bikeParking' || catKey === 'mopedParking') {
+      if (isCovered) badges.push('☂️ ' + nt('routeParkCovered'));
+      if (capacity) badges.push('🅿️ ' + capacity);
+    }
     if (hasSeated) badges.push('🚽 ' + nt('extraSeated'));
     if (hasWashlet) badges.push('💦 ' + nt('extraWashlet'));
 
@@ -255,6 +276,9 @@
       name: name, isNamed: !!rawName, sub: subText, lat: iLat, lon: iLon,
       badges: badges, is24h: is24h, openingHours: openingHours,
       hoursState: hInfo.hoursState, hoursConfidence: hInfo.hoursConfidence,
+      isKonbini: isKonbini, isRoadside: isRoadside,
+      isNightSafe: nightInfo.isNightSafe, nightTier: nightInfo.nightTier,
+      isCovered: isCovered, capacity: capacity,
       feeStatus: feeStatus, feeCharge: feeCharge,
       wheelchairStatus: wheelchairStatus, isWheelchair: isWheelchair,
       isMale: isMale, isFemale: isFemale, isUnisex: isUnisex, isOstomate: isOstomate,
@@ -381,7 +405,9 @@
     drugstore: '{ ?osm osmkey:shop "chemist" } UNION { ?osm osmkey:shop "drugstore" } UNION { ?osm osmkey:amenity "pharmacy" }',
     atm: '?osm osmkey:amenity "atm" .',
     laundry: '?osm osmkey:shop "laundry" .',
-    hospital: '{ ?osm osmkey:amenity "hospital" } UNION { ?osm osmkey:amenity "clinic" }'
+    hospital: '{ ?osm osmkey:amenity "hospital" } UNION { ?osm osmkey:amenity "clinic" }',
+    bikeParking: '?osm osmkey:amenity "bicycle_parking" .',
+    mopedParking: '{ ?osm osmkey:amenity "motorcycle_parking" } UNION { ?osm osmkey:amenity "bicycle_parking" ; osmkey:motorcycle "yes" } UNION { ?osm osmkey:amenity "bicycle_parking" ; osmkey:moped "yes" }'
   };
 
   var QLEVER_WC_CATS = {
@@ -397,10 +423,10 @@
     var isWc = !!QLEVER_WC_CATS[catKey];
     var vars = isWc
       ? '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?toilets ?access ?taccess ?oh ?wc ?twc ?fee ?tfee ?level ?floor ?pos ?bidet ?washlet ?hseat ?male ?female ?unisex ?ostomate ?ostomy ?nursing ?paper ?hw ?indoor ?addr ?desc'
-      : '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?oh ?addr ?op';
+      : '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?oh ?fee ?covered ?cap ?addr ?op';
     var optsBlock = isWc
       ? 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:toilets ?toilets } OPTIONAL { ?osm osmkey:access ?access } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:access> ?taccess } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm osmkey:wheelchair ?wc } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:wheelchair> ?twc } OPTIONAL { ?osm osmkey:fee ?fee } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:fee> ?tfee } OPTIONAL { ?osm osmkey:level ?level } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:floor> ?floor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:position> ?pos } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:bidet> ?bidet } OPTIONAL { ?osm osmkey:washlet ?washlet } OPTIONAL { ?osm osmkey:heated_seat ?hseat } OPTIONAL { ?osm osmkey:male ?male } OPTIONAL { ?osm osmkey:female ?female } OPTIONAL { ?osm osmkey:unisex ?unisex } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomate> ?ostomate } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomy> ?ostomy } OPTIONAL { ?osm osmkey:baby_feeding ?nursing } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:paper_supplied> ?paper } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:handwashing> ?hw } OPTIONAL { ?osm osmkey:indoor ?indoor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:description ?desc }'
-      : 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:operator ?op }';
+      : 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm osmkey:fee ?fee } OPTIONAL { ?osm osmkey:covered ?covered } OPTIONAL { ?osm osmkey:capacity ?cap } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:operator ?op }';
     return 'PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>\n' +
       'PREFIX geo: <http://www.opengis.net/ont/geosparql#>\n' +
       'PREFIX geof: <http://www.opengis.net/def/function/geosparql/>\n' +
@@ -426,7 +452,8 @@
       ['name', 'name'], ['brand', 'brand'], ['amenity', 'amenity'], ['shop', 'shop'],
       ['toilets', 'toilets'], ['access', 'access'], ['taccess', 'toilets:access'],
       ['oh', 'opening_hours'], ['wc', 'wheelchair'], ['twc', 'toilets:wheelchair'],
-      ['fee', 'fee'], ['tfee', 'toilets:fee'], ['level', 'level'], ['floor', 'addr:floor'],
+      ['fee', 'fee'], ['tfee', 'toilets:fee'], ['covered', 'covered'], ['cap', 'capacity'],
+      ['level', 'level'], ['floor', 'addr:floor'],
       ['pos', 'toilets:position'], ['bidet', 'toilets:bidet'], ['washlet', 'washlet'],
       ['hseat', 'heated_seat'], ['male', 'male'], ['female', 'female'], ['unisex', 'unisex'],
       ['ostomate', 'toilets:ostomate'], ['ostomy', 'toilets:ostomy'], ['nursing', 'baby_feeding'],
@@ -589,12 +616,18 @@
           var mapped = rows.map(function (row) {
             var rLat = parseFloat(row.lat), rLon = parseFloat(row.lon), addr = row.address || {};
             var rawName = cleanName(row.name || '');
+            var isKonbini = catKey === 'konbini' || KONBINI_RE.test(rawName);
+            var isRoadside = catKey === 'roadside' || ROADSIDE_RE.test(rawName);
+            var nightInfo = evalNightInfo('', false, isKonbini, isRoadside);
             return {
               name: rawName || fallbackPlaceName(catKey),
               isNamed: !!rawName,
               sub: cleanName([addr.road, addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district].filter(Boolean).join(', ')),
               lat: rLat, lon: rLon, badges: [], is24h: false, openingHours: '',
               hoursState: 'unknown', hoursConfidence: 'low',
+              isKonbini: isKonbini, isRoadside: isRoadside,
+              isNightSafe: nightInfo.isNightSafe, nightTier: nightInfo.nightTier,
+              isCovered: false, capacity: '',
               feeStatus: 'unknown', feeCharge: '',
               wheelchairStatus: 'unknown', isWheelchair: false,
               isMale: false, isFemale: false, isUnisex: false,
@@ -620,7 +653,7 @@
     var langPref = ((opts && opts.getLangMeta && opts.getLangMeta() && opts.getLangMeta().geoLang) || 'en') + ',ja,en';
     return fetchNomQuery(cat.nom, catKey, lat, lon, radius, langPref).then(function (res) {
       if (res.items.length || res.rateLimited || !cat.ja || cat.nom === cat.ja) return res;
-      if (catKey === 'konbini' || catKey === 'gasStation' || catKey === 'atm' || catKey === 'parking') {
+      if (catKey === 'konbini' || catKey === 'gasStation' || catKey === 'atm' || catKey === 'parking' || catKey === 'bikeParking' || catKey === 'mopedParking') {
         return fetchNomQuery(cat.ja, catKey, lat, lon, radius, langPref);
       }
       return res;
@@ -788,6 +821,12 @@
         openingHours: it.openingHours || '',
         hoursState: it.hoursState || 'unknown',
         hoursConfidence: it.hoursConfidence || 'low',
+        isKonbini: !!it.isKonbini,
+        isRoadside: !!it.isRoadside,
+        isNightSafe: !!it.isNightSafe,
+        nightTier: it.nightTier || '',
+        isCovered: !!it.isCovered,
+        capacity: it.capacity || '',
         feeStatus: it.feeStatus || 'unknown',
         feeCharge: it.feeCharge || '',
         wheelchairStatus: it.wheelchairStatus || (it.isWheelchair ? 'yes' : 'unknown'),
@@ -839,6 +878,17 @@
       winner.hoursState = loser.hoursState;
       winner.hoursConfidence = loser.hoursConfidence;
     }
+    if (!winner.isKonbini && loser.isKonbini) winner.isKonbini = true;
+    if (!winner.isRoadside && loser.isRoadside) winner.isRoadside = true;
+    if (loser.nightTier === 'confirmed' && winner.nightTier !== 'confirmed') {
+      winner.nightTier = 'confirmed';
+      winner.isNightSafe = true;
+    } else if (!winner.isNightSafe && loser.isNightSafe) {
+      winner.isNightSafe = true;
+      winner.nightTier = loser.nightTier || 'konbini';
+    }
+    if (!winner.isCovered && loser.isCovered) winner.isCovered = true;
+    if (!winner.capacity && loser.capacity) winner.capacity = loser.capacity;
     if (!winner.level && loser.level) winner.level = loser.level;
     if (!winner.gateStatus && loser.gateStatus) winner.gateStatus = loser.gateStatus;
     if (!winner.hasNursing && loser.hasNursing) winner.hasNursing = true;
@@ -897,64 +947,73 @@
     return out;
   }
 
+  function formatLocalRow(row, catKey) {
+    var fl = String(row.flags || '');
+    var badges = [];
+    var rawName = cleanName(row.name || '');
+    var openingHours = cleanHours(row.hours || row.openingHours || '');
+    var hInfo = evalHoursInfo(openingHours);
+    var is24h = hInfo.is24h;
+    var isWheelchair = fl.indexOf('w') >= 0;
+    var feeStatus = fl.indexOf('f') >= 0 ? 'free' : (fl.indexOf('x') >= 0 ? 'paid' : 'unknown');
+    var isMale = fl.indexOf('m') >= 0;
+    var isFemale = fl.indexOf('e') >= 0;
+    var isOstomate = fl.indexOf('o') >= 0;
+    var isUnisex = fl.indexOf('u') >= 0 || isOstomate || (isWheelchair && fl.indexOf('b') >= 0);
+    var hasIndoorToilet = fl.indexOf('i') >= 0;
+    var level = formatLevel(row.level || '');
+    var gateStatus = detectGateStatus({ name: row.name }, fl);
+    var hasNursing = fl.indexOf('n') >= 0;
+    var paperStatus = fl.indexOf('r') >= 0 ? 'yes' : 'unknown';
+    var handwashStatus = fl.indexOf('h') >= 0 ? 'yes' : 'unknown';
+    var isIndoor = fl.indexOf('d') >= 0;
+    var hasSeated = fl.indexOf('s') >= 0;
+    var hasSquat = fl.indexOf('q') >= 0;
+    var hasWashlet = fl.indexOf('j') >= 0;
+    var isKonbini = KONBINI_RE.test(rawName);
+    var isRoadside = ROADSIDE_RE.test(rawName);
+    var nightInfo = evalNightInfo(openingHours, is24h, isKonbini, isRoadside);
+
+    if (hasIndoorToilet) badges.push('🚻 ' + nt('indoorWcBadge'));
+    if (level) badges.push('🏢 ' + level);
+    if (gateStatus === 'inside') badges.push('🎫 ' + nt('gateInsideShort'));
+    else if (gateStatus === 'outside') badges.push('🚶 ' + nt('gateOutsideShort'));
+    if (is24h) badges.push(mt('badge24h'));
+    else if (nightInfo.nightTier === 'confirmed') badges.push('🌙 ' + nt('nightBadge'));
+    if (isWheelchair) badges.push(mt('badgeWheelchair'));
+    if (feeStatus === 'free') badges.push(mt('badgeFree'));
+    if (hasSeated) badges.push('🚽 ' + nt('extraSeated'));
+    if (hasWashlet) badges.push('💦 ' + nt('extraWashlet'));
+
+    var nb = (typeof window !== 'undefined' && window.WCNearby) || (typeof root !== 'undefined' && root.WCNearby);
+    var accessClass = nb ? nb.classifyToilet({ flags: fl, catKey: catKey }) : 'unknown';
+    return {
+      name: rawName || fallbackPlaceName(catKey), isNamed: !!rawName, sub: '',
+      lat: row.lat, lon: row.lon, badges: badges,
+      is24h: is24h, openingHours: openingHours,
+      hoursState: hInfo.hoursState, hoursConfidence: hInfo.hoursConfidence,
+      isKonbini: isKonbini, isRoadside: isRoadside,
+      isNightSafe: nightInfo.isNightSafe, nightTier: nightInfo.nightTier,
+      isCovered: false, capacity: '',
+      feeStatus: feeStatus, feeCharge: '',
+      wheelchairStatus: isWheelchair ? 'yes' : 'unknown', isWheelchair: isWheelchair,
+      isMale: isMale, isFemale: isFemale, isUnisex: isUnisex, isOstomate: isOstomate,
+      hasIndoorToilet: hasIndoorToilet,
+      level: level, gateStatus: gateStatus,
+      hasNursing: hasNursing, paperStatus: paperStatus, handwashStatus: handwashStatus, isIndoor: isIndoor,
+      hasSeated: hasSeated, hasSquat: hasSquat, hasWashlet: hasWashlet,
+      osmType: '', osmId: null,
+      accessClass: accessClass, dataSource: 'local'
+    };
+  }
+
   function findNearby(catKey, lat, lon, startRadiusIdx, findOpts) {
     var cat = CATS[catKey], radii = (cat && cat.radii) || [1200, 3000, 8000];
     var forceFresh = !!(findOpts && findOpts.forceFresh);
     function queryLocalFallback(r) {
       if (!cat || !cat.local || !opts || !opts.findLocalToilets) return Promise.resolve([]);
       return opts.findLocalToilets(cat.local, lat, lon, r, MAX_CANDIDATES).then(function (rows) {
-        return rows.map(function (row) {
-          var fl = String(row.flags || '');
-          var badges = [];
-          var openingHours = cleanHours(row.hours || '');
-          var hInfo = evalHoursInfo(openingHours);
-          var is24h = hInfo.is24h;
-          var isWheelchair = fl.indexOf('w') >= 0;
-          var feeStatus = fl.indexOf('f') >= 0 ? 'free' : (fl.indexOf('x') >= 0 ? 'paid' : 'unknown');
-          var isMale = fl.indexOf('m') >= 0;
-          var isFemale = fl.indexOf('e') >= 0;
-          var isOstomate = fl.indexOf('o') >= 0;
-          var isUnisex = fl.indexOf('u') >= 0 || isOstomate || (isWheelchair && fl.indexOf('b') >= 0);
-          var hasIndoorToilet = fl.indexOf('i') >= 0;
-          var level = formatLevel(row.level || '');
-          var gateStatus = detectGateStatus({ name: row.name }, fl);
-          var hasNursing = fl.indexOf('n') >= 0;
-          var paperStatus = fl.indexOf('r') >= 0 ? 'yes' : 'unknown';
-          var handwashStatus = fl.indexOf('h') >= 0 ? 'yes' : 'unknown';
-          var isIndoor = fl.indexOf('d') >= 0;
-          var hasSeated = fl.indexOf('s') >= 0;
-          var hasSquat = fl.indexOf('q') >= 0;
-          var hasWashlet = fl.indexOf('j') >= 0;
-
-          if (hasIndoorToilet) badges.push('🚻 ' + nt('indoorWcBadge'));
-          if (level) badges.push('🏢 ' + level);
-          if (gateStatus === 'inside') badges.push('🎫 ' + nt('gateInsideShort'));
-          else if (gateStatus === 'outside') badges.push('🚶 ' + nt('gateOutsideShort'));
-          if (is24h) badges.push(mt('badge24h'));
-          if (isWheelchair) badges.push(mt('badgeWheelchair'));
-          if (feeStatus === 'free') badges.push(mt('badgeFree'));
-          if (hasSeated) badges.push('🚽 ' + nt('extraSeated'));
-          if (hasWashlet) badges.push('💦 ' + nt('extraWashlet'));
-
-          var rawName = cleanName(row.name || '');
-          var nb = (typeof window !== 'undefined' && window.WCNearby) || (typeof root !== 'undefined' && root.WCNearby);
-          var accessClass = nb ? nb.classifyToilet({ flags: fl, catKey: catKey }) : 'unknown';
-          return {
-            name: rawName || fallbackPlaceName(catKey), isNamed: !!rawName, sub: '',
-            lat: row.lat, lon: row.lon, badges: badges,
-            is24h: is24h, openingHours: openingHours,
-            hoursState: hInfo.hoursState, hoursConfidence: hInfo.hoursConfidence,
-            feeStatus: feeStatus, feeCharge: '',
-            wheelchairStatus: isWheelchair ? 'yes' : 'unknown', isWheelchair: isWheelchair,
-            isMale: isMale, isFemale: isFemale, isUnisex: isUnisex, isOstomate: isOstomate,
-            hasIndoorToilet: hasIndoorToilet,
-            level: level, gateStatus: gateStatus,
-            hasNursing: hasNursing, paperStatus: paperStatus, handwashStatus: handwashStatus, isIndoor: isIndoor,
-            hasSeated: hasSeated, hasSquat: hasSquat, hasWashlet: hasWashlet,
-            osmType: '', osmId: null,
-            accessClass: accessClass, dataSource: 'local'
-          };
-        });
+        return rows.map(function (row) { return formatLocalRow(row, catKey); });
       }).catch(function () { return []; });
     }
     function cacheItems(cacheKey, list, apiState) {
@@ -966,6 +1025,9 @@
             name: it.name, isNamed: it.isNamed, sub: it.sub, lat: it.lat, lon: it.lon,
             badges: it.badges, is24h: it.is24h, openingHours: it.openingHours || '',
             hoursState: it.hoursState || 'unknown', hoursConfidence: it.hoursConfidence || 'low',
+            isKonbini: !!it.isKonbini, isRoadside: !!it.isRoadside,
+            isNightSafe: !!it.isNightSafe, nightTier: it.nightTier || '',
+            isCovered: !!it.isCovered, capacity: it.capacity || '',
             feeStatus: it.feeStatus || 'unknown', feeCharge: it.feeCharge || '',
             wheelchairStatus: it.wheelchairStatus || 'unknown', isWheelchair: !!it.isWheelchair,
             isMale: !!it.isMale, isFemale: !!it.isFemale, isUnisex: !!it.isUnisex, isOstomate: !!it.isOstomate,
@@ -1088,19 +1150,158 @@
     return 'https://www.openstreetmap.org/note/new#map=19/' + Number(item.lat).toFixed(5) + '/' + Number(item.lon).toFixed(5);
   }
 
-  function rankUrgentCandidates(items) {
+  function rankUrgentCandidates(items, nowDate) {
+    var hrsMod = (typeof window !== 'undefined' && window.WCHours) || (typeof root !== 'undefined' && root.WCHours);
+    var lateNight = !!(hrsMod && hrsMod.isJapanLateNight && hrsMod.isJapanLateNight(nowDate));
     return items.slice().sort(function (a, b) {
       function score(it) {
         var d = effectiveDist(it);
         var penalty = 0;
         if (it.hoursConfidence === 'high' && it.hoursState === 'closed') penalty += 800;
         else if (it.is24h || (it.hoursConfidence === 'high' && it.hoursState === 'open')) penalty -= 60;
+        if (lateNight) {
+          if (it.nightTier === 'confirmed' || it.is24h) penalty -= 40;
+          else if (it.nightTier === 'konbini' || it.isKonbini) penalty -= 15;
+        }
         if (it.accessClass === 'public') penalty -= 35;
         else if (it.accessClass === 'customers') penalty -= 20;
         return d + penalty;
       }
       return score(a) - score(b);
     });
+  }
+
+  /**
+   * Finds toilets inside a geometric corridor along a GeoJSON LineString route (coords = [[lon, lat], ...]).
+   * Supports raw offline rows ({ lat, lon, name, hours, flags, level }) or formatted place items.
+   * Returns stops sorted ascending by cumulative distance along the route (alongM), with perpendicular detourM.
+   */
+  function findToiletsAlongRoute(coords, candidates, maxDetourM, routeOpts) {
+    if (!Array.isArray(coords) || coords.length < 2 || !Array.isArray(candidates) || !candidates.length) return [];
+    var capDetour = maxDetourM != null && isFinite(maxDetourM) ? Number(maxDetourM) : 200;
+    var ro = routeOpts || {};
+    var nightOnly = !!ro.nightOnly;
+    var excludeDestM = ro.excludeDestRadiusM != null ? Number(ro.excludeDestRadiusM) : 35;
+    var excludeStartM = ro.excludeStartRadiusM != null ? Number(ro.excludeStartRadiusM) : 0;
+    var limit = ro.limit != null ? Math.max(1, Number(ro.limit)) : 12;
+
+    var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+    for (var i = 0; i < coords.length; i++) {
+      var lo = coords[i][0], la = coords[i][1];
+      if (!isFinite(lo) || !isFinite(la)) continue;
+      if (la < minLat) minLat = la;
+      if (la > maxLat) maxLat = la;
+      if (lo < minLon) minLon = lo;
+      if (lo > maxLon) maxLon = lo;
+    }
+    if (!isFinite(minLat)) return [];
+
+    var refLat = (minLat + maxLat) / 2;
+    var mPerLat = 111320;
+    var mPerLon = 111320 * Math.max(0.2, Math.cos(refLat * Math.PI / 180));
+    var padLat = (capDetour + 40) / mPerLat;
+    var padLon = (capDetour + 40) / mPerLon;
+    var oLon = coords[0][0], oLat = coords[0][1];
+    var dLon = coords[coords.length - 1][0], dLat = coords[coords.length - 1][1];
+
+    var segs = [];
+    var totalLen = 0;
+    for (var s = 0; s < coords.length - 1; s++) {
+      var ax = (coords[s][0] - oLon) * mPerLon;
+      var ay = (coords[s][1] - oLat) * mPerLat;
+      var bx = (coords[s + 1][0] - oLon) * mPerLon;
+      var by = (coords[s + 1][1] - oLat) * mPerLat;
+      var dx = bx - ax, dy = by - ay;
+      var lenSq = dx * dx + dy * dy;
+      var segLen = Math.sqrt(lenSq);
+      segs.push({ ax: ax, ay: ay, dx: dx, dy: dy, lenSq: lenSq, segLen: segLen, cumStart: totalLen });
+      totalLen += segLen;
+    }
+    if (!segs.length) return [];
+
+    var hits = [];
+    var capSq = capDetour * capDetour;
+    for (var c = 0; c < candidates.length; c++) {
+      var raw = candidates[c];
+      if (!raw || !isFinite(raw.lat) || !isFinite(raw.lon)) continue;
+      if (raw.lat < minLat - padLat || raw.lat > maxLat + padLat || raw.lon < minLon - padLon || raw.lon > maxLon + padLon) continue;
+
+      if (excludeDestM > 0 && haversine(raw.lat, raw.lon, dLat, dLon) <= excludeDestM) continue;
+      if (excludeStartM > 0 && haversine(raw.lat, raw.lon, oLat, oLon) <= excludeStartM) continue;
+
+      var px = (raw.lon - oLon) * mPerLon;
+      var py = (raw.lat - oLat) * mPerLat;
+      var bestDSq = Infinity;
+      var bestAlong = 0;
+      for (var k = 0; k < segs.length; k++) {
+        var sg = segs[k];
+        var t = sg.lenSq > 0 ? ((px - sg.ax) * sg.dx + (py - sg.ay) * sg.dy) / sg.lenSq : 0;
+        if (t < 0) t = 0;
+        else if (t > 1) t = 1;
+        var rx = px - (sg.ax + t * sg.dx);
+        var ry = py - (sg.ay + t * sg.dy);
+        var dSq = rx * rx + ry * ry;
+        if (dSq < bestDSq) {
+          bestDSq = dSq;
+          bestAlong = sg.cumStart + t * sg.segLen;
+        }
+      }
+      if (bestDSq > capSq) continue;
+
+      var item = raw.dataSource ? Object.assign({}, raw) : formatLocalRow(raw, 'wcNearby');
+      if (item.isNightSafe == null) {
+        var ni = evalNightInfo(item.openingHours || item.hours || '', !!item.is24h, !!item.isKonbini, !!item.isRoadside);
+        item.isNightSafe = ni.isNightSafe;
+        item.nightTier = ni.nightTier;
+      }
+      if (nightOnly && !item.isNightSafe) continue;
+
+      item.detourM = Math.round(Math.sqrt(bestDSq));
+      item.alongM = Math.round(bestAlong);
+      hits.push(item);
+    }
+
+    if (!hits.length) return [];
+
+    // Deduplicate nearby stops within 40m (prefer smaller detour and richer metadata)
+    hits.sort(function (a, b) {
+      var scoreA = a.detourM - (a.is24h ? 20 : 0) - (a.isNamed ? 15 : 0);
+      var scoreB = b.detourM - (b.is24h ? 20 : 0) - (b.isNamed ? 15 : 0);
+      return scoreA !== scoreB ? scoreA - scoreB : (a.alongM - b.alongM);
+    });
+    var deduped = [];
+    for (var h = 0; h < hits.length; h++) {
+      var cur = hits[h], dup = false;
+      for (var d = 0; d < deduped.length; d++) {
+        if (haversine(cur.lat, cur.lon, deduped[d].lat, deduped[d].lon) < 40) { dup = true; break; }
+      }
+      if (!dup) deduped.push(cur);
+    }
+
+    if (deduped.length <= limit) {
+      deduped.sort(function (a, b) { return a.alongM - b.alongM || a.detourM - b.detourM; });
+      return deduped;
+    }
+
+    // Spread stops across the full route length via buckets so dense start stations don't starve later segments
+    var bucketCount = limit;
+    var bucketW = Math.max(150, totalLen / bucketCount);
+    var buckets = new Array(bucketCount);
+    for (var b = 0; b < deduped.length; b++) {
+      var it = deduped[b];
+      var bIdx = Math.min(bucketCount - 1, Math.max(0, Math.floor(it.alongM / bucketW)));
+      if (!buckets[bIdx]) buckets[bIdx] = it;
+    }
+    var chosen = [];
+    var chosenSet = new Set();
+    for (var bi = 0; bi < bucketCount; bi++) {
+      if (buckets[bi]) { chosen.push(buckets[bi]); chosenSet.add(buckets[bi]); }
+    }
+    for (var f = 0; f < deduped.length && chosen.length < limit; f++) {
+      if (!chosenSet.has(deduped[f])) { chosen.push(deduped[f]); chosenSet.add(deduped[f]); }
+    }
+    chosen.sort(function (a, b) { return a.alongM - b.alongM || a.detourM - b.detourM; });
+    return chosen;
   }
 
   // Zero-dependency screen-pixel radius clusterer for dense urban stations (disabled at zoom >= 16)
@@ -1167,6 +1368,7 @@
     detectGateStatus: detectGateStatus,
     evalHoursInfo: evalHoursInfo,
     formatOverpassItem: formatOverpassItem,
+    formatLocalRow: formatLocalRow,
     buildOverpassQuery: buildOverpassQuery,
     getOrderedOverpassMirrors: getOrderedOverpassMirrors,
     queryOverpass: queryOverpass,
@@ -1184,6 +1386,7 @@
     mergeNearbyCandidates: mergeNearbyCandidates,
     buildOsmNoteUrl: buildOsmNoteUrl,
     rankUrgentCandidates: rankUrgentCandidates,
+    findToiletsAlongRoute: findToiletsAlongRoute,
     clusterPoints: clusterPoints,
     putBounded: putBounded,
     clearSearchCache: clearSearchCache,

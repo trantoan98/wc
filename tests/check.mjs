@@ -216,7 +216,7 @@ test('All data-i18n keys in index.html exist in language packs', () => {
 test('data/locations.json validates all categories, wcModes, utilityGrid, and quickStations', () => {
   const loc = readJson('data/locations.json');
   const html = read('index.html');
-  assert.equal(Object.keys(loc.categories).length, 20);
+  assert.equal(Object.keys(loc.categories).length, 22);
   assert.ok('wcNearby' in loc.categories);
   assert.equal(loc.wcModes.length, 8);
   assert.equal(loc.utilityGrid.length, 10);
@@ -467,8 +467,8 @@ test('WCNearby classifies public, customers, and unverified toilets and builds e
   assert.equal(nb.classifyToilet({ flags: 'wf' }), 'unknown');
   assert.equal(nb.classifyToilet({ catKey: 'publicToilet' }), 'unknown');
 
-  // Unified hub tabs cover WC, Combini, Gas, ATM, Parking
-  assert.deepEqual(nb.HUB_TABS.map((t) => t.cat), ['wcNearby', 'konbini', 'gasStation', 'atm', 'parking']);
+  // Unified hub tabs cover WC, Combini, Bike/50cc Parking, Gas, ATM, Car Parking
+  assert.deepEqual(nb.HUB_TABS.map((t) => t.cat), ['wcNearby', 'konbini', 'bikeParking', 'mopedParking', 'gasStation', 'atm', 'parking']);
 
   // Direct coordinate Google Maps Directions URL (not generic text search)
   const dirUrl = nb.buildGmapsDirectionsUrl({ lat: 35.6896, lon: 139.7006 }, { lat: 35.6901, lon: 139.7012 }, 'walking');
@@ -782,7 +782,7 @@ test('WCStations offline search, WCProviders.clusterPoints, QUICK_FILTERS, and W
   assert.ok(cl16.every((g) => g.type === 'point'));
 
   // Extended quick filters
-  assert.deepEqual(nb.QUICK_FILTERS.map((f) => f.id), ['openOsm', 'gateInside', 'gateOutside', 'nursing', 'ostomate', 'seated', 'washlet', 'squat']);
+  assert.deepEqual(nb.QUICK_FILTERS.map((f) => f.id), ['openOsm', 'nightSafe', 'gateInside', 'gateOutside', 'nursing', 'ostomate', 'seated', 'washlet', 'squat']);
   assert.equal(nb.matchesWcFilter({ hoursConfidence: 'high', hoursState: 'open' }, 'openOsm'), true);
   assert.equal(nb.matchesWcFilter({ hoursConfidence: 'low', hoursState: 'unknown' }, 'openOsm'), false);
   assert.equal(nb.matchesWcFilter({ is24h: true, hoursConfidence: 'low', hoursState: 'unknown' }, 'openOsm'), true);
@@ -825,7 +825,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v24'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v25'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1567,6 +1567,122 @@ await testAsync('v24 audit fixes: voice-nav long straightaway advance, geocode r
   assert.match(pyToil, /key = \(round\(item\[0\], 4\), round\(item\[1\], 4\), item\[2\], lvl\)/);
   assert.match(pyToil, /flags\.append\("j"\)/);
   assert.match(pyStat, /--out/);
+});
+
+// 36. v25 Gói A: Late-night WC mode (22:00-05:00), bicycle/50cc parking, and along-route WC corridor finder
+test('v25 Gói A: night-safe hours/filter/ranking, bike & 50cc parking, and geometric corridor WC finder work', () => {
+  const hrs = require(path.join(ROOT, 'assets/js/hours.js'));
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const loc = readJson('data/locations.json');
+  const mapsSrc = read('assets/js/maps.js');
+  const appSrc = read('assets/js/app.js');
+  const nbSrc = read('assets/js/nearby.js');
+  globalThis.WCHours = hrs;
+  globalThis.WCNearby = nb;
+  pv.setCategories(loc.categories);
+  pv.init({ trCore: (k) => k, trSection: (s, k) => k });
+
+  // 1. Late-night Tokyo clock & honest isNightAccessible parser
+  const tokyo2330 = new Date('2026-12-23T14:30:00Z'); // 23:30 JST
+  const tokyo0315 = new Date('2026-12-22T18:15:00Z'); // 03:15 JST
+  const tokyo1400 = new Date('2026-12-23T05:00:00Z'); // 14:00 JST
+  assert.equal(hrs.isJapanLateNight(tokyo2330), true);
+  assert.equal(hrs.isJapanLateNight(tokyo0315), true);
+  assert.equal(hrs.isJapanLateNight(tokyo1400), false);
+
+  assert.equal(hrs.isNightAccessible('24/7'), true);
+  assert.equal(hrs.isNightAccessible('00:00-24:00'), true);
+  assert.equal(hrs.isNightAccessible('18:00-02:00'), true);
+  assert.equal(hrs.isNightAccessible('06:00-23:30'), true);
+  assert.equal(hrs.isNightAccessible('04:30-21:00'), true);
+  assert.equal(hrs.isNightAccessible('09:00-18:00'), false);
+  assert.equal(hrs.isNightAccessible('Mo-Fr 09:00-18:00; PH off'), false);
+  assert.equal(hrs.isNightAccessible(''), false);
+
+  // 2. Night-safe metadata tagging, quick filter, and late-night urgent ranking bonus
+  const wcOvernight = pv.formatOverpassItem({
+    type: 'node', id: 901, lat: 35.6896, lon: 139.7006,
+    tags: { amenity: 'toilets', name: 'Kabukicho Late WC', opening_hours: '18:00-03:00' }
+  }, 'wcNearby');
+  assert.equal(wcOvernight.isNightSafe, true);
+  assert.equal(wcOvernight.nightTier, 'confirmed');
+  assert.equal(nb.matchesWcFilter(wcOvernight, 'nightSafe'), true);
+
+  const wcKonbini = pv.formatOverpassItem({
+    type: 'node', id: 902, lat: 35.6898, lon: 139.7008,
+    tags: { shop: 'convenience', name: 'Lawson Shinjuku' }
+  }, 'wcNearby');
+  assert.equal(wcKonbini.isKonbini, true);
+  assert.equal(wcKonbini.isNightSafe, true);
+  assert.equal(wcKonbini.nightTier, 'konbini');
+  assert.equal(nb.matchesWcFilter(wcKonbini, 'nightSafe'), true);
+
+  const wcDay = pv.formatOverpassItem({
+    type: 'node', id: 903, lat: 35.6899, lon: 139.7009,
+    tags: { amenity: 'toilets', name: 'Park Daytime WC', opening_hours: '08:00-18:00' }
+  }, 'wcNearby');
+  assert.equal(wcDay.isNightSafe, false);
+  assert.equal(wcDay.nightTier, '');
+  assert.equal(nb.matchesWcFilter(wcDay, 'nightSafe'), false);
+
+  const nightRanked = pv.rankUrgentCandidates([
+    { name: 'UnknownNear', dist: 100, accessClass: 'public', nightTier: '' },
+    { name: 'NightConfirmed', dist: 125, accessClass: 'public', nightTier: 'confirmed', isNightSafe: true }
+  ], tokyo2330);
+  assert.equal(nightRanked[0].name, 'NightConfirmed');
+
+  // 3. Bicycle & 50cc moped parking categories, QLever queries, covered/capacity badges, and HUB_TABS route modes
+  assert.ok(loc.categories.bikeParking && loc.categories.mopedParking);
+  assert.match(pv.buildQleverQuery('bikeParking', 35.6896, 139.7006, 800), /bicycle_parking/);
+  assert.match(pv.buildQleverQuery('mopedParking', 35.6896, 139.7006, 1200), /motorcycle_parking/);
+  const bikeLot = pv.formatOverpassItem({
+    type: 'way', id: 904, center: { lat: 35.6896, lon: 139.7006 },
+    tags: { amenity: 'bicycle_parking', name: 'Shinjuku West Cycle Park', fee: 'no', covered: 'yes', capacity: '120' }
+  }, 'bikeParking');
+  assert.equal(bikeLot.isCovered, true);
+  assert.equal(bikeLot.capacity, '120');
+  assert.equal(bikeLot.feeStatus, 'free');
+  const tabBike = nb.HUB_TABS.find((t) => t.cat === 'bikeParking');
+  const tabMoped = nb.HUB_TABS.find((t) => t.cat === 'mopedParking');
+  assert.equal(tabBike.routeMode, 'bike');
+  assert.equal(tabMoped.routeMode, 'moped50');
+
+  // 4. Along-route geometric corridor WC finder (projection, detour, chronological order, destination exclusion, nightOnly)
+  const routeCoords = [
+    [139.7000, 35.6800], // start
+    [139.7000, 35.6900], // ~1113m north
+    [139.7100, 35.6900]  // ~903m east (total ~2016m)
+  ];
+  const mockRows = [
+    { lat: 35.6880, lon: 139.7005, name: 'Stop 2 Mid-North', hours: '09:00-18:00', flags: 'wf', level: '1F' },
+    { lat: 35.6830, lon: 139.7004, name: 'Stop 1 Early 24h', hours: '24/7', flags: 'wpf', level: 'B1F' },
+    { lat: 35.6904, lon: 139.7050, name: 'Stop 3 East Konbini', hours: '', flags: 'ic', level: '' }, // plain name -> not konbini unless branded
+    { lat: 35.6905, lon: 139.7070, name: 'セブン-イレブン東店', hours: '', flags: 'ic', level: '' },
+    { lat: 35.6850, lon: 139.7060, name: 'Far Off-Route WC', hours: '24/7', flags: 'wpf', level: '' }, // >500m away
+    { lat: 35.69005, lon: 139.71005, name: 'Destination Duplicate WC', hours: '24/7', flags: 'wpf', level: '' } // ~7m from dest
+  ];
+  const allStops = pv.findToiletsAlongRoute(routeCoords, mockRows, 200, { excludeDestRadiusM: 35 });
+  assert.equal(allStops.length, 4, `Expected 4 corridor stops, got ${allStops.length}: ${JSON.stringify(allStops.map((x) => x.name))}`);
+  assert.deepEqual(
+    allStops.map((s) => s.name),
+    ['Stop 1 Early 24h', 'Stop 2 Mid-North', 'Stop 3 East Konbini', 'セブン-イレブン東店']
+  );
+  for (let i = 1; i < allStops.length; i++) {
+    assert.ok(allStops[i].alongM >= allStops[i - 1].alongM, 'Corridor stops must be sorted chronologically by alongM');
+    assert.ok(allStops[i].detourM <= 200, `Detour must be <= 200m, got ${allStops[i].detourM}`);
+  }
+  const nightStops = pv.findToiletsAlongRoute(routeCoords, mockRows, 200, { excludeDestRadiusM: 35, nightOnly: true });
+  assert.deepEqual(nightStops.map((s) => s.name), ['Stop 1 Early 24h', 'セブン-イレブン東店']);
+
+  // 5. UI & multi-tile corridor wiring checks
+  assert.match(appSrc, /findLocalToiletsForBounds/);
+  assert.match(mapsSrc, /loadRouteCorridorWcs/);
+  assert.match(mapsSrc, /startCorridorDetour/);
+  assert.match(mapsSrc, /loadDestParking/);
+  assert.match(mapsSrc, /route-corridor-fold/);
+  assert.match(mapsSrc, /route-park-box/);
+  assert.match(nbSrc, /night-mode-note/);
 });
 
 if (process.exitCode) {

@@ -169,7 +169,9 @@
     "ariaMoveUp": "上移",
     "ariaMoveDown": "下移",
     "wcNearby": "附近厕所",
-    "notesTitle": "注意事项与隐私"
+    "notesTitle": "注意事项与隐私",
+    "bikeParking": "自行车停车场",
+    "mopedParking": "50cc摩托 / 机车停车场"
   },
   "map": {
     "addrPlaceholder": "输入地址（英语、日文、假名、罗马字）…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "显示问路卡片",
     "sfAskFloorMeaning": "“不好意思，请问这个车站的卫生间在几楼？”",
     "sfTipsTitle": "无GPS时在大型日本车站辨别楼层的技巧",
-    "sfTipsBody": "• 日本车站卫生间大多设在检票口楼层（改札階：B1F、1F或2F），站台（ホーム）上较少。\n• 查看柱子上的楼层标牌（地下1階=B1F、1階=1F）以及扶梯旁的站内地图（構内図）。\n• 留意头顶 🚻 トイレ / 化粧室 标志，并区分 改札内（闸机内）和 改札外（闸机外）。"
+    "sfTipsBody": "• 日本车站卫生间大多设在检票口楼层（改札階：B1F、1F或2F），站台（ホーム）上较少。\n• 查看柱子上的楼层标牌（地下1階=B1F、1階=1F）以及扶梯旁的站内地图（構内図）。\n• 留意头顶 🚻 トイレ / 化粧室 标志，并区分 改札内（闸机内）和 改札外（闸机外）。",
+    "tabBikePark": "自行车停放",
+    "tabMopedPark": "50cc停放",
+    "filterNightSafe": "深夜厕所 (22–5点)",
+    "nightModeHint": "显示OSM标注为24小时、深夜/公路休息站的厕所及附近便利店。注意：市区部分便利店可能在22:00–05:00暂停使用厕所，请以现场为准。",
+    "nightBadge": "深夜营业",
+    "routeWcTitle": "沿途厕所 ({n})",
+    "routeWcLoading": "正在查找沿途厕所…",
+    "routeWcEmpty": "此路线附近未找到符合条件的厕所（离线OSM数据）。",
+    "routeWcNightOnly": "仅深夜厕所",
+    "routeWcStopMeta": "行至{along} · 偏离路线{detour}",
+    "routeWcDetourBtn": "顺路去这里",
+    "routeWcReturnBtn": "返回前往{dest}的路线",
+    "routeParkBikeBtn": "查找目的地附近自行车停车场",
+    "routeParkMopedBtn": "查找目的地附近50cc摩托停车场",
+    "routeParkLoading": "正在搜索目的地附近停车场…",
+    "routeParkEmpty": "目的地附近未在OSM上找到相关停车场。",
+    "routeParkDist": "距目的地{dist}",
+    "routeParkCovered": "有雨棚",
+    "routeParkGoBtn": "前往停车场",
+    "routeParkTip": "日本提示：在指定駐輪場外违停自行车或50cc摩托车可能会被拖走（撤去）并收取保管费。"
   }
 }

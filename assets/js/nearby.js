@@ -18,11 +18,13 @@
     babyToilet: 1, stationToilet: 1, mallToilet: 1, toilet24h: 1, konbini: 1, supermarket: 1
   };
   var HUB_TABS = [
-    { cat: 'wcNearby',   ico: '🚻', key: 'tabWc',      mode: 'walking', isWc: true },
-    { cat: 'konbini',    ico: '🏪', key: 'tabKonbini', mode: 'walking', isWc: true },
-    { cat: 'gasStation', ico: '⛽', key: 'tabGas',     mode: 'driving', isWc: false },
-    { cat: 'atm',        ico: '🏧', key: 'tabAtm',     mode: 'walking', isWc: false },
-    { cat: 'parking',    ico: '🅿️', key: 'tabParking', mode: 'driving', isWc: false }
+    { cat: 'wcNearby',     ico: '🚻', key: 'tabWc',        mode: 'walking',   routeMode: 'walk',    isWc: true },
+    { cat: 'konbini',      ico: '🏪', key: 'tabKonbini',   mode: 'walking',   routeMode: 'walk',    isWc: true },
+    { cat: 'bikeParking',  ico: '🚲', key: 'tabBikePark',  mode: 'bicycling', routeMode: 'bike',    isWc: false },
+    { cat: 'mopedParking', ico: '🛵', key: 'tabMopedPark', mode: 'driving',   routeMode: 'moped50', isWc: false },
+    { cat: 'gasStation',   ico: '⛽', key: 'tabGas',       mode: 'driving',   routeMode: 'drive',   isWc: false },
+    { cat: 'atm',          ico: '🏧', key: 'tabAtm',       mode: 'walking',   routeMode: 'walk',    isWc: false },
+    { cat: 'parking',      ico: '🅿️', key: 'tabParking',   mode: 'driving',   routeMode: 'drive',   isWc: false }
   ];
   var WC_FILTERS = [
     { id: 'all',        ico: '',   key: 'filterAll' },
@@ -36,6 +38,7 @@
   ];
   var QUICK_FILTERS = [
     { id: 'openOsm',     ico: '🟢', key: 'filterOpenOsm' },
+    { id: 'nightSafe',   ico: '🌙', key: 'filterNightSafe' },
     { id: 'gateInside',  ico: '🎫', key: 'filterGateInside' },
     { id: 'gateOutside', ico: '🚶', key: 'filterGateOutside' },
     { id: 'nursing',     ico: '🤱', key: 'filterNursing' },
@@ -90,6 +93,7 @@
     if (filterId === 'female') return !!it.isFemale;
     if (filterId === 'unisex') return !!it.isUnisex;
     if (filterId === 'openOsm') return !!it.is24h || (it.hoursConfidence === 'high' && it.hoursState === 'open');
+    if (filterId === 'nightSafe') return !!(it.isNightSafe || it.is24h || it.nightTier || it.isKonbini || it.isRoadside);
     if (filterId === 'gateInside') return it.gateStatus === 'inside';
     if (filterId === 'gateOutside') return it.gateStatus === 'outside';
     if (filterId === 'nursing') return !!it.hasNursing;
@@ -156,7 +160,7 @@
       else if (it.gateStatus === 'outside') flParts.push('🚶 ' + trNearby('gateOutside'));
       addRow('metaFloor', flParts.join(' · '), 'meta-wide');
     }
-    if (isWc) {
+    if (isWc || (it.feeStatus && it.feeStatus !== 'unknown')) {
       var feeTxt = it.feeStatus === 'free'
         ? trNearby('feeFree')
         : (it.feeStatus === 'paid' ? (trNearby('feePaid') + (it.feeCharge ? (' (' + it.feeCharge + ')') : '')) : trNearby('unknownValue'));
@@ -386,11 +390,19 @@
       return;
     }
 
-    var shown = lastItems.filter(function (it) {
+    var filteredPool = lastItems.filter(function (it) {
       if (tabDef.isWc && activeClassFilter !== 'all' && (it.accessClass || 'unknown') !== activeClassFilter) return false;
       if (tabDef.isWc && activeWcFilter !== 'all' && !matchesWcFilter(it, activeWcFilter)) return false;
       return true;
-    }).slice(0, 10);
+    });
+    if (tabDef.isWc && activeWcFilter === 'nightSafe') {
+      filteredPool.sort(function (a, b) {
+        var effA = (a.walkDist != null && isFinite(a.walkDist) ? a.walkDist : a.dist) - ((a.nightTier === 'confirmed' || a.is24h) ? 120 : 0);
+        var effB = (b.walkDist != null && isFinite(b.walkDist) ? b.walkDist : b.dist) - ((b.nightTier === 'confirmed' || b.is24h) ? 120 : 0);
+        return effA - effB;
+      });
+    }
+    var shown = filteredPool.slice(0, 10);
 
     if (el.collapseBtn) {
       el.collapseBtn.hidden = false;
@@ -433,6 +445,13 @@
         var activeCount = (activeClassFilter !== 'all' ? 1 : 0) + (activeWcFilter !== 'all' ? 1 : 0);
         el.filtersSummary.textContent = '🎛️ ' + baseLbl + (activeCount ? (' (' + activeCount + ')') : '');
       }
+    }
+
+    if (tabDef.isWc && activeWcFilter === 'nightSafe') {
+      var nNote = document.createElement('li');
+      nNote.className = 'night-mode-note';
+      nNote.textContent = '🌙 ' + nt('nightModeHint');
+      el.list.appendChild(nNote);
     }
 
     if (lastItems.length && !shown.length) {
@@ -525,7 +544,7 @@
       inApp.textContent = '🧭 ' + nt('inAppDirBtn');
       inApp.addEventListener('click', function () {
         if (window.WCMaps && WCMaps.openRouteTo && lastOrigin) {
-          WCMaps.openRouteTo(lastOrigin, it, tabDef.mode === 'driving' ? 'drive' : 'walk');
+          WCMaps.openRouteTo(lastOrigin, it, tabDef.routeMode || (tabDef.mode === 'driving' ? 'drive' : 'walk'));
         }
       });
       acts.appendChild(inApp);

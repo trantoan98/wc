@@ -190,6 +190,53 @@
       return loadRegionFallback(idx, lat, lon);
     });
   }
+  function loadLocalToiletRowsForBounds(minLat, minLon, maxLat, maxLon) {
+    return loadOsmIndex().then(function (idx) {
+      var pad = 0.004;
+      var la0 = Math.min(minLat, maxLat) - pad;
+      var la1 = Math.max(minLat, maxLat) + pad;
+      var lo0 = Math.min(minLon, maxLon) - pad;
+      var lo1 = Math.max(minLon, maxLon) + pad;
+      var keys = [];
+      if (idx && idx.tiles && idx.tileStep) {
+        var step = Number(idx.tileStep) || 0.25;
+        var dec = idx.tileDecimals != null ? Number(idx.tileDecimals) : (step < 0.5 ? 2 : 1);
+        var sLa = Math.floor(la0 / step) * step;
+        var eLa = Math.floor(la1 / step) * step;
+        var sLo = Math.floor(lo0 / step) * step;
+        var eLo = Math.floor(lo1 / step) * step;
+        for (var la = sLa; la <= eLa + 1e-6; la += step) {
+          for (var lo = sLo; lo <= eLo + 1e-6; lo += step) {
+            var k = la.toFixed(dec) + '_' + lo.toFixed(dec);
+            if (idx.tiles[k]) keys.push(k);
+          }
+        }
+      }
+      // Cap tile fetch count on ultra-long cross-country routes by sampling evenly
+      if (keys.length > 8) {
+        var sampled = [];
+        for (var i = 0; i < 8; i++) sampled.push(keys[Math.floor(i * (keys.length - 1) / 7)]);
+        keys = sampled;
+      }
+      if (keys.length) {
+        return Promise.all(keys.map(function (k) { return loadTileJson(idx.tilesDir, k).catch(function () { return null; }); }))
+          .then(function (sets) {
+            var rows = [];
+            sets.forEach(function (ds) {
+              if (!ds || !ds.items) return;
+              for (var r = 0; r < ds.items.length; r++) {
+                var raw = ds.items[r];
+                if (raw[0] >= la0 && raw[0] <= la1 && raw[1] >= lo0 && raw[1] <= lo1) rows.push(unpackRow(raw));
+              }
+            });
+            return rows;
+          });
+      }
+      return loadRegionFallback(idx, (la0 + la1) / 2, (lo0 + lo1) / 2).then(function (rows) {
+        return rows.filter(function (r) { return r.lat >= la0 && r.lat <= la1 && r.lon >= lo0 && r.lon <= lo1; });
+      });
+    });
+  }
   function loadRegionFallback(idx, lat, lon) {
     var hits = matchRegions(idx.regions || [], lat, lon);
     if (!hits.length) return Promise.resolve([]);
@@ -570,6 +617,7 @@
             return out;
           });
         },
+        findLocalToiletsForBounds: loadLocalToiletRowsForBounds,
         onOriginChanged: function (origin) {
           if (origin && origin.isCustom) {
             if (window.WCWeather) { WCWeather.setCustomActive(true); WCWeather.loadAt(origin.lat, origin.lon, origin.label); }

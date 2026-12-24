@@ -169,7 +169,9 @@
     "ariaMoveUp": "Mover para cima",
     "ariaMoveDown": "Mover para baixo",
     "wcNearby": "Banheiros próximos",
-    "notesTitle": "Avisos e Privacidade"
+    "notesTitle": "Avisos e Privacidade",
+    "bikeParking": "Estacionamento de bicicleta",
+    "mopedParking": "Estacionamento de moto 50cc"
   },
   "map": {
     "addrPlaceholder": "Digite o endereço (Inglês, Kanji, Kana, Romaji)…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "Mostrar cartão em japonês",
     "sfAskFloorMeaning": "“Com licença, em qual andar fica o banheiro desta estação?”",
     "sfTipsTitle": "Dicas para achar o andar do WC em estações no Japão sem GPS",
-    "sfTipsBody": "• Os banheiros nas estações japonesas geralmente ficam no andar das catracas (改札階: B1F, 1F ou 2F), raramente nas plataformas (ホーム).\n• Confira o andar atual nas colunas (地下1階=B1F, 1階=1F) e no mapa da estação (構内図) perto das escadas rolantes.\n• Siga as placas no teto 🚻 トイレ / 化粧室 e observe 改札内 (dentro das catracas) ou 改札外 (fora das catracas)."
+    "sfTipsBody": "• Os banheiros nas estações japonesas geralmente ficam no andar das catracas (改札階: B1F, 1F ou 2F), raramente nas plataformas (ホーム).\n• Confira o andar atual nas colunas (地下1階=B1F, 1階=1F) e no mapa da estação (構内図) perto das escadas rolantes.\n• Siga as placas no teto 🚻 トイレ / 化粧室 e observe 改札内 (dentro das catracas) ou 改札外 (fora das catracas).",
+    "tabBikePark": "Bicicletário",
+    "tabMopedPark": "Moto 50cc",
+    "filterNightSafe": "WC madrugada (22–05h)",
+    "nightModeHint": "Mostra banheiros marcados no OSM como 24/7, noturnos/áreas de descanso e konbinis próximos. Aviso: muitos konbinis urbanos fecham o banheiro entre 22:00–05:00 — confirme no local.",
+    "nightBadge": "Horário noturno",
+    "routeWcTitle": "Banheiros na rota ({n})",
+    "routeWcLoading": "Buscando banheiros na rota…",
+    "routeWcEmpty": "Nenhum banheiro compatível encontrado ao longo desta rota (OSM offline).",
+    "routeWcNightOnly": "Só madrugada",
+    "routeWcStopMeta": "Aos {along} · desvio de {detour}",
+    "routeWcDetourBtn": "Parar aqui",
+    "routeWcReturnBtn": "Voltar para rota até {dest}",
+    "routeParkBikeBtn": "Buscar bicicletário perto do destino",
+    "routeParkMopedBtn": "Buscar vaga para 50cc perto do destino",
+    "routeParkLoading": "Buscando estacionamento perto do destino…",
+    "routeParkEmpty": "Nenhum estacionamento mapeado no OSM perto do destino.",
+    "routeParkDist": "A {dist} do destino",
+    "routeParkCovered": "Coberto",
+    "routeParkGoBtn": "Ir à vaga",
+    "routeParkTip": "Dica no Japão: Estacionar bicicleta ou 50cc fora da área 駐輪場 pode gerar remoção (撤去) e taxa de retirada."
   }
 }

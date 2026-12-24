@@ -169,7 +169,9 @@
     "ariaMoveUp": "위로 이동",
     "ariaMoveDown": "아래로 이동",
     "wcNearby": "주변 화장실",
-    "notesTitle": "안내 및 개인정보"
+    "notesTitle": "안내 및 개인정보",
+    "bikeParking": "자전거 주차장",
+    "mopedParking": "50cc 원동기 / 오토바이 주차장"
   },
   "map": {
     "addrPlaceholder": "주소 입력 (영어, 한자, 가나, 로마자)…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "질문 카드 보기",
     "sfAskFloorMeaning": "“실례합니다, 이 역 화장실은 몇 층에 있나요?”",
     "sfTipsTitle": "GPS 없이 일본 대형역에서 층수 찾는 팁",
-    "sfTipsBody": "• 일본 역 화장실은 승강장(ホーム)보다 개찰구 층(改札階: 보통 B1F·1F·2F)에 있는 경우가 대부분입니다.\n• 기둥의 층 표시(地下1階=B1F, 1階=1F)와 에스컬레이터 옆 역 구내도(構内図)로 현재 층을 확인하세요.\n• 천장의 🚻 トイレ / 化粧室 표지와 改札内(개찰구 안) / 改札外(개찰구 밖)를 확인하세요."
+    "sfTipsBody": "• 일본 역 화장실은 승강장(ホーム)보다 개찰구 층(改札階: 보통 B1F·1F·2F)에 있는 경우가 대부분입니다.\n• 기둥의 층 표시(地下1階=B1F, 1階=1F)와 에스컬레이터 옆 역 구내도(構内図)로 현재 층을 확인하세요.\n• 천장의 🚻 トイレ / 化粧室 표지와 改札内(개찰구 안) / 改札外(개찰구 밖)를 확인하세요.",
+    "tabBikePark": "자전거 주차",
+    "tabMopedPark": "50cc 주차",
+    "filterNightSafe": "심야 화장실 (22–05시)",
+    "nightModeHint": "OSM에 24시간·심야·휴게소로 표시된 화장실과 주변 편의점을 보여줍니다. 도심 편의점은 22:00–05:00 화장실 이용을 제한할 수 있으니 현장에서 확인하세요.",
+    "nightBadge": "심야 이용",
+    "routeWcTitle": "경로 주변 화장실 ({n})",
+    "routeWcLoading": "경로 주변 화장실 찾는 중…",
+    "routeWcEmpty": "이 경로 바로 근처에서 조건에 맞는 화장실을 찾지 못했습니다(오프라인 OSM).",
+    "routeWcNightOnly": "심야 화장실만",
+    "routeWcStopMeta": "{along} 지점 · 경로에서 {detour}",
+    "routeWcDetourBtn": "여기 들르기",
+    "routeWcReturnBtn": "{dest} 경로로 돌아가기",
+    "routeParkBikeBtn": "목적지 근처 자전거 주차장 찾기",
+    "routeParkMopedBtn": "목적지 근처 50cc 주차장 찾기",
+    "routeParkLoading": "목적지 주변 주차장 검색 중…",
+    "routeParkEmpty": "목적지 근처 OSM에 등록된 주차장이 없습니다.",
+    "routeParkDist": "목적지에서 {dist}",
+    "routeParkCovered": "지붕 있음",
+    "routeParkGoBtn": "주차장으로",
+    "routeParkTip": "일본 주의: 지정 駐輪場 외에 자전거/50cc를 세우면 견인(撤去) 및 반환 수수료가 부과될 수 있습니다."
   }
 }

@@ -169,7 +169,9 @@
     "ariaMoveUp": "上へ移動",
     "ariaMoveDown": "下へ移動",
     "wcNearby": "周辺のトイレ",
-    "notesTitle": "注意事項・プライバシー"
+    "notesTitle": "注意事項・プライバシー",
+    "bikeParking": "駐輪場（自転車）",
+    "mopedParking": "バイク・原付駐輪場"
   },
   "map": {
     "addrPlaceholder": "住所・駅名（漢字・ひらがな・カタカナ・英語・ローマ字）…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "質問カードを表示",
     "sfAskFloorMeaning": "「すみません、この駅のトイレは何階にありますか？」",
     "sfTipsTitle": "GPS圏外の駅構内で階数を見分けるコツ",
-    "sfTipsBody": "• 日本の駅トイレはホームではなく改札階（多くはB1F・1F・2F）にあることが一般的です。\n• 柱や階段付近の「地下1階/B1F」「1階/1F」表示とエスカレーター横の「構内図」で現在階を確認できます。\n• 天井の🚻トイレ・化粧室表示と「改札内」「改札外」の表記を目印にしてください。"
+    "sfTipsBody": "• 日本の駅トイレはホームではなく改札階（多くはB1F・1F・2F）にあることが一般的です。\n• 柱や階段付近の「地下1階/B1F」「1階/1F」表示とエスカレーター横の「構内図」で現在階を確認できます。\n• 天井の🚻トイレ・化粧室表示と「改札内」「改札外」の表記を目印にしてください。",
+    "tabBikePark": "駐輪場",
+    "tabMopedPark": "原付駐輪",
+    "filterNightSafe": "深夜トイレ (22–5時)",
+    "nightModeHint": "OSMで24時間・深夜対応・道の駅と記載されたトイレと周辺のコンビニを表示しています。都心部のコンビニは22:00〜05:00にトイレ利用不可の場合があるため現地でご確認ください。",
+    "nightBadge": "深夜対応",
+    "routeWcTitle": "ルート沿いのトイレ ({n})",
+    "routeWcLoading": "ルート沿いのトイレを検索中…",
+    "routeWcEmpty": "このルート沿いに該当するトイレが見つかりませんでした（オフラインOSMデータ）。",
+    "routeWcNightOnly": "深夜対応のみ",
+    "routeWcStopMeta": "{along}地点 · ルートから{detour}",
+    "routeWcDetourBtn": "ここに寄る",
+    "routeWcReturnBtn": "{dest}へのルートに戻る",
+    "routeParkBikeBtn": "目的地近くの駐輪場を探す",
+    "routeParkMopedBtn": "目的地近くの原付・バイク駐輪場を探す",
+    "routeParkLoading": "目的地周辺の駐輪場を検索中…",
+    "routeParkEmpty": "目的地近くにOSM登録の駐輪場が見つかりませんでした。",
+    "routeParkDist": "目的地まで{dist}",
+    "routeParkCovered": "屋根あり",
+    "routeParkGoBtn": "駐輪場へ",
+    "routeParkTip": "注意：駐輪場以外への放置駐輪は撤去・返還手数料の対象になります。"
   }
 }

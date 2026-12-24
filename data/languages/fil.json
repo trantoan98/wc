@@ -169,7 +169,9 @@
     "ariaMoveUp": "Ilipat pataas",
     "ariaMoveDown": "Ilipat pababa",
     "wcNearby": "Mga WC sa paligid",
-    "notesTitle": "Paalala at Privacy"
+    "notesTitle": "Paalala at Privacy",
+    "bikeParking": "Paradahan ng bisikleta",
+    "mopedParking": "Paradahan ng 50cc / motor"
   },
   "map": {
     "addrPlaceholder": "Ilagay ang address (English, Kanji, Kana, Romaji)…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "Ipakita ang Japanese card",
     "sfAskFloorMeaning": "“Paumanhin po, nasa anong palapag ang banyo sa istasyong ito?”",
     "sfTipsTitle": "Mga tip sa paghanap ng palapag sa istasyon nang walang GPS",
-    "sfTipsBody": "• Kadalasang nasa palapag ng ticket gate (改札階: B1F, 1F o 2F) ang CR sa Japan, bihira sa mismong platform (ホーム).\n• Tingnan ang palapag sa mga poste (地下1階=B1F, 1階=1F) at ang mapa ng istasyon (構内図) malapit sa escalator.\n• Sundan ang mga karatulang 🚻 トイレ / 化粧室 sa kisame at tingnan ang 改札内 (loob ng gate) o 改札外 (labas ng gate)."
+    "sfTipsBody": "• Kadalasang nasa palapag ng ticket gate (改札階: B1F, 1F o 2F) ang CR sa Japan, bihira sa mismong platform (ホーム).\n• Tingnan ang palapag sa mga poste (地下1階=B1F, 1階=1F) at ang mapa ng istasyon (構内図) malapit sa escalator.\n• Sundan ang mga karatulang 🚻 トイレ / 化粧室 sa kisame at tingnan ang 改札内 (loob ng gate) o 改札外 (labas ng gate).",
+    "tabBikePark": "Bike park",
+    "tabMopedPark": "50cc park",
+    "filterNightSafe": "WC sa gabi (22–05h)",
+    "nightModeHint": "Ipinapakita ang mga WC na 24/7, bukas hanggang gabi/rest area sa OSM at malapit na konbini. Paalala: may ilang konbini sa lungsod na nagsasara ng CR mula 22:00–05:00 — tingnan sa lugar.",
+    "nightBadge": "Bukas gabi",
+    "routeWcTitle": "Mga WC sa ruta ({n})",
+    "routeWcLoading": "Naghahanap ng WC sa ruta…",
+    "routeWcEmpty": "Walang nakitang tugmang WC sa tabi ng rutang ito (offline OSM).",
+    "routeWcNightOnly": "WC sa gabi lang",
+    "routeWcStopMeta": "Sa {along} · {detour} mula sa ruta",
+    "routeWcDetourBtn": "Dumaan dito",
+    "routeWcReturnBtn": "Bumalik sa ruta papuntang {dest}",
+    "routeParkBikeBtn": "Hanapin ang bike parking malapit sa pupuntahan",
+    "routeParkMopedBtn": "Hanapin ang 50cc parking malapit sa pupuntahan",
+    "routeParkLoading": "Naghahanap ng paradahan malapit sa destinasyon…",
+    "routeParkEmpty": "Walang nakitang paradahan sa OSM malapit dito.",
+    "routeParkDist": "{dist} mula sa destinasyon",
+    "routeParkCovered": "May bubong",
+    "routeParkGoBtn": "Punta sa parking",
+    "routeParkTip": "Paalala sa Japan: Ang maling pagparada ng bike/50cc sa labas ng 駐輪場 ay maaaring hatakin (撤去) at may multa."
   }
 }

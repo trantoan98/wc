@@ -7,11 +7,11 @@
 ## Tính năng chính
 
 - **Địa điểm xung quanh tôi (GPS + OpenStreetMap + OSRM + Google Maps Directions)**:
-  - Tìm WC gần nhất (bao gồm `amenity=toilets`, `toilets=yes`, `toilets:access=customers`, Konbini, siêu thị, nhà hàng), Combini, cây xăng, ATM, bãi đỗ xe, sắp xếp theo quãng đường đi bộ thực tế.
-  - Phân loại minh bạch 3 mức: **Công cộng** (đã xác minh), **Khách hàng**, **Chưa xác minh**, kèm 8 bộ lọc cốt lõi (`Tất cả`, `Miễn phí`, `Có phí`, `24h`, `Xe lăn`, `Nam`, `Nữ`, `Đa năng`) và 8 bộ lọc nhanh mở rộng (`Trong giờ OSM`, `Trong cổng`, `Ngoài cổng`, `Phòng cho con bú`, `Ostomate`, `Bồn ngồi bệt`, `Washlet`, `Ngồi xổm (和式)` — các lọc vị trí ngồi/Washlet dựa trên dữ liệu Overpass trực tiếp).
+  - Tìm WC gần nhất (bao gồm `amenity=toilets`, `toilets=yes`, `toilets:access=customers`, Konbini, siêu thị, nhà hàng), Combini, **bãi gửi xe đạp (`駐輪場`)**, **bãi gửi xe 50cc / xe máy (`原付・バイク駐輪場`)**, cây xăng, ATM, bãi đỗ xe, sắp xếp theo quãng đường đi bộ thực tế.
+  - Phân loại minh bạch 3 mức: **Công cộng** (đã xác minh), **Khách hàng**, **Chưa xác minh**, kèm 8 bộ lọc cốt lõi (`Tất cả`, `Miễn phí`, `Có phí`, `24h`, `Xe lăn`, `Nam`, `Nữ`, `Đa năng`) và 9 bộ lọc nhanh mở rộng (`Trong giờ OSM`, **`🌙 WC ban đêm (22h–5h)`** ưu tiên 24/7, giờ mở khuya, trạm dừng & Konbini kèm lưu ý minh bạch, `Trong cổng`, `Ngoài cổng`, `Phòng cho con bú`, `Ostomate`, `Bồn ngồi bệt`, `Washlet`, `Ngồi xổm (和式)`).
   - Hiển thị thông tin tầng (`level` / `addr:floor`), cổng soát vé ga (`改札内` / `改札外`), phòng cho con bú, giấy vệ sinh, bồn rửa tay, loại bồn cầu/Washlet và khung giờ hoạt động OSM theo giờ Nhật (`Asia/Tokyo`, chỉ báo trong/ngoài khung giờ khi chuỗi giờ đầy đủ và rõ ràng).
   - Gom cụm marker theo mức zoom trên bản đồ Leaflet, nút nổi **Tìm ở khu vực này**, và nút **Thu gọn / Mở rộng** danh sách kết quả trong mục Địa điểm xung quanh tôi.
-  - **Chỉ đường 4 phương tiện & dẫn đường bằng giọng nói + chuông báo (tai nghe)**: hỗ trợ **Đi bộ**, **Xe đạp** (`OSRM routed-bike`), **Xe máy 50cc / 原付** (Valhalla `motor_scooter` tránh đường cao tốc & thu phí, giới hạn 30 km/h, nhắc rẽ phải 2 bước) và **Ô tô**, kèm chuông báo Web Audio phân biệt sắp rẽ / rẽ ngay (chuông đôi lớn hơn) / đến nơi, tùy chỉnh tốc độ đọc, âm lượng, bật/tắt đọc tên đường, giữ sáng màn hình (`Wake Lock`).
+  - **Chỉ đường 4 phương tiện, WC dọc tuyến A → B & bãi gửi xe gần đích**: hỗ trợ **Đi bộ**, **Xe đạp** (`OSRM routed-bike`), **Xe máy 50cc / 原付** (Valhalla `motor_scooter` tránh đường cao tốc & thu phí, giới hạn 30 km/h, nhắc rẽ phải 2 bước) và **Ô tô**, kèm **tự động tìm WC dọc tuyến đường** từ dữ liệu lưới offline (`≤ 200m` đi bộ/xe đạp, `≤ 300m` xe 50cc/ô tô, lọc chỉ WC ban đêm, 1 chạm `Ghé WC này` & `Quay lại tuyến`), nút **Tìm bãi gửi xe đạp / xe 50cc gần đích** tránh bị cẩu xe (`撤去`), dẫn đường giọng nói + chuông báo Web Audio và `Wake Lock`.
 - **Chế độ "Gấp lắm!" 1 chạm & Thẻ hỗ trợ đặc biệt**:
   - Tự chọn WC phù hợp gần nhất, mở màn hình la bàn có vạch đỉnh **▲ Phía trước điện thoại**, vòng N/E/S/W xoay theo từ kế tuyệt đối, **chuyển màu xanh lá + rung nhẹ** khi đúng hướng và hiện hướng dẫn rõ (`Đúng hướng! Đi thẳng`, `Xoay sang phải/trái ~X°`, `Quay ngược lại`) + cập nhật khoảng cách & thời gian đi bộ theo GPS trực tiếp + đọc câu hỏi WC hoặc phóng to thẻ tiếng Nhật toàn màn hình.
   - Dải nút 1 chạm hỗ trợ **Xe lăn**, **Mẹ & Bé** và **Ostomate** (tìm nhanh WC chuyên biệt hoặc mở ngay thẻ tiếng Nhật lịch sự toàn màn hình).
@@ -49,19 +49,19 @@ wc/
 │       ├── jp-addr.js          # Chuyển đổi Kanji/Kana/Romaji & tách địa chỉ OCR
 │       ├── camera.js           # Chụp ảnh & nhận diện chữ Tesseract.js (tự dọn worker khi nhàn rỗi)
 │       ├── locate.js           # Phân loại độ chính xác, parse tọa độ, IP tùy chọn, la bàn tuyệt đối
-│       ├── hours.js            # Parser opening_hours OSM theo giờ Nhật (Asia/Tokyo)
+│       ├── hours.js            # Parser opening_hours OSM & kiểm tra khung giờ ban đêm (Asia/Tokyo)
 │       ├── stations.js         # Tra cứu 597 ga tàu lớn tại Nhật 100% offline (Kanji/Kana/Romaji/Anh)
 │       ├── geocode.js          # Geocoding đa nguồn (Offline stations, Zipcloud, GSI, Nominatim, Photon)
-│       ├── providers.js        # Overpass đa máy chủ (bbox nhanh) + QLever OSM Planet dự phòng, Nominatim, local fallback, OSRM/Valhalla & clustering
+│       ├── providers.js        # Overpass đa máy chủ + QLever dự phòng, Nominatim, local fallback, OSRM/Valhalla, WC dọc tuyến & clustering
 │       ├── voice-nav.js        # Dẫn đường giọng nói, chuông Web Audio, cài đặt tốc độ/âm lượng/tên đường & Wake Lock
-│       ├── nearby.js           # Module Địa điểm xung quanh tôi (thu gọn/mở rộng), phân loại 3 mức & bộ lọc
-│       ├── maps.js             # UI bản đồ Leaflet, cụm marker, chỉ đường 4 chế độ + cài đặt giọng nói, ghim, chia sẻ
+│       ├── nearby.js           # Module Địa điểm xung quanh tôi (WC, Konbini, gửi xe đạp/50cc, cây xăng, ATM, bãi đỗ), phân loại 3 mức & bộ lọc
+│       ├── maps.js             # UI bản đồ Leaflet, cụm marker, chỉ đường 4 chế độ + WC dọc tuyến + bãi gửi xe gần đích
 │       ├── emergency.js        # Chế độ la bàn khẩn cấp (chỉ báo đúng hướng xanh lá) & thẻ hỗ trợ đặc biệt
 │       ├── station-floors.js   # Chỉ tầng WC trong nhà ga 100% offline (bảng tầng thang máy + bước lên/xuống + la bàn từ kế)
-│       └── app.js              # Khởi động, tải lưới offline 0.25°, điều hướng tab & SW update
+│       └── app.js              # Khởi động, tải lưới offline 0.25° (theo điểm & theo vùng tuyến), điều hướng tab & SW update
 ├── data/
 │   ├── index.json              # Chỉ mục 8 vùng & lưới 0.25°×0.25°
-│   ├── locations.json          # Cấu hình 20 danh mục tìm kiếm & ga gợi ý
+│   ├── locations.json          # Cấu hình 22 danh mục tìm kiếm (gồm gửi xe đạp & xe 50cc) & ga gợi ý
 │   ├── stations.json           # 597 ga tàu lớn tại Nhật (Wikidata CC0) dùng offline
 │   ├── station-floors.json     # Chỉ mục tầng WC tại 485 ga tàu Nhật Bản (~102 KB, precache offline)
 │   ├── languages/*.json        # 10 gói ngôn ngữ đồng bộ khóa

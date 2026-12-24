@@ -281,6 +281,34 @@
         6000,
         15000
       ]
+    },
+    "bikeParking": {
+      "labelKey": "bikeParking",
+      "ja": "駐輪場",
+      "ov": [
+        "nwr[\"amenity\"=\"bicycle_parking\"]"
+      ],
+      "nom": "[amenity=bicycle_parking]",
+      "radii": [
+        800,
+        2000,
+        5000
+      ]
+    },
+    "mopedParking": {
+      "labelKey": "mopedParking",
+      "ja": "バイク駐輪場 原付",
+      "ov": [
+        "nwr[\"amenity\"=\"motorcycle_parking\"]",
+        "nwr[\"amenity\"=\"bicycle_parking\"][\"motorcycle\"=\"yes\"]",
+        "nwr[\"amenity\"=\"bicycle_parking\"][\"moped\"=\"yes\"]"
+      ],
+      "nom": "[amenity=motorcycle_parking]",
+      "radii": [
+        1200,
+        3000,
+        8000
+      ]
     }
   },
   "wcModes": [

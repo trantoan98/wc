@@ -14,11 +14,14 @@
   var originGps = null;
   var originCustom = null;
   var leafletPromise = null;
-  var map = null, markersLayer = null, routeLayer = null, gpsDotMarker = null, watchId = null;
+  var map = null, markersLayer = null, routeLayer = null, corridorMarkersLayer = null, gpsDotMarker = null, watchId = null;
   var currentCat = null, currentFallbackUrl = '', allCandidates = [], currentResults = [], currentRadius = 0, currentRadiusIdx = 0, selectedIdx = -1;
   var activeFilter = 'all', activeClassFilter = 'all', walkSortState = 'idle', lastApiState = null;
   var viewMode = 'list', currentRouteDest = null, currentRouteOrigin = null, travelMode = 'walk';
   var lastRouteData = null, lastRouteStraight = false, sharedTarget = null;
+  var routeCorridorAll = [], routeCorridorNightOnly = false, routeCorridorLoading = false, routeCorridorOpen = null;
+  var savedMainRoute = null;
+  var routeParkItems = null, routeParkLoading = false, routeParkError = false, routeParkMode = '', routeParkReqId = 0;
   var searchReqId = 0, routeReqId = 0, walkReqId = 0;
   var markerRefs = [], lastSearchCenter = null, suppressMoveCheck = false;
   var compassActive = false, routeCompassHeading = null, routeCompassArrow = null;
@@ -94,6 +97,7 @@
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
         markersLayer = L.layerGroup().addTo(map);
         routeLayer = L.layerGroup().addTo(map);
+        corridorMarkersLayer = L.layerGroup().addTo(map);
         map.on('moveend', updateSearchAreaBtn);
         map.on('zoomend', function () {
           if (viewMode === 'list' && currentResults.length) {
@@ -478,7 +482,12 @@
     if (viewMode === 'route') renderRoutePanel();
   }
 
-  function clearLayers() { markerRefs = []; if (markersLayer) markersLayer.clearLayers(); if (routeLayer) routeLayer.clearLayers(); }
+  function clearLayers() {
+    markerRefs = [];
+    if (markersLayer) markersLayer.clearLayers();
+    if (routeLayer) routeLayer.clearLayers();
+    if (corridorMarkersLayer) corridorMarkersLayer.clearLayers();
+  }
 
   function renderClusterMarkers(origin, items, activeIdx) {
     if (!map || !window.L) return;
@@ -697,6 +706,14 @@
       });
     }
     if (activeClassFilter !== 'all') list = list.filter(function (it) { return (it.accessClass || 'unknown') === activeClassFilter; });
+    if (activeFilter === 'nightSafe') {
+      list.sort(function (a, b) {
+        var effA = (pv() ? pv().effectiveDist(a) : a.dist) - ((a.nightTier === 'confirmed' || a.is24h) ? 120 : 0);
+        var effB = (pv() ? pv().effectiveDist(b) : b.dist) - ((b.nightTier === 'confirmed' || b.is24h) ? 120 : 0);
+        return effA - effB;
+      });
+      return list.slice(0, MAX_RESULTS);
+    }
     return (pv() ? pv().sortItemsNearest(list) : list).slice(0, MAX_RESULTS);
   }
 
@@ -767,6 +784,12 @@
         wChips.appendChild(b);
       });
       el.body.appendChild(wChips);
+      if (activeFilter === 'nightSafe') {
+        var nightHint = document.createElement('p');
+        nightHint.className = 'night-mode-note';
+        nightHint.textContent = '🌙 ' + nt('nightModeHint');
+        el.body.appendChild(nightHint);
+      }
     }
 
     var metaRow = document.createElement('div'); metaRow.className = 'res-meta';
@@ -880,7 +903,9 @@
       osmLink.addEventListener('click', function (ev) { ev.stopPropagation(); });
       grp.appendChild(osmLink);
 
-      var gMode = (currentCat === 'parking' || currentCat === 'gasStation') ? 'driving' : 'walking';
+      var gMode = (currentCat === 'parking' || currentCat === 'gasStation' || currentCat === 'mopedParking')
+        ? 'driving'
+        : (currentCat === 'bikeParking' ? 'bicycling' : 'walking');
       var gmCard = document.createElement('a');
       gmCard.className = 'res-gmaps-btn';
       gmCard.target = '_blank'; gmCard.rel = 'noopener';
@@ -892,7 +917,13 @@
       grp.appendChild(gmCard);
 
       var dirBtn = document.createElement('button'); dirBtn.type = 'button'; dirBtn.className = 'res-dir-btn'; dirBtn.textContent = '🧭 ' + mt('directionsBtn');
-      dirBtn.addEventListener('click', function (ev) { ev.stopPropagation(); startRoute(origin, it); });
+      dirBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (currentCat === 'bikeParking') travelMode = 'bike';
+        else if (currentCat === 'mopedParking') travelMode = 'moped50';
+        else if (currentCat === 'parking' || currentCat === 'gasStation') travelMode = 'drive';
+        startRoute(origin, it);
+      });
       grp.appendChild(dirBtn);
       dRow.appendChild(grp); info.appendChild(dRow);
       li.appendChild(rank); li.appendChild(info);
@@ -1024,13 +1055,115 @@
       onProgress: function (ev) { if (ev && typeof ev.stepIdx === 'number') highlightActiveStep(ev.stepIdx); },
       onOffRoute: function (gps) {
         if (currentRouteDest) {
-          startRoute({ lat: gps.lat, lon: gps.lon, label: (originGps && originGps.label) || mt('originGps') }, currentRouteDest);
+          startRoute({ lat: gps.lat, lon: gps.lon, label: (originGps && originGps.label) || mt('originGps') }, currentRouteDest, { preserveSavedMain: !!savedMainRoute });
         }
       }
     });
     if (watchId === null && navigator.geolocation) startFollowGpsWatch();
     if (opts && opts.toast) opts.toast(mt('voiceHeadphoneHint'), 'ok');
     renderRoutePanel();
+  }
+
+  function getVisibleCorridorWcs() {
+    if (!routeCorridorNightOnly) return routeCorridorAll;
+    return routeCorridorAll.filter(function (it) {
+      return !!(it.isNightSafe || it.is24h || it.nightTier || it.isKonbini || it.isRoadside);
+    });
+  }
+
+  function startCorridorDetour(stopItem) {
+    if (!stopItem || !currentRouteOrigin || !currentRouteDest) return;
+    if (!savedMainRoute) {
+      savedMainRoute = { origin: currentRouteOrigin, dest: currentRouteDest, mode: travelMode };
+    }
+    var curOrg = (watchId !== null && originGps)
+      ? { lat: originGps.lat, lon: originGps.lon, label: originGps.label || mt('originGps') }
+      : currentRouteOrigin;
+    startRoute(curOrg, stopItem, { preserveSavedMain: true });
+  }
+
+  function renderCorridorMarkers() {
+    if (!map || !window.L || !corridorMarkersLayer) return;
+    corridorMarkersLayer.clearLayers();
+    if (viewMode !== 'route' || !currentRouteOrigin) return;
+    var L = window.L;
+    var stops = getVisibleCorridorWcs();
+    stops.forEach(function (st) {
+      var mk = L.marker([st.lat, st.lon], {
+        icon: L.divIcon({ className: '', html: '<div class="wc-pin wc-pin-corridor">🚻</div>', iconSize: [26, 26], iconAnchor: [13, 13] }),
+        zIndexOffset: 620
+      }).addTo(corridorMarkersLayer);
+      var pop = document.createElement('div');
+      var title = document.createElement('strong'); title.textContent = st.name; pop.appendChild(title);
+      var info = document.createElement('div');
+      info.textContent = nt('routeWcStopMeta', { along: fmtDist(st.alongM || 0), detour: fmtDist(st.detourM || 0) });
+      pop.appendChild(info);
+      var detBtn = document.createElement('button'); detBtn.type = 'button'; detBtn.className = 'pop-btn';
+      detBtn.textContent = '🧭 ' + nt('routeWcDetourBtn');
+      detBtn.addEventListener('click', function () { startCorridorDetour(st); });
+      pop.appendChild(detBtn);
+      mk.bindPopup(pop);
+    });
+  }
+
+  function loadRouteCorridorWcs(rid, coords) {
+    routeCorridorAll = [];
+    if (!opts || !opts.findLocalToiletsForBounds || !pv() || !pv().findToiletsAlongRoute || !Array.isArray(coords) || coords.length < 2) {
+      routeCorridorLoading = false;
+      return;
+    }
+    var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+    for (var i = 0; i < coords.length; i++) {
+      var lo = coords[i][0], la = coords[i][1];
+      if (!isFinite(lo) || !isFinite(la)) continue;
+      if (la < minLat) minLat = la;
+      if (la > maxLat) maxLat = la;
+      if (lo < minLon) minLon = lo;
+      if (lo > maxLon) maxLon = lo;
+    }
+    if (!isFinite(minLat)) { routeCorridorLoading = false; return; }
+    routeCorridorLoading = true;
+    var maxDetourM = (travelMode === 'moped50' || travelMode === 'drive') ? 300 : 200;
+    var memWcs = (currentCat && window.WCNearby && WCNearby.isWcCategory(currentCat) && allCandidates.length) ? allCandidates : [];
+    opts.findLocalToiletsForBounds(minLat, minLon, maxLat, maxLon).then(function (rows) {
+      if (rid !== routeReqId || viewMode !== 'route') return;
+      var pool = (rows || []).concat(memWcs);
+      routeCorridorAll = pv().findToiletsAlongRoute(coords, pool, maxDetourM, { excludeDestRadiusM: 40, limit: 12 });
+      routeCorridorLoading = false;
+      renderCorridorMarkers();
+      renderRoutePanel();
+    }).catch(function () {
+      if (rid !== routeReqId) return;
+      routeCorridorAll = memWcs.length ? pv().findToiletsAlongRoute(coords, memWcs, maxDetourM, { excludeDestRadiusM: 40, limit: 12 }) : [];
+      routeCorridorLoading = false;
+      renderCorridorMarkers();
+      if (viewMode === 'route') renderRoutePanel();
+    });
+  }
+
+  function loadDestParking(dest, mode) {
+    if (!dest || !pv()) return;
+    var catKey = mode === 'bike' ? 'bikeParking' : 'mopedParking';
+    var prid = ++routeParkReqId;
+    routeParkLoading = true;
+    routeParkError = false;
+    routeParkMode = mode;
+    routeParkItems = null;
+    renderRoutePanel();
+    pv().findNearby(catKey, dest.lat, dest.lon, 0).then(function (res) {
+      if (prid !== routeParkReqId || viewMode !== 'route') return;
+      var raw = (res && res.items) || [];
+      var near = raw.filter(function (it) { return it.dist <= 600; });
+      routeParkItems = (near.length ? near : raw.filter(function (it) { return it.dist <= 1500; })).slice(0, 4);
+      routeParkLoading = false;
+      renderRoutePanel();
+    }).catch(function () {
+      if (prid !== routeParkReqId) return;
+      routeParkItems = [];
+      routeParkError = true;
+      routeParkLoading = false;
+      if (viewMode === 'route') renderRoutePanel();
+    });
   }
 
   function renderRoutePanel() {
@@ -1043,15 +1176,29 @@
     el.body.textContent = '';
 
     var top = document.createElement('div'); top.className = 'route-top';
-    if (currentCat && currentResults.length) {
+    if (savedMainRoute) {
+      var retBtn = document.createElement('button'); retBtn.type = 'button'; retBtn.className = 'route-back corridor-return-btn';
+      retBtn.textContent = '↩ ' + nt('routeWcReturnBtn', { dest: savedMainRoute.dest.name });
+      retBtn.addEventListener('click', function () {
+        var main = savedMainRoute;
+        savedMainRoute = null;
+        travelMode = main.mode || travelMode;
+        var curOrg = (watchId !== null && originGps)
+          ? { lat: originGps.lat, lon: originGps.lon, label: originGps.label || mt('originGps') }
+          : main.origin;
+        startRoute(curOrg, main.dest);
+      });
+      top.appendChild(retBtn);
+    } else if (currentCat && currentResults.length) {
       var back = document.createElement('button'); back.type = 'button'; back.className = 'route-back'; back.textContent = mt('backToList');
       back.addEventListener('click', function () {
+        savedMainRoute = null;
         stopFollowGps(); renderResultsList();
         ensureMap().then(function () { plotResults(getActiveOrigin() || origin, currentResults, selectedIdx); }).catch(function () {});
       });
       top.appendChild(back);
     }
-    el.body.appendChild(top);
+    if (top.children.length) el.body.appendChild(top);
 
     var card = document.createElement('div'); card.className = 'route-dest';
     var h3 = document.createElement('h3'); h3.textContent = dest.name; card.appendChild(h3);
@@ -1066,7 +1213,12 @@
     [['walk', 'modeWalk'], ['bike', 'modeBike'], ['moped50', 'modeMoped50'], ['drive', 'modeDrive']].forEach(function (pair) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'mode-tab' + (travelMode === pair[0] ? ' active' : '');
       b.textContent = mt(pair[1]);
-      b.addEventListener('click', function () { if (travelMode !== pair[0]) { travelMode = pair[0]; startRoute(origin, dest); } });
+      b.addEventListener('click', function () {
+        if (travelMode !== pair[0]) {
+          travelMode = pair[0];
+          startRoute(origin, dest, { preserveSavedMain: !!savedMainRoute });
+        }
+      });
       tabs.appendChild(b);
     });
     card.appendChild(tabs); el.body.appendChild(card);
@@ -1118,7 +1270,7 @@
       if (watchId !== null && originGps) {
         var reroute = document.createElement('button'); reroute.type = 'button'; reroute.className = 'follow-btn';
         reroute.textContent = '↻ ' + nt('rerouteBtn');
-        reroute.addEventListener('click', function () { startRoute({ lat: originGps.lat, lon: originGps.lon, label: originGps.label || mt('originGps') }, dest); });
+        reroute.addEventListener('click', function () { startRoute({ lat: originGps.lat, lon: originGps.lon, label: originGps.label || mt('originGps') }, dest, { preserveSavedMain: !!savedMainRoute }); });
         ctrlRow.appendChild(reroute);
       }
     }
@@ -1238,6 +1390,184 @@
       el.body.appendChild(vFold);
     }
 
+    // Along-route WC corridor fold (offline OSM multi-tile geometric projection)
+    if (opts && opts.findLocalToiletsForBounds && pv() && pv().findToiletsAlongRoute) {
+      var visibleStops = getVisibleCorridorWcs();
+      var cFold = document.createElement('details');
+      cFold.className = 'route-corridor-fold';
+      var shouldOpen = routeCorridorOpen !== null
+        ? routeCorridorOpen
+        : (!savedMainRoute && currentCat === null && (visibleStops.length > 0 || routeCorridorNightOnly));
+      if (shouldOpen) cFold.open = true;
+      cFold.addEventListener('toggle', function () { routeCorridorOpen = cFold.open; });
+
+      var cSum = document.createElement('summary');
+      cSum.textContent = routeCorridorLoading
+        ? ('🚻 ' + nt('routeWcLoading'))
+        : ('🚻 ' + nt('routeWcTitle', { n: visibleStops.length }));
+      cFold.appendChild(cSum);
+
+      var cBody = document.createElement('div');
+      cBody.className = 'corridor-body';
+
+      var cHead = document.createElement('div');
+      cHead.className = 'corridor-head-row';
+      var nightToggle = document.createElement('button');
+      nightToggle.type = 'button';
+      nightToggle.className = 'sort-chip' + (routeCorridorNightOnly ? ' active' : '');
+      nightToggle.setAttribute('aria-pressed', routeCorridorNightOnly ? 'true' : 'false');
+      nightToggle.textContent = '🌙 ' + nt('routeWcNightOnly');
+      nightToggle.addEventListener('click', function () {
+        routeCorridorNightOnly = !routeCorridorNightOnly;
+        routeCorridorOpen = true;
+        renderCorridorMarkers();
+        renderRoutePanel();
+      });
+      cHead.appendChild(nightToggle);
+      var radHint = document.createElement('span');
+      radHint.className = 'corridor-rad-hint';
+      radHint.textContent = '≤ ' + ((travelMode === 'moped50' || travelMode === 'drive') ? '300 m' : '200 m');
+      cHead.appendChild(radHint);
+      cBody.appendChild(cHead);
+
+      if (routeCorridorNightOnly) {
+        var cNightNote = document.createElement('p');
+        cNightNote.className = 'night-mode-note';
+        cNightNote.textContent = '🌙 ' + nt('nightModeHint');
+        cBody.appendChild(cNightNote);
+      }
+
+      if (routeCorridorLoading) {
+        var cLoad = document.createElement('p');
+        cLoad.className = 'corridor-empty';
+        cLoad.textContent = nt('routeWcLoading');
+        cBody.appendChild(cLoad);
+      } else if (!visibleStops.length) {
+        var cEmp = document.createElement('p');
+        cEmp.className = 'corridor-empty';
+        cEmp.textContent = nt('routeWcEmpty');
+        cBody.appendChild(cEmp);
+      } else {
+        var cUl = document.createElement('ul');
+        cUl.className = 'corridor-list';
+        visibleStops.forEach(function (st) {
+          var cli = document.createElement('li');
+          cli.className = 'corridor-item';
+          var cInfo = document.createElement('div');
+          cInfo.className = 'corridor-info';
+          var cName = document.createElement('strong');
+          cName.className = 'corridor-name';
+          cName.textContent = st.name;
+          cInfo.appendChild(cName);
+          var cMeta = document.createElement('span');
+          cMeta.className = 'corridor-meta';
+          cMeta.textContent = nt('routeWcStopMeta', { along: fmtDist(st.alongM || 0), detour: fmtDist(st.detourM || 0) });
+          cInfo.appendChild(cMeta);
+          if (st.badges && st.badges.length) {
+            var cBadges = document.createElement('div');
+            cBadges.className = 'corridor-badges';
+            st.badges.slice(0, 4).forEach(function (bd) {
+              var sp = document.createElement('span'); sp.className = 'res-badge'; sp.textContent = bd;
+              cBadges.appendChild(sp);
+            });
+            cInfo.appendChild(cBadges);
+          }
+          cInfo.addEventListener('click', function () {
+            if (map) map.setView([st.lat, st.lon], Math.max(map.getZoom(), 16), { animate: true });
+          });
+          cli.appendChild(cInfo);
+
+          var detBtn = document.createElement('button');
+          detBtn.type = 'button';
+          detBtn.className = 'res-dir-btn corridor-detour-btn';
+          detBtn.textContent = '🧭 ' + nt('routeWcDetourBtn');
+          detBtn.addEventListener('click', function () { startCorridorDetour(st); });
+          cli.appendChild(detBtn);
+          cUl.appendChild(cli);
+        });
+        cBody.appendChild(cUl);
+      }
+      cFold.appendChild(cBody);
+      el.body.appendChild(cFold);
+    }
+
+    // Contextual Bike / 50cc Moped parking near destination
+    if (travelMode === 'bike' || travelMode === 'moped50') {
+      var pkBox = document.createElement('div');
+      pkBox.className = 'route-park-box';
+      var pkBtn = document.createElement('button');
+      pkBtn.type = 'button';
+      pkBtn.className = 'btn btn-line route-park-btn';
+      pkBtn.disabled = routeParkLoading;
+      pkBtn.textContent = travelMode === 'bike'
+        ? ('🚲 ' + nt('routeParkBikeBtn'))
+        : ('🛵 ' + nt('routeParkMopedBtn'));
+      pkBtn.addEventListener('click', function () { loadDestParking(dest, travelMode); });
+      pkBox.appendChild(pkBtn);
+
+      var pkTip = document.createElement('p');
+      pkTip.className = 'route-park-tip';
+      pkTip.textContent = nt('routeParkTip');
+      pkBox.appendChild(pkTip);
+
+      if (routeParkLoading && routeParkMode === travelMode) {
+        var pkLd = document.createElement('p');
+        pkLd.className = 'corridor-empty';
+        pkLd.textContent = nt('routeParkLoading');
+        pkBox.appendChild(pkLd);
+      } else if (routeParkMode === travelMode && Array.isArray(routeParkItems)) {
+        if (!routeParkItems.length) {
+          var pkEmp = document.createElement('p');
+          pkEmp.className = 'corridor-empty';
+          pkEmp.textContent = routeParkError ? nt('apiOverloaded') : nt('routeParkEmpty');
+          pkBox.appendChild(pkEmp);
+        } else {
+          var pkUl = document.createElement('ul');
+          pkUl.className = 'route-park-list';
+          routeParkItems.forEach(function (pk) {
+            var pli = document.createElement('li');
+            pli.className = 'route-park-item';
+            var pInfo = document.createElement('div');
+            pInfo.className = 'corridor-info';
+            var pName = document.createElement('strong');
+            pName.className = 'corridor-name';
+            pName.textContent = pk.name;
+            pInfo.appendChild(pName);
+            var pMeta = document.createElement('span');
+            pMeta.className = 'corridor-meta';
+            var pParts = [nt('routeParkDist', { dist: fmtDist(pk.dist || 0) })];
+            if (pk.feeStatus === 'free') pParts.push(nt('feeFree'));
+            else if (pk.feeStatus === 'paid') pParts.push(nt('feePaid'));
+            if (pk.isCovered) pParts.push('☂️ ' + nt('routeParkCovered'));
+            pMeta.textContent = pParts.join(' · ');
+            pInfo.appendChild(pMeta);
+            pli.appendChild(pInfo);
+
+            var pActs = document.createElement('div');
+            pActs.className = 'route-park-acts';
+            var pGo = document.createElement('button');
+            pGo.type = 'button';
+            pGo.className = 'res-dir-btn';
+            pGo.textContent = '🧭 ' + nt('routeParkGoBtn');
+            pGo.addEventListener('click', function () { startCorridorDetour(pk); });
+            pActs.appendChild(pGo);
+            var pGm = document.createElement('a');
+            pGm.className = 'res-gmaps-btn';
+            pGm.target = '_blank'; pGm.rel = 'noopener';
+            pGm.href = window.WCNearby
+              ? WCNearby.buildGmapsDirectionsUrl(origin, pk, travelMode)
+              : ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(pk.lat + ',' + pk.lon) + '&travelmode=' + gmapsTravelMode(travelMode));
+            pGm.textContent = mt('gmapsShort');
+            pActs.appendChild(pGm);
+            pli.appendChild(pActs);
+            pkUl.appendChild(pli);
+          });
+          pkBox.appendChild(pkUl);
+        }
+      }
+      el.body.appendChild(pkBox);
+    }
+
     if (lastRouteStraight) {
       var note = document.createElement('p'); note.className = 'route-note';
       note.textContent = mt('straightLineNote', { dir: compassDir(bearingDeg(origin.lat, origin.lon, dest.lat, dest.lon)) });
@@ -1300,8 +1630,14 @@
     el.body.appendChild(makeGmapsLink(gmUrl));
   }
 
-  function startRoute(origin, dest) {
+  function startRoute(origin, dest, startOpts) {
     var rid = ++routeReqId;
+    var preserve = !!(startOpts && startOpts.preserveSavedMain);
+    if (!preserve) savedMainRoute = null;
+    if (!currentRouteDest || currentRouteDest.lat !== dest.lat || currentRouteDest.lon !== dest.lon || routeParkMode !== travelMode) {
+      routeParkItems = null; routeParkLoading = false; routeParkError = false; routeParkMode = ''; routeParkReqId++;
+    }
+    routeCorridorAll = []; routeCorridorLoading = true; routeCorridorOpen = null;
     currentRouteOrigin = origin; currentRouteDest = dest; lastRouteData = null; lastRouteStraight = false;
     renderRoutePanel();
     setMapOverlay(mt('routingLoading'), true);
@@ -1311,17 +1647,21 @@
       if (rid !== routeReqId) return;
       var L = pair[0], route = pair[1];
       if (!L) setMapOverlay(mt('mapLibError'), false); else setMapOverlay(null);
+      var routeCoordsLonLat;
       if (route && route.geometry && Array.isArray(route.geometry.coordinates)) {
         lastRouteData = route; lastRouteStraight = false;
-        if (L) drawRouteOnMap(origin, dest, route.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }), false);
+        routeCoordsLonLat = route.geometry.coordinates;
+        if (L) drawRouteOnMap(origin, dest, routeCoordsLonLat.map(function (c) { return [c[1], c[0]]; }), false);
       } else {
         lastRouteData = null; lastRouteStraight = true;
+        routeCoordsLonLat = [[origin.lon, origin.lat], [dest.lon, dest.lat]];
         if (L) drawRouteOnMap(origin, dest, [[origin.lat, origin.lon], [dest.lat, dest.lon]], true);
       }
       if (window.WCVoiceNav && WCVoiceNav.isActive()) {
         WCVoiceNav.setRoute(lastRouteData, travelMode, routeVoiceLocale(), buildVoiceIntro(origin, dest));
       }
       renderRoutePanel();
+      loadRouteCorridorWcs(rid, routeCoordsLonLat);
     });
   }
 
@@ -1382,10 +1722,19 @@
   }
 
   function openSheet() { if (typeof el.sheet.showModal === 'function') { if (!el.sheet.open) el.sheet.showModal(); } else el.sheet.setAttribute('open', ''); refreshMapSize(); }
-  function closeSheet() { stopFollowGps(); if (typeof el.sheet.close === 'function') { if (el.sheet.open) el.sheet.close(); } else el.sheet.removeAttribute('open'); }
+  function closeSheet() {
+    savedMainRoute = null;
+    routeCorridorAll = [];
+    routeCorridorLoading = false;
+    routeParkItems = null;
+    routeParkLoading = false;
+    stopFollowGps();
+    if (typeof el.sheet.close === 'function') { if (el.sheet.open) el.sheet.close(); } else el.sheet.removeAttribute('open');
+  }
 
   function openCategory(catKey, fallbackUrl, initialFilter) {
     if (!CATS[catKey]) return;
+    savedMainRoute = null;
     currentCat = catKey;
     activeFilter = initialFilter || 'all';
     activeClassFilter = 'all';
@@ -1410,6 +1759,7 @@
 
   function openRouteTo(origin, dest, mode) {
     if (!origin || !dest) return;
+    savedMainRoute = null;
     currentCat = null;
     travelMode = (mode === 'drive' || mode === 'bike' || mode === 'moped50') ? mode : 'walk';
     currentFallbackUrl = window.WCNearby

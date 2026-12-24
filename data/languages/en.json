@@ -169,7 +169,9 @@
     "ariaMoveUp": "Move up",
     "ariaMoveDown": "Move down",
     "wcNearby": "Nearby Toilets",
-    "notesTitle": "Notes & Privacy"
+    "notesTitle": "Notes & Privacy",
+    "bikeParking": "Bicycle parking",
+    "mopedParking": "50cc moped / motorcycle parking"
   },
   "map": {
     "addrPlaceholder": "Enter address (English, Kanji, Kana, Romaji)…",
@@ -675,6 +677,26 @@
     "sfAskFloorCard": "Show floor card",
     "sfAskFloorMeaning": "“Excuse me, which floor is the toilet on in this station?”",
     "sfTipsTitle": "Tips for finding station floors without GPS",
-    "sfTipsBody": "• Japanese station toilets are usually on the ticket-gate concourse floor (改札階: B1F, 1F, or 2F), rarely on platforms (ホーム).\n• Check platform pillars (地下1階=B1F, 1階=1F) and the station map (構内図) next to escalators.\n• Follow overhead 🚻 トイレ / 化粧室 signs and check 改札内 (inside gates) vs 改札外 (outside gates)."
+    "sfTipsBody": "• Japanese station toilets are usually on the ticket-gate concourse floor (改札階: B1F, 1F, or 2F), rarely on platforms (ホーム).\n• Check platform pillars (地下1階=B1F, 1階=1F) and the station map (構内図) next to escalators.\n• Follow overhead 🚻 トイレ / 化粧室 signs and check 改札内 (inside gates) vs 改札外 (outside gates).",
+    "tabBikePark": "Bike park",
+    "tabMopedPark": "50cc park",
+    "filterNightSafe": "Late-night WC (22–05h)",
+    "nightModeHint": "Shows OSM-tagged 24/7, late-night/roadside toilets, and nearby convenience stores. Note: many urban konbini restrict restrooms between 22:00–05:00 — please check on site.",
+    "nightBadge": "Late hours",
+    "routeWcTitle": "Toilets along route ({n})",
+    "routeWcLoading": "Finding toilets along route…",
+    "routeWcEmpty": "No matching toilets found right along this route (offline OSM data).",
+    "routeWcNightOnly": "Late-night only",
+    "routeWcStopMeta": "At {along} · {detour} off route",
+    "routeWcDetourBtn": "Stop here",
+    "routeWcReturnBtn": "Back to route to {dest}",
+    "routeParkBikeBtn": "Find bicycle parking near destination",
+    "routeParkMopedBtn": "Find 50cc moped parking near destination",
+    "routeParkLoading": "Searching parking near destination…",
+    "routeParkEmpty": "No OSM-mapped parking found near this destination.",
+    "routeParkDist": "{dist} from destination",
+    "routeParkCovered": "Covered",
+    "routeParkGoBtn": "Route to lot",
+    "routeParkTip": "Japan tip: Parking bicycles or 50cc mopeds outside designated 駐輪場 zones risks impounding (撤去) and retrieval fees."
   }
 }
