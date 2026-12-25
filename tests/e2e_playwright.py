@@ -170,6 +170,20 @@ def main() -> int:
             assert ac_res["valText"] == "8s" and ac_res["saved"].get("seconds") == 8, f"Unexpected auto-clear state: {ac_res}"
             print("PASS  Auto-clear address settings slider persists seconds (8s)")
 
+            # 5b3. Voice mic silence auto-stop settings slider test
+            page.wait_for_selector("#voice-autostop-slider", timeout=5000)
+            as_res = page.evaluate("""() => {
+              const s = document.getElementById('voice-autostop-slider');
+              s.value = '12';
+              s.dispatchEvent(new Event('input', { bubbles: true }));
+              return {
+                valText: document.getElementById('voice-autostop-val').textContent,
+                saved: JSON.parse(localStorage.getItem('wc-voice-autostop') || '{}')
+              };
+            }""")
+            assert as_res["valText"] == "12s" and as_res["saved"].get("seconds") == 12, f"Unexpected voice auto-stop state: {as_res}"
+            print("PASS  Voice mic silence auto-stop slider persists seconds (12s)")
+
             # 5c. Camera reopen regression test: close dialog and immediately reopen with auto-capture ON
             cam_reopen_ok = page.evaluate("""async () => {
               localStorage.setItem('wc-cam-autocap', '1');
