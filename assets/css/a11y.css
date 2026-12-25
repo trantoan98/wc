@@ -213,13 +213,18 @@ html[data-a11y-size="xl"] { font-size: 130%; }
 
 /* Voice search microphone button */
 .origin-btn-voice {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  padding: 0 9px;
+  min-width: 44px;
   font-size: 1.05rem;
-  padding: 0 10px;
+  line-height: 1;
 }
 .origin-btn-voice.is-listening {
   background: #dc2626 !important;
   color: #fff !important;
-  border-color: #dc2626 !important;
+  border-color: #fff !important;
   animation: wc-voice-pulse 1s ease-in-out infinite;
 }
 @keyframes wc-voice-pulse {

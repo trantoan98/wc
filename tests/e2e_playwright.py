@@ -114,6 +114,39 @@ def main() -> int:
             assert share_res and share_res["kind"] == "coords" and abs(share_res["lat"] - 35.6895) < 0.001
             print("PASS  Web Share Target parses Google Maps coordinates")
 
+            # 5b. Voice search mocked SpeechRecognition auto-submit test (interim-only mobile behavior)
+            voice_ok = page.evaluate("""() => {
+              let submitted = false;
+              const form = document.getElementById('addr-form');
+              const input = document.getElementById('addr-input');
+              const btn = document.getElementById('addr-voice-btn');
+              form.addEventListener('submit', (e) => { e.preventDefault(); submitted = true; }, { once: true });
+              window.SpeechRecognition = function () {
+                this.start = () => {
+                  if (this.onresult) {
+                    const res = [{ transcript: '新宿駅' }];
+                    res.isFinal = false;
+                    this.onresult({ resultIndex: 0, results: [res] });
+                  }
+                  if (this.onend) this.onend();
+                };
+                this.stop = () => {};
+              };
+              btn.click();
+              const msg = document.getElementById('addr-msg');
+              const toast = document.getElementById('toast');
+              return {
+                submitted,
+                value: input.value,
+                msgVisible: msg && !msg.hidden && msg.textContent.includes('新宿駅'),
+                toastOn: toast && toast.classList.contains('on')
+              };
+            }""")
+            assert voice_ok["submitted"] is True, f"Voice search did not auto-submit: {voice_ok}"
+            assert voice_ok["value"] == "新宿駅", f"Unexpected input value: {voice_ok}"
+            assert voice_ok["toastOn"] is True, f"Toast missing .on class: {voice_ok}"
+            print("PASS  Voice search (ja-JP) auto-fills, shows toast, and auto-submits")
+
             # 6. Offline mode sanity check
             ctx.set_offline(True)
             click_nav("phrases")
