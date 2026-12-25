@@ -832,7 +832,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v29'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v30'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1939,8 +1939,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v29'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v29'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v30'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v30'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2076,7 +2076,85 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v29'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v30'));
+});
+
+// 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
+await testAsync('wc-v30 fixes: CSP permits Google Fonts, jsDelivr CSS & custom tile URLs; WCOfflineMap renders PMTiles/XYZ in WCMaps', async () => {
+  const html = read('index.html');
+  const mapsSrc = read('assets/js/maps.js');
+  const om = require(path.join(ROOT, 'assets/js/offline-map.js'));
+
+  // 1. CSP allows Myanmar/Nepali Google Fonts, Leaflet CDN CSS, and HTTPS/localhost PMTiles/XYZ tiles
+  const cspMatch = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
+  assert.ok(cspMatch, 'Missing Content-Security-Policy meta tag');
+  const csp = cspMatch[1];
+  assert.match(csp, /style-src[^;]*https:\/\/fonts\.googleapis\.com/);
+  assert.match(csp, /style-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
+  assert.match(csp, /font-src[^;]*https:\/\/fonts\.gstatic\.com/);
+  assert.match(csp, /connect-src[^;]*\bhttps:/);
+  assert.match(csp, /img-src[^;]*\bhttps:/);
+
+  // 2. WCOfflineMap URL validation (preserves {z}/{x}/{y}), classification, change notifications, and layer builders
+  assert.equal(om.validateUrl('https://tiles.example.com/{z}/{x}/{y}.png'), 'https://tiles.example.com/{z}/{x}/{y}.png');
+  assert.equal(om.validateUrl('https://example.com/japan.pmtiles'), 'https://example.com/japan.pmtiles');
+  assert.equal(om.validateUrl('javascript:alert(1)'), null);
+  assert.equal(om.classifyTileUrl(''), 'none');
+  assert.equal(om.classifyTileUrl('https://tiles.example.com/{z}/{x}/{y}.png'), 'xyz');
+  assert.equal(om.classifyTileUrl('https://tiles.example.com/{z}/{x}/{y}.mvt'), 'pmtiles');
+  assert.equal(om.classifyTileUrl('https://example.com/japan.pmtiles'), 'pmtiles');
+
+  const origLS = globalThis.localStorage;
+  const origWin = globalThis.window;
+  const mem = new Map();
+  let notified = [];
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+  const unsub = om.onChange((u) => notified.push(u));
+  try {
+    assert.equal(om.setPmtilesUrl('https://example.com/tokyo.pmtiles'), true);
+    assert.equal(om.getPmtilesUrl(), 'https://example.com/tokyo.pmtiles');
+    assert.deepEqual(notified, ['https://example.com/tokyo.pmtiles']);
+
+    // XYZ raster tile URL builds L.tileLayer directly
+    let tileArgs = null;
+    const fakeL = {
+      tileLayer: (url, opts) => { tileArgs = { url, opts }; return { _kind: 'xyz', url }; }
+    };
+    const xyzLayer = await om.createCustomLayer(fakeL, 'https://tiles.example.com/{z}/{x}/{y}.png', { lang: 'ja' });
+    assert.equal(xyzLayer._kind, 'xyz');
+    assert.equal(tileArgs.url, 'https://tiles.example.com/{z}/{x}/{y}.png');
+
+    // PMTiles URL builds protomapsL.leafletLayer with light flavor (dark CSS handles inversion) and normalized lang
+    let pmArgs = null;
+    globalThis.window = {
+      protomapsL: {
+        leafletLayer: (opts) => { pmArgs = opts; return { _kind: 'pmtiles', opts }; }
+      }
+    };
+    const pmLayer = await om.createCustomLayer(fakeL, 'https://example.com/tokyo.pmtiles', { lang: 'pt-BR' });
+    assert.equal(pmLayer._kind, 'pmtiles');
+    assert.equal(pmArgs.url, 'https://example.com/tokyo.pmtiles');
+    assert.equal(pmArgs.flavor, 'light');
+    assert.equal(pmArgs.lang, 'pt');
+
+    assert.equal(om.setPmtilesUrl(''), true);
+    assert.equal(om.getPmtilesUrl(), '');
+    assert.deepEqual(notified, ['https://example.com/tokyo.pmtiles', '']);
+  } finally {
+    unsub();
+    globalThis.localStorage = origLS;
+    globalThis.window = origWin;
+  }
+
+  // 3. WCMaps wires WCOfflineMap.getPmtilesUrl, createCustomLayer, and onChange into ensureMap
+  assert.match(mapsSrc, /function\s+syncBaseTileLayer/);
+  assert.match(mapsSrc, /WCOfflineMap\.getPmtilesUrl/);
+  assert.match(mapsSrc, /WCOfflineMap\.createCustomLayer/);
+  assert.match(mapsSrc, /WCOfflineMap\.onChange/);
 });
 
 if (process.exitCode) {

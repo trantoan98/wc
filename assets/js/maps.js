@@ -14,7 +14,8 @@
   var originGps = null;
   var originCustom = null;
   var leafletPromise = null;
-  var map = null, markersLayer = null, routeLayer = null, corridorMarkersLayer = null, gpsDotMarker = null, watchId = null;
+  var map = null, osmTileLayer = null, customBaseLayer = null, customBaseUrl = '', customBaseLang = '', baseLayerReqId = 0;
+  var markersLayer = null, routeLayer = null, corridorMarkersLayer = null, gpsDotMarker = null, watchId = null;
   var currentCat = null, currentFallbackUrl = '', allCandidates = [], currentResults = [], currentRadius = 0, currentRadiusIdx = 0, selectedIdx = -1;
   var activeFilter = 'all', activeClassFilter = 'all', walkSortState = 'idle', lastApiState = null;
   var viewMode = 'list', currentRouteDest = null, currentRouteOrigin = null, travelMode = 'walk';
@@ -90,6 +91,49 @@
     el.searchAreaBtn.hidden = moved < 250;
   }
 
+  function syncBaseTileLayer(L) {
+    if (!map || !L) return;
+    var reqId = ++baseLayerReqId;
+    var url = (window.WCOfflineMap && typeof WCOfflineMap.getPmtilesUrl === 'function')
+      ? WCOfflineMap.getPmtilesUrl()
+      : '';
+    var lang = opts && opts.getLang ? opts.getLang() : 'ja';
+    if (!url) {
+      if (customBaseLayer && map.hasLayer(customBaseLayer)) map.removeLayer(customBaseLayer);
+      customBaseLayer = null;
+      customBaseUrl = '';
+      customBaseLang = '';
+      if (osmTileLayer && !map.hasLayer(osmTileLayer)) osmTileLayer.addTo(map);
+      return;
+    }
+    if (customBaseLayer && customBaseUrl === url && customBaseLang === lang && map.hasLayer(customBaseLayer)) {
+      return;
+    }
+    if (osmTileLayer && !map.hasLayer(osmTileLayer) && !customBaseLayer) {
+      osmTileLayer.addTo(map);
+    }
+    if (!window.WCOfflineMap || typeof WCOfflineMap.createCustomLayer !== 'function') return;
+    WCOfflineMap.createCustomLayer(L, url, { lang: lang }).then(function (layer) {
+      if (reqId !== baseLayerReqId || !map || !layer) return;
+      if (customBaseLayer && map.hasLayer(customBaseLayer)) map.removeLayer(customBaseLayer);
+      if (osmTileLayer && map.hasLayer(osmTileLayer)) map.removeLayer(osmTileLayer);
+      customBaseLayer = layer;
+      customBaseUrl = url;
+      customBaseLang = lang;
+      layer.addTo(map);
+    }).catch(function () {
+      if (reqId !== baseLayerReqId || !map) return;
+      if (customBaseLayer && map.hasLayer(customBaseLayer)) map.removeLayer(customBaseLayer);
+      customBaseLayer = null;
+      customBaseUrl = '';
+      customBaseLang = '';
+      if (osmTileLayer && !map.hasLayer(osmTileLayer)) osmTileLayer.addTo(map);
+      if (opts && opts.toast && window.WCOfflineMap && typeof WCOfflineMap.label === 'function') {
+        opts.toast(WCOfflineMap.label('loadFailed', lang));
+      }
+    });
+  }
+
   function ensureMap() {
     return loadLeaflet().then(function (L) {
       if (!map) {
@@ -100,7 +144,8 @@
           });
           if (fbLayer) fbLayer.addTo(map);
         }
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+        osmTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap', zIndex: 1 });
+        syncBaseTileLayer(L);
         markersLayer = L.layerGroup().addTo(map);
         routeLayer = L.layerGroup().addTo(map);
         corridorMarkersLayer = L.layerGroup().addTo(map);
@@ -1786,6 +1831,7 @@
     var qsWrap = document.getElementById('quick-stations');
     if (qsWrap) qsWrap.setAttribute('aria-label', opts.trCore('stationToilet'));
     renderOriginStatus();
+    if (map && window.L && customBaseUrl) syncBaseTileLayer(window.L);
     if (el.sheet.open) {
       if (viewMode === 'list') renderResultsList();
       else if (viewMode === 'route') renderRoutePanel();
@@ -1858,6 +1904,12 @@
             openCategory(node.getAttribute('data-cat'), node.tagName === 'A' ? node.href : node.getAttribute('data-gmaps'));
           });
         })(btns[i]);
+      }
+
+      if (window.WCOfflineMap && typeof WCOfflineMap.onChange === 'function') {
+        WCOfflineMap.onChange(function () {
+          if (map && window.L) syncBaseTileLayer(window.L);
+        });
       }
 
       fetch('data/locations.json')

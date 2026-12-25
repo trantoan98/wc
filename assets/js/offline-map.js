@@ -8,42 +8,51 @@
   'use strict';
 
   var PMTILES_KEY = 'wc-pmtiles-url';
+  var PROTOMAPS_CDN = 'https://cdn.jsdelivr.net/npm/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js';
+  var protomapsPromise = null;
+  var changeListeners = [];
   var LABELS = {
     vi: {
-      title: 'Bản đồ nền ngoại tuyến (PMTiles)',
-      hint: 'Để tuân thủ chính sách OpenStreetMap, app không tải hàng loạt ô bản đồ OSM. Khi mất mạng, app tự hiện lưới bản đồ ngoại tuyến kèm tên ga tàu. Bạn cũng có thể dán URL tệp PMTiles (Protomaps) tự lưu trữ.',
+      title: 'Bản đồ nền ngoại tuyến (PMTiles / XYZ)',
+      hint: 'Để tuân thủ chính sách OpenStreetMap, app không tải hàng loạt ô bản đồ OSM. Khi mất mạng, app tự hiện lưới bản đồ ngoại tuyến kèm tên ga tàu. Bạn cũng có thể dán URL tệp PMTiles (Protomaps) hoặc nguồn ô {z}/{x}/{y} tự lưu trữ để hiển thị trực tiếp trên bản đồ.',
       placeholder: 'https://example.com/japan.pmtiles',
       save: 'Lưu URL',
       clear: 'Xóa',
-      saved: 'Đã lưu URL bản đồ ngoại tuyến',
-      cleared: 'Đã xóa URL bản đồ ngoại tuyến',
+      saved: 'Đã lưu và áp dụng URL bản đồ nền',
+      cleared: 'Đã xóa URL bản đồ nền — dùng lại OSM mặc định',
       invalid: 'URL phải bắt đầu bằng https:// hoặc http://',
-      activeBadge: 'Đang cấu hình PMTiles',
-      fallbackBadge: 'Lưới ngoại tuyến (0 KB)'
+      activeBadge: 'Đang dùng PMTiles',
+      activeXyzBadge: 'Đang dùng nguồn ô XYZ',
+      fallbackBadge: 'Lưới ngoại tuyến (0 KB)',
+      loadFailed: 'Không thể tải bộ hiển thị PMTiles — dùng tạm bản đồ OSM mặc định'
     },
     ja: {
-      title: 'オフラインベースマップ (PMTiles)',
-      hint: 'OSM利用規約を尊重し、タイルの一括ダウンロードは行いません。オフライン時は駅名付きグリッドを自動表示します。独自ホストのPMTiles URLも設定できます。',
+      title: 'オフラインベースマップ (PMTiles / XYZ)',
+      hint: 'OSM利用規約を尊重し、タイルの一括ダウンロードは行いません。オフライン時は駅名付きグリッドを自動表示します。独自ホストのPMTilesや{z}/{x}/{y}タイルURLを設定すると地図に直接反映されます。',
       placeholder: 'https://example.com/japan.pmtiles',
       save: '保存',
       clear: '削除',
-      saved: 'PMTiles URLを保存しました',
-      cleared: 'PMTiles URLを削除しました',
+      saved: 'ベースマップURLを保存して適用しました',
+      cleared: 'ベースマップURLを削除し、標準OSMに戻しました',
       invalid: 'https:// または http:// で始まるURLを入力してください',
-      activeBadge: 'PMTiles設定済み',
-      fallbackBadge: 'オフライングリッド (0 KB)'
+      activeBadge: 'PMTilesを使用中',
+      activeXyzBadge: 'カスタムXYZを使用中',
+      fallbackBadge: 'オフライングリッド (0 KB)',
+      loadFailed: 'PMTilesの読み込みに失敗しました（標準OSMを表示中）'
     },
     en: {
-      title: 'Offline Base Map (PMTiles)',
-      hint: 'To respect the OSM Tile Usage Policy, the app never bulk-scrapes OSM tiles. When offline, a schematic grid with station names renders automatically. You can also configure a self-hosted PMTiles URL.',
+      title: 'Offline Base Map (PMTiles / XYZ)',
+      hint: 'To respect the OSM Tile Usage Policy, the app never bulk-scrapes OSM tiles. When offline, a schematic grid with station names renders automatically. You can also configure a self-hosted PMTiles or {z}/{x}/{y} tile URL to render directly on the map.',
       placeholder: 'https://example.com/japan.pmtiles',
       save: 'Save URL',
       clear: 'Clear',
-      saved: 'Offline map URL saved',
-      cleared: 'Offline map URL cleared',
+      saved: 'Base map URL saved and applied',
+      cleared: 'Base map URL cleared — reverted to default OSM',
       invalid: 'URL must start with https:// or http://',
-      activeBadge: 'PMTiles configured',
-      fallbackBadge: 'Offline grid (0 KB)'
+      activeBadge: 'PMTiles active',
+      activeXyzBadge: 'Custom XYZ active',
+      fallbackBadge: 'Offline grid (0 KB)',
+      loadFailed: 'Could not load PMTiles renderer — falling back to default OSM'
     }
   };
 
@@ -67,14 +76,46 @@
     try {
       var u = new URL(s);
       if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
-      return u.toString();
+      return u.toString().replace(/%7B([zxsyr])%7D/gi, '{$1}');
     } catch (e) {
       return null;
     }
   }
 
+  function classifyTileUrl(url) {
+    var v = validateUrl(url);
+    if (!v) return 'none';
+    var hasZxy = /\{z\}/i.test(v) && /\{x\}/i.test(v) && /\{y\}/i.test(v);
+    if (hasZxy) {
+      var pathPart = v.split(/[?#]/)[0];
+      if (/\.(?:mvt|pbf)$/i.test(pathPart)) return 'pmtiles';
+      return 'xyz';
+    }
+    return 'pmtiles';
+  }
+
   function getPmtilesUrl() {
     try { return String(localStorage.getItem(PMTILES_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+
+  function notifyChange(url) {
+    for (var i = 0; i < changeListeners.length; i++) {
+      try { changeListeners[i](url); } catch (e) {}
+    }
+    try {
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('wc-pmtiles-change', { detail: { url: url } }));
+      }
+    } catch (e) {}
+  }
+
+  function onChange(fn) {
+    if (typeof fn !== 'function') return function () {};
+    changeListeners.push(fn);
+    return function () {
+      var idx = changeListeners.indexOf(fn);
+      if (idx >= 0) changeListeners.splice(idx, 1);
+    };
   }
 
   function setPmtilesUrl(url) {
@@ -84,7 +125,74 @@
       if (v) localStorage.setItem(PMTILES_KEY, v);
       else localStorage.removeItem(PMTILES_KEY);
     } catch (e) {}
+    notifyChange(v);
     return true;
+  }
+
+  function normalizeMapLang(lang) {
+    var l = String(lang || '').trim().toLowerCase();
+    if (!l) return 'ja';
+    if (l === 'pt-br') return 'pt';
+    if (l === 'fil') return 'tl';
+    return l.split('-')[0] || 'ja';
+  }
+
+  function loadProtomaps() {
+    if (typeof window !== 'undefined' && window.protomapsL && typeof window.protomapsL.leafletLayer === 'function') {
+      return Promise.resolve(window.protomapsL);
+    }
+    if (protomapsPromise) return protomapsPromise;
+    if (typeof document === 'undefined' || !document.head) {
+      return Promise.reject(new Error('Protomaps Leaflet unavailable'));
+    }
+    protomapsPromise = new Promise(function (resolve, reject) {
+      var existing = document.querySelector('script[data-wc-protomaps]');
+      if (existing) existing.parentNode && existing.parentNode.removeChild(existing);
+      var s = document.createElement('script');
+      s.setAttribute('data-wc-protomaps', '1');
+      s.src = PROTOMAPS_CDN;
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.onload = function () {
+        if (window.protomapsL && typeof window.protomapsL.leafletLayer === 'function') {
+          resolve(window.protomapsL);
+        } else {
+          protomapsPromise = null;
+          reject(new Error('Protomaps Leaflet missing'));
+        }
+      };
+      s.onerror = function () {
+        protomapsPromise = null;
+        if (s.parentNode) s.parentNode.removeChild(s);
+        reject(new Error('Protomaps Leaflet load error'));
+      };
+      document.head.appendChild(s);
+    });
+    return protomapsPromise;
+  }
+
+  function createCustomLayer(L, url, opts) {
+    var v = validateUrl(url);
+    if (!v) return Promise.resolve(null);
+    var kind = classifyTileUrl(v);
+    if (kind === 'xyz') {
+      if (!L || typeof L.tileLayer !== 'function') return Promise.resolve(null);
+      return Promise.resolve(L.tileLayer(v, {
+        maxZoom: 19,
+        crossOrigin: true,
+        zIndex: 1,
+        attribution: '&copy; OpenStreetMap &middot; Custom Tiles'
+      }));
+    }
+    return loadProtomaps().then(function (pmL) {
+      return pmL.leafletLayer({
+        url: v,
+        flavor: 'light',
+        lang: normalizeMapLang(opts && opts.lang),
+        maxDataZoom: 15,
+        attribution: '&copy; OpenStreetMap &middot; Protomaps'
+      });
+    });
   }
 
   /* Pure Leaflet GridLayer fallback drawing a crisp coordinate grid + nearby offline stations */
@@ -168,7 +276,13 @@
     var badge = document.createElement('span');
     badge.className = 'offline-map-badge';
     function updateBadge() {
-      badge.textContent = getPmtilesUrl() ? ('✓ ' + lbl('activeBadge', lang)) : ('✓ ' + lbl('fallbackBadge', lang));
+      var cur = getPmtilesUrl();
+      if (!cur) {
+        badge.textContent = '✓ ' + lbl('fallbackBadge', lang);
+      } else {
+        var kind = classifyTileUrl(cur);
+        badge.textContent = '✓ ' + lbl(kind === 'xyz' ? 'activeXyzBadge' : 'activeBadge', lang);
+      }
     }
     updateBadge();
     sec.appendChild(badge);
@@ -218,11 +332,17 @@
 
   var api = {
     PMTILES_KEY: PMTILES_KEY,
+    PROTOMAPS_CDN: PROTOMAPS_CDN,
     validateUrl: validateUrl,
+    classifyTileUrl: classifyTileUrl,
     getPmtilesUrl: getPmtilesUrl,
     setPmtilesUrl: setPmtilesUrl,
+    onChange: onChange,
+    loadProtomaps: loadProtomaps,
+    createCustomLayer: createCustomLayer,
     createFallbackLayer: createFallbackLayer,
-    renderSettingsSection: renderSettingsSection
+    renderSettingsSection: renderSettingsSection,
+    label: lbl
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
