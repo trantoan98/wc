@@ -446,7 +446,8 @@ test('WCJpAddr handles English, Hiragana, Katakana, Kanji, Romaji, postal codes,
   assert.match(geo, /photon\.komoot\.io/);
   assert.match(geo, /zipcloud\.ibsnet\.co\.jp/);
   assert.match(cam, /tesseract\.js@5/);
-  assert.match(cam, /jpn\+eng/);
+  assert.match(cam, /TESS_LANG\s*=\s*'jpn'/);
+  assert.match(cam, /4\.0\.0_fast/);
   assert.match(css, /#cam-result-input\{[^}]*font-size:1rem/);
 });
 
