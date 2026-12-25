@@ -132,6 +132,8 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/voice-search.js',
     'assets/js/addr-autoclear.js',
     'assets/js/qr.js',
+    'assets/js/auth-config.js',
+    'assets/js/auth.js',
     'assets/js/favorites.js',
     'assets/js/speech.js',
     'assets/js/prefectures.js',
@@ -837,7 +839,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v34'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v35'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1944,8 +1946,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v34'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v34'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v35'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v35'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2081,7 +2083,7 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v34'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v35'));
 });
 
 // 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
@@ -2459,6 +2461,49 @@ test('wc-v34 features: situation quick filters, 119/110 emergency card, camera t
   assert.deepEqual(dec.placeNotes[0].tags, ['clean', 'washlet']);
   assert.deepEqual(dec.favPhrases, ['ask-borrow', 'help-general']);
   assert.equal(qr.decodeSharePayload('INVALID'), null);
+});
+
+// 46. wc-v35 features: Supabase Auth adapter (Passkey + Google + Apple + Magic Link) & community SQL schema
+test('wc-v35 features: WCAuth adapter, auth-config.js, SW precaching, supabase/schema.sql & SETUP.md', () => {
+  const authCfg = require(path.join(ROOT, 'assets/js/auth-config.js'));
+  const auth = require(path.join(ROOT, 'assets/js/auth.js'));
+  const swSrc = read('sw.js');
+  const html = read('index.html');
+  const favSrc = read('assets/js/favorites.js');
+  const schema = read('supabase/schema.sql');
+  const setup = read('supabase/SETUP.md');
+
+  assert.equal(authCfg.provider, 'supabase');
+  assert.equal(authCfg.enableGoogle, true);
+  assert.equal(authCfg.enablePasskey, true);
+  assert.equal(authCfg.enableApple, false); // requires Apple Developer Program ($99/yr)
+
+  for (const fn of [
+    'init', 'getConfig', 'saveConfig', 'clearConfig', 'supportsPasskey',
+    'signInOAuth', 'signInWithPasskey', 'registerPasskey', 'deletePasskey',
+    'signInMagicLink', 'signOut', 'syncUp', 'syncDown',
+    'submitReview', 'listReviews', 'submitReport', 'renderAccountSection'
+  ]) {
+    assert.equal(typeof auth[fn], 'function', `WCAuth missing ${fn}()`);
+  }
+  assert.equal(auth.getConfig().configured, false);
+  assert.equal(auth.saveConfig('http://evil.example.com', 'abc'), false, 'Non-HTTPS URL should be rejected');
+
+  assert.ok(swSrc.includes("'assets/js/auth-config.js'"), 'sw.js CORE missing auth-config.js');
+  assert.ok(swSrc.includes("'assets/js/auth.js'"), 'sw.js CORE missing auth.js');
+  assert.ok(html.includes('assets/js/auth-config.js'), 'index.html missing auth-config.js');
+  assert.ok(html.includes('assets/js/auth.js'), 'index.html missing auth.js');
+  assert.match(favSrc, /pg-account/);
+  assert.match(favSrc, /WCAuth\.renderAccountSection/);
+
+  // SQL schema has RLS enabled for all 5 tables
+  for (const tbl of ['public.profiles', 'public.user_favorites', 'public.user_notes', 'public.wc_reviews', 'public.wc_reports']) {
+    assert.ok(schema.includes(`create table if not exists ${tbl}`), `schema.sql missing ${tbl}`);
+    assert.ok(schema.includes(`alter table ${tbl} enable row level security;`), `schema.sql missing RLS on ${tbl}`);
+  }
+  assert.ok(setup.includes('Passkey'), 'SETUP.md missing Passkey guide');
+  assert.ok(setup.includes('Google'), 'SETUP.md missing Google guide');
+  assert.ok(setup.includes('Apple'), 'SETUP.md missing Apple guide');
 });
 
 if (process.exitCode) {

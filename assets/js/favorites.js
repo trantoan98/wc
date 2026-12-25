@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v34';
+  var APP_VERSION = 'wc-v35';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -477,6 +477,17 @@
       return inner;
     }
 
+    var grpAccount = (typeof window !== 'undefined' && window.WCAuth && typeof window.WCAuth.renderAccountSection === 'function')
+      ? makeGroup('pg-account', 'display')
+      : null;
+    if (grpAccount) {
+      var accSum = grpAccount.parentNode && grpAccount.parentNode.querySelector ? grpAccount.parentNode.querySelector('summary') : null;
+      if (accSum && typeof window.WCAuth.getGroupLabel === 'function') accSum.textContent = window.WCAuth.getGroupLabel();
+      window.WCAuth.renderAccountSection(grpAccount, {
+        getLang: function () { return gLang; },
+        toast: opts && opts.toast
+      });
+    }
     var grpDisplay = makeGroup('pg-display', 'display');
     var grpSaved = makeGroup('pg-saved', 'saved');
     var grpSearch = makeGroup('pg-search', 'search');

@@ -1265,3 +1265,29 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .qr-paste-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
 .qr-paste-row{display:flex;gap:8px;align-items:center}
 .qr-paste-input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,var(--surface));color:var(--fg);font:inherit;font-size:.82rem}
+
+/* ── wc-v35: Supabase Auth (Passkey + Google + Apple + Magic Link) & Community Sync ── */
+.auth-card{display:flex;flex-direction:column;gap:10px}
+.auth-btn-stack{display:flex;flex-direction:column;gap:8px}
+.auth-btn{width:100%;justify-content:center;font-weight:800;border-radius:11px;padding:11px 14px;font-size:.9rem;cursor:pointer;border:1px solid var(--line)}
+.auth-btn:disabled{opacity:.55;cursor:not-allowed}
+.auth-btn-passkey{background:var(--brand,#0a4f9c);color:#fff;border-color:transparent}
+.auth-btn-google{background:#fff;color:#1f1f1f;border-color:#d0d7de}
+[data-theme="dark"] .auth-btn-google{background:#f8fafc;color:#0f172a}
+.auth-btn-apple{background:#111;color:#fff;border-color:#111}
+[data-theme="dark"] .auth-btn-apple{background:#000;color:#fff;border-color:#333}
+.auth-apple-note{margin:0;font-size:.74rem;color:var(--muted);line-height:1.35}
+.auth-user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08));border:1px solid var(--line)}
+.auth-user-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.auth-user-meta strong{font-size:.75rem;color:var(--muted)}
+.auth-user-meta span{font-size:.9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-pk-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.auth-pk-sec h4{margin:0;font-size:.84rem;font-weight:800}
+.auth-pk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.auth-pk-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);font-size:.84rem}
+.auth-magic-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.auth-cfg-fold{padding-top:8px;border-top:1px solid var(--line)}
+.auth-cfg-fold summary{cursor:pointer;font-size:.8rem;font-weight:700;color:var(--muted)}
+.auth-cfg-body{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.auth-cfg-body label{font-size:.76rem;font-weight:700;color:var(--muted)}
+.auth-input{width:100%;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,var(--surface));color:var(--fg);font:inherit;font-size:.84rem;box-sizing:border-box}

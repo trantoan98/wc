@@ -138,6 +138,7 @@
     if (window.WCWeather) WCWeather.onLanguageChange();
     if (window.WCFavorites) WCFavorites.onLanguageChange();
     if (window.WCA11y && typeof window.WCA11y.apply === 'function') window.WCA11y.apply();
+    if (window.WCAuth && typeof window.WCAuth.onLanguageChange === 'function') window.WCAuth.onLanguageChange();
     if (window.WCOfflinePacks) WCOfflinePacks.onLanguageChange();
     if (lastNearOrigin && lastNearItems) renderNearToilets(lastNearOrigin, lastNearItems, lastNearRegion);
   }
@@ -1084,6 +1085,12 @@
   /* Bootstrap in exact order: load initial language pack FIRST, then initialize all modules */
   var bootLang = initialLang();
   loadLanguage(bootLang, false).then(function () {
+    if (window.WCAuth && typeof window.WCAuth.init === 'function') {
+      window.WCAuth.init({
+        getLang: function () { return currentLang; },
+        toast: toast
+      });
+    }
     if (window.WCFavorites) {
       WCFavorites.init({
         getLang: function () { return currentLang; },
