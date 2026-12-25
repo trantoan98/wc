@@ -1386,6 +1386,9 @@ html[data-theme="dark"] .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
 .quake-history-en{font-size:.75rem;font-weight:600;color:var(--fg);opacity:.88;line-height:1.25}
 .quake-history-info small{font-size:.74rem;font-weight:600;color:var(--muted);line-height:1.25}
 .quake-history-empty{margin:0;font-size:.8rem;color:var(--muted)}
+.weather-auto-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);color:var(--fg)}
+.weather-auto-row label{font-size:.82rem;font-weight:700;color:var(--fg)}
+.weather-auto-row select{min-width:118px;width:auto}
 
 /* Respect OS prefers-color-scheme:dark when user hasn't forced light mode */
 @media (prefers-color-scheme:dark){

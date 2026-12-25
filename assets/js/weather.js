@@ -475,6 +475,8 @@
           };
         }).catch(function () {});
       }
+      buildAutoRefreshControl();
+      restartAutoTimer();
     },
     onLanguageChange: function () {
       var uvLbl = $id('uv-label'); if (uvLbl) uvLbl.textContent = wt('uvLabel');
@@ -486,11 +488,111 @@
       } else $id('place').textContent = tr(placeKey);
       renderStatus();
       syncFavBtn();
+      updateAutoRefreshLabels();
     },
     loadAt: loadAt,
     fetchCurrent: fetchCurrent,
     syncFavBtn: syncFavBtn,
+    getAutoSec: getAutoSec,
+    saveAutoSec: saveAutoSec,
     setCustomActive: function (flag) { customWeatherActive = flag; },
     helpers: { isSnowCode: isSnowCode, uvInfo: uvInfo, weatherIcon: W }
   };
+
+  var AUTO_SEC_KEY = 'wc-weather-auto-sec';
+  var AUTO_OPTIONS = [0, 30, 60, 120, 300];
+  var autoTimer = null;
+  var autoLblEl = null;
+  var autoSelEl = null;
+
+  var AUTO_LABELS = {
+    vi: { label: 'Tự động cập nhật vị trí', off: 'Tắt', sec: '{n} giây', min: '{n} phút' },
+    ja: { label: '位置情報の自動更新', off: 'オフ', sec: '{n}秒', min: '{n}分' },
+    en: { label: 'Auto-update location', off: 'Off', sec: '{n}s', min: '{n}m' }
+  };
+
+  function at(key, vars) {
+    var lang = (opts && typeof opts.getLang === 'function' ? opts.getLang() : 'vi') || 'vi';
+    var base = String(lang).split('-')[0];
+    var pack = AUTO_LABELS[lang] || AUTO_LABELS[base] || AUTO_LABELS.en;
+    var s = pack[key] || AUTO_LABELS.en[key] || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', String(vars[k])); });
+    return s;
+  }
+
+  function formatAutoOpt(sec) {
+    if (!sec) return at('off');
+    if (sec >= 60 && sec % 60 === 0) return at('min', { n: sec / 60 });
+    return at('sec', { n: sec });
+  }
+
+  function getAutoSec() {
+    try {
+      var raw = localStorage.getItem(AUTO_SEC_KEY);
+      if (raw == null || raw === '') return 60;
+      var n = Number(raw);
+      return AUTO_OPTIONS.indexOf(n) >= 0 ? n : 60;
+    } catch (e) {
+      return 60;
+    }
+  }
+
+  function restartAutoTimer() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    var sec = getAutoSec();
+    if (sec <= 0) return;
+    autoTimer = setInterval(function () {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (!customWeatherActive) fetchCurrent();
+    }, sec * 1000);
+    if (autoTimer && typeof autoTimer.unref === 'function') autoTimer.unref();
+  }
+
+  function saveAutoSec(sec) {
+    var n = Number(sec);
+    var val = AUTO_OPTIONS.indexOf(n) >= 0 ? n : 60;
+    try { localStorage.setItem(AUTO_SEC_KEY, String(val)); } catch (e) {}
+    restartAutoTimer();
+    return val;
+  }
+
+  function updateAutoRefreshLabels() {
+    if (autoLblEl) autoLblEl.textContent = '🔄 ' + at('label');
+    if (autoSelEl && autoSelEl.options) {
+      for (var i = 0; i < autoSelEl.options.length; i++) {
+        var o = autoSelEl.options[i];
+        o.textContent = formatAutoOpt(Number(o.value));
+      }
+    }
+  }
+
+  function buildAutoRefreshControl() {
+    if (typeof document === 'undefined' || autoSelEl) return;
+    var ref = $id('refresh');
+    if (!ref || !ref.parentNode) return;
+    var row = document.createElement('div');
+    row.className = 'weather-auto-row';
+    autoLblEl = document.createElement('label');
+    autoLblEl.setAttribute('for', 'weather-interval-sel');
+    autoSelEl = document.createElement('select');
+    autoSelEl.id = 'weather-interval-sel';
+    autoSelEl.className = 'auth-input';
+    var cur = getAutoSec();
+    AUTO_OPTIONS.forEach(function (sec) {
+      var o = document.createElement('option');
+      o.value = String(sec);
+      o.textContent = formatAutoOpt(sec);
+      if (cur === sec) o.selected = true;
+      autoSelEl.appendChild(o);
+    });
+    autoSelEl.addEventListener('change', function () {
+      saveAutoSec(Number(autoSelEl.value));
+    });
+    row.appendChild(autoLblEl);
+    row.appendChild(autoSelEl);
+    if (ref.nextSibling) ref.parentNode.insertBefore(row, ref.nextSibling);
+    else ref.parentNode.appendChild(row);
+    updateAutoRefreshLabels();
+  }
 })();

@@ -941,7 +941,6 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    if (tab === 'weather') { var w = $('#weather'); if (w) w.open = true; }
     if (tab === 'personal') {
       if (window.WCFavorites && WCFavorites.renderIfDirty) WCFavorites.renderIfDirty();
     }
