@@ -977,6 +977,15 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .emg-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
 .emg-sub{font-size:.86rem;color:var(--muted);margin:4px 0 12px}
 .emg-status{font-size:.98rem;font-weight:700;padding:24px 0;color:var(--muted)}
+.emg-progress-wrap{padding:26px 8px 22px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.emg-progress-label{padding:0;margin:0;color:var(--fg)}
+.emg-progress-track{width:100%;max-width:300px;height:14px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);overflow:hidden}
+@keyframes emgProgressStripe{
+  0%{background-position:0 0}
+  100%{background-position:28px 0}
+}
+.emg-progress-fill{height:100%;width:18%;border-radius:999px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 10px,#f5b700 10px 20px);background-size:28px 28px;animation:emgProgressStripe .7s linear infinite;transition:width .25s ease}
+.emg-progress-pct{font-size:.92rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--blue-text)}
 .emg-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .emg-actions .btn{min-height:44px;font-size:.86rem}
 .emg-actions a.btn-solid{grid-column:1/-1;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}

@@ -229,7 +229,14 @@
     wasAligned = false;
   }
 
+  var loadTimer = null;
+
+  function stopLoadProgress() {
+    if (loadTimer) { clearInterval(loadTimer); loadTimer = null; }
+  }
+
   function closeEmergency() {
+    stopLoadProgress();
     stopSensors();
     if (!el.sheet) return;
     if (typeof el.sheet.close === 'function') { if (el.sheet.open) el.sheet.close(); }
@@ -439,18 +446,94 @@
     el.body.appendChild(acts);
   }
 
+  function loadText(key) {
+    var lang = 'vi';
+    try {
+      var dl = typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('lang');
+      if (dl) lang = String(dl).split('-')[0];
+    } catch (e) {}
+    var pack = {
+      vi: {
+        gps: 'Đang xác định vị trí GPS…',
+        search: 'Đang tìm WC gần nhất…'
+      },
+      ja: {
+        gps: '現在地（GPS）を取得中…',
+        search: '一番近いトイレを検索中…'
+      },
+      en: {
+        gps: 'Getting your GPS location…',
+        search: 'Finding the nearest WC…'
+      }
+    };
+    return ((pack[lang] || pack.en)[key]) || pack.en[key] || key;
+  }
+
+  function createProgressView() {
+    var wrap = document.createElement('div');
+    wrap.className = 'emg-progress-wrap';
+
+    var label = document.createElement('p');
+    label.className = 'emg-status emg-progress-label';
+    label.textContent = '📍 ' + loadText('gps');
+    wrap.appendChild(label);
+
+    var track = document.createElement('div');
+    track.className = 'emg-progress-track';
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    track.setAttribute('aria-valuenow', '18');
+
+    var fill = document.createElement('div');
+    fill.className = 'emg-progress-fill';
+    fill.style.width = '18%';
+    track.appendChild(fill);
+    wrap.appendChild(track);
+
+    var pct = document.createElement('div');
+    pct.className = 'emg-progress-pct';
+    pct.textContent = '18%';
+    wrap.appendChild(pct);
+
+    return {
+      wrap: wrap,
+      set: function (val, text) {
+        var v = Math.max(5, Math.min(100, Math.round(val)));
+        fill.style.width = v + '%';
+        track.setAttribute('aria-valuenow', String(v));
+        pct.textContent = v + '%';
+        if (text) label.textContent = text;
+      }
+    };
+  }
+
   function openEmergencyMode() {
     if (!el.sheet || !el.body) {
       if (window.WCMaps) WCMaps.openCategory('wcNearby');
       return;
     }
     var rid = ++reqId;
+    stopLoadProgress();
     stopSensors();
     candidates = []; activeIdx = 0;
     if (el.title) el.title.textContent = '🚨 ' + nt('urgentTitle');
     el.body.textContent = '';
-    var ld = document.createElement('p'); ld.className = 'emg-status'; ld.textContent = nt('loading');
-    el.body.appendChild(ld);
+
+    var prog = createProgressView();
+    el.body.appendChild(prog.wrap);
+    var curPct = 18;
+    var stage = 'gps';
+    loadTimer = setInterval(function () {
+      if (rid !== reqId) { stopLoadProgress(); return; }
+      var cap = stage === 'gps' ? 45 : 92;
+      if (curPct < cap) {
+        curPct += stage === 'gps' ? 3 : 2.5;
+        if (curPct > cap) curPct = cap;
+        prog.set(curPct);
+      }
+    }, 280);
+
     if (typeof el.sheet.showModal === 'function') { if (!el.sheet.open) el.sheet.showModal(); }
     else el.sheet.setAttribute('open', '');
 
@@ -473,6 +556,9 @@
       if (rid !== reqId) return;
       origin = org;
       startOrigin = { lat: org.lat, lon: org.lon };
+      stage = 'search';
+      curPct = Math.max(curPct, 52);
+      prog.set(curPct, '🚽 ' + loadText('search'));
       if (!org.isCustom && navigator.geolocation) {
         watchId = navigator.geolocation.watchPosition(function (p) {
           origin = { lat: p.coords.latitude, lon: p.coords.longitude, label: mt('originGps'), isCustom: false };
@@ -485,10 +571,12 @@
         var ranked = pv() && pv().rankUrgentCandidates ? pv().rankUrgentCandidates(partial.items || []) : (partial.items || []);
         candidates = ranked;
         if (activeIdx >= candidates.length) activeIdx = 0;
+        stopLoadProgress();
         renderEmergencyCard();
       });
     }).catch(function () {
       if (rid !== reqId) return;
+      stopLoadProgress();
       closeEmergency();
       if (window.WCMaps) WCMaps.openCategory('wcNearby');
     });
