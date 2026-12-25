@@ -239,3 +239,29 @@ html[data-a11y-size="xl"] { font-size: 130%; }
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.06); }
 }
+
+/* Camera auto-capture delay slider & OCR status badge */
+.cam-delay-row {
+  margin: 4px 0 10px;
+}
+.cam-delay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.cam-delay-head strong {
+  color: var(--blue, #0a4f9c);
+  font-variant-numeric: tabular-nums;
+}
+.cam-engine-badge {
+  margin: 4px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted, #475569);
+}
+.cam-engine-badge.is-ready {
+  color: #15803d;
+}

@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WC gần đây">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net https://msearch.gsi.go.jp https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://ovp.dresel.systems https://maps.vk.com https://photon.komoot.io https://qlever.dev https://router.project-osrm.org https://routing.openstreetmap.de https://valhalla1.openstreetmap.de https://zipcloud.ibsnet.co.jp https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net https://msearch.gsi.go.jp https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://ovp.dresel.systems https://maps.vk.com https://photon.komoot.io https://qlever.dev https://router.project-osrm.org https://routing.openstreetmap.de https://valhalla1.openstreetmap.de https://zipcloud.ibsnet.co.jp https://cdn.jsdelivr.net https://tessdata.projectnaptha.com blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
 <link rel="preload" href="assets/css/style.css" as="style">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/a11y.css">
@@ -615,6 +615,14 @@
 </label>
 <span id="cam-auto-status" class="cam-auto-status" hidden></span>
 </div>
+<div id="cam-delay-row" class="cam-delay-row" hidden>
+<div class="cam-delay-head">
+<label id="cam-delay-label" for="cam-auto-delay">Thời gian chờ tự chụp</label>
+<strong id="cam-auto-delay-val">4s</strong>
+</div>
+<input id="cam-auto-delay" class="a11y-size-slider cam-delay-slider" type="range" min="2" max="10" step="1" value="4">
+</div>
+<p id="cam-engine-badge" class="cam-engine-badge" role="status" aria-live="polite" hidden></p>
 <div class="cam-controls">
 <button type="button" id="cam-capture-btn" class="btn btn-solid cam-main-btn" hidden>📸 Chụp &amp; nhận diện</button>
 <button type="button" id="cam-retake-btn" class="btn btn-line" hidden>↻ Chụp lại</button>

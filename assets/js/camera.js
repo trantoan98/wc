@@ -1,15 +1,19 @@
-/* Camera OCR scanner: live rear camera + photo/native-camera fallback + lazy Tesseract.js (jpn+eng) + editable address picker */
+/* Camera OCR scanner: live rear camera + auto-capture delay + gallery upload + fast prewarmed Tesseract.js (jpn fast) */
 (function () {
   'use strict';
 
   var TESS_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
   var TESS_WORKER = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js';
   var TESS_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5';
-  var MAX_DIM = 1600;
+  var TESS_LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0_fast';
+  var TESS_LANG = 'jpn';
+  var MAX_DIM = 1024;
+  var WORKER_IDLE_MS = 120000;
 
   var opts = null;
   var tessPromise = null;
   var workerPromise = null;
+  var workerReady = false;
   var workerIdleTimer = null;
   var stream = null;
   var camReqId = 0;
@@ -17,12 +21,18 @@
   var el = {};
   var busy = false;
   var AUTO_KEY = 'wc-cam-autocap';
+  var AUTO_DELAY_KEY = 'wc-cam-autodelay';
   var autoCapture = false;
+  var autoDelaySec = 4;
   var autoTimer = null;
   var autoStableTicks = 0;
   var prevFrameLuma = null;
 
-  try { autoCapture = localStorage.getItem(AUTO_KEY) === '1'; } catch (e) {}
+  try {
+    autoCapture = localStorage.getItem(AUTO_KEY) === '1';
+    var savedDelay = parseInt(localStorage.getItem(AUTO_DELAY_KEY) || '', 10);
+    if (isFinite(savedDelay) && savedDelay >= 2 && savedDelay <= 10) autoDelaySec = savedDelay;
+  } catch (e) {}
 
   function autoLabel(key) {
     var lang = 'vi';
@@ -31,9 +41,33 @@
       if (dl === 'ja' || dl === 'en' || dl === 'vi') lang = dl;
     } catch (e) {}
     var map = {
-      vi: { toggle: 'Chụp tự động', gallery: '📁 Tải ảnh từ thư viện', hold: 'Giữ máy ổn định… tự chụp sau {s}s', ready: 'Sẵn sàng tự chụp khi camera ổn định' },
-      ja: { toggle: '自動撮影', gallery: '📁 ギャラリーから選択', hold: 'カメラを固定… {s}秒後に自動撮影', ready: '安定すると自動撮影します' },
-      en: { toggle: 'Auto-capture', gallery: '📁 Upload from gallery', hold: 'Hold steady… auto-capturing in {s}s', ready: 'Ready to auto-capture when steady' }
+      vi: {
+        toggle: 'Chụp tự động',
+        delay: 'Thời gian chờ tự chụp',
+        gallery: '📁 Tải ảnh từ thư viện',
+        hold: 'Giữ máy ổn định… tự chụp sau {s}s',
+        ready: 'Sẵn sàng tự chụp khi camera ổn định',
+        warming: '⏳ Đang nạp sẵn bộ nhận diện chữ nhanh…',
+        aiReady: '✓ Bộ nhận diện chữ đã sẵn sàng'
+      },
+      ja: {
+        toggle: '自動撮影',
+        delay: '自動撮影までの待ち時間',
+        gallery: '📁 ギャラリーから選択',
+        hold: 'カメラを固定… {s}秒後に自動撮影',
+        ready: '安定すると自動撮影します',
+        warming: '⏳ 高速OCRエンジンを事前読込中…',
+        aiReady: '✓ OCRエンジンの準備完了'
+      },
+      en: {
+        toggle: 'Auto-capture',
+        delay: 'Auto-capture delay',
+        gallery: '📁 Upload from gallery',
+        hold: 'Hold steady… auto-capturing in {s}s',
+        ready: 'Ready to auto-capture when steady',
+        warming: '⏳ Preloading fast OCR engine…',
+        aiReady: '✓ OCR engine ready'
+      }
     };
     return (map[lang] && map[lang][key]) || map.vi[key] || key;
   }
@@ -43,6 +77,23 @@
     autoStableTicks = 0;
     prevFrameLuma = null;
     if (el.autoStatus) { el.autoStatus.hidden = true; el.autoStatus.textContent = ''; }
+  }
+
+  function syncDelayRow() {
+    if (el.delayRow) el.delayRow.hidden = !autoCapture;
+    if (el.delayVal) el.delayVal.textContent = autoDelaySec + 's';
+    if (el.delaySlider) {
+      el.delaySlider.value = String(autoDelaySec);
+      el.delaySlider.setAttribute('aria-valuetext', autoDelaySec + 's');
+    }
+  }
+
+  function setEngineBadge(text, ready) {
+    if (!el.engineBadge) return;
+    if (!text) { el.engineBadge.hidden = true; return; }
+    el.engineBadge.textContent = text;
+    el.engineBadge.classList.toggle('is-ready', !!ready);
+    el.engineBadge.hidden = false;
   }
 
   function sampleCenterLuma() {
@@ -76,14 +127,15 @@
       if (prevFrameLuma == null) { prevFrameLuma = luma; return; }
       var diff = Math.abs(luma - prevFrameLuma);
       prevFrameLuma = luma;
+      var targetTicks = autoDelaySec * 2;
       if (diff < 6) {
         autoStableTicks++;
-        var rem = Math.max(0, 2 - Math.floor(autoStableTicks / 2));
+        var rem = Math.max(1, Math.ceil((targetTicks - autoStableTicks) / 2));
         if (el.autoStatus) {
-          el.autoStatus.textContent = autoLabel('hold').replace('{s}', String(Math.max(1, rem)));
+          el.autoStatus.textContent = autoLabel('hold').replace('{s}', String(rem));
           el.autoStatus.hidden = false;
         }
-        if (autoStableTicks >= 4) {
+        if (autoStableTicks >= targetTicks) {
           stopAutoCapture();
           captureFromVideo();
         }
@@ -108,6 +160,7 @@
     if (!workerPromise || busy) return;
     var wp = workerPromise;
     workerPromise = null;
+    workerReady = false;
     wp.then(function (w) {
       if (w && typeof w.terminate === 'function') return w.terminate();
     }).catch(function () {});
@@ -119,7 +172,7 @@
     workerIdleTimer = setTimeout(function () {
       workerIdleTimer = null;
       if (!busy && (!el.sheet || !el.sheet.open)) terminateWorker();
-    }, 30000);
+    }, WORKER_IDLE_MS);
   }
 
   function loadTesseract() {
@@ -150,25 +203,40 @@
     if (el.progressBar) el.progressBar.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
   }
 
-  function getWorker() {
+  function getWorker(silent) {
     clearWorkerIdle();
     if (workerPromise) return workerPromise;
-    setProgress(8, ct('loadingEngine'));
+    if (!silent) setProgress(8, ct('loadingEngine'));
+    setEngineBadge(autoLabel('warming'), false);
     workerPromise = loadTesseract().then(function (T) {
-      return T.createWorker('jpn+eng', 1, {
+      return T.createWorker(TESS_LANG, 1, {
         workerPath: TESS_WORKER,
         corePath: TESS_CORE,
+        langPath: TESS_LANG_PATH,
+        cacheMethod: 'write',
         logger: function (m) {
-          if (!m || !m.status) return;
+          if (!m || !m.status || (silent && !busy)) return;
           if (/recogniz/i.test(m.status)) setProgress(Math.max(15, (m.progress || 0) * 100), ct('reading'));
           else if (/load|initializ|download/i.test(m.status)) setProgress(Math.max(8, (m.progress || 0) * 100), ct('loadingEngine'));
         }
       });
+    }).then(function (w) {
+      workerReady = true;
+      setEngineBadge(autoLabel('aiReady'), true);
+      return w;
     }).catch(function (err) {
       workerPromise = null;
+      workerReady = false;
+      setEngineBadge('', false);
       throw err;
     });
     return workerPromise;
+  }
+
+  function prewarmWorker() {
+    if (workerReady) { setEngineBadge(autoLabel('aiReady'), true); return; }
+    if (navigator.onLine === false) return;
+    getWorker(true).catch(function () {});
   }
 
   function preprocessToCanvas(source, sx, sy, sw, sh) {
@@ -379,6 +447,8 @@
     el.uploadLabel.textContent = '🖼️ ' + ct('upload');
     if (el.galleryLabel) el.galleryLabel.textContent = autoLabel('gallery');
     if (el.autoLabel) el.autoLabel.textContent = autoLabel('toggle');
+    if (el.delayLabel) el.delayLabel.textContent = autoLabel('delay');
+    syncDelayRow();
     el.retakeBtn.textContent = '↻ ' + ct('retry');
     el.resultLabel.textContent = ct('resultLabel');
     el.candLabel.textContent = ct('candidatesLabel');
@@ -405,6 +475,7 @@
     applyI18n();
     setProgress(null, null);
     startCamera();
+    prewarmWorker();
   }
 
   function closeSheet() {
@@ -437,6 +508,11 @@
       el.autoToggle = document.getElementById('cam-auto-toggle');
       el.autoLabel = document.getElementById('cam-auto-label');
       el.autoStatus = document.getElementById('cam-auto-status');
+      el.delayRow = document.getElementById('cam-delay-row');
+      el.delayLabel = document.getElementById('cam-delay-label');
+      el.delaySlider = document.getElementById('cam-auto-delay');
+      el.delayVal = document.getElementById('cam-auto-delay-val');
+      el.engineBadge = document.getElementById('cam-engine-badge');
       el.retakeBtn = document.getElementById('cam-retake-btn');
       el.progressWrap = document.getElementById('cam-progress-wrap');
       el.progressText = document.getElementById('cam-progress-text');
@@ -480,8 +556,20 @@
         el.autoToggle.addEventListener('change', function () {
           autoCapture = !!el.autoToggle.checked;
           try { localStorage.setItem(AUTO_KEY, autoCapture ? '1' : '0'); } catch (e) {}
+          syncDelayRow();
           if (autoCapture) startAutoCapture();
           else stopAutoCapture();
+        });
+      }
+      if (el.delaySlider) {
+        el.delaySlider.value = String(autoDelaySec);
+        el.delaySlider.addEventListener('input', function () {
+          var v = parseInt(el.delaySlider.value, 10);
+          if (!isFinite(v)) return;
+          autoDelaySec = Math.max(2, Math.min(10, v));
+          try { localStorage.setItem(AUTO_DELAY_KEY, String(autoDelaySec)); } catch (e) {}
+          syncDelayRow();
+          autoStableTicks = 0;
         });
       }
       el.searchBtn.addEventListener('click', function () {
