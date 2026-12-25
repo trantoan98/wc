@@ -898,7 +898,7 @@
     return TTS_LANG_MAP[base] || 'ja-JP';
   }
 
-  function speakAlertText(text, lang) {
+  function speakAlertText(text, lang, onDone) {
     if (!text || typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
       return false;
     }
@@ -908,6 +908,10 @@
       utt.lang = resolveTtsLang(lang);
       utt.rate = 0.98;
       utt.volume = 1;
+      if (typeof onDone === 'function') {
+        utt.onend = onDone;
+        utt.onerror = onDone;
+      }
       window.speechSynthesis.speak(utt);
       return true;
     } catch (e) {
@@ -954,14 +958,14 @@
           on = !on;
           count++;
           try { track.applyConstraints({ advanced: [{ torch: on }] }); } catch (e) {}
-          if (count >= 10) stopTorchFlash();
+          if (count >= 14) stopTorchFlash();
         }, 260);
         return true;
       })
       .catch(function () { return false; });
   }
 
-  function stopEmergencyAlert() {
+  function stopVisualAlert() {
     stopTorchFlash();
     if (flashStopTimer) { clearTimeout(flashStopTimer); flashStopTimer = null; }
     if (flashOverlayEl && flashOverlayEl.parentNode) {
@@ -971,12 +975,16 @@
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try { navigator.vibrate(0); } catch (e) {}
     }
+  }
+
+  function stopEmergencyAlert() {
+    stopVisualAlert();
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
   }
 
-  function showScreenFlashOverlay(title, body) {
+  function showScreenFlashOverlay(title, body, autoCloseMs) {
     if (typeof document === 'undefined' || !document.body) return;
     if (flashOverlayEl && flashOverlayEl.parentNode) flashOverlayEl.parentNode.removeChild(flashOverlayEl);
     var ov = document.createElement('div');
@@ -1005,7 +1013,7 @@
     flashOverlayEl = ov;
     document.body.appendChild(ov);
     if (flashStopTimer) clearTimeout(flashStopTimer);
-    flashStopTimer = setTimeout(stopEmergencyAlert, 4500);
+    flashStopTimer = setTimeout(stopVisualAlert, autoCloseMs || 30000);
   }
 
   function triggerEmergencyAlert(payload) {
@@ -1013,14 +1021,17 @@
     var title = (payload && payload.title) || pt('testTitle');
     var body = (payload && payload.body) || pt('testBody');
     var lang = (payload && payload.lang) || getLang();
+    var didSpeak = false;
     if (prefs.vibrateEnabled) triggerVibrate();
-    if (prefs.flashEnabled) {
-      triggerTorchFlash();
-      showScreenFlashOverlay(title, body);
-    }
     if (prefs.speakEnabled) {
       var spoken = [title, body].filter(Boolean).join('. ');
-      speakAlertText(spoken.replace(/[⚠️🌊🔔🛟]/g, '').trim(), lang);
+      didSpeak = speakAlertText(spoken.replace(/[⚠️🌊🔔🛟]/g, '').trim(), lang, function () {
+        setTimeout(stopVisualAlert, 600);
+      });
+    }
+    if (prefs.flashEnabled) {
+      triggerTorchFlash();
+      showScreenFlashOverlay(title, body, didSpeak ? 30000 : 5000);
     }
   }
 

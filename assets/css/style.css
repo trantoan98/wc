@@ -1319,29 +1319,39 @@ html[data-theme="dark"] .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
 .rev-item-tags{font-size:.73rem;font-weight:700;color:var(--blue-text,var(--fg))}
 .rev-item-comment{font-size:.8rem;color:var(--fg);line-height:1.35;word-break:break-word}
 
-/* ── wc-v37: Earthquake & tsunami push alert settings ── */
-.quake-card{color:var(--fg)}
-.quake-title{color:var(--fg)}
-.quake-row,.quake-status,.quake-attr{color:var(--fg)}
-.quake-alert-fold{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.quake-alert-fold summary{cursor:pointer;font-size:.82rem;font-weight:800;color:var(--fg);list-style:none}
-.quake-alert-fold summary::-webkit-details-marker{display:none}
-.quake-alert-body{display:flex;flex-direction:column;gap:7px;margin-top:8px}
-.quake-alert-lbl{font-size:.78rem;font-weight:700;color:var(--fg)}
-.quake-alert-check{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--fg);cursor:pointer}
-.quake-alert-check input{width:18px;height:18px}
-.quake-alert-actions{display:flex;flex-wrap:wrap;gap:8px}
-.quake-alert-actions .btn{flex:1 1 auto;min-height:40px;font-size:.84rem}
-.quake-alert-status{margin:0;font-size:.78rem;font-weight:600;color:var(--muted);line-height:1.35}
-.quake-card-compact{padding:10px 14px}
+/* ── wc-v37: Earthquake & tsunami push alert settings (matched to .nearby-hub / .nearby-card / .filters-fold) ── */
+.quake-card{margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:2px solid var(--line);box-shadow:0 4px 0 var(--card-shadow);color:var(--fg)}
+.quake-card-compact{padding:12px 14px}
 .quake-card-fold{width:100%}
-.quake-card-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;color:var(--fg)}
+.quake-card-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;cursor:pointer;list-style:none;color:var(--fg)}
 .quake-card-summary::-webkit-details-marker{display:none}
-.quake-card-summary .quake-title{margin:0;color:var(--fg)}
-.quake-fold-chev{font-size:.9rem;color:var(--muted);transition:transform .18s ease}
+.quake-title,.quake-card-summary .quake-title{margin:0;font-size:1rem;font-weight:900;line-height:1.25;color:var(--fg)}
+.quake-fold-chev{flex:none;font-size:1rem;color:var(--muted);transition:transform .18s ease}
 .quake-card-fold[open] .quake-fold-chev{transform:rotate(180deg)}
-.quake-card-body{margin-top:8px;display:flex;flex-direction:column;gap:8px;color:var(--fg)}
-.quake-card-body .quake-head{justify-content:flex-end;margin:0}
+.quake-card-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;color:var(--fg)}
+.quake-card-body .quake-head{display:flex;justify-content:flex-end;margin:0}
+.quake-refresh-btn{min-width:36px;min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font-size:1rem;font-weight:800;cursor:pointer}
+.quake-row{padding:10px 12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);color:var(--fg);font-size:.9rem;font-weight:700;line-height:1.4}
+.quake-actions{display:flex;gap:8px}
+.quake-shelter-btn{flex:1;min-height:44px;font-weight:800}
+.quake-status{margin:0;font-size:.82rem;font-weight:600;color:var(--muted);line-height:1.35}
+.shelter-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.shelter-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line);color:var(--fg)}
+.shelter-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.shelter-info strong{font-size:.9rem;font-weight:800;color:var(--fg);line-height:1.3}
+.shelter-info small{font-size:.78rem;font-weight:600;color:var(--muted);line-height:1.3}
+.shelter-route-btn{flex:none;min-height:38px;padding:6px 12px;font-size:.82rem;font-weight:800;white-space:nowrap}
+.quake-attr{margin:0;font-size:.74rem;color:var(--muted);line-height:1.35}
+.quake-alert-fold{margin:0;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);overflow:hidden}
+.quake-alert-fold summary{padding:10px 12px;cursor:pointer;font-size:.86rem;font-weight:800;color:var(--fg);list-style:none;display:flex;align-items:center;justify-content:space-between}
+.quake-alert-fold summary::-webkit-details-marker{display:none}
+.quake-alert-body{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.quake-alert-lbl{font-size:.8rem;font-weight:800;color:var(--fg)}
+.quake-alert-check{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:700;color:var(--fg);cursor:pointer}
+.quake-alert-check input{width:18px;height:18px;accent-color:var(--blue)}
+.quake-alert-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.quake-alert-actions .btn{flex:1 1 auto;min-height:42px;font-size:.86rem;font-weight:800}
+.quake-alert-status{margin:0;font-size:.79rem;font-weight:600;color:var(--muted);line-height:1.35}
 
 /* Respect OS prefers-color-scheme:dark when user hasn't forced light mode */
 @media (prefers-color-scheme:dark){
