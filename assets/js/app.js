@@ -754,6 +754,13 @@
     }
 
     var latestSnap = null;
+    var lastSnapSig = '';
+    function snapSig(s) {
+      if (!s || !s.cachedSet) return '';
+      var cachedN = Object.keys(s.cachedSet).length;
+      var dl = (s.downloaded || []).map(function (st) { return st.pref.id; }).join(',');
+      return cachedN + '|' + dl;
+    }
     function refresh(fastOnly) {
       if (!container.isConnected) return;
       if (latestSnap) draw(latestSnap);
@@ -761,7 +768,11 @@
       getAllPrefStats().then(function (snap) {
         latestSnap = snap;
         draw(snap);
-        if (cbChanged) cbChanged();
+        var sig = snapSig(snap);
+        if (cbChanged && sig !== lastSnapSig) {
+          lastSnapSig = sig;
+          cbChanged();
+        }
       }).catch(function () {
         draw(null);
       });
