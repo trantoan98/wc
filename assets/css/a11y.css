@@ -98,7 +98,7 @@ html[data-a11y-contrast="high"] .near-card {
   border-radius: 8px;
   border: 1px solid var(--line, #cbd5e1);
   background: var(--surface, #fff);
-  color: var(--ink, #111);
+  color: var(--fg, #10233b);
   font-size: 0.9rem;
 }
 .offline-map-badge {
@@ -109,11 +109,17 @@ html[data-a11y-contrast="high"] .near-card {
   font-size: 0.78rem;
   font-weight: 600;
   background: rgba(10, 79, 156, 0.12);
-  color: var(--blue, #0a4f9c);
+  color: var(--blue-text, #0a4f9c);
 }
 html[data-theme="dark"] .offline-map-badge {
   background: rgba(88, 166, 255, 0.18);
   color: #8cc2ff;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .offline-map-badge {
+    background: rgba(88, 166, 255, 0.18);
+    color: #8cc2ff;
+  }
 }
 .pref-pack-updated {
   margin: 4px 0 8px;
@@ -301,13 +307,25 @@ html[data-theme="dark"] .cam-idle-keep-btn {
   color: #fde68a;
   border-color: #f59e0b;
 }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .cam-idle-warn {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.6);
+  }
+  html:not([data-theme="light"]) .cam-idle-keep-btn {
+    background: #1f2937;
+    color: #fde68a;
+    border-color: #f59e0b;
+  }
+}
 
 /* Camera OCR address verification & match confirmation */
 .cam-verify-status {
   margin: 8px 0 6px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--blue, #0a4f9c);
+  color: var(--blue-text, #0a4f9c);
 }
 .cam-verify-status.is-ok { color: #15803d; }
 .cam-verify-status.is-warn { color: #b45309; }
@@ -328,7 +346,7 @@ html[data-theme="dark"] .cam-idle-keep-btn {
   border-radius: 10px;
   border: 1.5px solid var(--line, #cbd5e1);
   background: var(--surface, #fff);
-  color: var(--ink, #0f172a);
+  color: var(--fg, #10233b);
   cursor: pointer;
   font: inherit;
 }
@@ -392,20 +410,30 @@ html[data-theme="dark"] .cam-idle-keep-btn {
 
 /* Earthquake alert & offline GSI evacuation shelter card */
 .quake-card {
-  margin: 10px 0 12px;
+  margin: 12px 0;
   padding: 12px 14px;
-  border-radius: 14px;
-  border: 1.5px solid var(--line, #cbd5e1);
+  border-radius: 18px;
+  border: 2px solid var(--line, #cbd5e1);
   background: var(--surface, #fff);
-  color: var(--ink, #0f172a);
+  box-shadow: 0 4px 0 var(--card-shadow, rgba(10, 79, 156, 0.32));
+  color: var(--fg, #10233b);
 }
 .quake-card.is-alert {
   border-color: #dc2626;
   background: #fef2f2;
+  color: #10233b;
 }
 html[data-theme="dark"] .quake-card.is-alert {
   border-color: #f87171;
-  background: rgba(220, 38, 38, 0.14);
+  background: rgba(220, 38, 38, 0.16);
+  color: #e9eff6;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .quake-card.is-alert {
+    border-color: #f87171;
+    background: rgba(220, 38, 38, 0.16);
+    color: #e9eff6;
+  }
 }
 .quake-head {
   display: flex;
@@ -418,14 +446,15 @@ html[data-theme="dark"] .quake-card.is-alert {
   margin: 0;
   font-size: 0.98rem;
   font-weight: 800;
+  color: var(--fg, #10233b);
 }
 .quake-refresh-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--line, #cbd5e1);
-  background: transparent;
-  color: inherit;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: var(--bg, transparent);
+  color: var(--fg, inherit);
   font-size: 1rem;
   cursor: pointer;
 }
@@ -443,7 +472,7 @@ html[data-theme="dark"] .quake-card.is-alert {
   font-size: 0.8rem;
   font-weight: 800;
   background: rgba(10, 79, 156, 0.12);
-  color: var(--blue, #0a4f9c);
+  color: var(--blue-text, #0a4f9c);
   white-space: nowrap;
 }
 .quake-shindo.is-mid {
@@ -462,6 +491,7 @@ html[data-theme="dark"] .quake-card.is-alert {
 }
 .quake-info strong {
   font-size: 0.9rem;
+  color: var(--fg, #10233b);
 }
 .quake-info small,
 .quake-empty,
@@ -487,17 +517,18 @@ html[data-theme="dark"] .quake-card.is-alert {
   margin: 8px 0 6px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .shelter-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--line, #cbd5e1);
-  background: var(--card, var(--surface, #fff));
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: var(--bg, var(--surface, #fff));
+  color: var(--fg, #10233b);
 }
 .shelter-info {
   display: flex;
@@ -507,6 +538,7 @@ html[data-theme="dark"] .quake-card.is-alert {
 }
 .shelter-info strong {
   font-size: 0.88rem;
+  color: var(--fg, #10233b);
 }
 .shelter-info small {
   font-size: 0.76rem;

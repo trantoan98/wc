@@ -43,6 +43,7 @@ html[data-theme="light"]{color-scheme:light}
     --card-shadow:rgba(0,0,0,.48);
     --warn:#ff8585;
     --ok:#52d17a;
+    color-scheme:dark;
   }
 }
 
