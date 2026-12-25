@@ -1389,6 +1389,11 @@ html[data-theme="dark"] .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
 .weather-auto-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);color:var(--fg)}
 .weather-auto-row label{font-size:.82rem;font-weight:700;color:var(--fg)}
 .weather-auto-row select{min-width:118px;width:auto}
+.weather-outfit{margin:10px 0;padding:10px 12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line);color:var(--fg);display:flex;flex-direction:column;gap:6px}
+.weather-outfit-head{margin:0;font-size:.86rem;font-weight:900;color:var(--blue-text)}
+.weather-outfit-main{margin:0;font-size:.9rem;font-weight:700;color:var(--fg);line-height:1.4}
+.weather-outfit-tips{display:flex;flex-wrap:wrap;gap:6px}
+.weather-outfit-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.77rem;font-weight:700;color:var(--fg)}
 
 /* Respect OS prefers-color-scheme:dark when user hasn't forced light mode */
 @media (prefers-color-scheme:dark){

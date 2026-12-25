@@ -256,6 +256,7 @@
     $id('wind').textContent = Math.round(c.wind_speed_10m) + ' km/h';
     $id('hum').textContent = c.relative_humidity_2m + '%';
     renderExtras(d);
+    renderOutfitAdvice(d);
     var D = d.daily;
     var list = $id('days');
     list.textContent = '';
@@ -432,7 +433,7 @@
       if (!lastPlace) { placeKey = 'noLocation'; $id('place').textContent = tr(placeKey); }
       if (!lastWeather) { descKey = 'noData'; $id('desc').textContent = tr(descKey); }
       msg(e && e.code === 1 ? 'denied' : 'locationError');
-    }, { timeout: 15000, maximumAge: 300000 });
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
 
   window.WCWeather = {
@@ -489,6 +490,7 @@
       renderStatus();
       syncFavBtn();
       updateAutoRefreshLabels();
+      if (lastWeather) renderOutfitAdvice(lastWeather);
     },
     loadAt: loadAt,
     fetchCurrent: fetchCurrent,
@@ -496,8 +498,133 @@
     getAutoSec: getAutoSec,
     saveAutoSec: saveAutoSec,
     setCustomActive: function (flag) { customWeatherActive = flag; },
-    helpers: { isSnowCode: isSnowCode, uvInfo: uvInfo, weatherIcon: W }
+    helpers: { isSnowCode: isSnowCode, uvInfo: uvInfo, weatherIcon: W, outfitAdvice: outfitAdvice }
   };
+
+  var outfitBoxEl = null;
+  var OUTFIT_LABELS = {
+    vi: {
+      title: 'Gợi ý trang phục hôm nay',
+      freezing: 'Áo phao dày, áo giữ nhiệt, khăn len & găng tay.',
+      cold: 'Áo khoác dày/dạ, áo len và quần dài ấm.',
+      chilly: 'Áo khoác nhẹ/cardigan kết hợp áo dài tay.',
+      mild: 'Áo sơ mi hoặc thun dài tay thoải mái.',
+      warm: 'Áo thun hoặc sơ mi mỏng thoáng mát.',
+      hot: 'Quần áo mỏng nhẹ, thấm mồ hôi tốt.',
+      veryHot: 'Trang phục mát tối đa, ưu tiên vải cotton/lanh sáng màu.',
+      umbrella: '🌂 Mang ô / áo mưa',
+      snowBoots: '🥾 Giày chống trượt',
+      sunscreen: '🧴 Kem chống nắng / mũ',
+      warmLayer: '🧣 Mang thêm áo khoác tối',
+      windbreaker: '🌬️ Áo chắn gió'
+    },
+    ja: {
+      title: '今日の服装おすすめ',
+      freezing: '厚手のダウン、ヒートテック、マフラー・手袋を。',
+      cold: '厚手のコートやニット、暖かいパンツがおすすめ。',
+      chilly: 'ライトアウター・カーディガン＋長袖が快適。',
+      mild: 'シャツや長袖カットソー1枚で過ごせます。',
+      warm: '半袖Tシャツや薄手のシャツがおすすめ。',
+      hot: '通気性の良い薄手の服で涼しく過ごしましょう。',
+      veryHot: '綿・麻など明るい色の涼しい服装で熱中症対策を。',
+      umbrella: '🌂 傘・レインコート持参',
+      snowBoots: '🥾 滑りにくい靴',
+      sunscreen: '🧴 日焼け止め・帽子',
+      warmLayer: '🧣 夜の冷え込み対策に上着を',
+      windbreaker: '🌬️ 防風ジャケット'
+    },
+    en: {
+      title: 'What to wear today',
+      freezing: 'Heavy down coat, thermal layer, scarf & gloves.',
+      cold: 'Warm coat or sweater with long pants.',
+      chilly: 'Light jacket or cardigan over a long-sleeve top.',
+      mild: 'Comfortable long-sleeve shirt or light top.',
+      warm: 'T-shirt or breathable short-sleeve shirt.',
+      hot: 'Lightweight, sweat-wicking clothing.',
+      veryHot: 'Light-colored linen/cotton clothing to stay cool.',
+      umbrella: '🌂 Bring umbrella / raincoat',
+      snowBoots: '🥾 Non-slip boots',
+      sunscreen: '🧴 Sunscreen / hat',
+      warmLayer: '🧣 Extra layer for evening',
+      windbreaker: '🌬️ Windbreaker'
+    }
+  };
+
+  function ot(key) {
+    var lang = (opts && typeof opts.getLang === 'function' ? opts.getLang() : 'vi') || 'vi';
+    var base = String(lang).split('-')[0];
+    var pack = OUTFIT_LABELS[lang] || OUTFIT_LABELS[base] || OUTFIT_LABELS.en;
+    return pack[key] || OUTFIT_LABELS.en[key] || key;
+  }
+
+  function outfitAdvice(d) {
+    if (!d || !d.current) return null;
+    var c = d.current;
+    var D = d.daily || {};
+    var curT = Number(c.temperature_2m);
+    var tMax = (D.temperature_2m_max && D.temperature_2m_max[0] != null) ? Number(D.temperature_2m_max[0]) : curT;
+    var tMin = (D.temperature_2m_min && D.temperature_2m_min[0] != null) ? Number(D.temperature_2m_min[0]) : curT;
+    var effT = isFinite(tMax) && isFinite(tMin) ? (curT * 0.5 + tMax * 0.3 + tMin * 0.2) : curT;
+    var tier = 'mild';
+    var ico = '👕';
+    if (effT <= 5) { tier = 'freezing'; ico = '🧥'; }
+    else if (effT <= 10) { tier = 'cold'; ico = '🧥'; }
+    else if (effT <= 15) { tier = 'chilly'; ico = '🧶'; }
+    else if (effT <= 20) { tier = 'mild'; ico = '👔'; }
+    else if (effT <= 25) { tier = 'warm'; ico = '👕'; }
+    else if (effT <= 30) { tier = 'hot'; ico = '🩳'; }
+    else { tier = 'veryHot'; ico = '🧢'; }
+
+    var tips = [];
+    var rainProb = (D.precipitation_probability_max && D.precipitation_probability_max[0]) || 0;
+    var snowSum = (D.snowfall_sum && D.snowfall_sum[0]) || 0;
+    var uvMax = (D.uv_index_max && D.uv_index_max[0]) || 0;
+    var wind = Number(c.wind_speed_10m) || 0;
+
+    if (rainProb >= 40 || (Number(c.precipitation) || 0) > 0) tips.push('umbrella');
+    if (snowSum > 0 || isSnowCode(c.weather_code)) tips.push('snowBoots');
+    if (uvMax >= 6) tips.push('sunscreen');
+    if (isFinite(tMax) && isFinite(tMin) && (tMax - tMin) >= 8) tips.push('warmLayer');
+    if (wind >= 25) tips.push('windbreaker');
+
+    return { tier: tier, ico: ico, tips: tips, effTemp: Math.round(effT) };
+  }
+
+  function renderOutfitAdvice(d) {
+    if (typeof document === 'undefined') return;
+    var adv = outfitAdvice(d);
+    if (!adv) return;
+    if (!outfitBoxEl) {
+      var anchor = $id('rain-next') || $id('feel');
+      if (!anchor || !anchor.parentNode) return;
+      outfitBoxEl = document.createElement('div');
+      outfitBoxEl.className = 'weather-outfit';
+      if (anchor.nextSibling) anchor.parentNode.insertBefore(outfitBoxEl, anchor.nextSibling);
+      else anchor.parentNode.appendChild(outfitBoxEl);
+    }
+    outfitBoxEl.textContent = '';
+    var h = document.createElement('p');
+    h.className = 'weather-outfit-head';
+    h.textContent = adv.ico + ' ' + ot('title');
+    outfitBoxEl.appendChild(h);
+
+    var main = document.createElement('p');
+    main.className = 'weather-outfit-main';
+    main.textContent = ot(adv.tier);
+    outfitBoxEl.appendChild(main);
+
+    if (adv.tips.length) {
+      var tipRow = document.createElement('div');
+      tipRow.className = 'weather-outfit-tips';
+      adv.tips.forEach(function (tk) {
+        var sp = document.createElement('span');
+        sp.className = 'weather-outfit-chip';
+        sp.textContent = ot(tk);
+        tipRow.appendChild(sp);
+      });
+      outfitBoxEl.appendChild(tipRow);
+    }
+  }
 
   var AUTO_SEC_KEY = 'wc-weather-auto-sec';
   var AUTO_OPTIONS = [0, 30, 60, 120, 300];
