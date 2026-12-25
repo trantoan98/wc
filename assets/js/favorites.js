@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v33';
+  var APP_VERSION = 'wc-v34';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -752,6 +752,28 @@
     });
     impBtn.addEventListener('click', function () { fileIn.click(); });
     bkRow.appendChild(expBtn); bkRow.appendChild(impBtn); bkRow.appendChild(fileIn);
+    if (typeof window !== 'undefined' && window.WCQr) {
+      var qrRow = document.createElement('div'); qrRow.className = 'p-reset-row p-qr-row';
+      var qrExpBtn = document.createElement('button'); qrExpBtn.type = 'button'; qrExpBtn.className = 'btn btn-solid';
+      qrExpBtn.textContent = '📱 ' + qrLabel('shareBtn');
+      qrExpBtn.addEventListener('click', openQrShareDialog);
+      var qrImpBtn = document.createElement('button'); qrImpBtn.type = 'button'; qrImpBtn.className = 'btn btn-line';
+      qrImpBtn.textContent = '📷 ' + qrLabel('scanBtn');
+      qrImpBtn.addEventListener('click', function () {
+        if (window.WCCamera && typeof window.WCCamera.openSheet === 'function') {
+          window.WCCamera.openSheet();
+        } else {
+          var code = typeof window.prompt === 'function' ? window.prompt(qrLabel('pastePrompt')) : '';
+          if (code) {
+            var dec = window.WCQr.decodeSharePayload(code);
+            var ok = dec ? importBackup(dec) : false;
+            if (opts && opts.toast) opts.toast(pt(ok ? 'importOk' : 'importErr'), ok ? 'ok' : '');
+          }
+        }
+      });
+      qrRow.appendChild(qrExpBtn); qrRow.appendChild(qrImpBtn);
+      secBk.appendChild(qrRow);
+    }
     secBk.appendChild(bkRow);
     grpData.appendChild(secBk);
 
@@ -1174,6 +1196,170 @@
     return true;
   }
 
+  var QR_LABELS = {
+    vi: {
+      shareBtn: 'Chia sẻ qua mã QR',
+      scanBtn: 'Quét mã QR để nhập',
+      title: 'Chia sẻ WC yêu thích & cài đặt qua QR',
+      hint: 'Đưa mã này cho máy khác quét bằng camera trong app (mục Tìm kiếm → Camera) để chuyển nhanh dữ liệu không cần file JSON.',
+      summary: '{f} địa điểm yêu thích · {n} ghi chú · {p} câu Nhật',
+      tooLarge: 'Dữ liệu hơi lớn cho 1 mã QR — hãy dùng xuất file JSON hoặc sao chép mã bên dưới.',
+      copyCode: 'Sao chép mã chia sẻ',
+      copied: 'Đã sao chép mã chia sẻ!',
+      pasteLabel: 'Hoặc dán mã chia sẻ (WC1:…) từ máy khác:',
+      pasteApply: 'Nhập từ mã',
+      pastePrompt: 'Dán mã chia sẻ WC1:... vào đây:',
+      close: 'Đóng'
+    },
+    ja: {
+      shareBtn: 'QRコードで共有',
+      scanBtn: 'QRを読み取って取込',
+      title: 'お気に入り・設定をQRで共有',
+      hint: '別のスマホのアプリ内カメラ（検索 → カメラ）でこのQRを読み取ると、JSONファイルなしで移行できます。',
+      summary: 'お気に入り {f}件・メモ {n}件・フレーズ {p}件',
+      tooLarge: 'データが大きすぎるため、JSONエクスポートまたは下のコードコピーをご利用ください。',
+      copyCode: '共有コードをコピー',
+      copied: '共有コードをコピーしました！',
+      pasteLabel: 'または別の端末の共有コード（WC1:…）を貼り付け：',
+      pasteApply: 'コードで取込',
+      pastePrompt: 'WC1:... の共有コードを貼り付けてください：',
+      close: '閉じる'
+    },
+    en: {
+      shareBtn: 'Share via QR code',
+      scanBtn: 'Scan QR to import',
+      title: 'Share favorites & settings via QR',
+      hint: 'Scan this QR code with the in-app camera (Search → Camera) on another phone to transfer without JSON files.',
+      summary: '{f} favorite places · {n} notes · {p} phrases',
+      tooLarge: 'Too much data for a single QR code — please use JSON export or copy the code below.',
+      copyCode: 'Copy share code',
+      copied: 'Share code copied!',
+      pasteLabel: 'Or paste a share code (WC1:…) from another phone:',
+      pasteApply: 'Import code',
+      pastePrompt: 'Paste WC1:... share code here:',
+      close: 'Close'
+    }
+  };
+
+  function qrLabel(key) {
+    var l = (opts && opts.getLang && opts.getLang()) || 'vi';
+    var base = String(l).split('-')[0];
+    var m = QR_LABELS[l] || QR_LABELS[base] || QR_LABELS.en;
+    return m[key] || QR_LABELS.en[key] || key;
+  }
+
+  var qrDialog = null;
+  function openQrShareDialog() {
+    if (typeof document === 'undefined' || !window.WCQr) return;
+    if (qrDialog && qrDialog.parentNode) qrDialog.parentNode.removeChild(qrDialog);
+
+    var payload = buildBackupPayload();
+    var encoded = window.WCQr.encodeSharePayload(payload);
+
+    var dlg = document.createElement('dialog');
+    dlg.className = 'qr-share-dialog';
+    dlg.setAttribute('aria-label', qrLabel('title'));
+
+    var box = document.createElement('div');
+    box.className = 'qr-share-box';
+
+    var h = document.createElement('h3');
+    h.className = 'qr-share-title';
+    h.textContent = '📱 ' + qrLabel('title');
+    box.appendChild(h);
+
+    var hint = document.createElement('p');
+    hint.className = 'p-empty';
+    hint.textContent = qrLabel('hint');
+    box.appendChild(hint);
+
+    var sum = document.createElement('p');
+    sum.className = 'qr-share-sum';
+    sum.textContent = qrLabel('summary')
+      .replace('{f}', String((payload.favPlaces || []).length))
+      .replace('{n}', String((payload.placeNotes || []).length))
+      .replace('{p}', String((payload.favPhrases || []).length));
+    box.appendChild(sum);
+
+    if (encoded && encoded.fits) {
+      var wrap = document.createElement('div');
+      wrap.className = 'qr-canvas-wrap';
+      var cv = document.createElement('canvas');
+      cv.className = 'qr-canvas';
+      window.WCQr.renderCanvas(cv, encoded.text, { size: 260, margin: 3 });
+      wrap.appendChild(cv);
+      box.appendChild(wrap);
+    } else {
+      var warn = document.createElement('p');
+      warn.className = 'cam-verify-status is-warn';
+      warn.textContent = '⚠️ ' + qrLabel('tooLarge');
+      box.appendChild(warn);
+    }
+
+    var acts = document.createElement('div');
+    acts.className = 'p-reset-row';
+    if (encoded && encoded.text) {
+      var cpBtn = document.createElement('button');
+      cpBtn.type = 'button'; cpBtn.className = 'btn btn-line';
+      cpBtn.textContent = '📋 ' + qrLabel('copyCode');
+      cpBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(encoded.text).then(
+            function () { if (opts && opts.toast) opts.toast(qrLabel('copied'), 'ok'); },
+            function () { if (opts && opts.toast) opts.toast(encoded.text.slice(0, 48) + '…'); }
+          );
+        } else if (opts && opts.toast) {
+          opts.toast(encoded.text.slice(0, 48) + '…');
+        }
+      });
+      acts.appendChild(cpBtn);
+    }
+    var closeB = document.createElement('button');
+    closeB.type = 'button'; closeB.className = 'btn btn-solid';
+    closeB.textContent = qrLabel('close');
+    acts.appendChild(closeB);
+    box.appendChild(acts);
+
+    var pasteSec = document.createElement('div');
+    pasteSec.className = 'qr-paste-sec';
+    var pl = document.createElement('label');
+    pl.className = 'p-empty';
+    pl.textContent = qrLabel('pasteLabel');
+    var pRow = document.createElement('div');
+    pRow.className = 'qr-paste-row';
+    var pIn = document.createElement('input');
+    pIn.type = 'text';
+    pIn.className = 'qr-paste-input';
+    pIn.placeholder = 'WC1:...';
+    var pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.className = 'btn btn-line';
+    pBtn.textContent = qrLabel('pasteApply');
+    pBtn.addEventListener('click', function () {
+      var dec = window.WCQr.decodeSharePayload(pIn.value);
+      var ok = dec ? importBackup(dec) : false;
+      if (opts && opts.toast) opts.toast(pt(ok ? 'importOk' : 'importErr'), ok ? 'ok' : '');
+      if (ok) closeDlg();
+    });
+    pRow.appendChild(pIn); pRow.appendChild(pBtn);
+    pasteSec.appendChild(pl); pasteSec.appendChild(pRow);
+    box.appendChild(pasteSec);
+
+    dlg.appendChild(box);
+    function closeDlg() {
+      try { if (dlg.open && typeof dlg.close === 'function') dlg.close(); } catch (e) {}
+      if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
+      if (qrDialog === dlg) qrDialog = null;
+    }
+    closeB.addEventListener('click', closeDlg);
+    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) closeDlg(); });
+    dlg.addEventListener('close', closeDlg);
+    qrDialog = dlg;
+    document.body.appendChild(dlg);
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+
   var api = {
     APP_VERSION: APP_VERSION,
     NOTE_TAGS: NOTE_TAGS,
@@ -1215,6 +1401,7 @@
     buildBackupPayload: buildBackupPayload,
     exportBackup: exportBackup,
     importBackup: importBackup,
+    openQrShareDialog: openQrShareDialog,
     saveBtnLabel: function (on) { return on ? ('★ ' + pt('savedBtn')) : ('☆ ' + pt('saveBtn')); }
   };
 

@@ -1208,6 +1208,7 @@
     if (window.WCCamera) {
       WCCamera.init({
         trSection: trSection,
+        toast: toast,
         onRecognized: function (text, confirmedPlace) {
           switchTab('wc');
           var input = $('#addr-input');

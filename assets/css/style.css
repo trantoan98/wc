@@ -1222,3 +1222,46 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 [data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.92)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.92)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ── wc-v34: Situation Quick Filters (#5), 119/110 Emergency Card (#6), Camera Torch/Zoom/QR (#7), QR Share (#8) ── */
+.situation-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (min-width:560px){.situation-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.situation-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:left;cursor:pointer;font:inherit;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .12s ease,border-color .12s ease}
+.situation-btn:hover,.situation-btn:focus-visible{border-color:var(--brand,#0a4f9c)}
+.situation-btn:active{transform:scale(.98)}
+.sit-label{font-weight:800;font-size:.92rem;line-height:1.2}
+.sit-hint{font-size:.74rem;color:var(--muted);line-height:1.25}
+
+.emg119-card{margin:0 0 12px;padding:14px;border-radius:14px;border:2px solid #d32f2f;background:linear-gradient(180deg,rgba(211,47,47,.1),rgba(211,47,47,.03));color:var(--fg)}
+.emg119-head{font-weight:800;font-size:.86rem;color:#c62828;margin-bottom:6px;letter-spacing:.01em}
+[data-theme="dark"] .emg119-head{color:#ff8a80}
+.emg119-addr{margin:0 0 4px;font-size:clamp(1.25rem,5vw,1.75rem);font-weight:900;line-height:1.35;word-break:break-word;color:var(--fg)}
+.emg119-coords{margin:0 0 10px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.emg119-calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.emg119-call-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 10px;border-radius:10px;font-weight:800;font-size:.92rem;text-decoration:none;color:#fff;text-align:center}
+.emg119-call-btn.is-119{background:#c62828}
+.emg119-call-btn.is-110{background:#0a4f9c}
+.emg119-tools{display:flex;flex-wrap:wrap;gap:6px}
+.emg119-mini{padding:7px 10px;font-size:.8rem;min-height:0}
+
+.cam-view-wrap{position:relative;overflow:hidden}
+.cam-view-wrap video{transform-origin:center center;transition:transform .08s linear}
+.cam-torch-btn{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.55);color:#fff;font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cam-torch-btn.is-on{background:#f59e0b;border-color:#fde68a;color:#111}
+.cam-qr-badge{position:absolute;top:10px;left:10px;z-index:3;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,.9);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.03em}
+.cam-zoom-row{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--surface-2,rgba(127,127,127,.08));border:1px solid var(--line)}
+.cam-zoom-row label{font-size:.8rem;font-weight:700;white-space:nowrap}
+.cam-zoom-slider{flex:1;margin:0}
+.cam-zoom-row strong{min-width:2.8rem;text-align:right;font-variant-numeric:tabular-nums;font-size:.82rem}
+
+.p-qr-row{margin-bottom:8px}
+.qr-share-dialog{width:min(94vw,26rem);max-height:92dvh;margin:auto;padding:0;border:0;border-radius:18px;background:var(--surface);color:var(--fg);overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.38)}
+.qr-share-dialog::backdrop{background:rgba(10,20,38,.7)}
+.qr-share-box{padding:18px;display:flex;flex-direction:column;gap:10px}
+.qr-share-title{margin:0;font-size:1.05rem;font-weight:800}
+.qr-share-sum{margin:0;font-size:.84rem;font-weight:700;color:var(--brand,#0a4f9c);text-align:center}
+.qr-canvas-wrap{display:flex;justify-content:center;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.qr-canvas{max-width:100%;height:auto;image-rendering:pixelated}
+.qr-paste-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.qr-paste-row{display:flex;gap:8px;align-items:center}
+.qr-paste-input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,var(--surface));color:var(--fg);font:inherit;font-size:.82rem}

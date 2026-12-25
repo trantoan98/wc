@@ -197,6 +197,88 @@
     });
   }
 
+  var revCache = Object.create(null);
+
+  function reverseJa(lat, lon, options) {
+    var la = Number(lat), lo = Number(lon);
+    if (!isFinite(la) || !isFinite(lo)) return Promise.resolve({ addressJa: '', coords: '', source: 'none' });
+    var key = la.toFixed(4) + ',' + lo.toFixed(4);
+    var coords = la.toFixed(5) + ', ' + lo.toFixed(5);
+    var hit = revCache[key];
+    if (hit && (Date.now() - hit.ts) < GEO_CACHE_TTL_MS) {
+      return Promise.resolve(hit.val);
+    }
+    var cfg = options || {};
+    var isOff = !!(cfg.offlineOnly || (typeof navigator !== 'undefined' && navigator.onLine === false));
+    var stMod = cfg.stations || (typeof window !== 'undefined' ? window.WCStations : null);
+
+    function nearestStationFallback() {
+      if (!stMod || typeof stMod.getAll !== 'function') {
+        return Promise.resolve({ addressJa: '', coords: coords, source: 'coords' });
+      }
+      return Promise.resolve().then(function () { return stMod.getAll(); }).then(function (list) {
+        if (!Array.isArray(list) || !list.length) return { addressJa: '', coords: coords, source: 'coords' };
+        var best = null, bestD = Infinity;
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          if (!s || !isFinite(Number(s.lat)) || !isFinite(Number(s.lon))) continue;
+          var d = haversine(la, lo, Number(s.lat), Number(s.lon));
+          if (d < bestD) { bestD = d; best = s; }
+        }
+        if (best && bestD < 5000) {
+          var nm = best.name || best.ja || best.label || '';
+          var distTxt = bestD < 1000 ? Math.round(bestD) + 'm' : (bestD / 1000).toFixed(1) + 'km';
+          return { addressJa: nm ? (nm + ' 付近（約' + distTxt + '）') : '', coords: coords, source: 'station' };
+        }
+        return { addressJa: '', coords: coords, source: 'coords' };
+      }).catch(function () {
+        return { addressJa: '', coords: coords, source: 'coords' };
+      });
+    }
+
+    if (isOff) return nearestStationFallback();
+
+    var nomUrl = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=ja' +
+      '&lat=' + encodeURIComponent(la) + '&lon=' + encodeURIComponent(lo);
+    return fetchWithTimeout(nomUrl, null, 5500)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var a = (j && j.address) || {};
+        var ordered = [
+          a.province || a.state,
+          a.city || a.county || a.town || a.village,
+          a.city_district || a.suburb || a.ward,
+          a.quarter || a.neighbourhood,
+          a.road,
+          a.house_number
+        ].filter(Boolean);
+        var built = ordered.join('');
+        if (!built && j && j.display_name) {
+          built = String(j.display_name).split(',').map(function (p) { return p.trim(); }).reverse().filter(function (p) {
+            return p && p !== '日本' && !/^\d{3}-\d{4}$/.test(p);
+          }).join('');
+        }
+        if (!built) throw new Error('empty');
+        var val = { addressJa: built, coords: coords, source: 'nominatim' };
+        revCache[key] = { ts: Date.now(), val: val };
+        return val;
+      })
+      .catch(function () {
+        var gsiRevUrl = 'https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=' +
+          encodeURIComponent(la) + '&lon=' + encodeURIComponent(lo);
+        return fetchWithTimeout(gsiRevUrl, null, 4500)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (j) {
+            var lv = j && j.results && j.results.lv01Nm;
+            if (!lv || lv === '−') throw new Error('empty');
+            var val = { addressJa: String(lv), coords: coords, source: 'gsi' };
+            revCache[key] = { ts: Date.now(), val: val };
+            return val;
+          })
+          .catch(nearestStationFallback);
+      });
+  }
+
   var api = {
     inJapan: inJapan,
     fetchZipcloud: fetchZipcloud,
@@ -205,6 +287,7 @@
     geocodePhoton: geocodePhoton,
     rankAndDedupeGeo: rankAndDedupeGeo,
     search: search,
+    reverseJa: reverseJa,
     clearCache: clearCache
   };
 

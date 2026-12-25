@@ -131,6 +131,7 @@
 <button type="button" id="urgent-compass-btn" class="urgent-compass-btn">🚨 Gấp lắm! Chỉ hướng 1 chạm</button>
 <button type="button" id="station-floor-btn" class="station-floor-btn">🏢 Tìm tầng WC trong ga (Offline · Không GPS)</button>
 <div id="care-strip" class="care-strip"></div>
+<div id="situation-strip" class="situation-strip" role="group" aria-label="Quick situation filters"></div>
 <section class="nearby-hub panel-card" id="nearby-hub" aria-labelledby="nearby-title">
 <div class="nearby-head">
 <h2 id="nearby-title">Địa điểm xung quanh tôi</h2>
@@ -555,6 +556,13 @@
 <div id="cam-view-wrap" class="cam-view-wrap" hidden>
 <video id="cam-video" playsinline muted autoplay></video>
 <div class="cam-frame" aria-hidden="true"></div>
+<button type="button" id="cam-torch-btn" class="cam-torch-btn" aria-pressed="false" title="Flash / Torch" hidden>🔦</button>
+<span id="cam-qr-badge" class="cam-qr-badge" hidden>QR</span>
+</div>
+<div id="cam-zoom-row" class="cam-zoom-row" hidden>
+<label id="cam-zoom-label" for="cam-zoom-slider">🔍 Zoom</label>
+<input id="cam-zoom-slider" class="a11y-size-slider cam-zoom-slider" type="range" min="1" max="3" step="0.1" value="1">
+<strong id="cam-zoom-val">1.0×</strong>
 </div>
 <div id="cam-preview-wrap" class="cam-preview-wrap" hidden>
 <img id="cam-preview-img" alt="Captured address preview">
@@ -633,6 +641,7 @@
 <script defer src="assets/js/share-target.js"></script>
 <script defer src="assets/js/voice-search.js"></script>
 <script defer src="assets/js/addr-autoclear.js"></script>
+<script defer src="assets/js/qr.js"></script>
 <script defer src="assets/js/favorites.js"></script>
 <script defer src="assets/js/speech.js"></script>
 <script defer src="assets/js/prefectures.js"></script>

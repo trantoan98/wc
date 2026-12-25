@@ -97,6 +97,8 @@
     if (filterId === 'gateInside') return it.gateStatus === 'inside';
     if (filterId === 'gateOutside') return it.gateStatus === 'outside';
     if (filterId === 'nursing') return !!it.hasNursing;
+    if (filterId === 'baby') return !!(it.hasNursing || it.isBaby || it.hasChangingTable || it.catKey === 'babyToilet');
+    if (filterId === 'indoor') return !!(it.isIndoor || it.catKey === 'stationToilet' || it.catKey === 'mallToilet' || /(駅|モール|デパート|百貨|商業|ビル|地下|station|mall|department|arcade|underground)/i.test(String(it.name || '') + ' ' + String(it.sub || '')));
     if (filterId === 'ostomate') return !!it.isOstomate;
     if (filterId === 'seated') return !!it.hasSeated;
     if (filterId === 'washlet') return !!it.hasWashlet;

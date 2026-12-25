@@ -131,6 +131,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/share-target.js',
     'assets/js/voice-search.js',
     'assets/js/addr-autoclear.js',
+    'assets/js/qr.js',
     'assets/js/favorites.js',
     'assets/js/speech.js',
     'assets/js/prefectures.js',
@@ -836,7 +837,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v33'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v34'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1943,8 +1944,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v33'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v33'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v34'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v34'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2080,7 +2081,7 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v33'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v34'));
 });
 
 // 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
@@ -2385,6 +2386,79 @@ test('wc-v33 features: GSI shelters + P2PQuake, 19 JP phrase MP3s, IndexedDB PMT
   assert.equal(bk.voiceLang, 'vi-VN');
   assert.equal(fav.parseBackupPayload(JSON.stringify({ app: 'wc-gan-day', voiceLang: 'fr-FR' })).voiceLang, undefined);
   assert.match(omSrc, /saveLocalArchive\(f\)\.then\([\s\S]{0,200}loadProtomaps\(\)/);
+});
+
+// 45. wc-v34 features: situation quick filters (#5), 119/110 emergency Japanese address card (#6), camera torch/zoom/QR (#7), offline QR share (#8)
+test('wc-v34 features: situation quick filters, 119/110 emergency card, camera torch/zoom/QR & offline QR share', () => {
+  const nb = require(path.join(ROOT, 'assets/js/nearby.js'));
+  const emg = require(path.join(ROOT, 'assets/js/emergency.js'));
+  const geo = require(path.join(ROOT, 'assets/js/geocode.js'));
+  const qr = require(path.join(ROOT, 'assets/js/qr.js'));
+  const html = read('index.html');
+  const camSrc = read('assets/js/camera.js');
+  const mapsSrc = read('assets/js/maps.js');
+  const favSrc = read('assets/js/favorites.js');
+  const swSrc = read('sw.js');
+
+  // #5 Situation quick filters
+  assert.ok(html.includes('id="situation-strip"'), 'index.html missing #situation-strip');
+  assert.deepEqual(emg.SITUATION_FILTERS.map((x) => x.id), ['rain', 'night', 'baby', 'wheelchair']);
+  assert.equal(nb.matchesWcFilter({ isIndoor: true, name: 'Test' }, 'indoor'), true);
+  assert.equal(nb.matchesWcFilter({ isIndoor: false, catKey: 'stationToilet', name: '新宿駅' }, 'indoor'), true);
+  assert.equal(nb.matchesWcFilter({ isIndoor: false, name: 'Park WC' }, 'indoor'), false);
+  assert.equal(nb.matchesWcFilter({ hasNursing: true }, 'baby'), true);
+  assert.equal(nb.matchesWcFilter({ isBaby: true }, 'baby'), true);
+  assert.equal(nb.matchesWcFilter({ isBaby: false, hasNursing: false }, 'baby'), false);
+
+  // #6 Emergency 119/110 Japanese address card
+  assert.equal(typeof geo.reverseJa, 'function', 'WCGeocode.reverseJa missing');
+  assert.equal(typeof emg.buildEmergency119Card, 'function', 'WCEmergency.buildEmergency119Card missing');
+  assert.match(mapsSrc, /currentCat === 'aed' \|\| currentCat === 'evacuationShelter'/);
+  assert.match(read('assets/js/emergency.js'), /tel:119/);
+  assert.match(read('assets/js/emergency.js'), /tel:110/);
+
+  // #7 Camera torch, zoom, and BarcodeDetector QR
+  for (const id of ['cam-torch-btn', 'cam-zoom-row', 'cam-zoom-slider', 'cam-qr-badge']) {
+    assert.ok(html.includes(`id="${id}"`), `index.html missing #${id}`);
+  }
+  assert.match(camSrc, /BarcodeDetector/);
+  assert.match(camSrc, /toggleTorch/);
+  assert.match(camSrc, /applyZoom/);
+  assert.match(camSrc, /handleQrPayload/);
+
+  // #8 Offline QR code generator & share payload roundtrip
+  assert.ok(swSrc.includes("'assets/js/qr.js'"), 'sw.js CORE missing assets/js/qr.js');
+  assert.match(favSrc, /openQrShareDialog/);
+  const mat = qr.encodeMatrix('https://trantoan98.github.io/wc/');
+  assert.ok(mat && mat.size >= 21 && mat.modules.length === mat.size, 'QR matrix invalid');
+  // Verify top-left finder pattern corner (7x7 outer ring)
+  assert.equal(mat.modules[0][0], 1);
+  assert.equal(mat.modules[0][6], 1);
+  assert.equal(mat.modules[6][0], 1);
+  assert.equal(mat.modules[1][1], 0);
+  assert.equal(mat.modules[3][3], 1);
+
+  const sampleBackup = {
+    theme: 'dark',
+    lang: 'vi',
+    voiceLang: 'ja-JP',
+    a11y: { fontPercent: 115, highContrast: true },
+    favPlaces: [{ lat: 35.6895, lon: 139.6917, label: '新宿駅 WC', sub: 'Tokyo' }],
+    placeNotes: [{ lat: 35.6895, lon: 139.6917, label: '新宿駅', text: 'Sạch sẽ, tầng 2', tags: ['clean', 'washlet'] }],
+    favPhrases: ['ask-borrow', 'help-general']
+  };
+  const enc = qr.encodeSharePayload(sampleBackup);
+  assert.ok(enc && enc.fits && enc.text.startsWith('WC1:'), 'QR share payload should fit in QR matrix');
+  const dec = qr.decodeSharePayload(enc.text);
+  assert.equal(dec.app, 'wc-gan-day');
+  assert.equal(dec.theme, 'dark');
+  assert.equal(dec.lang, 'vi');
+  assert.equal(dec.voiceLang, 'ja-JP');
+  assert.equal(dec.favPlaces[0].label, '新宿駅 WC');
+  assert.equal(dec.placeNotes[0].text, 'Sạch sẽ, tầng 2');
+  assert.deepEqual(dec.placeNotes[0].tags, ['clean', 'washlet']);
+  assert.deepEqual(dec.favPhrases, ['ask-borrow', 'help-general']);
+  assert.equal(qr.decodeSharePayload('INVALID'), null);
 });
 
 if (process.exitCode) {

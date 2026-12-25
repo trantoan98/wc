@@ -31,6 +31,18 @@
   var CAM_IDLE_WARN_SEC = 10;
   var idleTimer = null;
   var idleRemainSec = CAM_IDLE_SEC;
+  var videoTrack = null;
+  var torchOn = false;
+  var torchSupported = false;
+  var hwZoomSupported = false;
+  var curZoom = 1;
+  var zoomMin = 1;
+  var zoomMax = 3;
+  var zoomStep = 0.1;
+  var qrDetector = null;
+  var qrTimer = null;
+  var qrBusy = false;
+  var lastQrVal = '';
 
   try {
     autoCapture = localStorage.getItem(AUTO_KEY) === '1';
@@ -55,7 +67,14 @@
         notAddrChecking: '⚠️ Chữ này có vẻ không phải địa chỉ đầy đủ — vẫn thử tìm kiếm…',
         matchFound: '✓ Đã tìm thấy địa chỉ! Chọn & xác nhận để tìm WC ngay:',
         matchNotFound: '✗ Không xác minh được địa chỉ này. Hãy chỉnh sửa chữ hoặc chụp lại.',
-        confirmSearch: '✓ Xác nhận & tìm WC ngay'
+        confirmSearch: '✓ Xác nhận & tìm WC ngay',
+        torchOn: 'Tắt đèn flash',
+        torchOff: 'Bật đèn flash',
+        zoomLabel: 'Thu phóng (Zoom)',
+        qrActive: 'QR ✓',
+        qrImported: '✓ Đã nhập danh sách WC yêu thích & cài đặt từ mã QR!',
+        qrImportErr: '✗ Mã QR chia sẻ không hợp lệ.',
+        qrFound: '✓ Đã quét mã QR!'
       },
       ja: {
         toggle: '自動撮影',
@@ -72,7 +91,14 @@
         notAddrChecking: '⚠️ 住所らしくない文字ですが、念のため検索中…',
         matchFound: '✓ 住所が見つかりました！確認してWCを検索：',
         matchNotFound: '✗ 地図上で住所を確認できませんでした。修正するか撮り直してください。',
-        confirmSearch: '✓ 確認してWCを検索'
+        confirmSearch: '✓ 確認してWCを検索',
+        torchOn: 'ライトを消す',
+        torchOff: 'ライトを点ける',
+        zoomLabel: 'ズーム',
+        qrActive: 'QR ✓',
+        qrImported: '✓ QRコードからお気に入り・設定を取り込みました！',
+        qrImportErr: '✗ 無効な共有QRコードです。',
+        qrFound: '✓ QRコードを読み取りました！'
       },
       en: {
         toggle: 'Auto-capture',
@@ -89,7 +115,14 @@
         notAddrChecking: '⚠️ Text may not be a full address — searching anyway…',
         matchFound: '✓ Address found! Confirm below to search WC now:',
         matchNotFound: '✗ Could not verify this address. Edit the text or retake.',
-        confirmSearch: '✓ Confirm & find WC now'
+        confirmSearch: '✓ Confirm & find WC now',
+        torchOn: 'Turn off flash',
+        torchOff: 'Turn on flash',
+        zoomLabel: 'Zoom',
+        qrActive: 'QR ✓',
+        qrImported: '✓ Imported favorite WCs & settings from QR code!',
+        qrImportErr: '✗ Invalid share QR code.',
+        qrFound: '✓ QR code scanned!'
       },
       zh: {
         toggle: '自动拍摄',
@@ -495,9 +528,209 @@
     return canvas;
   }
 
+  function stopQrScan() {
+    if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+    qrBusy = false;
+    lastQrVal = '';
+    if (el.qrBadge) el.qrBadge.hidden = true;
+  }
+
+  function ensureQrDetector() {
+    if (qrDetector) return qrDetector;
+    if (typeof window === 'undefined' || typeof window.BarcodeDetector !== 'function') return null;
+    try {
+      qrDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      return qrDetector;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function parseQrCoords(raw) {
+    var s = String(raw || '').trim();
+    var geoM = s.match(/^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i);
+    if (geoM) {
+      var gl = parseFloat(geoM[1]), go = parseFloat(geoM[2]);
+      if (isFinite(gl) && isFinite(go) && gl >= -90 && gl <= 90 && go >= -180 && go <= 180) {
+        return { lat: gl, lon: go, title: gl.toFixed(5) + ', ' + go.toFixed(5), sub: 'QR geo:' };
+      }
+    }
+    if (window.WCShareTarget && typeof window.WCShareTarget.extractFromUrl === 'function') {
+      try {
+        if (/^https?:\/\//i.test(s)) {
+          var u = new URL(s);
+          var hit = window.WCShareTarget.extractFromUrl(u.search || ('?text=' + encodeURIComponent(s)));
+          if (hit && hit.kind === 'coords') {
+            return { lat: hit.lat, lon: hit.lon, title: hit.name || (hit.lat.toFixed(5) + ', ' + hit.lon.toFixed(5)), sub: 'QR URL' };
+          }
+        }
+      } catch (e) {}
+    }
+    var pairM = s.match(/(?:q=|ll=|@)(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/);
+    if (pairM) {
+      var lat = parseFloat(pairM[1]), lon = parseFloat(pairM[2]);
+      if (isFinite(lat) && isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+        return { lat: lat, lon: lon, title: lat.toFixed(5) + ', ' + lon.toFixed(5), sub: 'QR Map' };
+      }
+    }
+    return null;
+  }
+
+  function handleQrPayload(rawVal) {
+    var val = String(rawVal || '').trim();
+    if (!val) return false;
+    // 1. WC favorites / settings QR share payload (WC1:...)
+    if (window.WCQr && val.indexOf(window.WCQr.QR_PREFIX) === 0) {
+      var decoded = window.WCQr.decodeSharePayload(val);
+      if (decoded && window.WCFavorites && typeof window.WCFavorites.importBackup === 'function') {
+        var ok = window.WCFavorites.importBackup(decoded);
+        if (ok) {
+          stopStream();
+          closeSheet();
+          if (opts && opts.toast) opts.toast(autoLabel('qrImported'), 'ok');
+          return true;
+        }
+      }
+      if (el.msg) { el.msg.textContent = autoLabel('qrImportErr'); el.msg.hidden = false; }
+      return true;
+    }
+    // 2. Coordinates / Google Maps / geo: URL QR
+    var coords = parseQrCoords(val);
+    if (coords) {
+      stopStream();
+      pendingMatch = coords;
+      if (el.msg) { el.msg.textContent = autoLabel('qrFound'); el.msg.hidden = false; }
+      if (el.viewWrap) el.viewWrap.hidden = true;
+      if (el.captureBtn) el.captureBtn.hidden = true;
+      if (el.retakeBtn) el.retakeBtn.hidden = false;
+      if (el.resultInput) { el.resultInput.value = coords.title; syncResultClear(); }
+      if (el.verifyStatus) {
+        el.verifyStatus.textContent = autoLabel('matchFound');
+        el.verifyStatus.className = 'cam-verify-status is-ok';
+        el.verifyStatus.hidden = false;
+      }
+      if (el.searchBtn) el.searchBtn.textContent = autoLabel('confirmSearch');
+      if (el.resultBox) el.resultBox.hidden = false;
+      return true;
+    }
+    // 3. Plain text / Japanese address QR
+    stopStream();
+    if (el.msg) { el.msg.textContent = autoLabel('qrFound'); el.msg.hidden = false; }
+    if (el.viewWrap) el.viewWrap.hidden = true;
+    if (el.captureBtn) el.captureBtn.hidden = true;
+    if (el.retakeBtn) el.retakeBtn.hidden = false;
+    if (el.resultInput) { el.resultInput.value = val; syncResultClear(); }
+    if (el.candLabel) el.candLabel.hidden = true;
+    if (el.candList) el.candList.textContent = '';
+    if (el.resultBox) el.resultBox.hidden = false;
+    verifyAddressText(val);
+    return true;
+  }
+
+  function startQrScan() {
+    stopQrScan();
+    var det = ensureQrDetector();
+    if (!det || !stream || busy) return;
+    if (el.qrBadge) {
+      el.qrBadge.textContent = autoLabel('qrActive');
+      el.qrBadge.hidden = false;
+    }
+    qrTimer = setInterval(function () {
+      if (!stream || busy || qrBusy || !el.sheet || !el.sheet.open || !el.video || !el.video.videoWidth) return;
+      qrBusy = true;
+      det.detect(el.video).then(function (codes) {
+        qrBusy = false;
+        if (!codes || !codes.length || busy || !el.sheet || !el.sheet.open) return;
+        var raw = codes[0] && codes[0].rawValue;
+        if (raw && raw !== lastQrVal) {
+          lastQrVal = raw;
+          handleQrPayload(raw);
+        }
+      }).catch(function () { qrBusy = false; });
+    }, 600);
+  }
+
+  function applyZoom(val) {
+    var z = Math.max(zoomMin, Math.min(zoomMax, Number(val) || 1));
+    curZoom = z;
+    if (el.zoomVal) el.zoomVal.textContent = z.toFixed(1) + '×';
+    if (el.zoomSlider) el.zoomSlider.value = String(z);
+    if (hwZoomSupported && videoTrack && typeof videoTrack.applyConstraints === 'function') {
+      videoTrack.applyConstraints({ advanced: [{ zoom: z }] }).catch(function () {});
+      if (el.video) el.video.style.transform = '';
+    } else if (el.video) {
+      el.video.style.transform = z > 1.01 ? ('scale(' + z.toFixed(2) + ')') : '';
+    }
+  }
+
+  function toggleTorch() {
+    if (!videoTrack || !torchSupported || typeof videoTrack.applyConstraints !== 'function') return;
+    var next = !torchOn;
+    videoTrack.applyConstraints({ advanced: [{ torch: next }] }).then(function () {
+      torchOn = next;
+      if (el.torchBtn) {
+        el.torchBtn.classList.toggle('is-on', torchOn);
+        el.torchBtn.setAttribute('aria-pressed', torchOn ? 'true' : 'false');
+        var lbl = autoLabel(torchOn ? 'torchOn' : 'torchOff');
+        el.torchBtn.title = lbl;
+        el.torchBtn.setAttribute('aria-label', lbl);
+      }
+    }).catch(function () {});
+  }
+
+  function setupTrackControls(track) {
+    videoTrack = track || null;
+    torchOn = false;
+    torchSupported = false;
+    hwZoomSupported = false;
+    curZoom = 1;
+    zoomMin = 1;
+    zoomMax = 3;
+    zoomStep = 0.1;
+    if (el.video) el.video.style.transform = '';
+    if (track && typeof track.getCapabilities === 'function') {
+      try {
+        var caps = track.getCapabilities() || {};
+        if (caps.torch) torchSupported = true;
+        if (caps.zoom && isFinite(caps.zoom.max) && caps.zoom.max > caps.zoom.min) {
+          hwZoomSupported = true;
+          zoomMin = Number(caps.zoom.min) || 1;
+          zoomMax = Math.min(8, Number(caps.zoom.max) || 3);
+          zoomStep = Number(caps.zoom.step) || 0.1;
+        }
+      } catch (e) {}
+    }
+    if (el.torchBtn) {
+      el.torchBtn.hidden = !torchSupported;
+      el.torchBtn.classList.remove('is-on');
+      el.torchBtn.setAttribute('aria-pressed', 'false');
+      var tLbl = autoLabel('torchOff');
+      el.torchBtn.title = tLbl;
+      el.torchBtn.setAttribute('aria-label', tLbl);
+    }
+    if (el.zoomRow && el.zoomSlider) {
+      el.zoomSlider.min = String(zoomMin);
+      el.zoomSlider.max = String(zoomMax);
+      el.zoomSlider.step = String(zoomStep);
+      el.zoomSlider.value = String(zoomMin);
+      if (el.zoomVal) el.zoomVal.textContent = zoomMin.toFixed(1) + '×';
+      if (el.zoomLabel) el.zoomLabel.textContent = '🔍 ' + autoLabel('zoomLabel');
+      el.zoomRow.hidden = false;
+    }
+  }
+
   function stopStream() {
     stopAutoCapture();
     stopIdleGuard();
+    stopQrScan();
+    if (torchOn && videoTrack && typeof videoTrack.applyConstraints === 'function') {
+      try { videoTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {}); } catch (e) {}
+    }
+    torchOn = false;
+    videoTrack = null;
+    if (el.torchBtn) el.torchBtn.hidden = true;
+    if (el.zoomRow) el.zoomRow.hidden = true;
+    if (el.video) el.video.style.transform = '';
     camReqId++;
     if (stream) {
       try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
@@ -545,7 +778,10 @@
       if (p && p.catch) p.catch(function () {});
       el.viewWrap.hidden = false;
       el.captureBtn.hidden = false;
+      var tracks = s.getVideoTracks ? s.getVideoTracks() : [];
+      setupTrackControls(tracks[0] || null);
       startIdleGuard();
+      startQrScan();
       if (autoCapture) startAutoCapture();
       if (el.video && !el.video._wcAutoBound) {
         el.video._wcAutoBound = true;
@@ -730,9 +966,10 @@
   function captureFromVideo() {
     if (busy || !el.video || !el.video.videoWidth || !el.video.videoHeight) return;
     var vw = el.video.videoWidth, vh = el.video.videoHeight;
-    // Crop roughly to the centered guide rectangle (90% width, 48% height)
-    var sw = Math.round(vw * 0.9);
-    var sh = Math.round(vh * 0.56);
+    var z = (!hwZoomSupported && curZoom > 1.01) ? curZoom : 1;
+    // Crop roughly to the centered guide rectangle (90% width, 56% height), scaled down by digital zoom
+    var sw = Math.round((vw * 0.9) / z);
+    var sh = Math.round((vh * 0.56) / z);
     var sx = Math.round((vw - sw) / 2);
     var sy = Math.round((vh - sh) / 2);
     var canvas = preprocessToCanvas(el.video, sx, sy, sw, sh);
@@ -748,6 +985,21 @@
       var img = new Image();
       img.onload = function () {
         if (busy) return;
+        var det = ensureQrDetector();
+        if (det) {
+          det.detect(img).then(function (codes) {
+            if (codes && codes.length && codes[0] && codes[0].rawValue) {
+              handleQrPayload(codes[0].rawValue);
+              return;
+            }
+            var canvas = preprocessToCanvas(img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height);
+            runOcrOnCanvas(canvas);
+          }).catch(function () {
+            var canvas = preprocessToCanvas(img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height);
+            runOcrOnCanvas(canvas);
+          });
+          return;
+        }
         var canvas = preprocessToCanvas(img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height);
         runOcrOnCanvas(canvas);
       };
@@ -823,6 +1075,12 @@
       el.hint = document.getElementById('cam-hint');
       el.viewWrap = document.getElementById('cam-view-wrap');
       el.video = document.getElementById('cam-video');
+      el.torchBtn = document.getElementById('cam-torch-btn');
+      el.qrBadge = document.getElementById('cam-qr-badge');
+      el.zoomRow = document.getElementById('cam-zoom-row');
+      el.zoomLabel = document.getElementById('cam-zoom-label');
+      el.zoomSlider = document.getElementById('cam-zoom-slider');
+      el.zoomVal = document.getElementById('cam-zoom-val');
       el.previewWrap = document.getElementById('cam-preview-wrap');
       el.previewImg = document.getElementById('cam-preview-img');
       el.canvas = document.getElementById('cam-canvas');
@@ -910,6 +1168,12 @@
           autoStableTicks = 0;
         });
       }
+      if (el.torchBtn) el.torchBtn.addEventListener('click', toggleTorch);
+      if (el.zoomSlider) {
+        el.zoomSlider.addEventListener('input', function () {
+          applyZoom(parseFloat(el.zoomSlider.value));
+        });
+      }
       if (el.idleKeepBtn) {
         el.idleKeepBtn.addEventListener('click', function () {
           startIdleGuard();
@@ -950,6 +1214,9 @@
       applyI18n();
     },
     onLanguageChange: applyI18n,
-    reloadSettings: reloadSettings
+    reloadSettings: reloadSettings,
+    handleQrPayload: handleQrPayload,
+    parseQrCoords: parseQrCoords,
+    openSheet: openSheet
   };
 })();

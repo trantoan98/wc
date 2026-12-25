@@ -767,6 +767,11 @@
     el.sheetSub.textContent = (origin.isCustom ? mt('originCustom') + ' ' : '🎯 ') + origin.label;
     el.body.textContent = '';
 
+    if ((currentCat === 'aed' || currentCat === 'evacuationShelter') &&
+        window.WCEmergency && typeof window.WCEmergency.buildEmergency119Card === 'function') {
+      el.body.appendChild(window.WCEmergency.buildEmergency119Card(origin));
+    }
+
     currentResults = getVisibleResults();
     var isWcCat = window.WCNearby && WCNearby.isWcCategory(currentCat);
     var apiBusy = !!(lastApiState && (lastApiState.rateLimited || lastApiState.overloaded));

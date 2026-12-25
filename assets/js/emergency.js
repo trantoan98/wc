@@ -38,6 +38,129 @@
     meaningKey: 'urgentCardMeaning'
   };
 
+  var SITUATION_FILTERS = [
+    { id: 'rain', ico: '🌧️', cat: 'wcNearby', filter: 'indoor' },
+    { id: 'night', ico: '🌙', cat: 'wcNearby', filter: 'nightSafe' },
+    { id: 'baby', ico: '👶', cat: 'wcNearby', filter: 'baby' },
+    { id: 'wheelchair', ico: '♿', cat: 'wheelchairToilet', filter: 'wheelchair' }
+  ];
+
+  var SITUATION_LABELS = {
+    vi: {
+      rain: 'Đang mưa',
+      rainHint: 'Ưu tiên trong ga / TTTM',
+      night: 'Đêm khuya',
+      nightHint: '24h + Konbini',
+      baby: 'Có em bé',
+      babyHint: 'Thay tã + phòng cho bú',
+      wheelchair: 'Xe lăn',
+      wheelchairHint: 'WC người khuyết tật'
+    },
+    ja: {
+      rain: '雨の日',
+      rainHint: '駅・商業施設を優先',
+      night: '深夜',
+      nightHint: '24時間 + コンビニ',
+      baby: '赤ちゃん連れ',
+      babyHint: 'おむつ交換台・授乳室',
+      wheelchair: '車いす',
+      wheelchairHint: '多目的トイレ'
+    },
+    en: {
+      rain: 'Rainy',
+      rainHint: 'Prefer station / mall',
+      night: 'Late night',
+      nightHint: '24h + Konbini',
+      baby: 'With baby',
+      babyHint: 'Diaper + nursing room',
+      wheelchair: 'Wheelchair',
+      wheelchairHint: 'Accessible WC'
+    },
+    zh: {
+      rain: '下雨天',
+      rainHint: '优先车站/商场内',
+      night: '深夜',
+      nightHint: '24小时 + 便利店',
+      baby: '带宝宝',
+      babyHint: '换尿布 + 哺乳室',
+      wheelchair: '轮椅',
+      wheelchairHint: '无障碍厕所'
+    },
+    ko: {
+      rain: '비 올 때',
+      rainHint: '역·쇼핑몰 내부 우선',
+      night: '심야',
+      nightHint: '24시간 + 편의점',
+      baby: '아기 동반',
+      babyHint: '기저귀 교환대·수유실',
+      wheelchair: '휠체어',
+      wheelchairHint: '장애인 화장실'
+    },
+    fil: {
+      rain: 'Umuulan',
+      rainHint: 'Unahin istasyon / mall',
+      night: 'Hatinggabi',
+      nightHint: '24h + Konbini',
+      baby: 'May sanggol',
+      babyHint: 'Palitan ng diaper + nursing',
+      wheelchair: 'Wheelchair',
+      wheelchairHint: 'Accessible WC'
+    },
+    ne: {
+      rain: 'पानी परेको',
+      rainHint: 'स्टेशन / मल प्राथमिकता',
+      night: 'राति अबेर',
+      nightHint: '२४ घण्टा + कन्बिनी',
+      baby: 'बच्चासँगै',
+      babyHint: 'डायपर + स्तनपान कक्ष',
+      wheelchair: 'ह्वीलचेयर',
+      wheelchairHint: 'अपाङ्गमैत्री शौचालय'
+    },
+    id: {
+      rain: 'Hujan',
+      rainHint: 'Prioritas stasiun / mal',
+      night: 'Tengah malam',
+      nightHint: '24 jam + Konbini',
+      baby: 'Bawa bayi',
+      babyHint: 'Ganti popok + ruang laktasi',
+      wheelchair: 'Kursi roda',
+      wheelchairHint: 'WC disabilitas'
+    },
+    my: {
+      rain: 'မိုးရွာနေ',
+      rainHint: 'ဘူတာ / မောလ်အတွင်း ဦးစားပေး',
+      night: 'ညနက်',
+      nightHint: '၂၄ နာရီ + Konbini',
+      baby: 'ကလေးပါ',
+      babyHint: 'ဒိုင်ပါလဲ + နို့တိုက်ခန်း',
+      wheelchair: 'ဘီးတပ်ကုလားထိုင်',
+      wheelchairHint: 'မသန်စွမ်း WC'
+    },
+    'pt-BR': {
+      rain: 'Chovendo',
+      rainHint: 'Priorizar estação / shopping',
+      night: 'Madrugada',
+      nightHint: '24h + Konbini',
+      baby: 'Com bebê',
+      babyHint: 'Fraldário + amamentação',
+      wheelchair: 'Cadeirante',
+      wheelchairHint: 'WC acessível'
+    }
+  };
+
+  function getSituationText(key) {
+    var lang = 'vi';
+    try {
+      var dl = typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('lang');
+      if (dl && SITUATION_LABELS[dl]) lang = dl;
+      else if (dl) {
+        var db = String(dl).split('-')[0];
+        if (SITUATION_LABELS[db]) lang = db;
+      }
+    } catch (e) {}
+    return (SITUATION_LABELS[lang] && SITUATION_LABELS[lang][key]) || SITUATION_LABELS.en[key] || key;
+  }
+
   var opts = null;
   var el = {};
   var candidates = [];
@@ -404,12 +527,282 @@
     });
   }
 
+  function renderSituationStrip() {
+    if (!el.situationStrip) return;
+    el.situationStrip.textContent = '';
+    SITUATION_FILTERS.forEach(function (sf) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'situation-btn';
+      btn.setAttribute('data-situation', sf.id);
+      var lbl = getSituationText(sf.id);
+      var hint = getSituationText(sf.id + 'Hint');
+      var top = document.createElement('span');
+      top.className = 'sit-label';
+      top.textContent = sf.ico + ' ' + lbl;
+      var sub = document.createElement('span');
+      sub.className = 'sit-hint';
+      sub.textContent = hint;
+      btn.appendChild(top);
+      btn.appendChild(sub);
+      btn.title = lbl + ' — ' + hint;
+      btn.addEventListener('click', function () {
+        if (window.WCMaps && typeof window.WCMaps.openCategory === 'function') {
+          window.WCMaps.openCategory(sf.cat, null, sf.filter);
+        }
+      });
+      el.situationStrip.appendChild(btn);
+    });
+  }
+
   function applyI18n() {
     if (!opts) return;
     if (el.urgentBtn) el.urgentBtn.textContent = '🚨 ' + nt('urgentBtn');
     if (el.closeBtn) el.closeBtn.textContent = mt('mapClose');
     renderCareStrip();
+    renderSituationStrip();
     if (el.sheet && el.sheet.open) renderEmergencyCard();
+  }
+
+  var EMG119_LABELS = {
+    vi: {
+      title: 'Khẩn cấp tại Nhật — Đọc địa chỉ cho tổng đài',
+      loading: 'Đang lấy địa chỉ tiếng Nhật hiện tại…',
+      noAddr: 'Chưa xác định địa chỉ — hãy đọc tọa độ bên dưới:',
+      call119: 'Gọi 119 (Cứu thương)',
+      call110: 'Gọi 110 (Cảnh sát)',
+      copy: 'Sao chép',
+      copied: 'Đã sao chép địa chỉ!',
+      showBig: 'Phóng to',
+      say: 'Đọc mẫu câu',
+      phrasePrefix: 'ここは '
+    },
+    ja: {
+      title: '緊急通報（119・110）用・現在地住所',
+      loading: '現在地の住所を取得中…',
+      noAddr: '住所を取得できません。下の座標をお伝えください：',
+      call119: '119番（救急・消防）',
+      call110: '110番（警察）',
+      copy: 'コピー',
+      copied: '住所をコピーしました',
+      showBig: '大きく表示',
+      say: '読み上げ',
+      phrasePrefix: 'ここは '
+    },
+    en: {
+      title: 'Emergency Call — Read this address to operator',
+      loading: 'Getting Japanese address…',
+      noAddr: 'Address unavailable — read coordinates below:',
+      call119: 'Call 119 (Ambulance)',
+      call110: 'Call 110 (Police)',
+      copy: 'Copy',
+      copied: 'Address copied!',
+      showBig: 'Full screen',
+      say: 'Speak',
+      phrasePrefix: 'ここは '
+    },
+    zh: {
+      title: '紧急求助 — 向接线员念出此日文地址',
+      loading: '正在获取当前日文地址…',
+      noAddr: '无法获取地址，请报出下方坐标：',
+      call119: '拨打 119（急救）',
+      call110: '拨打 110（报警）',
+      copy: '复制',
+      copied: '已复制地址！',
+      showBig: '放大显示',
+      say: '朗读',
+      phrasePrefix: 'ここは '
+    },
+    ko: {
+      title: '긴급 신고 — 상담원에게 아래 일본어 주소를 읽으세요',
+      loading: '현재 일본어 주소 확인 중…',
+      noAddr: '주소를 가져올 수 없습니다. 아래 좌표를 알려주세요:',
+      call119: '119 전화 (구급)',
+      call110: '110 전화 (경찰)',
+      copy: '복사',
+      copied: '주소가 복사되었습니다!',
+      showBig: '크게 보기',
+      say: '음성 재생',
+      phrasePrefix: 'ここは '
+    },
+    fil: {
+      title: 'Emergency — Basahin ang address na ito sa operator',
+      loading: 'Kinukuha ang Japanese address…',
+      noAddr: 'Walang address — basahin ang coordinates sa ibaba:',
+      call119: 'Tawagan 119 (Ambulansya)',
+      call110: 'Tawagan 110 (Pulis)',
+      copy: 'Kopyahin',
+      copied: 'Nakopya ang address!',
+      showBig: 'Palakihin',
+      say: 'Basahin',
+      phrasePrefix: 'ここは '
+    },
+    ne: {
+      title: 'आपत्कालीन — यो जापानी ठेगाना अपरेटरलाई पढ्नुहोस्',
+      loading: 'हालको जापानी ठेगाना लिँदै…',
+      noAddr: 'ठेगाना उपलब्ध छैन — तलको निर्देशाङ्क भन्नुहोस्:',
+      call119: '119 कल (एम्बुलेन्स)',
+      call110: '110 कल (प्रहरी)',
+      copy: 'कपी',
+      copied: 'ठेगाना कपी भयो!',
+      showBig: 'ठूलो पार्नुहोस्',
+      say: 'सुनाउनुहोस्',
+      phrasePrefix: 'ここは '
+    },
+    id: {
+      title: 'Darurat — Bacakan alamat Jepang ini ke operator',
+      loading: 'Mengambil alamat Jepang saat ini…',
+      noAddr: 'Alamat tidak tersedia — bacakan koordinat di bawah:',
+      call119: 'Panggil 119 (Ambulans)',
+      call110: 'Panggil 110 (Polisi)',
+      copy: 'Salin',
+      copied: 'Alamat disalin!',
+      showBig: 'Perbesar',
+      say: 'Bacakan',
+      phrasePrefix: 'ここは '
+    },
+    my: {
+      title: 'အရေးပေါ် — ဤဂျပန်လိပ်စာကို ဖုန်းဖြေသူအား ဖတ်ပြပါ',
+      loading: 'လက်ရှိဂျပန်လိပ်စာ ရယူနေသည်…',
+      noAddr: 'လိပ်စာမရပါ — အောက်ပါ coordinates ကိုပြောပြပါ:',
+      call119: '119 ခေါ်မည် (လူနာတင်ယာဉ်)',
+      call110: '110 ခေါ်မည် (ရဲ)',
+      copy: 'ကူးယူမည်',
+      copied: 'လိပ်စာကူးယူပြီးပါပြီ!',
+      showBig: 'အကြီးချဲ့မည်',
+      say: 'အသံထွက်',
+      phrasePrefix: 'ここは '
+    },
+    'pt-BR': {
+      title: 'Emergência — Leia este endereço em japonês ao atendente',
+      loading: 'Obtendo endereço em japonês…',
+      noAddr: 'Endereço indisponível — leia as coordenadas abaixo:',
+      call119: 'Ligar 119 (Ambulância)',
+      call110: 'Ligar 110 (Polícia)',
+      copy: 'Copiar',
+      copied: 'Endereço copiado!',
+      showBig: 'Tela cheia',
+      say: 'Falar',
+      phrasePrefix: 'ここは '
+    }
+  };
+
+  function emg119Text(key) {
+    var lang = 'vi';
+    try {
+      var dl = typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('lang');
+      if (dl && EMG119_LABELS[dl]) lang = dl;
+      else if (dl) {
+        var db = String(dl).split('-')[0];
+        if (EMG119_LABELS[db]) lang = db;
+      }
+    } catch (e) {}
+    return (EMG119_LABELS[lang] && EMG119_LABELS[lang][key]) || EMG119_LABELS.en[key] || key;
+  }
+
+  function buildEmergency119Card(org) {
+    var card = document.createElement('div');
+    card.className = 'emg119-card';
+    card.setAttribute('role', 'region');
+    card.setAttribute('aria-label', emg119Text('title'));
+
+    var head = document.createElement('div');
+    head.className = 'emg119-head';
+    head.textContent = '🆘 ' + emg119Text('title');
+    card.appendChild(head);
+
+    var addrEl = document.createElement('p');
+    addrEl.className = 'emg119-addr';
+    addrEl.setAttribute('lang', 'ja');
+    addrEl.textContent = emg119Text('loading');
+    card.appendChild(addrEl);
+
+    var coordEl = document.createElement('p');
+    coordEl.className = 'emg119-coords';
+    var hasOrigin = org && isFinite(Number(org.lat)) && isFinite(Number(org.lon));
+    var coordsStr = hasOrigin ? (Number(org.lat).toFixed(5) + ', ' + Number(org.lon).toFixed(5)) : '';
+    if (coordsStr) coordEl.textContent = 'GPS: ' + coordsStr;
+    card.appendChild(coordEl);
+
+    var currentJa = '';
+
+    var callRow = document.createElement('div');
+    callRow.className = 'emg119-calls';
+    var a119 = document.createElement('a');
+    a119.className = 'emg119-call-btn is-119';
+    a119.href = 'tel:119';
+    a119.textContent = '📞 ' + emg119Text('call119');
+    var a110 = document.createElement('a');
+    a110.className = 'emg119-call-btn is-110';
+    a110.href = 'tel:110';
+    a110.textContent = '📞 ' + emg119Text('call110');
+    callRow.appendChild(a119);
+    callRow.appendChild(a110);
+    card.appendChild(callRow);
+
+    var toolRow = document.createElement('div');
+    toolRow.className = 'emg119-tools';
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-line emg119-mini';
+    copyBtn.textContent = '📋 ' + emg119Text('copy');
+    copyBtn.addEventListener('click', function () {
+      var payload = [currentJa, coordsStr ? ('(' + coordsStr + ')') : ''].filter(Boolean).join(' ');
+      if (!payload) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(
+          function () { if (opts && opts.toast) opts.toast(emg119Text('copied'), 'ok'); },
+          function () { if (opts && opts.toast) opts.toast(payload); }
+        );
+      } else if (opts && opts.toast) {
+        opts.toast(payload);
+      }
+    });
+
+    var bigBtn = document.createElement('button');
+    bigBtn.type = 'button';
+    bigBtn.className = 'btn btn-line emg119-mini';
+    bigBtn.textContent = '📺 ' + emg119Text('showBig');
+    bigBtn.addEventListener('click', function () {
+      var txt = currentJa || coordsStr;
+      if (txt && window.WCSpeech && WCSpeech.showCard) {
+        WCSpeech.showCard('助けてください。現在地は：\n' + txt, '', coordsStr ? ('GPS: ' + coordsStr) : emg119Text('title'));
+      }
+    });
+
+    var sayBtn = document.createElement('button');
+    sayBtn.type = 'button';
+    sayBtn.className = 'btn btn-line emg119-mini';
+    sayBtn.textContent = '🔊 ' + emg119Text('say');
+    sayBtn.addEventListener('click', function () {
+      var txt = currentJa ? (emg119Text('phrasePrefix') + currentJa + ' です。助けてください。') : '';
+      if (txt && window.WCSpeech && WCSpeech.say) WCSpeech.say(txt);
+    });
+
+    toolRow.appendChild(copyBtn);
+    toolRow.appendChild(bigBtn);
+    toolRow.appendChild(sayBtn);
+    card.appendChild(toolRow);
+
+    if (hasOrigin && window.WCGeocode && typeof window.WCGeocode.reverseJa === 'function') {
+      window.WCGeocode.reverseJa(org.lat, org.lon).then(function (res) {
+        if (res && res.addressJa) {
+          currentJa = res.addressJa;
+          addrEl.textContent = res.addressJa;
+        } else {
+          currentJa = (org.label && org.isCustom) ? String(org.label) : '';
+          addrEl.textContent = currentJa || emg119Text('noAddr');
+        }
+      }).catch(function () {
+        addrEl.textContent = (org.label && org.isCustom) ? String(org.label) : emg119Text('noAddr');
+      });
+    } else {
+      currentJa = (org && org.label && org.isCustom) ? String(org.label) : '';
+      addrEl.textContent = currentJa || emg119Text('noAddr');
+    }
+
+    return card;
   }
 
   var api = {
@@ -417,6 +810,7 @@
       opts = config;
       el.urgentBtn = document.getElementById('urgent-compass-btn');
       el.careStrip = document.getElementById('care-strip');
+      el.situationStrip = document.getElementById('situation-strip');
       el.sheet = document.getElementById('emergency-sheet');
       el.title = document.getElementById('emg-title');
       el.closeBtn = document.getElementById('emg-close');
@@ -433,7 +827,9 @@
     closeEmergency: closeEmergency,
     onLanguageChange: applyI18n,
     computeLiveMetrics: computeLiveMetrics,
-    CARE_CARDS: CARE_CARDS
+    buildEmergency119Card: buildEmergency119Card,
+    CARE_CARDS: CARE_CARDS,
+    SITUATION_FILTERS: SITUATION_FILTERS
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
