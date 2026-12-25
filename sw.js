@@ -268,10 +268,20 @@ function showQuakeNotification(payload) {
     tag: (payload && payload.tag) || 'wc-quake-alert',
     renotify: true,
     requireInteraction: !!(payload && payload.requireInteraction),
-    vibrate: [200, 100, 200, 100, 400],
+    vibrate: [300, 150, 300, 150, 600, 150, 300],
     data: { url },
     actions
   });
+}
+
+function broadcastPushAlert(payload) {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    list.forEach((client) => {
+      try {
+        client.postMessage({ type: 'PUSH_ALERT', payload });
+      } catch (e) {}
+    });
+  }).catch(() => {});
 }
 
 self.addEventListener('push', (event) => {
@@ -281,7 +291,7 @@ self.addEventListener('push', (event) => {
   } catch (e) {
     payload = { body: event.data ? event.data.text() : '' };
   }
-  event.waitUntil(showQuakeNotification(payload));
+  event.waitUntil(Promise.all([showQuakeNotification(payload), broadcastPushAlert(payload)]));
 });
 
 self.addEventListener('notificationclick', (event) => {

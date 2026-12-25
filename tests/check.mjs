@@ -2659,6 +2659,20 @@ test('wc-v37 features: WCDisaster push filters, SW push/periodicsync/notificatio
   assert.equal(prefsMod.PREFS.length, 47);
   assert.match(disSrc, /WCPrefectures\.PREFS/);
   assert.doesNotMatch(disSrc, /WCPrefectures\.all\(/);
+
+  // Dark-mode contrast + flash/vibrate/multilingual TTS alert engine
+  assert.match(cssSrc, /select\.auth-input option/);
+  assert.match(cssSrc, /\.alert-flash-overlay/);
+  assert.match(cssSrc, /prefers-color-scheme:dark[\s\S]*?\.quake-card/);
+  assert.equal(typeof dis.triggerEmergencyAlert, 'function');
+  assert.equal(typeof dis.stopEmergencyAlert, 'function');
+  assert.equal(typeof dis.speakAlertText, 'function');
+  assert.equal(dis.resolveTtsLang('vi'), 'vi-VN');
+  assert.equal(dis.resolveTtsLang('ja'), 'ja-JP');
+  assert.equal(dis.resolveTtsLang('en'), 'en-US');
+  assert.equal(dis.resolveTtsLang('pt-BR'), 'pt-BR');
+  assert.match(swSrc, /PUSH_ALERT/);
+  assert.match(appSrc, /PUSH_ALERT/);
 });
 
 if (process.exitCode) {

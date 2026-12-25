@@ -1273,70 +1273,104 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .auth-btn:disabled{opacity:.55;cursor:not-allowed}
 .auth-btn-passkey{background:var(--brand,#0a4f9c);color:#fff;border-color:transparent}
 .auth-btn-google{background:#fff;color:#1f1f1f;border-color:#d0d7de}
-[data-theme="dark"] .auth-btn-google{background:#f8fafc;color:#0f172a}
+html[data-theme="dark"] .auth-btn-google{background:#f8fafc;color:#0f172a}
 .auth-btn-apple{background:#111;color:#fff;border-color:#111}
-[data-theme="dark"] .auth-btn-apple{background:#000;color:#fff;border-color:#333}
+html[data-theme="dark"] .auth-btn-apple{background:#000;color:#fff;border-color:#333}
 .auth-apple-note{margin:0;font-size:.74rem;color:var(--muted);line-height:1.35}
 .auth-user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08));border:1px solid var(--line)}
 .auth-user-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
 .auth-user-meta strong{font-size:.75rem;color:var(--muted)}
-.auth-user-meta span{font-size:.9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-user-meta span{font-size:.9rem;font-weight:700;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .auth-pk-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
-.auth-pk-sec h4{margin:0;font-size:.84rem;font-weight:800}
+.auth-pk-sec h4{margin:0;font-size:.84rem;font-weight:800;color:var(--fg)}
 .auth-pk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.auth-pk-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);font-size:.84rem}
+.auth-pk-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);font-size:.84rem;color:var(--fg)}
 .auth-magic-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
 .auth-cfg-fold{padding-top:8px;border-top:1px solid var(--line)}
 .auth-cfg-fold summary{cursor:pointer;font-size:.8rem;font-weight:700;color:var(--muted)}
 .auth-cfg-body{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .auth-cfg-body label{font-size:.76rem;font-weight:700;color:var(--muted)}
 .auth-input{width:100%;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,var(--surface));color:var(--fg);font:inherit;font-size:.84rem;box-sizing:border-box}
+select.auth-input option{background:var(--surface);color:var(--fg)}
 
 /* ── wc-v36: Community WC reviews, issue reports & offline queue ── */
 .comm-summary{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px;align-items:center}
 .comm-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;font-size:.75rem;font-weight:800;line-height:1.25;border:1px solid transparent}
 .comm-rating-pill{background:rgba(245,179,0,.18);border-color:rgba(180,120,0,.35);color:#7a4e00}
-[data-theme="dark"] .comm-rating-pill{color:#ffd86b;border-color:rgba(255,216,107,.35)}
+html[data-theme="dark"] .comm-rating-pill{color:#ffd86b;border-color:rgba(255,216,107,.45);background:rgba(245,179,0,.22)}
 .comm-tag-pill{background:rgba(10,79,156,.1);border-color:rgba(10,79,156,.22);color:var(--blue-text,var(--fg))}
+html[data-theme="dark"] .comm-tag-pill{color:#b8d9ff;border-color:rgba(120,180,255,.35);background:rgba(79,156,249,.18)}
 .comm-report-pill{background:rgba(200,35,51,.12);border-color:rgba(200,35,51,.3);color:#9f1239}
-[data-theme="dark"] .comm-report-pill{color:#fda4af;border-color:rgba(253,164,175,.35)}
-.comm-pending-pill{background:rgba(100,116,139,.14);border-color:rgba(100,116,139,.35);color:var(--muted)}
-.comm-notice{margin:0;padding:7px 10px;border-radius:10px;background:rgba(245,196,0,.15);border:1px solid rgba(180,130,0,.3);font-size:.78rem;font-weight:700;color:var(--fg);line-height:1.35}
-.comm-sub-label{font-size:.78rem;font-weight:800;color:var(--muted)}
+html[data-theme="dark"] .comm-report-pill{color:#fecdd3;border-color:rgba(253,164,175,.45);background:rgba(225,29,72,.24)}
+.comm-pending-pill{background:rgba(100,116,139,.14);border-color:rgba(100,116,139,.35);color:var(--fg)}
+.comm-notice{margin:0;padding:7px 10px;border-radius:10px;background:rgba(245,196,0,.15);border:1px solid rgba(180,130,0,.35);font-size:.78rem;font-weight:700;color:var(--fg);line-height:1.35}
+.comm-sub-label{font-size:.78rem;font-weight:800;color:var(--fg)}
 .rev-stars{display:flex;gap:6px;align-items:center}
 .rev-star-btn{flex:1;min-height:44px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg,var(--surface));color:var(--muted);font-size:1.5rem;line-height:1;cursor:pointer;transition:transform .1s ease,border-color .15s ease}
 .rev-star-btn.active{color:#d97706;border-color:#d97706;background:rgba(245,179,0,.14)}
-[data-theme="dark"] .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
+html[data-theme="dark"] .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
 .rev-star-btn:active{transform:scale(.95)}
 .report-types-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.report-type-btn{min-height:42px;justify-content:center;text-align:center;font-weight:800}
+.report-type-btn{min-height:42px;justify-content:center;text-align:center;font-weight:800;color:var(--fg)}
 .rev-recent{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line);max-height:190px;overflow-y:auto}
 .rev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rev-item{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,var(--surface));display:flex;flex-direction:column;gap:2px}
 .rev-item-top{font-size:.76rem;font-weight:800;color:var(--fg)}
-.rev-item-tags{font-size:.73rem;font-weight:700;color:var(--blue-text,var(--muted))}
+.rev-item-tags{font-size:.73rem;font-weight:700;color:var(--blue-text,var(--fg))}
 .rev-item-comment{font-size:.8rem;color:var(--fg);line-height:1.35;word-break:break-word}
 
 /* ── wc-v37: Earthquake & tsunami push alert settings ── */
+.quake-card{color:var(--fg)}
+.quake-title{color:var(--fg)}
+.quake-row,.quake-status,.quake-attr{color:var(--fg)}
 .quake-alert-fold{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .quake-alert-fold summary{cursor:pointer;font-size:.82rem;font-weight:800;color:var(--fg);list-style:none}
 .quake-alert-fold summary::-webkit-details-marker{display:none}
 .quake-alert-body{display:flex;flex-direction:column;gap:7px;margin-top:8px}
-.quake-alert-lbl{font-size:.76rem;font-weight:700;color:var(--muted)}
+.quake-alert-lbl{font-size:.78rem;font-weight:700;color:var(--fg)}
 .quake-alert-check{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--fg);cursor:pointer}
 .quake-alert-check input{width:18px;height:18px}
 .quake-alert-actions{display:flex;flex-wrap:wrap;gap:8px}
 .quake-alert-actions .btn{flex:1 1 auto;min-height:40px;font-size:.84rem}
-.quake-alert-status{margin:0;font-size:.76rem;color:var(--muted);line-height:1.35}
+.quake-alert-status{margin:0;font-size:.78rem;font-weight:600;color:var(--muted);line-height:1.35}
 .quake-card-compact{padding:10px 14px}
 .quake-card-fold{width:100%}
-.quake-card-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.quake-card-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;color:var(--fg)}
 .quake-card-summary::-webkit-details-marker{display:none}
-.quake-card-summary .quake-title{margin:0}
+.quake-card-summary .quake-title{margin:0;color:var(--fg)}
 .quake-fold-chev{font-size:.9rem;color:var(--muted);transition:transform .18s ease}
 .quake-card-fold[open] .quake-fold-chev{transform:rotate(180deg)}
-.quake-card-body{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.quake-card-body{margin-top:8px;display:flex;flex-direction:column;gap:8px;color:var(--fg)}
 .quake-card-body .quake-head{justify-content:flex-end;margin:0}
+
+/* Respect OS prefers-color-scheme:dark when user hasn't forced light mode */
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]) .auth-btn-google{background:#f8fafc;color:#0f172a}
+  html:not([data-theme="light"]) .auth-btn-apple{background:#000;color:#fff;border-color:#333}
+  html:not([data-theme="light"]) .comm-rating-pill{color:#ffd86b;border-color:rgba(255,216,107,.45);background:rgba(245,179,0,.22)}
+  html:not([data-theme="light"]) .comm-tag-pill{color:#b8d9ff;border-color:rgba(120,180,255,.35);background:rgba(79,156,249,.18)}
+  html:not([data-theme="light"]) .comm-report-pill{color:#fecdd3;border-color:rgba(253,164,175,.45);background:rgba(225,29,72,.24)}
+  html:not([data-theme="light"]) .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
+  html:not([data-theme="light"]) .quake-card,
+  html:not([data-theme="light"]) .quake-title,
+  html:not([data-theme="light"]) .quake-alert-lbl,
+  html:not([data-theme="light"]) .quake-alert-check,
+  html:not([data-theme="light"]) .quake-card-summary{color:#e9eff6}
+  html:not([data-theme="light"]) .quake-alert-status,
+  html:not([data-theme="light"]) .quake-fold-chev{color:#b8c7d9}
+}
+
+/* Emergency alert screen strobe fallback (when camera LED torch isn't available) */
+@keyframes wcAlertStrobe{
+  0%,100%{background:rgba(220,38,38,.78)}
+  50%{background:rgba(255,255,255,.9)}
+}
+.alert-flash-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;animation:wcAlertStrobe .45s linear infinite;cursor:pointer}
+.alert-flash-card{background:#111827;color:#ffffff;border:3px solid #ef4444;border-radius:18px;padding:18px 22px;max-width:420px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.5)}
+.alert-flash-card h3{margin:0 0 8px;font-size:1.15rem;font-weight:900;color:#fecaca}
+.alert-flash-card p{margin:0 0 12px;font-size:.95rem;font-weight:700;color:#f8fafc;line-height:1.4}
+.alert-flash-stop{min-height:42px;padding:8px 18px;border-radius:10px;border:0;background:#ef4444;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+
 
 
 

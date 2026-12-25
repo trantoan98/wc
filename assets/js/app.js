@@ -1081,7 +1081,10 @@
       }).catch(function () {});
     });
     navigator.serviceWorker.addEventListener('message', function (ev) {
-      if (ev.data && ev.data.type === 'OPEN_SHELTER') {
+      if (!ev.data) return;
+      if (ev.data.type === 'PUSH_ALERT' && window.WCDisaster && typeof WCDisaster.triggerEmergencyAlert === 'function') {
+        WCDisaster.triggerEmergencyAlert(ev.data.payload || {});
+      } else if (ev.data.type === 'OPEN_SHELTER') {
         switchTab('wc');
         if (window.WCDisaster && typeof WCDisaster.openNearestShelter === 'function') {
           WCDisaster.openNearestShelter();

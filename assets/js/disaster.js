@@ -16,6 +16,20 @@
   var QUAKE_SYNC_TAG = 'wc-quake-check';
   var ALERT_SCALES = [10, 20, 30, 40, 45, 50, 55, 60, 70];
 
+  var TTS_LANG_MAP = {
+    vi: 'vi-VN',
+    ja: 'ja-JP',
+    en: 'en-US',
+    zh: 'zh-CN',
+    ko: 'ko-KR',
+    fil: 'fil-PH',
+    ne: 'ne-NP',
+    id: 'id-ID',
+    my: 'my-MM',
+    'pt-BR': 'pt-BR',
+    pt: 'pt-BR'
+  };
+
   var PUSH_LABELS = {
     vi: {
       toggle: 'Cảnh báo đẩy (động đất / sóng thần)',
@@ -23,6 +37,10 @@
       allJapan: 'Toàn Nhật Bản',
       minScaleLabel: 'Cường độ (Shindo) tối thiểu',
       tsunamiLabel: 'Nhận cảnh báo sóng thần',
+      flashLabel: 'Nháy đèn flash / màn hình',
+      vibrateLabel: 'Rung mạnh khi có cảnh báo',
+      speakLabel: 'Đọc to nội dung nguy hiểm theo ngôn ngữ',
+      stopAlertBtn: 'Dừng cảnh báo',
       enableBtn: 'Bật cảnh báo đẩy',
       disableBtn: 'Tắt cảnh báo',
       testBtn: 'Thử thông báo',
@@ -41,6 +59,10 @@
       allJapan: '全国',
       minScaleLabel: '最小震度',
       tsunamiLabel: '津波警報も受け取る',
+      flashLabel: 'フラッシュ点滅（ライト／画面）',
+      vibrateLabel: 'バイブレーションで警告',
+      speakLabel: '危険内容を音声で読み上げ',
+      stopAlertBtn: '警告を停止',
       enableBtn: '通知を有効にする',
       disableBtn: '通知をオフにする',
       testBtn: 'テスト通知',
@@ -59,6 +81,10 @@
       allJapan: 'All Japan',
       minScaleLabel: 'Minimum Shindo',
       tsunamiLabel: 'Include tsunami warnings',
+      flashLabel: 'Flash torch / screen strobe',
+      vibrateLabel: 'Strong vibration alert',
+      speakLabel: 'Read danger alert aloud in your language',
+      stopAlertBtn: 'Stop alert',
       enableBtn: 'Enable alerts',
       disableBtn: 'Disable alerts',
       testBtn: 'Test notification',
@@ -663,6 +689,9 @@
       prefJa: '',
       minScale: 30,
       tsunamiEnabled: true,
+      flashEnabled: true,
+      vibrateEnabled: true,
+      speakEnabled: true,
       mode: 'off',
       lang: getLang()
     };
@@ -677,6 +706,9 @@
         prefJa: String(parsed.prefJa || ''),
         minScale: ALERT_SCALES.indexOf(Number(parsed.minScale)) >= 0 ? Number(parsed.minScale) : 30,
         tsunamiEnabled: parsed.tsunamiEnabled !== false,
+        flashEnabled: parsed.flashEnabled !== false,
+        vibrateEnabled: parsed.vibrateEnabled !== false,
+        speakEnabled: parsed.speakEnabled !== false,
         mode: String(parsed.mode || 'off'),
         lang: String(parsed.lang || getLang())
       };
@@ -707,6 +739,9 @@
       prefJa: next && next.prefJa != null ? String(next.prefJa) : cur.prefJa,
       minScale: next && ALERT_SCALES.indexOf(Number(next.minScale)) >= 0 ? Number(next.minScale) : cur.minScale,
       tsunamiEnabled: next && typeof next.tsunamiEnabled === 'boolean' ? next.tsunamiEnabled : cur.tsunamiEnabled,
+      flashEnabled: next && typeof next.flashEnabled === 'boolean' ? next.flashEnabled : cur.flashEnabled,
+      vibrateEnabled: next && typeof next.vibrateEnabled === 'boolean' ? next.vibrateEnabled : cur.vibrateEnabled,
+      speakEnabled: next && typeof next.speakEnabled === 'boolean' ? next.speakEnabled : cur.speakEnabled,
       mode: next && next.mode ? String(next.mode) : cur.mode,
       lang: getLang()
     };
@@ -851,10 +886,149 @@
     return Promise.resolve(updated);
   }
 
+  var flashOverlayEl = null;
+  var flashStopTimer = null;
+  var torchInterval = null;
+  var torchStream = null;
+
+  function resolveTtsLang(lang) {
+    var l = String(lang || getLang() || 'vi');
+    if (TTS_LANG_MAP[l]) return TTS_LANG_MAP[l];
+    var base = l.split('-')[0];
+    return TTS_LANG_MAP[base] || 'ja-JP';
+  }
+
+  function speakAlertText(text, lang) {
+    if (!text || typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+      return false;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      var utt = new window.SpeechSynthesisUtterance(String(text));
+      utt.lang = resolveTtsLang(lang);
+      utt.rate = 0.98;
+      utt.volume = 1;
+      window.speechSynthesis.speak(utt);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function triggerVibrate() {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { return !!navigator.vibrate([300, 150, 300, 150, 600, 150, 300]); } catch (e) {}
+    }
+    return false;
+  }
+
+  function stopTorchFlash() {
+    if (torchInterval) { clearInterval(torchInterval); torchInterval = null; }
+    if (torchStream) {
+      try {
+        var tracks = torchStream.getVideoTracks();
+        tracks.forEach(function (tr) {
+          try { tr.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
+          try { tr.stop(); } catch (e) {}
+        });
+      } catch (e) {}
+      torchStream = null;
+    }
+  }
+
+  function triggerTorchFlash() {
+    stopTorchFlash();
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      return Promise.resolve(false);
+    }
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(function (stream) {
+        torchStream = stream;
+        var track = stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (!track || typeof track.applyConstraints !== 'function') { stopTorchFlash(); return false; }
+        var caps = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+        if (!caps || !caps.torch) { stopTorchFlash(); return false; }
+        var on = false;
+        var count = 0;
+        torchInterval = setInterval(function () {
+          on = !on;
+          count++;
+          try { track.applyConstraints({ advanced: [{ torch: on }] }); } catch (e) {}
+          if (count >= 10) stopTorchFlash();
+        }, 260);
+        return true;
+      })
+      .catch(function () { return false; });
+  }
+
+  function stopEmergencyAlert() {
+    stopTorchFlash();
+    if (flashStopTimer) { clearTimeout(flashStopTimer); flashStopTimer = null; }
+    if (flashOverlayEl && flashOverlayEl.parentNode) {
+      flashOverlayEl.parentNode.removeChild(flashOverlayEl);
+    }
+    flashOverlayEl = null;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(0); } catch (e) {}
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function showScreenFlashOverlay(title, body) {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (flashOverlayEl && flashOverlayEl.parentNode) flashOverlayEl.parentNode.removeChild(flashOverlayEl);
+    var ov = document.createElement('div');
+    ov.className = 'alert-flash-overlay';
+    ov.setAttribute('role', 'alertdialog');
+    ov.setAttribute('aria-live', 'assertive');
+    var card = document.createElement('div');
+    card.className = 'alert-flash-card';
+    var h = document.createElement('h3');
+    h.textContent = String(title || pt('testTitle'));
+    var p = document.createElement('p');
+    p.textContent = String(body || pt('testBody'));
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'alert-flash-stop';
+    btn.textContent = pt('stopAlertBtn');
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      stopEmergencyAlert();
+    });
+    card.appendChild(h);
+    card.appendChild(p);
+    card.appendChild(btn);
+    ov.appendChild(card);
+    ov.addEventListener('click', stopEmergencyAlert);
+    flashOverlayEl = ov;
+    document.body.appendChild(ov);
+    if (flashStopTimer) clearTimeout(flashStopTimer);
+    flashStopTimer = setTimeout(stopEmergencyAlert, 4500);
+  }
+
+  function triggerEmergencyAlert(payload) {
+    var prefs = getAlertPrefs();
+    var title = (payload && payload.title) || pt('testTitle');
+    var body = (payload && payload.body) || pt('testBody');
+    var lang = (payload && payload.lang) || getLang();
+    if (prefs.vibrateEnabled) triggerVibrate();
+    if (prefs.flashEnabled) {
+      triggerTorchFlash();
+      showScreenFlashOverlay(title, body);
+    }
+    if (prefs.speakEnabled) {
+      var spoken = [title, body].filter(Boolean).join('. ');
+      speakAlertText(spoken.replace(/[⚠️🌊🔔🛟]/g, '').trim(), lang);
+    }
+  }
+
   function sendTestNotification() {
     var title = pt('testTitle');
     var body = pt('testBody');
     var shelterTitle = t('shelterBtn');
+    triggerEmergencyAlert({ title: title, body: body, lang: getLang() });
     if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       navigator.serviceWorker.ready.then(function (reg) {
         if (reg && typeof reg.showNotification === 'function') {
@@ -862,6 +1036,7 @@
             body: body,
             icon: 'assets/icons/icon-192.png',
             tag: 'wc-quake-test',
+            vibrate: [300, 150, 300, 150, 600, 150, 300],
             data: { url: './?go=shelter' },
             actions: [{ action: 'shelter', title: shelterTitle }]
           });
@@ -947,6 +1122,23 @@
     tsLbl.appendChild(alertTsunamiChk);
     tsLbl.appendChild(tsTxt);
     body.appendChild(tsLbl);
+
+    function addAlertToggle(checked, labelText, onToggle) {
+      var lbl = document.createElement('label');
+      lbl.className = 'quake-alert-check';
+      var chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = checked;
+      chk.addEventListener('change', function () { onToggle(!!chk.checked); });
+      var sp = document.createElement('span');
+      sp.textContent = labelText;
+      lbl.appendChild(chk);
+      lbl.appendChild(sp);
+      body.appendChild(lbl);
+    }
+    addAlertToggle(prefs.flashEnabled, '🔦 ' + pt('flashLabel'), function (v) { saveAlertPrefs({ flashEnabled: v }); });
+    addAlertToggle(prefs.vibrateEnabled, '📳 ' + pt('vibrateLabel'), function (v) { saveAlertPrefs({ vibrateEnabled: v }); });
+    addAlertToggle(prefs.speakEnabled, '🔊 ' + pt('speakLabel'), function (v) { saveAlertPrefs({ speakEnabled: v }); });
 
     var btnRow = document.createElement('div');
     btnRow.className = 'quake-alert-actions';
@@ -1110,6 +1302,11 @@
     saveAlertPrefs: saveAlertPrefs,
     enableAlerts: enableAlerts,
     disableAlerts: disableAlerts,
+    TTS_LANG_MAP: TTS_LANG_MAP,
+    resolveTtsLang: resolveTtsLang,
+    speakAlertText: speakAlertText,
+    triggerEmergencyAlert: triggerEmergencyAlert,
+    stopEmergencyAlert: stopEmergencyAlert,
     openNearestShelter: openNearestShelter,
     matchShelterTileKeys: matchShelterTileKeys,
     findNearestShelters: findNearestShelters,
