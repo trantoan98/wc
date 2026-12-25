@@ -227,12 +227,12 @@
 
   function nt(key, vars) {
     var s = (opts && opts.trSection('nearby', key)) || key;
-    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', String(vars[k])); });
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
     return s;
   }
   function mt(key, vars) {
     var s = (opts && opts.trSection('map', key)) || key;
-    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', String(vars[k])); });
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
     return s;
   }
   function fmtDist(m) {
@@ -509,7 +509,8 @@
         ap.textContent = am.ico + ' ' + am.text;
         bRow.appendChild(ap);
       }
-      (it.badges || []).forEach(function (bd) {
+      var dyBadges = (window.WCProviders && WCProviders.buildItemBadges) ? WCProviders.buildItemBadges(it, activeTab) : (it.badges || []);
+      dyBadges.forEach(function (bd) {
         var sp = document.createElement('span');
         sp.className = 'res-badge';
         sp.textContent = bd;
@@ -613,7 +614,6 @@
   function runSearch(forceFreshGps, forceFreshApi) {
     if (!window.WCMaps || !WCMaps.searchNearbyWithWalk) return;
     var rid = ++reqId;
-    hasSearched = true;
     isCollapsed = false;
     lastApiState = null;
     el.status.textContent = nt('loading');
@@ -626,6 +626,7 @@
 
     originPromise.then(function (origin) {
       if (rid !== reqId) return;
+      hasSearched = true;
       lastOrigin = origin;
       lastWalkSorted = false;
       return WCMaps.searchNearbyWithWalk(activeTab, origin, function (partial) {

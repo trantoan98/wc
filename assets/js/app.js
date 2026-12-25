@@ -52,11 +52,37 @@
   }
 
   var toastEl = $('#toast'), toastTimer;
+  var toastSupportsPopover = !!(toastEl && typeof toastEl.showPopover === 'function' && typeof toastEl.hidePopover === 'function');
+  if (toastSupportsPopover) {
+    try { toastEl.setAttribute('popover', 'manual'); } catch (e) { toastSupportsPopover = false; }
+  }
+  function getTopOpenDialog() {
+    var dialogs = $$('dialog[open]');
+    return dialogs.length ? dialogs[dialogs.length - 1] : null;
+  }
   function toast(text, kind) {
+    if (!toastEl) return;
     toastEl.textContent = text;
     toastEl.className = 'toast on' + (kind === 'ok' ? ' ok' : '');
+    if (toastSupportsPopover) {
+      try {
+        if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+        toastEl.showPopover();
+      } catch (e) {}
+    } else {
+      var topDlg = getTopOpenDialog();
+      var host = topDlg || document.body;
+      if (toastEl.parentNode !== host) host.appendChild(toastEl);
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('on');
+      if (toastSupportsPopover) {
+        try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch (e) {}
+      } else if (toastEl.parentNode !== document.body) {
+        document.body.appendChild(toastEl);
+      }
+    }, 2400);
   }
 
   function trCore(key) { return (currentPack && currentPack.core && currentPack.core[key]) || key; }
@@ -82,6 +108,11 @@
     document.title = trCore('pageTitle');
     var metaDesc = $('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', trCore('metaDesc'));
+    var canon = $('link[rel="canonical"]');
+    if (canon) {
+      var baseCanon = 'https://trantoan98.github.io/wc/';
+      canon.setAttribute('href', currentLang === 'vi' ? baseCanon : (baseCanon + '?lang=' + encodeURIComponent(currentLang)));
+    }
     var sel = $('#language');
     if (sel) { sel.value = currentLang; sel.setAttribute('aria-label', trCore('langLabel')); }
     $$('[data-i18n]').forEach(function (el) { el.textContent = trCore(el.getAttribute('data-i18n')); });
@@ -312,12 +343,16 @@
     if (forceFresh) reqOpts.cache = 'no-cache';
     return fetch(rel, reqOpts).then(function (res) {
       if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
-      var putP = (typeof caches !== 'undefined')
-        ? caches.open(DATA_CACHE_NAME).then(function (c) { return c.put(absUrl, res.clone()); }).catch(function () {})
-        : Promise.resolve();
+      var cloned = null;
+      if (typeof caches !== 'undefined' && typeof res.clone === 'function') {
+        try { cloned = res.clone(); } catch (e) { cloned = null; }
+      }
       return res.json().then(function (d) {
         tileDataCache[key] = d;
-        return putP.then(function () { return d; });
+        if (!cloned) return d;
+        return caches.open(DATA_CACHE_NAME)
+          .then(function (c) { return c.put(absUrl, cloned); })
+          .then(function () { return d; });
       });
     });
   }
@@ -874,7 +909,10 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if (tab === 'weather') { var w = $('#weather'); if (w) w.open = true; }
-    if (tab === 'personal') { var p = $('#personal-panel'); if (p) p.open = true; }
+    if (tab === 'personal') {
+      var p = $('#personal-panel'); if (p) p.open = true;
+      if (window.WCFavorites && WCFavorites.renderIfDirty) WCFavorites.renderIfDirty();
+    }
     if (!(opts && opts.noScroll)) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   $$('.thumb-nav button, .app-tabs button').forEach(function (btn) {

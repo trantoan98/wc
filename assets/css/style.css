@@ -905,8 +905,8 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 
 /* Toast */
 .toast{
-  position:fixed;left:50%;
-  bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 14px);
+  position:fixed;inset:auto auto calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 14px) 50%;
+  margin:0;border:0;
   transform:translateX(-50%);
   max-width:90vw;padding:10px 16px;border-radius:12px;
   background:var(--ink);color:#fff;font-weight:700;text-align:center;
@@ -915,6 +915,7 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 }
 .toast.on{opacity:1}
 .toast.ok{background:var(--ok)}
+.toast:popover-open{display:block}
 
 /* Top app tabs (tablet/desktop >= 768px; mobile uses fixed bottom thumb-nav) */
 .app-tabs{display:none;gap:7px;margin-top:11px;flex-wrap:wrap}

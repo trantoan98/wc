@@ -327,6 +327,15 @@
     curState = createProgressState();
     active = true;
     resumeAudio();
+    // Unlock iOS Safari speechSynthesis synchronously inside the user gesture before delayed chime playback
+    if (canSpeak() && settings.chime && hooks.introText) {
+      try {
+        var prime = new window.SpeechSynthesisUtterance('');
+        prime.volume = 0;
+        prime.lang = String(hooks.locale || 'vi-VN').replace('_', '-');
+        window.speechSynthesis.speak(prime);
+      } catch (e) {}
+    }
     requestWakeLock();
     if (hooks.introText) announce(hooks.introText, hooks.locale, 'start');
     return true;

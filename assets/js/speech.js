@@ -59,11 +59,12 @@
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
-      document.body.appendChild(ta);
+      var host = (stage && stage.open) ? stage : document.body;
+      host.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      if (opts && opts.toast) opts.toast(ui('copiedPhrase'), 'ok');
+      var ok = document.execCommand('copy');
+      host.removeChild(ta);
+      if (opts && opts.toast) opts.toast(ok ? ui('copiedPhrase') : text, ok ? 'ok' : '');
     } catch (e) {
       if (opts && opts.toast) opts.toast(text);
     }

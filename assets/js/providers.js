@@ -3,7 +3,6 @@
   'use strict';
 
   var OVERPASS_URLS = [
-    'https://overpass.private.coffee/api/interpreter',
     'https://ovp.dresel.systems/api-as/interpreter',
     'https://maps.vk.com/osm/tools/overpass/api/interpreter',
     'https://overpass-api.de/api/interpreter',
@@ -391,10 +390,10 @@
     publicToilet: '{ ?osm osmkey:amenity "toilets" } UNION { ?osm osmkey:toilets "yes" ; <https://www.openstreetmap.org/wiki/Key:toilets:access> "yes" } UNION { ?osm osmkey:toilets "yes" ; <https://www.openstreetmap.org/wiki/Key:toilets:access> "public" } UNION { ?osm osmkey:toilets "yes" ; <https://www.openstreetmap.org/wiki/Key:toilets:access> "permissive" }',
     wheelchairToilet: '{ ?osm osmkey:amenity "toilets" ; osmkey:wheelchair "yes" } UNION { ?osm osmkey:amenity "toilets" ; <https://www.openstreetmap.org/wiki/Key:toilets:wheelchair> "yes" }',
     ostomateToilet: '{ ?osm osmkey:amenity "toilets" ; <https://www.openstreetmap.org/wiki/Key:toilets:ostomate> "yes" } UNION { ?osm osmkey:amenity "toilets" ; <https://www.openstreetmap.org/wiki/Key:toilets:ostomy> "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:ostomate "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:ostomy "yes" }',
-    babyToilet: '{ ?osm osmkey:amenity "toilets" ; osmkey:changing_table "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:diaper "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:baby_feeding "yes" }',
+    babyToilet: '{ ?osm osmkey:amenity "toilets" ; osmkey:changing_table "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:diaper "yes" } UNION { ?osm osmkey:amenity "toilets" ; <https://www.openstreetmap.org/wiki/Key:toilets:changing_table> "yes" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:baby_feeding "yes" }',
     stationToilet: '?osm osmkey:railway "station" .',
     mallToilet: '{ ?osm osmkey:shop "mall" } UNION { ?osm osmkey:shop "department_store" }',
-    toilet24h: '?osm osmkey:amenity "toilets" ; osmkey:opening_hours "24/7" .',
+    toilet24h: '{ ?osm osmkey:amenity "toilets" ; osmkey:opening_hours "24/7" } UNION { ?osm osmkey:amenity "toilets" ; osmkey:opening_hours "00:00-24:00" }',
     parking: '?osm osmkey:amenity "parking" .',
     supermarket: '?osm osmkey:shop "supermarket" .',
     homeCenter: '{ ?osm osmkey:shop "doityourself" } UNION { ?osm osmkey:shop "hardware" }',
@@ -422,10 +421,10 @@
     var pt = 'POINT(' + Number(lon).toFixed(5) + ' ' + Number(lat).toFixed(5) + ')';
     var isWc = !!QLEVER_WC_CATS[catKey];
     var vars = isWc
-      ? '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?toilets ?access ?taccess ?oh ?wc ?twc ?fee ?tfee ?level ?floor ?pos ?bidet ?washlet ?hseat ?male ?female ?unisex ?ostomate ?ostomy ?nursing ?paper ?hw ?indoor ?addr ?desc'
+      ? '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?toilets ?access ?taccess ?oh ?wc ?twc ?fee ?tfee ?level ?floor ?pos ?bidet ?washlet ?hseat ?male ?female ?unisex ?ostomate ?ostomy ?nursing ?ctable ?diaper ?paper ?hw ?indoor ?addr ?desc'
       : '?osm (geof:centroid(?g) AS ?loc) (geof:distance(?g, "' + pt + '"^^geo:wktLiteral) AS ?dist) ?name ?brand ?amenity ?shop ?oh ?fee ?covered ?cap ?addr ?op';
     var optsBlock = isWc
-      ? 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:toilets ?toilets } OPTIONAL { ?osm osmkey:access ?access } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:access> ?taccess } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm osmkey:wheelchair ?wc } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:wheelchair> ?twc } OPTIONAL { ?osm osmkey:fee ?fee } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:fee> ?tfee } OPTIONAL { ?osm osmkey:level ?level } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:floor> ?floor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:position> ?pos } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:bidet> ?bidet } OPTIONAL { ?osm osmkey:washlet ?washlet } OPTIONAL { ?osm osmkey:heated_seat ?hseat } OPTIONAL { ?osm osmkey:male ?male } OPTIONAL { ?osm osmkey:female ?female } OPTIONAL { ?osm osmkey:unisex ?unisex } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomate> ?ostomate } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomy> ?ostomy } OPTIONAL { ?osm osmkey:baby_feeding ?nursing } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:paper_supplied> ?paper } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:handwashing> ?hw } OPTIONAL { ?osm osmkey:indoor ?indoor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:description ?desc }'
+      ? 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:toilets ?toilets } OPTIONAL { ?osm osmkey:access ?access } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:access> ?taccess } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm osmkey:wheelchair ?wc } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:wheelchair> ?twc } OPTIONAL { ?osm osmkey:fee ?fee } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:fee> ?tfee } OPTIONAL { ?osm osmkey:level ?level } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:floor> ?floor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:position> ?pos } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:bidet> ?bidet } OPTIONAL { ?osm osmkey:washlet ?washlet } OPTIONAL { ?osm osmkey:heated_seat ?hseat } OPTIONAL { ?osm osmkey:male ?male } OPTIONAL { ?osm osmkey:female ?female } OPTIONAL { ?osm osmkey:unisex ?unisex } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomate> ?ostomate } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:ostomy> ?ostomy } OPTIONAL { ?osm osmkey:baby_feeding ?nursing } OPTIONAL { ?osm osmkey:changing_table ?ctable } OPTIONAL { ?osm osmkey:diaper ?diaper } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:paper_supplied> ?paper } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:toilets:handwashing> ?hw } OPTIONAL { ?osm osmkey:indoor ?indoor } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:description ?desc }'
       : 'OPTIONAL { ?osm osmkey:name ?name } OPTIONAL { ?osm osmkey:brand ?brand } OPTIONAL { ?osm osmkey:amenity ?amenity } OPTIONAL { ?osm osmkey:shop ?shop } OPTIONAL { ?osm osmkey:opening_hours ?oh } OPTIONAL { ?osm osmkey:fee ?fee } OPTIONAL { ?osm osmkey:covered ?covered } OPTIONAL { ?osm osmkey:capacity ?cap } OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:addr:full> ?addr } OPTIONAL { ?osm osmkey:operator ?op }';
     return 'PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>\n' +
       'PREFIX geo: <http://www.opengis.net/ont/geosparql#>\n' +
@@ -457,6 +456,7 @@
       ['pos', 'toilets:position'], ['bidet', 'toilets:bidet'], ['washlet', 'washlet'],
       ['hseat', 'heated_seat'], ['male', 'male'], ['female', 'female'], ['unisex', 'unisex'],
       ['ostomate', 'toilets:ostomate'], ['ostomy', 'toilets:ostomy'], ['nursing', 'baby_feeding'],
+      ['ctable', 'changing_table'], ['diaper', 'diaper'],
       ['paper', 'toilets:paper_supplied'], ['hw', 'toilets:handwashing'], ['indoor', 'indoor'],
       ['addr', 'addr:full'], ['desc', 'description'], ['op', 'operator']
     ];
@@ -902,6 +902,27 @@
       winner.isWheelchair = loser.isWheelchair;
     }
     if (!winner.osmId && loser.osmId) { winner.osmType = loser.osmType; winner.osmId = loser.osmId; }
+    winner.badges = buildItemBadges(winner, winner.catKey || '');
+  }
+
+  function buildItemBadges(it, catKey) {
+    if (!it) return [];
+    var badges = [];
+    if (it.hasIndoorToilet) badges.push('🚻 ' + nt('indoorWcBadge'));
+    if (it.level) badges.push('🏢 ' + it.level);
+    if (it.gateStatus === 'inside') badges.push('🎫 ' + nt('gateInsideShort'));
+    else if (it.gateStatus === 'outside') badges.push('🚶 ' + nt('gateOutsideShort'));
+    if (it.is24h) badges.push(mt('badge24h'));
+    else if (it.nightTier === 'confirmed') badges.push('🌙 ' + nt('nightBadge'));
+    if (it.isWheelchair || it.wheelchairStatus === 'yes') badges.push(mt('badgeWheelchair'));
+    if (it.feeStatus === 'free') badges.push(mt('badgeFree'));
+    if (catKey === 'bikeParking' || catKey === 'mopedParking' || (!catKey && (it.isCovered || it.capacity))) {
+      if (it.isCovered) badges.push('☂️ ' + nt('routeParkCovered'));
+      if (it.capacity) badges.push('🅿️ ' + it.capacity);
+    }
+    if (it.hasSeated) badges.push('🚽 ' + nt('extraSeated'));
+    if (it.hasWashlet) badges.push('💦 ' + nt('extraWashlet'));
+    return badges;
   }
 
   function dedupeAndSort(items, limit) {
@@ -1369,6 +1390,7 @@
     evalHoursInfo: evalHoursInfo,
     formatOverpassItem: formatOverpassItem,
     formatLocalRow: formatLocalRow,
+    buildItemBadges: buildItemBadges,
     buildOverpassQuery: buildOverpassQuery,
     getOrderedOverpassMirrors: getOrderedOverpassMirrors,
     queryOverpass: queryOverpass,

@@ -70,7 +70,7 @@
   function searchSync(raw, limit) {
     if (!indexed || !indexed.length) return [];
     var q = String(raw || '').trim();
-    if (!q || q.length < 2) return [];
+    if (!q || (q.length < 2 && !/[\u4E00-\u9FFF]/.test(q))) return [];
     var qNorm = normLatin(q);
     var qCompact = qNorm.replace(/\b(station|eki|st)\b/g, '').replace(/[- ]+/g, '');
     var qHira = kataToHira(q).replace(/\s+/g, '');

@@ -169,6 +169,11 @@
     if (el.distEl) {
       el.distEl.textContent = (m.isWalk ? '🚶 ' : '') + fmtDist(m.distM) + ' · ~' + fmtDur(m.durS);
     }
+    if (el.compassBtn) {
+      el.compassBtn.classList.toggle('btn-solid', compassOn);
+      el.compassBtn.classList.toggle('btn-line', !compassOn);
+      el.compassBtn.textContent = '🧭 ' + nt(compassOn ? 'compassOn' : 'compassBtn');
+    }
     if (el.dirLabel) {
       var brgRounded = Math.round(m.bearing);
       el.dirLabel.textContent = compassDir(m.bearing) + ' (' + brgRounded + '°)' + (liveHeading ? (' · ' + nt('compassOn')) : '');
@@ -244,6 +249,7 @@
     if (window.WCLocate && WCLocate.startCompass && typeof window.DeviceOrientationEvent !== 'undefined') {
       var cmp = document.createElement('button'); cmp.type = 'button'; cmp.className = 'btn ' + (compassOn ? 'btn-solid' : 'btn-line');
       cmp.textContent = '🧭 ' + nt(compassOn ? 'compassOn' : 'compassBtn');
+      el.compassBtn = cmp;
       cmp.addEventListener('click', function () {
         if (compassOn) {
           WCLocate.stopCompass();
@@ -261,6 +267,8 @@
         }).catch(function () { if (opts && opts.toast) opts.toast(nt('compassNoSensor')); });
       });
       acts.appendChild(cmp);
+    } else {
+      el.compassBtn = null;
     }
 
     var speakBtn = document.createElement('button'); speakBtn.type = 'button'; speakBtn.className = 'btn btn-line';
