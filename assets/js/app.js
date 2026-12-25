@@ -1091,6 +1091,12 @@
         toast: toast
       });
     }
+    if (window.WCReviews && typeof window.WCReviews.init === 'function') {
+      window.WCReviews.init({
+        getLang: function () { return currentLang; },
+        toast: toast
+      });
+    }
     if (window.WCFavorites) {
       WCFavorites.init({
         getLang: function () { return currentLang; },

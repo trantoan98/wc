@@ -109,7 +109,7 @@ create table if not exists public.wc_reports (
   place_key text not null,
   lat double precision not null,
   lon double precision not null,
-  issue_type text not null check (issue_type in ('closed', 'broken', 'dirty', 'no_paper', 'locked', 'other')),
+  issue_type text not null check (issue_type in ('closed', 'broken', 'dirty', 'no_paper', 'not_exist', 'locked', 'other')),
   note text not null default '' check (char_length(note) <= 300),
   status text not null default 'open' check (status in ('open', 'verified', 'resolved')),
   created_at timestamptz not null default now()

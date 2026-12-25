@@ -5,7 +5,7 @@
  * - Lưu đệm Cache-First giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến và tôn trọng OSM Tile Usage Policy.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v35';
+const VERSION = 'wc-v36';
 const DATA_CACHE = 'wc-data-v1';
 const AUDIO_CACHE = 'wc-audio-v1';
 const VENDOR_CACHE = 'wc-vendor-v1';
@@ -33,6 +33,7 @@ const CORE = [
   'assets/js/qr.js',
   'assets/js/auth-config.js',
   'assets/js/auth.js',
+  'assets/js/reviews.js',
   'assets/js/favorites.js',
   'assets/js/speech.js',
   'assets/js/prefectures.js',

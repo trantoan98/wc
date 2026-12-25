@@ -529,6 +529,10 @@
         nBadge.textContent = WCFavorites.formatNoteBadge(pNote);
         li.appendChild(nBadge);
       }
+      if (tabDef.isWc && window.WCReviews && WCReviews.buildSummaryEl) {
+        var commEl = WCReviews.buildSummaryEl(it);
+        if (commEl) li.appendChild(commEl);
+      }
       li.appendChild(buildMetaList(it, tabDef.isWc, nt, fmtDist, fmtDur, dirLabel(it.dirDeg)));
 
       var acts = document.createElement('div');
@@ -582,6 +586,10 @@
         }
       }
 
+      if (tabDef.isWc && window.WCReviews && WCReviews.appendCardButtons) {
+        WCReviews.appendCardButtons(acts, { label: it.name, lat: it.lat, lon: it.lon }, function () { renderResults(); });
+      }
+
       if (window.WCMaps && WCMaps.sharePlace) {
         var sh = document.createElement('button');
         sh.type = 'button';
@@ -606,6 +614,10 @@
       li.appendChild(acts);
       el.list.appendChild(li);
     });
+
+    if (tabDef.isWc && shown.length && window.WCReviews && WCReviews.loadSummariesForPlaces) {
+      WCReviews.loadSummariesForPlaces(shown, function () { renderResults(); });
+    }
 
     if (el.collapseBottom) {
       el.collapseBottom.hidden = shown.length === 0;

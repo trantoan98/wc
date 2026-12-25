@@ -910,6 +910,10 @@
         rnBadge.textContent = WCFavorites.formatNoteBadge(rNote);
         info.appendChild(rnBadge);
       }
+      if (isWcCat && window.WCReviews && WCReviews.buildSummaryEl) {
+        var rCommEl = WCReviews.buildSummaryEl(it);
+        if (rCommEl) info.appendChild(rCommEl);
+      }
       var dRow = document.createElement('div'); dRow.className = 'res-dist-row';
       var grp = document.createElement('div'); grp.className = 'res-actions';
       if (window.WCFavorites) {
@@ -938,6 +942,9 @@
           });
           grp.appendChild(rNoteBtn);
         }
+      }
+      if (isWcCat && window.WCReviews && WCReviews.appendCardButtons) {
+        WCReviews.appendCardButtons(grp, { label: it.name, lat: it.lat, lon: it.lon }, function () { renderResultsList(); });
       }
       var shBtn = document.createElement('button'); shBtn.type = 'button'; shBtn.className = 'res-mini-btn';
       shBtn.textContent = '↗'; shBtn.title = nt('sharePlaceBtn'); shBtn.setAttribute('aria-label', nt('sharePlaceBtn'));
@@ -980,6 +987,9 @@
       ul.appendChild(li);
     });
     el.body.appendChild(ul);
+    if (isWcCat && currentResults.length && window.WCReviews && WCReviews.loadSummariesForPlaces) {
+      WCReviews.loadSummariesForPlaces(currentResults, function () { renderResultsList(); });
+    }
     if (canExpand) {
       var expBtn = document.createElement('button'); expBtn.type = 'button'; expBtn.className = 'btn btn-line res-expand-btn';
       expBtn.textContent = mt('expandRadiusBtn') + ' (' + fmtDist(radii[currentRadiusIdx + 1]) + ')';

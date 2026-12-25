@@ -68,7 +68,9 @@ export default [
         WCOfflineMap: 'readonly',
         WCShareTarget: 'readonly',
         WCAddrAutoClear: 'readonly',
-        WCVoiceSearch: 'readonly'
+        WCVoiceSearch: 'readonly',
+        WCAuth: 'readonly',
+        WCReviews: 'readonly'
       }
     },
     rules: {

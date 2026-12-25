@@ -134,6 +134,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/qr.js',
     'assets/js/auth-config.js',
     'assets/js/auth.js',
+    'assets/js/reviews.js',
     'assets/js/favorites.js',
     'assets/js/speech.js',
     'assets/js/prefectures.js',
@@ -839,7 +840,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v35'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v36'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1946,8 +1947,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v35'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v35'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v36'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v36'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2083,7 +2084,7 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v35'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v36'));
 });
 
 // 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
@@ -2504,6 +2505,87 @@ test('wc-v35 features: WCAuth adapter, auth-config.js, SW precaching, supabase/s
   assert.ok(setup.includes('Passkey'), 'SETUP.md missing Passkey guide');
   assert.ok(setup.includes('Google'), 'SETUP.md missing Google guide');
   assert.ok(setup.includes('Apple'), 'SETUP.md missing Apple guide');
+});
+
+// 47. wc-v36 features: Community WC reviews (1-5★ + quick tags), issue reports & offline queue
+await testAsync('wc-v36 features: WCReviews module, offline queue, summary calculation, schema not_exist & card wiring', async () => {
+  const auth = require(path.join(ROOT, 'assets/js/auth.js'));
+  const reviews = require(path.join(ROOT, 'assets/js/reviews.js'));
+  const schema = read('supabase/schema.sql');
+  const swSrc = read('sw.js');
+  const html = read('index.html');
+  const appSrc = read('assets/js/app.js');
+  const nearbySrc = read('assets/js/nearby.js');
+  const mapsSrc = read('assets/js/maps.js');
+  const cssSrc = read('assets/css/style.css');
+
+  // Auth helpers
+  for (const fn of ['listReports', 'fetchPlaceSummaries', 'onAuthChange']) {
+    assert.equal(typeof auth[fn], 'function', `WCAuth missing ${fn}()`);
+  }
+  assert.ok(schema.includes("'not_exist'"), 'schema.sql wc_reports should allow not_exist');
+
+  // Reviews module API & metadata
+  for (const fn of [
+    'init', 'placeKeyOf', 'getQueue', 'flushQueue', 'getPlaceSummary',
+    'loadSummariesForPlaces', 'submitReview', 'submitReport',
+    'buildSummaryEl', 'appendCardButtons', 'openReviewDialog', 'openReportDialog'
+  ]) {
+    assert.equal(typeof reviews[fn], 'function', `WCReviews missing ${fn}()`);
+  }
+
+  const tagIds = reviews.REVIEW_TAGS.map((t) => t.id);
+  for (const id of ['clean', 'washlet', 'paper']) {
+    assert.ok(tagIds.includes(id), `WCReviews REVIEW_TAGS missing ${id}`);
+  }
+  const repIds = reviews.REPORT_TYPES.map((t) => t.id);
+  for (const id of ['closed', 'dirty', 'no_paper', 'not_exist']) {
+    assert.ok(repIds.includes(id), `WCReviews REPORT_TYPES missing ${id}`);
+  }
+
+  // Test offline queue & optimistic summary calculation with mocked localStorage
+  const store = Object.create(null);
+  const origLS = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; }
+  };
+  try {
+    const r1 = await reviews.submitReview({ lat: 35.6895, lon: 139.6917, placeName: 'Test WC', rating: 4, tags: ['clean', 'washlet'] });
+    const r2 = await reviews.submitReview({ lat: 35.6895, lon: 139.6917, placeName: 'Test WC', rating: 5, tags: ['clean', 'paper'] });
+    const rp = await reviews.submitReport({ lat: 35.6895, lon: 139.6917, issueType: 'no_paper', note: 'Hết giấy tầng 1' });
+    assert.equal(r1.queued, true);
+    assert.equal(r2.queued, true);
+    assert.equal(rp.queued, true);
+    assert.equal(reviews.getQueue().length, 3);
+
+    const sum = reviews.getPlaceSummary(35.6895, 139.6917);
+    assert.equal(sum.reviewCount, 2);
+    assert.equal(sum.avgRating, 4.5);
+    assert.equal(sum.topTags[0], 'clean');
+    assert.equal(sum.reports.length, 1);
+    assert.equal(sum.reports[0].issue_type, 'no_paper');
+    assert.equal(sum.pendingCount, 3);
+  } finally {
+    if (origLS === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = origLS;
+  }
+
+  // Wiring checks
+  assert.ok(swSrc.includes("'assets/js/reviews.js'"), 'sw.js CORE missing reviews.js');
+  assert.ok(swSrc.includes("const VERSION = 'wc-v36'"), 'sw.js VERSION should be bumped to wc-v36');
+  assert.ok(html.includes('assets/js/reviews.js'), 'index.html missing reviews.js');
+  assert.match(appSrc, /WCReviews\.init/);
+  assert.match(nearbySrc, /WCReviews\.buildSummaryEl/);
+  assert.match(nearbySrc, /WCReviews\.appendCardButtons/);
+  assert.match(nearbySrc, /WCReviews\.loadSummariesForPlaces/);
+  assert.match(mapsSrc, /WCReviews\.buildSummaryEl/);
+  assert.match(mapsSrc, /WCReviews\.appendCardButtons/);
+  assert.match(mapsSrc, /WCReviews\.loadSummariesForPlaces/);
+  assert.match(cssSrc, /\.comm-summary/);
+  assert.match(cssSrc, /\.rev-star-btn/);
+  assert.match(cssSrc, /\.report-types-grid/);
 });
 
 if (process.exitCode) {

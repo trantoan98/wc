@@ -14,6 +14,7 @@
   var authBusy = false;
   var authUnsub = null;
   var sectionHost = null;
+  var authListeners = [];
 
   var LABELS = {
     vi: {
@@ -267,6 +268,7 @@
         if (currentUser) refreshPasskeys();
         else passkeys = [];
         rerender();
+        notifyAuthListeners();
       });
       if (subRes && subRes.data && subRes.data.subscription) {
         authUnsub = function () { subRes.data.subscription.unsubscribe(); };
@@ -275,8 +277,15 @@
         currentUser = (res && res.data && res.data.session && res.data.session.user) || null;
         if (currentUser) refreshPasskeys();
         rerender();
+        notifyAuthListeners();
         return client;
       });
+    });
+  }
+
+  function notifyAuthListeners() {
+    authListeners.forEach(function (fn) {
+      try { fn(currentUser); } catch (e) {}
     });
   }
 
@@ -560,6 +569,63 @@
     });
   }
 
+  function listReports(placeKey) {
+    return ensureClient().then(function (sb) {
+      return sb.from('wc_reports')
+        .select('id,issue_type,note,status,created_at')
+        .eq('place_key', String(placeKey || ''))
+        .order('created_at', { ascending: false })
+        .limit(20);
+    }).then(function (res) {
+      if (res && res.error) throw res.error;
+      return (res && res.data) || [];
+    });
+  }
+
+  function fetchPlaceSummaries(placeKeys) {
+    var keys = Array.isArray(placeKeys) ? placeKeys.filter(Boolean).slice(0, 60) : [];
+    if (!keys.length) return Promise.resolve({});
+    return ensureClient().then(function (sb) {
+      return Promise.all([
+        sb.from('wc_reviews')
+          .select('place_key,rating,tags,comment,created_at')
+          .in('place_key', keys)
+          .order('created_at', { ascending: false })
+          .limit(300),
+        sb.from('wc_reports')
+          .select('place_key,issue_type,note,status,created_at')
+          .in('place_key', keys)
+          .order('created_at', { ascending: false })
+          .limit(200)
+      ]);
+    }).then(function (pair) {
+      var revRes = pair[0], repRes = pair[1];
+      if (revRes && revRes.error) throw revRes.error;
+      if (repRes && repRes.error) throw repRes.error;
+      var out = {};
+      keys.forEach(function (k) {
+        out[k] = { reviews: [], reports: [] };
+      });
+      ((revRes && revRes.data) || []).forEach(function (r) {
+        if (!out[r.place_key]) out[r.place_key] = { reviews: [], reports: [] };
+        out[r.place_key].reviews.push(r);
+      });
+      ((repRes && repRes.data) || []).forEach(function (r) {
+        if (!out[r.place_key]) out[r.place_key] = { reviews: [], reports: [] };
+        out[r.place_key].reports.push(r);
+      });
+      return out;
+    });
+  }
+
+  function onAuthChange(fn) {
+    if (typeof fn !== 'function') return function () {};
+    authListeners.push(fn);
+    return function () {
+      authListeners = authListeners.filter(function (f) { return f !== fn; });
+    };
+  }
+
   function rerender() {
     if (sectionHost) renderAccountSection(sectionHost, opts);
   }
@@ -840,6 +906,9 @@
     submitReview: submitReview,
     listReviews: listReviews,
     submitReport: submitReport,
+    listReports: listReports,
+    fetchPlaceSummaries: fetchPlaceSummaries,
+    onAuthChange: onAuthChange,
     renderAccountSection: renderAccountSection,
     onLanguageChange: rerender
   };
