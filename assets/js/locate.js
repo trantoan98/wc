@@ -46,6 +46,7 @@
 
   var compassHandler = null;
   var compassEventName = null;
+  var compassFallbackHandler = null;
   var compassFallbackTimer = null;
   var lastSmoothHeading = null;
 
@@ -59,9 +60,27 @@
     return 0;
   }
 
+  function angularDiff(a, b) {
+    return (((b - a) % 360) + 540) % 360 - 180;
+  }
+
+  function unwrapAngle(prevDeg, nextDeg) {
+    var norm = ((nextDeg % 360) + 360) % 360;
+    if (prevDeg == null || !isFinite(prevDeg)) return norm;
+    return prevDeg + angularDiff(prevDeg, norm);
+  }
+
+  function adaptiveAlpha(prevDeg, nextDeg) {
+    if (prevDeg == null || !isFinite(prevDeg)) return 1;
+    var absD = Math.abs(angularDiff(prevDeg, nextDeg));
+    if (absD >= 25) return 0.85;
+    if (absD >= 4) return 0.55;
+    return 0.28;
+  }
+
   function smoothAngle(prevDeg, nextDeg, alpha) {
     if (prevDeg == null || !isFinite(prevDeg)) return ((nextDeg % 360) + 360) % 360;
-    var a = typeof alpha === 'number' ? alpha : 0.35;
+    var a = typeof alpha === 'number' ? alpha : adaptiveAlpha(prevDeg, nextDeg);
     var r1 = prevDeg * Math.PI / 180;
     var r2 = nextDeg * Math.PI / 180;
     var x = (1 - a) * Math.cos(r1) + a * Math.cos(r2);
@@ -70,7 +89,7 @@
   }
 
   function relativeTurn(bearingDeg, headingDeg) {
-    var delta = (((bearingDeg - headingDeg) % 360) + 540) % 360 - 180;
+    var delta = angularDiff(headingDeg, bearingDeg);
     var absDeg = Math.round(Math.abs(delta));
     var state = 'ahead';
     if (absDeg > 150) state = 'back';
@@ -85,10 +104,16 @@
       compassFallbackTimer = null;
     }
     lastSmoothHeading = null;
-    if (typeof window === 'undefined' || !compassHandler || !compassEventName) return;
-    window.removeEventListener(compassEventName, compassHandler, true);
-    compassHandler = null;
-    compassEventName = null;
+    if (typeof window === 'undefined') return;
+    if (compassHandler && compassEventName) {
+      window.removeEventListener(compassEventName, compassHandler, true);
+      compassHandler = null;
+      compassEventName = null;
+    }
+    if (compassFallbackHandler) {
+      window.removeEventListener('deviceorientation', compassFallbackHandler, true);
+      compassFallbackHandler = null;
+    }
   }
 
   function extractHeadingInfo(e) {
@@ -110,34 +135,43 @@
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
       return Promise.reject(new Error('no_compass'));
     }
+    var lockedAbsolute = false;
+
     function handleEvent(e) {
       var info = extractHeadingInfo(e);
       if (!info) return false;
       if (info.absolute) {
-        lastSmoothHeading = smoothAngle(lastSmoothHeading, info.heading, 0.35);
+        if (!lockedAbsolute) {
+          lockedAbsolute = true;
+          if (compassFallbackHandler) {
+            window.removeEventListener('deviceorientation', compassFallbackHandler, true);
+            compassFallbackHandler = null;
+          }
+          if (compassFallbackTimer) {
+            clearTimeout(compassFallbackTimer);
+            compassFallbackTimer = null;
+          }
+        }
+        lastSmoothHeading = smoothAngle(lastSmoothHeading, info.heading);
         onHeading(lastSmoothHeading, { absolute: true, raw: info.heading });
-      } else {
+      } else if (!lockedAbsolute) {
         onHeading(info.heading, { absolute: false, raw: info.heading });
       }
       return true;
     }
+
     function bind() {
       return new Promise(function (resolve) {
-        var gotFirst = false;
         compassEventName = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-        compassHandler = function (e) {
-          if (handleEvent(e)) gotFirst = true;
-        };
+        compassHandler = function (e) { handleEvent(e); };
         window.addEventListener(compassEventName, compassHandler, true);
-        compassFallbackTimer = setTimeout(function () {
-          compassFallbackTimer = null;
-          if (!gotFirst && compassEventName === 'deviceorientationabsolute') {
-            stopCompass();
-            compassEventName = 'deviceorientation';
-            compassHandler = function (e) { handleEvent(e); };
-            window.addEventListener(compassEventName, compassHandler, true);
-          }
-        }, 1200);
+        if (compassEventName === 'deviceorientationabsolute') {
+          // Listen to standard deviceorientation in parallel so the UI responds immediately if the device doesn't emit absolute events
+          compassFallbackHandler = function (e) {
+            if (!lockedAbsolute) handleEvent(e);
+          };
+          window.addEventListener('deviceorientation', compassFallbackHandler, true);
+        }
         resolve(true);
       }).catch(function (err) { stopCompass(); throw err; });
     }
@@ -157,6 +191,7 @@
     startCompass: startCompass,
     stopCompass: stopCompass,
     smoothAngle: smoothAngle,
+    unwrapAngle: unwrapAngle,
     relativeTurn: relativeTurn,
     extractHeadingInfo: extractHeadingInfo
   };

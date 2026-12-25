@@ -225,6 +225,12 @@
     if (window.WCLocate && WCLocate.stopCompass) WCLocate.stopCompass();
     compassOn = false;
     compassAbsolute = false;
+    if (guidanceRaf != null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(guidanceRaf);
+      guidanceRaf = null;
+    }
+    renderedArrowDeg = null;
+    renderedRoseDeg = null;
     heading = null;
     wasAligned = false;
   }
@@ -243,20 +249,37 @@
     else el.sheet.removeAttribute('open');
   }
 
+  var renderedArrowDeg = null;
+  var renderedRoseDeg = null;
+  var guidanceRaf = null;
+
+  function scheduleLiveGuidance() {
+    if (typeof requestAnimationFrame !== 'function') { updateLiveGuidance(); return; }
+    if (guidanceRaf != null) return;
+    guidanceRaf = requestAnimationFrame(function () {
+      guidanceRaf = null;
+      updateLiveGuidance();
+    });
+  }
+
   function updateLiveGuidance() {
     if (!origin || !candidates[activeIdx]) return;
     var dest = candidates[activeIdx];
     var m = computeLiveMetrics(origin, startOrigin, dest);
     var liveHeading = compassOn && compassAbsolute && heading != null;
-    var deg = liveHeading ? ((m.bearing - heading + 360) % 360) : m.bearing;
+    var targetArrowDeg = liveHeading ? ((m.bearing - heading + 360) % 360) : m.bearing;
+    var targetRoseDeg = liveHeading ? (-heading) : 0;
+    var unwrap = loc() && loc().unwrapAngle;
+    renderedArrowDeg = unwrap ? unwrap(renderedArrowDeg, targetArrowDeg) : targetArrowDeg;
+    renderedRoseDeg = unwrap ? unwrap(renderedRoseDeg, targetRoseDeg) : targetRoseDeg;
     var turn = liveHeading && loc() && loc().relativeTurn ? loc().relativeTurn(m.bearing, heading) : null;
     var aligned = !!(turn && turn.state === 'ahead');
 
     if (el.arrow) {
-      el.arrow.style.transform = 'rotate(' + deg.toFixed(0) + 'deg)';
+      el.arrow.style.transform = 'rotate(' + renderedArrowDeg.toFixed(1) + 'deg)';
     }
     if (el.rose) {
-      el.rose.style.transform = liveHeading ? ('rotate(' + ((-heading).toFixed(0)) + 'deg)') : 'rotate(0deg)';
+      el.rose.style.transform = 'rotate(' + renderedRoseDeg.toFixed(1) + 'deg)';
     }
     if (el.dial) {
       el.dial.classList.toggle('is-aligned', aligned);
@@ -545,7 +568,7 @@
           heading = h;
           compassAbsolute = true;
           compassOn = true;
-          updateLiveGuidance();
+          scheduleLiveGuidance();
         }
       }).catch(function () {});
     }

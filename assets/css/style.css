@@ -970,7 +970,7 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .emg-sheet::backdrop{background:rgba(10,20,38,.72)}
 .emg-body{padding:16px 18px 22px;text-align:center;overflow-y:auto;max-height:calc(94dvh - 64px)}
 .emg-dial{width:140px;height:140px;margin:6px auto 12px;border-radius:50%;border:6px solid var(--blue);background:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 18px rgba(10,79,156,.12)}
-.emg-arrow{font-size:4.2rem;line-height:1;color:var(--warn);transition:transform .14s linear;user-select:none}
+.emg-arrow{font-size:4.2rem;line-height:1;color:var(--warn);transition:transform .06s linear;will-change:transform;user-select:none}
 .emg-dist{font-size:1.45rem;font-weight:900;color:var(--blue-text);margin:2px 0}
 .emg-dir{font-size:.92rem;font-weight:700;color:var(--muted);margin-bottom:10px}
 .emg-name{font-size:1.15rem;font-weight:900;margin:6px 0}
@@ -1013,7 +1013,7 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .emg-dial.is-aligned .emg-arrow{color:var(--ok)}
 .emg-notch{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid var(--blue)}
 .emg-dial.is-aligned .emg-notch{border-bottom-color:var(--ok)}
-.emg-rose{position:absolute;inset:5px;pointer-events:none;transition:transform .14s linear}
+.emg-rose{position:absolute;inset:5px;pointer-events:none;transition:transform .06s linear;will-change:transform}
 .emg-cardinal{position:absolute;font-size:.7rem;font-weight:900;color:var(--muted);line-height:1}
 .emg-c-n{top:2px;left:50%;transform:translateX(-50%);color:var(--warn)}
 .emg-c-e{right:4px;top:50%;transform:translateY(-50%)}
