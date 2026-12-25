@@ -80,9 +80,11 @@ def main() -> int:
             assert phrase_count > 0, "Expected phrases to render"
             print(f"PASS  Phrases tab renders ({phrase_count} phrases)")
 
-            # 3. Personal tab: accessibility font-size slider & persistence
+            # 3. Personal tab: #personal-panel starts collapsed; open it & test accessibility slider persistence
             click_nav("personal")
             page.wait_for_selector("#panel-personal:not([hidden])", timeout=5000)
+            assert page.evaluate("document.getElementById('personal-panel').open") is False, "Personal & Settings should start collapsed"
+            page.evaluate("document.getElementById('personal-panel').open = true; document.getElementById('pg-display').open = true;")
             page.wait_for_selector('#a11y-font-slider', timeout=5000)
             page.evaluate("""() => {
               const s = document.getElementById('a11y-font-slider');
@@ -100,10 +102,11 @@ def main() -> int:
             assert page.locator("#addr-voice-btn").count() == 1, "Expected voice search button"
             assert page.locator("#cam-auto-toggle").count() == 1, "Expected camera auto-capture toggle"
             assert page.locator("#cam-gallery-input").count() == 1, "Expected camera gallery upload input"
-            print("PASS  Accessibility font-size slider (125%) & high contrast persist; voice & camera controls exist")
+            print("PASS  Personal panel starts collapsed; font-size slider (125%) & high contrast persist")
 
             # 4. Offline map PMTiles URL config
             click_nav("personal")
+            page.evaluate("document.getElementById('personal-panel').open = true; document.getElementById('pg-data').open = true;")
             page.wait_for_selector(".pmtiles-input", timeout=5000)
             page.fill(".pmtiles-input", "https://example.com/tokyo.pmtiles")
             page.locator(".offline-map-sec button").first.click()
@@ -157,6 +160,7 @@ def main() -> int:
 
             # 5b2. Auto-clear address settings slider test
             click_nav("personal")
+            page.evaluate("document.getElementById('personal-panel').open = true; document.getElementById('pg-search').open = true;")
             page.wait_for_selector("#addr-autoclear-slider", timeout=5000)
             ac_res = page.evaluate("""() => {
               const s = document.getElementById('addr-autoclear-slider');

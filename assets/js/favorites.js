@@ -422,6 +422,32 @@
     panelDirty = false;
     panelBody.textContent = '';
 
+    var gLang = (opts && opts.getLang) ? opts.getLang() : 'vi';
+    var GROUP_LABELS = {
+      vi: { display: '🎨 Giao diện & Trợ năng', saved: '⭐ Địa điểm, Ghi chú & Lịch sử', search: '🔍 Tìm kiếm, Micro & Màn hình chính', data: '💾 Ngoại tuyến, Sao lưu & Góp ý' },
+      ja: { display: '🎨 表示・アクセシビリティ', saved: '⭐ 保存済み・メモ・履歴', search: '🔍 検索・マイク・ホーム設定', data: '💾 オフライン・バックアップ・要望' },
+      en: { display: '🎨 Display & Accessibility', saved: '⭐ Saved Places, Notes & History', search: '🔍 Search, Mic & Home Layout', data: '💾 Offline, Backup & Feedback' }
+    };
+    var gMap = GROUP_LABELS[gLang] || GROUP_LABELS.vi;
+    function makeGroup(id, key) {
+      var det = document.createElement('details');
+      det.className = 'p-group';
+      det.id = id;
+      var sum = document.createElement('summary');
+      sum.textContent = gMap[key] || key;
+      det.appendChild(sum);
+      var inner = document.createElement('div');
+      inner.className = 'p-group-body';
+      det.appendChild(inner);
+      panelBody.appendChild(det);
+      return inner;
+    }
+
+    var grpDisplay = makeGroup('pg-display', 'display');
+    var grpSaved = makeGroup('pg-saved', 'saved');
+    var grpSearch = makeGroup('pg-search', 'search');
+    var grpData = makeGroup('pg-data', 'data');
+
     /* 1. Theme */
     var secTheme = document.createElement('div'); secTheme.className = 'personal-sec';
     var hTheme = document.createElement('h3'); hTheme.textContent = pt('themeLabel');
@@ -437,7 +463,7 @@
       seg.appendChild(b);
     });
     secTheme.appendChild(seg);
-    panelBody.appendChild(secTheme);
+    grpDisplay.appendChild(secTheme);
 
     /* 2. Default language */
     var secLang = document.createElement('div'); secLang.className = 'personal-sec';
@@ -468,7 +494,7 @@
       }
     });
     secLang.appendChild(sel);
-    panelBody.appendChild(secLang);
+    grpDisplay.appendChild(secLang);
 
     /* 3. Favorite places */
     var secFav = document.createElement('div'); secFav.className = 'personal-sec';
@@ -497,7 +523,7 @@
       });
       secFav.appendChild(ulF);
     }
-    panelBody.appendChild(secFav);
+    grpSaved.appendChild(secFav);
 
     /* 3b. Personal WC notes */
     var secNotes = document.createElement('div'); secNotes.className = 'personal-sec';
@@ -538,7 +564,7 @@
       });
       secNotes.appendChild(ulN);
     }
-    panelBody.appendChild(secNotes);
+    grpSaved.appendChild(secNotes);
 
     /* 4. Search history */
     var secHist = document.createElement('div'); secHist.className = 'personal-sec';
@@ -577,7 +603,7 @@
       });
       secHist.appendChild(ulH);
     }
-    panelBody.appendChild(secHist);
+    grpSaved.appendChild(secHist);
 
     /* 5. Customize home buttons */
     var secCust = document.createElement('div'); secCust.className = 'personal-sec';
@@ -648,7 +674,7 @@
       if (opts.toast) opts.toast(pt('clearedToast'));
     });
     resetRow.appendChild(rLayout); resetRow.appendChild(rAll); secCust.appendChild(resetRow);
-    panelBody.appendChild(secCust);
+    grpSearch.appendChild(secCust);
 
     /* 6. Backup & Restore JSON */
     var secBk = document.createElement('div'); secBk.className = 'personal-sec';
@@ -679,7 +705,7 @@
     impBtn.addEventListener('click', function () { fileIn.click(); });
     bkRow.appendChild(expBtn); bkRow.appendChild(impBtn); bkRow.appendChild(fileIn);
     secBk.appendChild(bkRow);
-    panelBody.appendChild(secBk);
+    grpData.appendChild(secBk);
 
     /* 7. Offline Cache Storage Manager */
     if (typeof caches !== 'undefined') {
@@ -736,7 +762,7 @@
       var prefHost = document.createElement('div');
       prefHost.className = 'pref-pack-host';
       secCache.appendChild(prefHost);
-      panelBody.appendChild(secCache);
+      grpData.appendChild(secCache);
       if (window.WCOfflinePacks && WCOfflinePacks.renderPrefPackWidget) {
         WCOfflinePacks.renderPrefPackWidget(prefHost, { onChanged: refreshCacheStats });
       }
@@ -744,7 +770,7 @@
 
     /* 7b. Accessibility mode (large text & high contrast) */
     if (window.WCA11y && WCA11y.renderSection) {
-      WCA11y.renderSection(panelBody, {
+      WCA11y.renderSection(grpDisplay, {
         lang: opts && opts.getLang ? opts.getLang() : undefined,
         toast: opts && opts.toast
       });
@@ -752,7 +778,7 @@
 
     /* 7c. Offline base map (fallback grid + optional PMTiles URL) */
     if (window.WCOfflineMap && WCOfflineMap.renderSettingsSection) {
-      WCOfflineMap.renderSettingsSection(panelBody, {
+      WCOfflineMap.renderSettingsSection(grpData, {
         lang: opts && opts.getLang ? opts.getLang() : undefined,
         toast: opts && opts.toast
       });
@@ -760,7 +786,7 @@
 
     /* 7d. Auto-clear address input */
     if (window.WCAddrAutoClear && WCAddrAutoClear.renderSettingsSection) {
-      WCAddrAutoClear.renderSettingsSection(panelBody, {
+      WCAddrAutoClear.renderSettingsSection(grpSearch, {
         lang: opts && opts.getLang ? opts.getLang() : undefined,
         toast: opts && opts.toast
       });
@@ -768,7 +794,7 @@
 
     /* 7e. Auto-stop microphone on silence */
     if (window.WCVoiceSearch && WCVoiceSearch.renderSettingsSection) {
-      WCVoiceSearch.renderSettingsSection(panelBody, {
+      WCVoiceSearch.renderSettingsSection(grpSearch, {
         lang: opts && opts.getLang ? opts.getLang() : undefined,
         toast: opts && opts.toast
       });
@@ -789,7 +815,7 @@
     fbLink.textContent = '💬 ' + pt('feedbackBtn');
     fbRow.appendChild(fbLink);
     secFb.appendChild(fbRow);
-    panelBody.appendChild(secFb);
+    grpData.appendChild(secFb);
   }
 
   var VALID_LANGS = ['vi', 'ja', 'en', 'zh', 'ko', 'fil', 'ne', 'id', 'my', 'pt-BR'];

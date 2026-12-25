@@ -942,7 +942,6 @@
     });
     if (tab === 'weather') { var w = $('#weather'); if (w) w.open = true; }
     if (tab === 'personal') {
-      var p = $('#personal-panel'); if (p) p.open = true;
       if (window.WCFavorites && WCFavorites.renderIfDirty) WCFavorites.renderIfDirty();
     }
     if (!(opts && opts.noScroll)) window.scrollTo({ top: 0, behavior: 'smooth' });
