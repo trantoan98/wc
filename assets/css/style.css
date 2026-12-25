@@ -1376,6 +1376,14 @@ html[data-theme="dark"] .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
 .quake-alert-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .quake-alert-actions .btn{flex:1 1 auto;min-height:42px;font-size:.86rem;font-weight:800}
 .quake-alert-status{margin:0;font-size:.79rem;font-weight:600;color:var(--muted);line-height:1.35}
+.quake-history-head{display:flex;justify-content:flex-end;margin-bottom:6px}
+.quake-history-clear-btn{min-height:34px;padding:4px 10px;font-size:.78rem;font-weight:800}
+.quake-history-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.quake-history-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--fg)}
+.quake-history-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.quake-history-info strong{font-size:.84rem;font-weight:800;color:var(--fg);line-height:1.25}
+.quake-history-info small{font-size:.74rem;font-weight:600;color:var(--muted);line-height:1.25}
+.quake-history-empty{margin:0;font-size:.8rem;color:var(--muted)}
 
 /* Respect OS prefers-color-scheme:dark when user hasn't forced light mode */
 @media (prefers-color-scheme:dark){

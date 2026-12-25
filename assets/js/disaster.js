@@ -2,8 +2,12 @@
 (function () {
   'use strict';
 
-  var P2PQUAKE_URL = 'https://api.p2pquake.net/v2/history?codes=551&limit=5';
+  var P2PQUAKE_URL = 'https://api.p2pquake.net/v2/history?codes=551&limit=15';
   var LAST_QUAKE_KEY = 'wc-last-quake';
+  var QUAKE_HISTORY_KEY = 'wc-quake-history-v1';
+  var LAST_ALERTED_KEY = 'wc-last-notified-quake-id';
+  var MAX_HISTORY_ITEMS = 30;
+  var POLL_INTERVAL_MS = 60000;
   var FETCH_TIMEOUT_MS = 7000;
 
   var SCALE_MAP = {
@@ -41,6 +45,11 @@
       vibrateLabel: 'Rung mạnh khi có cảnh báo',
       speakLabel: 'Đọc to nội dung nguy hiểm theo ngôn ngữ',
       stopAlertBtn: 'Dừng cảnh báo',
+      historyTitle: 'Lịch sử động đất gần đây',
+      historyEmpty: 'Chưa có lịch sử động đất được lưu.',
+      clearHistoryBtn: 'Xóa lịch sử',
+      historyCleared: 'Đã xóa lịch sử động đất.',
+      localAlertTitle: '🚨 Động đất tại {pref} (Shindo {s})',
       enableBtn: 'Bật cảnh báo đẩy',
       disableBtn: 'Tắt cảnh báo',
       testBtn: 'Thử thông báo',
@@ -63,6 +72,11 @@
       vibrateLabel: 'バイブレーションで警告',
       speakLabel: '危険内容を音声で読み上げ',
       stopAlertBtn: '警告を停止',
+      historyTitle: '最近の地震履歴',
+      historyEmpty: '保存された地震履歴はありません。',
+      clearHistoryBtn: '履歴を削除',
+      historyCleared: '地震履歴を削除しました。',
+      localAlertTitle: '🚨 {pref}で地震（震度{s}）',
       enableBtn: '通知を有効にする',
       disableBtn: '通知をオフにする',
       testBtn: 'テスト通知',
@@ -85,6 +99,11 @@
       vibrateLabel: 'Strong vibration alert',
       speakLabel: 'Read danger alert aloud in your language',
       stopAlertBtn: 'Stop alert',
+      historyTitle: 'Recent earthquake history',
+      historyEmpty: 'No saved earthquake history.',
+      clearHistoryBtn: 'Clear history',
+      historyCleared: 'Earthquake history cleared.',
+      localAlertTitle: '🚨 Earthquake in {pref} (Shindo {s})',
       enableBtn: 'Enable alerts',
       disableBtn: 'Disable alerts',
       testBtn: 'Test notification',
@@ -493,29 +512,207 @@
     quakeEl.appendChild(info);
   }
 
-  function fetchQuakes() {
+  var quakeHistory = [];
+  var historySumEl = null;
+  var historyListEl = null;
+  var historyClearBtn = null;
+  var pollTimer = null;
+
+  function loadQuakeHistory() {
+    try {
+      var raw = localStorage.getItem(QUAKE_HISTORY_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(function (q) { return q && q.place; }).slice(0, MAX_HISTORY_ITEMS) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function mergeAndSaveQuakeHistory(parsedList) {
+    var existing = loadQuakeHistory();
+    var seen = Object.create(null);
+    var merged = [];
+    (parsedList || []).concat(existing).forEach(function (q) {
+      if (!q || !q.place) return;
+      var k = q.id || (q.time + '_' + q.place);
+      if (seen[k]) return;
+      seen[k] = true;
+      merged.push(q);
+    });
+    merged = merged.slice(0, MAX_HISTORY_ITEMS);
+    quakeHistory = merged;
+    try { localStorage.setItem(QUAKE_HISTORY_KEY, JSON.stringify(merged)); } catch (e) {}
+    return merged;
+  }
+
+  function clearQuakeHistory() {
+    quakeHistory = [];
+    lastQuake = null;
+    try {
+      localStorage.removeItem(QUAKE_HISTORY_KEY);
+      localStorage.removeItem(LAST_QUAKE_KEY);
+    } catch (e) {}
+    renderQuakeInfo();
+    renderQuakeHistory();
+    if (opts && opts.toast) opts.toast(pt('historyCleared'), 'ok');
+    return true;
+  }
+
+  function renderQuakeHistory() {
+    if (historySumEl) {
+      historySumEl.textContent = '📋 ' + pt('historyTitle') + (quakeHistory.length ? (' (' + quakeHistory.length + ')') : '');
+    }
+    if (historyClearBtn) {
+      historyClearBtn.textContent = '🗑️ ' + pt('clearHistoryBtn');
+      historyClearBtn.disabled = quakeHistory.length === 0;
+    }
+    if (!historyListEl) return;
+    historyListEl.textContent = '';
+    if (!quakeHistory.length) {
+      var emp = document.createElement('li');
+      emp.className = 'quake-history-empty';
+      emp.textContent = pt('historyEmpty');
+      historyListEl.appendChild(emp);
+      return;
+    }
+    quakeHistory.forEach(function (q) {
+      var li = document.createElement('li');
+      li.className = 'quake-history-item';
+      var b = document.createElement('span');
+      b.className = 'quake-shindo' + (q.maxScale >= 45 ? ' is-high' : (q.maxScale >= 30 ? ' is-mid' : ''));
+      b.textContent = t('shindo') + ' ' + q.scaleText;
+      var info = document.createElement('div');
+      info.className = 'quake-history-info';
+      var nm = document.createElement('strong');
+      var mTxt = q.magnitude != null ? (' · ' + t('magPrefix') + q.magnitude.toFixed(1)) : '';
+      nm.textContent = q.place + mTxt;
+      var meta = document.createElement('small');
+      meta.textContent = q.time + (q.tsunamiRisk ? (' · ' + t('tsunamiWarn')) : '');
+      info.appendChild(nm);
+      info.appendChild(meta);
+      li.appendChild(b);
+      li.appendChild(info);
+      historyListEl.appendChild(li);
+    });
+  }
+
+  function detectCurrentPrefectureJa() {
+    try {
+      if (typeof window !== 'undefined' && window.WCMaps && typeof window.WCMaps.getActiveOrigin === 'function' && window.WCPrefectures && typeof window.WCPrefectures.findPrefecture === 'function') {
+        var org = window.WCMaps.getActiveOrigin();
+        if (org && isFinite(org.lat) && isFinite(org.lon)) {
+          var found = window.WCPrefectures.findPrefecture(org.lat, org.lon, org.label);
+          if (found && found.ja) return found.ja;
+        }
+      }
+    } catch (e) {}
+    var prefs = getAlertPrefs();
+    return prefs.prefJa || '';
+  }
+
+  function findPrefScaleInRecord(rec, prefJa) {
+    if (!rec || Number(rec.code) !== 551 || !rec.earthquake || !prefJa) return 0;
+    var pts = Array.isArray(rec.points) ? rec.points : [];
+    if (pts.length) {
+      var best = 0;
+      for (var i = 0; i < pts.length; i++) {
+        if (pts[i] && pts[i].pref === prefJa && (Number(pts[i].scale) || 0) > best) {
+          best = Number(pts[i].scale) || 0;
+        }
+      }
+      return best;
+    }
+    var base = prefJa.replace(/[都道府県]$/, '');
+    var hypo = String((rec.earthquake.hypocenter && rec.earthquake.hypocenter.name) || '');
+    return (base && hypo.indexOf(base) >= 0) ? (Number(rec.earthquake.maxScale) || 0) : 0;
+  }
+
+  function checkImmediatePrefectureAlert(rows, isInitialBoot) {
+    if (!Array.isArray(rows) || !rows.length) return false;
+    var latestId = String((rows[0] && rows[0].id) || '');
+    var savedLast = '';
+    try { savedLast = localStorage.getItem(LAST_ALERTED_KEY) || ''; } catch (e) {}
+
+    // Seed on first ever run so we don't blast an old historical earthquake
+    if (!savedLast && latestId) {
+      try { localStorage.setItem(LAST_ALERTED_KEY, latestId); } catch (e) {}
+      if (isInitialBoot) return false;
+    }
+
+    var prefJa = detectCurrentPrefectureJa();
+    if (!prefJa) return false;
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var eid = String((r && r.id) || '');
+      if (!eid) continue;
+      if (savedLast && eid === savedLast) break;
+      var sc = findPrefScaleInRecord(r, prefJa);
+      if (sc >= 10) {
+        try { localStorage.setItem(LAST_ALERTED_KEY, eid); } catch (e) {}
+        var parsed = parseQuakeRecord(r);
+        var scaleTxt = formatScale(sc);
+        var title = pt('localAlertTitle').replace('{pref}', prefJa).replace('{s}', scaleTxt);
+        var body = parsed ? (parsed.place + (parsed.tsunamiRisk ? (' · ' + t('tsunamiWarn')) : '')) : '';
+        if (cardFoldEl) cardFoldEl.open = true;
+        if (cardEl) cardEl.classList.add('is-alert');
+        if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          navigator.serviceWorker.ready.then(function (reg) {
+            if (reg && typeof reg.showNotification === 'function') {
+              reg.showNotification(title, {
+                body: body,
+                icon: 'assets/icons/icon-192.png',
+                tag: 'wc-local-quake-' + eid,
+                renotify: true,
+                requireInteraction: true,
+                vibrate: [300, 150, 300, 150, 600, 150, 300],
+                data: { url: './?go=shelter' },
+                actions: [{ action: 'shelter', title: t('shelterBtn') }]
+              });
+            }
+          }).catch(function () {});
+        }
+        triggerEmergencyAlert({ title: title, body: body, lang: getLang() });
+        return true;
+      }
+    }
+    if (latestId && savedLast !== latestId) {
+      try { localStorage.setItem(LAST_ALERTED_KEY, latestId); } catch (e) {}
+    }
+    return false;
+  }
+
+  function fetchQuakes(fetchOpts) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       lastQuake = loadCachedQuake();
+      quakeHistory = loadQuakeHistory();
       renderQuakeInfo();
+      renderQuakeHistory();
       return Promise.resolve(lastQuake);
     }
-    if (statusEl) statusEl.textContent = t('loading');
+    if (statusEl && !(fetchOpts && fetchOpts.silent)) statusEl.textContent = t('loading');
     return fetchWithTimeout(P2PQUAKE_URL, FETCH_TIMEOUT_MS)
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (rows) {
-        var latest = pickLatestQuake(rows);
-        if (latest) {
-          lastQuake = latest;
-          saveCachedQuake(latest);
+        var parsedAll = Array.isArray(rows) ? rows.map(parseQuakeRecord).filter(function (q) { return q && q.place; }) : [];
+        if (parsedAll.length) {
+          mergeAndSaveQuakeHistory(parsedAll);
+          lastQuake = parsedAll[0];
+          saveCachedQuake(lastQuake);
         }
+        checkImmediatePrefectureAlert(rows, !!(fetchOpts && fetchOpts.initialBoot));
         if (statusEl) statusEl.textContent = '';
         renderQuakeInfo();
+        renderQuakeHistory();
         return lastQuake;
       })
       .catch(function () {
         if (statusEl) statusEl.textContent = '';
         lastQuake = loadCachedQuake();
+        quakeHistory = loadQuakeHistory();
         renderQuakeInfo();
+        renderQuakeHistory();
         return lastQuake;
       });
   }
@@ -1198,6 +1395,35 @@
     if (alertTestBtn) alertTestBtn.textContent = pt('testBtn');
     renderAlertStatus();
     renderQuakeInfo();
+    renderQuakeHistory();
+  }
+
+  function buildHistoryPanel(parent) {
+    var det = document.createElement('details');
+    det.className = 'quake-alert-fold quake-history-fold';
+    historySumEl = document.createElement('summary');
+    det.appendChild(historySumEl);
+
+    var body = document.createElement('div');
+    body.className = 'quake-alert-body';
+
+    var head = document.createElement('div');
+    head.className = 'quake-history-head';
+    historyClearBtn = document.createElement('button');
+    historyClearBtn.type = 'button';
+    historyClearBtn.id = 'quake-history-clear-btn';
+    historyClearBtn.className = 'btn btn-line p-danger quake-history-clear-btn';
+    historyClearBtn.addEventListener('click', clearQuakeHistory);
+    head.appendChild(historyClearBtn);
+    body.appendChild(head);
+
+    historyListEl = document.createElement('ul');
+    historyListEl.className = 'quake-history-list';
+    body.appendChild(historyListEl);
+
+    det.appendChild(body);
+    parent.appendChild(det);
+    renderQuakeHistory();
   }
 
   function buildUi() {
@@ -1235,7 +1461,7 @@
     refBtn.type = 'button';
     refBtn.className = 'quake-refresh-btn';
     refBtn.textContent = '↻';
-    refBtn.addEventListener('click', fetchQuakes);
+    refBtn.addEventListener('click', function () { fetchQuakes({ silent: false }); });
     head.appendChild(refBtn);
     foldBody.appendChild(head);
 
@@ -1264,6 +1490,7 @@
     shelterListEl.hidden = true;
     foldBody.appendChild(shelterListEl);
 
+    buildHistoryPanel(foldBody);
     buildAlertPanel(foldBody);
 
     var attr = document.createElement('p');
@@ -1291,14 +1518,30 @@
   function init(config) {
     opts = config || {};
     lastQuake = loadCachedQuake();
+    quakeHistory = loadQuakeHistory();
     buildUi();
-    fetchQuakes();
+    fetchQuakes({ initialBoot: true, silent: true });
     syncPrefsToSwCache(getAlertPrefs());
+    if (pollTimer) clearInterval(pollTimer);
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      pollTimer = setInterval(function () {
+        if (document.visibilityState === 'visible') {
+          fetchQuakes({ silent: true });
+        }
+      }, POLL_INTERVAL_MS);
+      if (pollTimer && typeof pollTimer.unref === 'function') pollTimer.unref();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          fetchQuakes({ silent: true });
+        }
+      });
+    }
   }
 
   var api = {
     P2PQUAKE_URL: P2PQUAKE_URL,
     LAST_QUAKE_KEY: LAST_QUAKE_KEY,
+    QUAKE_HISTORY_KEY: QUAKE_HISTORY_KEY,
     ALERT_PREFS_KEY: ALERT_PREFS_KEY,
     QUAKE_SYNC_TAG: QUAKE_SYNC_TAG,
     SCALE_MAP: SCALE_MAP,
@@ -1307,6 +1550,10 @@
     parseQuakeRecord: parseQuakeRecord,
     parseTsunamiRecord: parseTsunamiRecord,
     pickLatestQuake: pickLatestQuake,
+    loadQuakeHistory: loadQuakeHistory,
+    clearQuakeHistory: clearQuakeHistory,
+    detectCurrentPrefectureJa: detectCurrentPrefectureJa,
+    checkImmediatePrefectureAlert: checkImmediatePrefectureAlert,
     matchesAlertPrefs: matchesAlertPrefs,
     urlBase64ToUint8Array: urlBase64ToUint8Array,
     getAlertPrefs: getAlertPrefs,
