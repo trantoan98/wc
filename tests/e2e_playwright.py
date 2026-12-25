@@ -80,19 +80,23 @@ def main() -> int:
             assert phrase_count > 0, "Expected phrases to render"
             print(f"PASS  Phrases tab renders ({phrase_count} phrases)")
 
-            # 3. Personal tab: accessibility toggles & persistence
+            # 3. Personal tab: accessibility font-size selector & persistence
             click_nav("personal")
             page.wait_for_selector("#panel-personal:not([hidden])", timeout=5000)
-            page.wait_for_selector('button[data-a11y-key="largeText"]', timeout=5000)
-            page.click('button[data-a11y-key="largeText"]')
+            page.wait_for_selector('button[data-a11y-size="xl"]', timeout=5000)
+            page.click('button[data-a11y-size="xl"]')
             page.click('button[data-a11y-key="highContrast"]')
+            assert page.evaluate("document.documentElement.getAttribute('data-a11y-size')") == "xl"
             assert page.evaluate("document.documentElement.getAttribute('data-a11y-text')") == "lg"
             assert page.evaluate("document.documentElement.getAttribute('data-a11y-contrast')") == "high"
             page.reload(wait_until="domcontentloaded")
             page.wait_for_timeout(400)
-            assert page.evaluate("document.documentElement.getAttribute('data-a11y-text')") == "lg"
+            assert page.evaluate("document.documentElement.getAttribute('data-a11y-size')") == "xl"
             assert page.evaluate("document.documentElement.getAttribute('data-a11y-contrast')") == "high"
-            print("PASS  Accessibility mode toggles and persists across reload")
+            assert page.locator("#addr-voice-btn").count() == 1, "Expected voice search button"
+            assert page.locator("#cam-auto-toggle").count() == 1, "Expected camera auto-capture toggle"
+            assert page.locator("#cam-gallery-input").count() == 1, "Expected camera gallery upload input"
+            print("PASS  Accessibility font sizes (xl) & high contrast persist; voice & camera controls exist")
 
             # 4. Offline map PMTiles URL config
             click_nav("personal")

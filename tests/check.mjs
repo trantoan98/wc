@@ -127,6 +127,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/a11y.js',
     'assets/js/offline-map.js',
     'assets/js/share-target.js',
+    'assets/js/voice-search.js',
     'assets/js/favorites.js',
     'assets/js/speech.js',
     'assets/js/prefectures.js',
@@ -578,7 +579,7 @@ test('Indoor toilet OSM tags, classifyToilet priority, and WCLocate utilities pa
   assert.match(prov, /toilets:wheelchair/);
   assert.match(prov, /toilets:fee/);
   assert.match(maps, /openPinPicker/);
-  assert.match(maps, /triggerIpLocate/);
+  assert.ok(!/triggerIpLocate/.test(maps), 'triggerIpLocate should be removed');
   assert.match(maps, /startCompass/);
   assert.match(maps, /parseDirectCoords/);
   assert.ok(sw.includes("'assets/js/locate.js'"), 'sw.js CORE missing assets/js/locate.js');

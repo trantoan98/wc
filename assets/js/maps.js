@@ -229,11 +229,6 @@
       pinBtn.textContent = nt('pinPickBtn');
       pinBtn.addEventListener('click', function () { openPinPicker(); });
       el.originStatus.appendChild(pinBtn);
-
-      var ipBtn = document.createElement('button'); ipBtn.type = 'button'; ipBtn.className = 'origin-save-btn';
-      ipBtn.textContent = nt('ipLocBtn');
-      ipBtn.addEventListener('click', function () { triggerIpLocate(ipBtn); });
-      el.originStatus.appendChild(ipBtn);
     }
   }
 
@@ -385,23 +380,6 @@
     compassActive = false; routeCompassHeading = null; routeCompassArrow = null;
     if (map && pinClickHandler) { map.off('click', pinClickHandler); pinClickHandler = null; }
     if (pinMarker && markersLayer) { try { markersLayer.removeLayer(pinMarker); } catch (e) {} pinMarker = null; }
-  }
-
-  function triggerIpLocate(btn) {
-    if (!window.WCLocate || !WCLocate.locateByIp) return;
-    if (navigator.onLine === false) { if (opts && opts.toast) opts.toast(mt('offlineMapMsg')); return; }
-    if (btn) btn.disabled = true;
-    showAddrMsg(mt('gettingGps'));
-    WCLocate.locateByIp().then(function (res) {
-      hideAddrUI();
-      var lbl = nt('ipLocLabel') + (res.city ? (' · ' + res.city) : '');
-      setCustomOrigin({ lat: res.lat, lon: res.lon, label: lbl, sub: '' });
-      if (opts && opts.toast) opts.toast(lbl, 'ok');
-    }).catch(function () {
-      showAddrMsg(nt('ipLocError'));
-    }).then(function () {
-      if (btn) btn.disabled = false;
-    });
   }
 
   function openPinPicker() {
@@ -611,9 +589,7 @@
       var altRow = document.createElement('div'); altRow.className = 'nearby-cta-row'; altRow.style.marginTop = '10px';
       var pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.className = 'btn btn-line nearby-map-btn';
       pBtn.textContent = nt('pinPickBtn'); pBtn.addEventListener('click', openPinPicker);
-      var iBtn = document.createElement('button'); iBtn.type = 'button'; iBtn.className = 'btn btn-line nearby-map-btn';
-      iBtn.textContent = nt('ipLocBtn'); iBtn.addEventListener('click', function () { triggerIpLocate(iBtn); });
-      altRow.appendChild(pBtn); altRow.appendChild(iBtn); box.appendChild(altRow);
+      altRow.appendChild(pBtn); box.appendChild(altRow);
     }
     if (currentFallbackUrl) box.appendChild(makeGmapsLink(currentFallbackUrl));
     el.body.appendChild(box);

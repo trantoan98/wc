@@ -16,6 +16,7 @@ const JS_FILES = [
   'assets/js/a11y.js',
   'assets/js/offline-map.js',
   'assets/js/share-target.js',
+  'assets/js/voice-search.js',
   'assets/js/favorites.js',
   'assets/js/speech.js',
   'assets/js/prefectures.js',

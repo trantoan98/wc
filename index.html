@@ -30,11 +30,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WC gần đây">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net https://get.geojs.io https://ipwho.is https://msearch.gsi.go.jp https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://ovp.dresel.systems https://maps.vk.com https://photon.komoot.io https://qlever.dev https://router.project-osrm.org https://routing.openstreetmap.de https://valhalla1.openstreetmap.de https://zipcloud.ibsnet.co.jp https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net https://msearch.gsi.go.jp https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://ovp.dresel.systems https://maps.vk.com https://photon.komoot.io https://qlever.dev https://router.project-osrm.org https://routing.openstreetmap.de https://valhalla1.openstreetmap.de https://zipcloud.ibsnet.co.jp https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
 <link rel="preload" href="assets/css/style.css" as="style">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/a11y.css">
-<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("wc-a11y")||"null");if(a){if(a.largeText)document.documentElement.setAttribute("data-a11y-text","lg");if(a.highContrast)document.documentElement.setAttribute("data-a11y-contrast","high");}}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("wc-a11y")||"null");if(a){var sz=a.fontSize||(a.largeText?"lg":"md");if(sz==="sm"||sz==="lg"||sz==="xl")document.documentElement.setAttribute("data-a11y-size",sz);if(sz==="lg"||sz==="xl")document.documentElement.setAttribute("data-a11y-text","lg");if(a.highContrast)document.documentElement.setAttribute("data-a11y-contrast","high");}}catch(e){}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#panel-wc">Bỏ qua đến nội dung chính</a>
@@ -125,6 +125,7 @@
 <button type="button" id="addr-clear-btn" class="addr-clear-btn" title="Xóa địa chỉ" aria-label="Xóa địa chỉ" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button>
 </div>
 <button type="submit" id="addr-search-btn" class="origin-btn origin-btn-search">Tìm</button>
+<button type="button" id="addr-voice-btn" class="origin-btn origin-btn-voice" title="Đọc địa chỉ tiếng Nhật" aria-label="Đọc địa chỉ tiếng Nhật" aria-pressed="false">🎤</button>
 <button type="button" id="addr-cam-btn" class="origin-btn origin-btn-cam" title="Quét địa chỉ bằng camera" aria-label="Quét địa chỉ bằng camera"><svg aria-hidden="true"><use href="#i-camera"/></svg></button>
 <button type="button" id="addr-gps-btn" class="origin-btn origin-btn-gps" title="Dùng GPS hiện tại" aria-label="Dùng GPS hiện tại"><svg aria-hidden="true"><use href="#i-locate"/></svg></button>
 </form>
@@ -606,9 +607,21 @@
 </div>
 <canvas id="cam-canvas" hidden></canvas>
 <p id="cam-msg" class="cam-msg" role="status" aria-live="polite" hidden></p>
+<div class="cam-auto-row">
+<label class="cam-auto-switch" for="cam-auto-toggle">
+<input id="cam-auto-toggle" type="checkbox">
+<span class="cam-switch-track" aria-hidden="true"></span>
+<span id="cam-auto-label">Chụp tự động</span>
+</label>
+<span id="cam-auto-status" class="cam-auto-status" hidden></span>
+</div>
 <div class="cam-controls">
 <button type="button" id="cam-capture-btn" class="btn btn-solid cam-main-btn" hidden>📸 Chụp &amp; nhận diện</button>
 <button type="button" id="cam-retake-btn" class="btn btn-line" hidden>↻ Chụp lại</button>
+<label class="btn btn-line cam-gallery-btn" for="cam-gallery-input">
+<span id="cam-gallery-text">📁 Tải ảnh từ thư viện</span>
+<input id="cam-gallery-input" type="file" accept="image/*" class="sr">
+</label>
 <label class="btn btn-line cam-upload-btn" for="cam-file-input">
 <span id="cam-upload-text">🖼️ Chọn ảnh / Chụp bằng app Camera</span>
 <input id="cam-file-input" type="file" accept="image/*" capture="environment" class="sr">
@@ -650,6 +663,7 @@
 <script defer src="assets/js/a11y.js"></script>
 <script defer src="assets/js/offline-map.js"></script>
 <script defer src="assets/js/share-target.js"></script>
+<script defer src="assets/js/voice-search.js"></script>
 <script defer src="assets/js/favorites.js"></script>
 <script defer src="assets/js/speech.js"></script>
 <script defer src="assets/js/prefectures.js"></script>

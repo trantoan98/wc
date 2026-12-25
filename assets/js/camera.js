@@ -16,6 +16,86 @@
   var ocrReqId = 0;
   var el = {};
   var busy = false;
+  var AUTO_KEY = 'wc-cam-autocap';
+  var autoCapture = false;
+  var autoTimer = null;
+  var autoStableTicks = 0;
+  var prevFrameLuma = null;
+
+  try { autoCapture = localStorage.getItem(AUTO_KEY) === '1'; } catch (e) {}
+
+  function autoLabel(key) {
+    var lang = 'vi';
+    try {
+      var dl = document.documentElement && document.documentElement.getAttribute('lang');
+      if (dl === 'ja' || dl === 'en' || dl === 'vi') lang = dl;
+    } catch (e) {}
+    var map = {
+      vi: { toggle: 'Chụp tự động', gallery: '📁 Tải ảnh từ thư viện', hold: 'Giữ máy ổn định… tự chụp sau {s}s', ready: 'Sẵn sàng tự chụp khi camera ổn định' },
+      ja: { toggle: '自動撮影', gallery: '📁 ギャラリーから選択', hold: 'カメラを固定… {s}秒後に自動撮影', ready: '安定すると自動撮影します' },
+      en: { toggle: 'Auto-capture', gallery: '📁 Upload from gallery', hold: 'Hold steady… auto-capturing in {s}s', ready: 'Ready to auto-capture when steady' }
+    };
+    return (map[lang] && map[lang][key]) || map.vi[key] || key;
+  }
+
+  function stopAutoCapture() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    autoStableTicks = 0;
+    prevFrameLuma = null;
+    if (el.autoStatus) { el.autoStatus.hidden = true; el.autoStatus.textContent = ''; }
+  }
+
+  function sampleCenterLuma() {
+    if (!el.video || !el.video.videoWidth || !el.video.videoHeight) return null;
+    try {
+      var c = document.createElement('canvas');
+      c.width = 24; c.height = 16;
+      var ctx = c.getContext('2d', { willReadFrequently: true });
+      var vw = el.video.videoWidth, vh = el.video.videoHeight;
+      ctx.drawImage(el.video, vw * 0.25, vh * 0.25, vw * 0.5, vh * 0.5, 0, 0, 24, 16);
+      var d = ctx.getImageData(0, 0, 24, 16).data;
+      var sum = 0;
+      for (var i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      return sum / (24 * 16);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function startAutoCapture() {
+    stopAutoCapture();
+    if (!autoCapture || !stream || busy) return;
+    if (el.autoStatus) {
+      el.autoStatus.textContent = autoLabel('ready');
+      el.autoStatus.hidden = false;
+    }
+    autoTimer = setInterval(function () {
+      if (!autoCapture || !stream || busy || !el.sheet || !el.sheet.open) { stopAutoCapture(); return; }
+      var luma = sampleCenterLuma();
+      if (luma == null) return;
+      if (prevFrameLuma == null) { prevFrameLuma = luma; return; }
+      var diff = Math.abs(luma - prevFrameLuma);
+      prevFrameLuma = luma;
+      if (diff < 6) {
+        autoStableTicks++;
+        var rem = Math.max(0, 2 - Math.floor(autoStableTicks / 2));
+        if (el.autoStatus) {
+          el.autoStatus.textContent = autoLabel('hold').replace('{s}', String(Math.max(1, rem)));
+          el.autoStatus.hidden = false;
+        }
+        if (autoStableTicks >= 4) {
+          stopAutoCapture();
+          captureFromVideo();
+        }
+      } else {
+        autoStableTicks = 0;
+        if (el.autoStatus) {
+          el.autoStatus.textContent = autoLabel('ready');
+          el.autoStatus.hidden = false;
+        }
+      }
+    }, 500);
+  }
 
   function ct(key) { return (opts && opts.trSection('camera', key)) || key; }
 
@@ -124,6 +204,7 @@
   }
 
   function stopStream() {
+    stopAutoCapture();
     camReqId++;
     if (stream) {
       try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
@@ -163,6 +244,7 @@
       if (p && p.catch) p.catch(function () {});
       el.viewWrap.hidden = false;
       el.captureBtn.hidden = false;
+      if (autoCapture) startAutoCapture();
     }).catch(function (err) {
       if (myReq !== camReqId) return;
       el.viewWrap.hidden = true;
@@ -295,6 +377,8 @@
     el.hint.textContent = ct('hint');
     el.captureBtn.textContent = '📸 ' + ct('capture');
     el.uploadLabel.textContent = '🖼️ ' + ct('upload');
+    if (el.galleryLabel) el.galleryLabel.textContent = autoLabel('gallery');
+    if (el.autoLabel) el.autoLabel.textContent = autoLabel('toggle');
     el.retakeBtn.textContent = '↻ ' + ct('retry');
     el.resultLabel.textContent = ct('resultLabel');
     el.candLabel.textContent = ct('candidatesLabel');
@@ -348,6 +432,11 @@
       el.captureBtn = document.getElementById('cam-capture-btn');
       el.uploadInput = document.getElementById('cam-file-input');
       el.uploadLabel = document.getElementById('cam-upload-text');
+      el.galleryInput = document.getElementById('cam-gallery-input');
+      el.galleryLabel = document.getElementById('cam-gallery-text');
+      el.autoToggle = document.getElementById('cam-auto-toggle');
+      el.autoLabel = document.getElementById('cam-auto-label');
+      el.autoStatus = document.getElementById('cam-auto-status');
       el.retakeBtn = document.getElementById('cam-retake-btn');
       el.progressWrap = document.getElementById('cam-progress-wrap');
       el.progressText = document.getElementById('cam-progress-text');
@@ -379,6 +468,22 @@
         el.uploadInput.value = '';
         if (f) handleFile(f);
       });
+      if (el.galleryInput) {
+        el.galleryInput.addEventListener('change', function () {
+          var f = el.galleryInput.files && el.galleryInput.files[0];
+          el.galleryInput.value = '';
+          if (f) handleFile(f);
+        });
+      }
+      if (el.autoToggle) {
+        el.autoToggle.checked = autoCapture;
+        el.autoToggle.addEventListener('change', function () {
+          autoCapture = !!el.autoToggle.checked;
+          try { localStorage.setItem(AUTO_KEY, autoCapture ? '1' : '0'); } catch (e) {}
+          if (autoCapture) startAutoCapture();
+          else stopAutoCapture();
+        });
+      }
       el.searchBtn.addEventListener('click', function () {
         var q = String(el.resultInput.value || '').trim();
         if (!q) return;

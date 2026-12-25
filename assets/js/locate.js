@@ -1,23 +1,6 @@
-/* Supplementary positioning technologies: hybrid accuracy classifier, direct coords/Maps URL parser, opt-in coarse IP fallback (no API key, never persisted), and digital compass heading (iOS/Android) */
+/* Supplementary positioning technologies: hybrid accuracy classifier, direct coords/Maps URL parser, and digital compass heading (iOS/Android) */
 (function (root) {
   'use strict';
-
-  var IP_ENDPOINTS = [
-    {
-      url: 'https://get.geojs.io/v1/ip/geo.json',
-      parse: function (j) {
-        if (!j || j.latitude == null || j.longitude == null) return null;
-        return { lat: parseFloat(j.latitude), lon: parseFloat(j.longitude), city: [j.city, j.region].filter(Boolean).join(', ') };
-      }
-    },
-    {
-      url: 'https://ipwho.is/',
-      parse: function (j) {
-        if (!j || j.success === false || j.latitude == null || j.longitude == null) return null;
-        return { lat: parseFloat(j.latitude), lon: parseFloat(j.longitude), city: [j.city, j.region].filter(Boolean).join(', ') };
-      }
-    }
-  ];
 
   function validCoord(lat, lon) {
     return isFinite(lat) && isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
@@ -59,32 +42,6 @@
     if (info.acc == null) return lbl;
     var distTxt = info.acc < 1000 ? ('±' + info.acc + ' m') : ('±' + (info.acc / 1000).toFixed(1) + ' km');
     return lbl + ' ' + distTxt;
-  }
-
-  function fetchWithTimeout(url, ms) {
-    if (typeof AbortController !== 'function') return fetch(url);
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, ms);
-    return fetch(url, { signal: ctrl.signal })
-      .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
-  }
-
-  // Only call when the user explicitly requests coarse IP estimation; never persisted to localStorage.
-  function locateByIp() {
-    var idx = 0;
-    function tryNext() {
-      if (idx >= IP_ENDPOINTS.length) return Promise.reject(new Error('ip_unavailable'));
-      var ep = IP_ENDPOINTS[idx++];
-      return fetchWithTimeout(ep.url, 5000)
-        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then(function (json) {
-          var parsed = ep.parse(json);
-          if (!parsed || !validCoord(parsed.lat, parsed.lon)) throw new Error('ip_invalid');
-          return { lat: parsed.lat, lon: parsed.lon, city: parsed.city || '', method: 'ip', acc: null };
-        })
-        .catch(tryNext);
-    }
-    return tryNext();
   }
 
   var compassHandler = null;
@@ -197,7 +154,6 @@
     parseDirectCoords: parseDirectCoords,
     classifyPosition: classifyPosition,
     formatAccuracyText: formatAccuracyText,
-    locateByIp: locateByIp,
     startCompass: startCompass,
     stopCompass: stopCompass,
     smoothAngle: smoothAngle,
