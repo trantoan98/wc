@@ -782,6 +782,19 @@ html[data-theme="dark"] .map-overlay-msg{background:rgba(11,20,32,.92);color:#e9
 .wc-pin.active{background:#c4161c;transform:scale(1.22)}
 .wc-pin-origin{width:20px;height:20px;border-radius:50%;background:var(--yellow);border:3.5px solid var(--ink);box-shadow:0 0 0 5px rgba(255,209,0,.35),0 2px 8px rgba(0,0,0,.4)}
 .wc-pin-gps{width:18px;height:18px;border-radius:50%;background:#1685e5;border:3px solid #fff;box-shadow:0 0 0 6px rgba(22,133,229,.28),0 2px 6px rgba(0,0,0,.35)}
+.wc-me-icon{background:transparent!important;border:0!important}
+.wc-me-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+.wc-me-rotator{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transition:transform .06s linear;will-change:transform}
+.wc-me-cone{position:absolute;bottom:50%;left:50%;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:46px solid rgba(22,133,229,.3);pointer-events:none;border-radius:50% 50% 0 0}
+.wc-me-body{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}
+.wc-me-arrow{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:24px solid #1685e5;background:transparent!important;transform:translateY(-2px)}
+.wc-me-dot{width:62%;height:62%;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.wc-me-pin{width:64%;height:64%;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #fff}
+.wc-me-pin-dot{width:38%;height:38%;border-radius:50%;background:#fff}
+.wc-me-preview{height:96px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wc-me-color-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wc-me-swatch{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--surface);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.wc-me-swatch.active{box-shadow:0 0 0 3px var(--fg);transform:scale(1.08)}
 .leaflet-popup-content{font:600 .9rem/1.4 system-ui,sans-serif;color:#10233b;margin:10px 12px}
 .leaflet-popup-content .pop-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;width:100%;min-height:38px;padding:6px 12px;border:0;border-radius:9px;background:var(--blue);color:#fff;font:800 .86rem/1 system-ui,sans-serif;cursor:pointer}
 

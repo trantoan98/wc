@@ -27,7 +27,302 @@
   var markerRefs = [], lastSearchCenter = null, suppressMoveCheck = false;
   var compassActive = false, routeCompassHeading = null, routeCompassArrow = null;
   var pinClickHandler = null, pickedCoords = null, pinMarker = null;
+  var originMarkerRef = null, renderedMeHeading = null, markerCfgDlg = null;
   var el = {};
+
+  var MARKER_PREFS_KEY = 'wc-map-marker-prefs';
+  var MARKER_SHAPES = ['arrow', 'dot', 'pin'];
+  var MARKER_COLORS = ['#1685e5', '#e11d48', '#15803d', '#d97706', '#7c3aed'];
+  var MARKER_SIZES = { sm: 24, md: 32, lg: 40 };
+
+  var MARKER_LABELS = {
+    vi: {
+      btn: 'Tùy chỉnh vị trí',
+      title: 'Tùy chỉnh biểu tượng vị trí',
+      shape: 'Kiểu biểu tượng',
+      arrow: 'Mũi tên',
+      dot: 'Chấm tròn',
+      pin: 'Ghim',
+      color: 'Màu sắc',
+      size: 'Kích thước',
+      sm: 'Nhỏ',
+      md: 'Vừa',
+      lg: 'Lớn',
+      cone: 'Hiện nón chỉ hướng trên bản đồ',
+      close: 'Đóng'
+    },
+    ja: {
+      btn: '現在地の設定',
+      title: '現在地マーカーのカスタマイズ',
+      shape: 'アイコン形状',
+      arrow: '矢印',
+      dot: '丸ドット',
+      pin: 'ピン',
+      color: 'カラー',
+      size: 'サイズ',
+      sm: '小',
+      md: '中',
+      lg: '大',
+      cone: '地図上に方向コーンを表示',
+      close: '閉じる'
+    },
+    en: {
+      btn: 'Marker style',
+      title: 'Customize location marker',
+      shape: 'Icon style',
+      arrow: 'Arrow',
+      dot: 'Dot',
+      pin: 'Pin',
+      color: 'Color',
+      size: 'Size',
+      sm: 'Small',
+      md: 'Medium',
+      lg: 'Large',
+      cone: 'Show direction cone on map',
+      close: 'Close'
+    }
+  };
+
+  function mkt(key) {
+    var lang = 'vi';
+    try {
+      var dl = document.documentElement && document.documentElement.getAttribute('lang');
+      if (dl) lang = String(dl).split('-')[0];
+    } catch (e) {}
+    var p = MARKER_LABELS[lang] || MARKER_LABELS.en;
+    return p[key] || MARKER_LABELS.en[key] || key;
+  }
+
+  function getMarkerPrefs() {
+    var def = { shape: 'arrow', color: '#1685e5', size: 'md', showCone: true };
+    try {
+      var raw = localStorage.getItem(MARKER_PREFS_KEY);
+      if (!raw) return def;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return def;
+      return {
+        shape: MARKER_SHAPES.indexOf(p.shape) >= 0 ? p.shape : 'arrow',
+        color: MARKER_COLORS.indexOf(p.color) >= 0 ? p.color : '#1685e5',
+        size: MARKER_SIZES[p.size] ? p.size : 'md',
+        showCone: p.showCone !== false
+      };
+    } catch (e) {
+      return def;
+    }
+  }
+
+  function saveMarkerPrefs(next) {
+    var cur = getMarkerPrefs();
+    var merged = {
+      shape: next && MARKER_SHAPES.indexOf(next.shape) >= 0 ? next.shape : cur.shape,
+      color: next && MARKER_COLORS.indexOf(next.color) >= 0 ? next.color : cur.color,
+      size: next && MARKER_SIZES[next.size] ? next.size : cur.size,
+      showCone: next && typeof next.showCone === 'boolean' ? next.showCone : cur.showCone
+    };
+    try { localStorage.setItem(MARKER_PREFS_KEY, JSON.stringify(merged)); } catch (e) {}
+    applyMarkerPrefsToMap();
+    return merged;
+  }
+
+  function buildUserMarkerHtml(prefs, headingDeg) {
+    var px = MARKER_SIZES[prefs.size] || 32;
+    var hasHeading = headingDeg != null && isFinite(headingDeg);
+    var rot = hasHeading ? headingDeg : 0;
+    var coneHtml = prefs.showCone
+      ? '<span class="wc-me-cone" style="border-bottom-color:' + prefs.color + '44;' + (hasHeading ? '' : 'opacity:.45;') + '"></span>'
+      : '';
+    var bodyCls = 'wc-me-body wc-me-' + prefs.shape;
+    var bodyStyle = 'background:' + prefs.color + ';';
+    if (prefs.shape === 'arrow') {
+      bodyStyle = 'border-bottom-color:' + prefs.color + ';';
+    }
+    var glyph = prefs.shape === 'pin' ? '<span class="wc-me-pin-dot"></span>' : '';
+    return '<div class="wc-me-wrap" style="width:' + px + 'px;height:' + px + 'px">' +
+      '<div class="wc-me-rotator" style="transform:rotate(' + rot.toFixed(1) + 'deg)">' +
+      coneHtml +
+      '<span class="' + bodyCls + '" style="' + bodyStyle + '">' + glyph + '</span>' +
+      '</div></div>';
+  }
+
+  function createUserMarkerIcon(headingDeg) {
+    var prefs = getMarkerPrefs();
+    var px = MARKER_SIZES[prefs.size] || 32;
+    return window.L.divIcon({
+      className: 'wc-me-icon',
+      html: buildUserMarkerHtml(prefs, headingDeg),
+      iconSize: [px, px],
+      iconAnchor: [px / 2, px / 2]
+    });
+  }
+
+  function currentUserMapHeading() {
+    if (routeCompassHeading != null && isFinite(routeCompassHeading)) return routeCompassHeading;
+    return null;
+  }
+
+  function updateUserMarkerHeading() {
+    var h = currentUserMapHeading();
+    if (h == null) return;
+    if (window.WCLocate && WCLocate.unwrapAngle) renderedMeHeading = WCLocate.unwrapAngle(renderedMeHeading, h);
+    else renderedMeHeading = h;
+    var degStr = 'rotate(' + renderedMeHeading.toFixed(1) + 'deg)';
+    [gpsDotMarker, originMarkerRef].forEach(function (mk) {
+      if (!mk || typeof mk.getElement !== 'function') return;
+      var rootEl = mk.getElement();
+      if (!rootEl) return;
+      var rot = rootEl.querySelector('.wc-me-rotator');
+      if (rot) rot.style.transform = degStr;
+      var cone = rootEl.querySelector('.wc-me-cone');
+      if (cone) cone.style.opacity = '1';
+    });
+  }
+
+  function applyMarkerPrefsToMap() {
+    if (!window.L) return;
+    var icon = createUserMarkerIcon(currentUserMapHeading());
+    if (gpsDotMarker && typeof gpsDotMarker.setIcon === 'function') gpsDotMarker.setIcon(icon);
+    if (originMarkerRef && typeof originMarkerRef.setIcon === 'function') originMarkerRef.setIcon(icon);
+  }
+
+  function openMarkerCustomizer() {
+    if (typeof document === 'undefined') return;
+    if (markerCfgDlg && markerCfgDlg.parentNode) markerCfgDlg.parentNode.removeChild(markerCfgDlg);
+    var dlg = document.createElement('dialog');
+    dlg.className = 'note-dialog comm-dialog';
+    dlg.setAttribute('aria-label', mkt('title'));
+    var box = document.createElement('div');
+    box.className = 'note-dialog-box';
+
+    var h = document.createElement('h3');
+    h.className = 'note-dialog-title';
+    h.textContent = '🎨 ' + mkt('title');
+    box.appendChild(h);
+
+    var preview = document.createElement('div');
+    preview.className = 'wc-me-preview';
+    box.appendChild(preview);
+
+    function renderPreview() {
+      var prefs = getMarkerPrefs();
+      var px = MARKER_SIZES[prefs.size] || 32;
+      preview.textContent = '';
+      var wrap = document.createElement('div');
+      wrap.className = 'wc-me-wrap';
+      wrap.style.width = px + 'px';
+      wrap.style.height = px + 'px';
+      var rot = document.createElement('div');
+      rot.className = 'wc-me-rotator';
+      rot.style.transform = 'rotate(35deg)';
+      if (prefs.showCone) {
+        var cone = document.createElement('span');
+        cone.className = 'wc-me-cone';
+        cone.style.borderBottomColor = prefs.color + '55';
+        rot.appendChild(cone);
+      }
+      var body = document.createElement('span');
+      body.className = 'wc-me-body wc-me-' + prefs.shape;
+      if (prefs.shape === 'arrow') body.style.borderBottomColor = prefs.color;
+      else body.style.background = prefs.color;
+      if (prefs.shape === 'pin') {
+        var pd = document.createElement('span');
+        pd.className = 'wc-me-pin-dot';
+        body.appendChild(pd);
+      }
+      rot.appendChild(body);
+      wrap.appendChild(rot);
+      preview.appendChild(wrap);
+    }
+
+    var sLbl = document.createElement('div'); sLbl.className = 'comm-sub-label'; sLbl.textContent = mkt('shape');
+    box.appendChild(sLbl);
+    var sRow = document.createElement('div'); sRow.className = 'note-tags-row';
+    var shapeBtns = [];
+    MARKER_SHAPES.forEach(function (sh) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sort-chip' + (getMarkerPrefs().shape === sh ? ' active' : '');
+      b.textContent = mkt(sh);
+      b.addEventListener('click', function () {
+        saveMarkerPrefs({ shape: sh });
+        shapeBtns.forEach(function (pair) { pair.b.classList.toggle('active', pair.id === sh); });
+        renderPreview();
+      });
+      shapeBtns.push({ id: sh, b: b });
+      sRow.appendChild(b);
+    });
+    box.appendChild(sRow);
+
+    var cLbl = document.createElement('div'); cLbl.className = 'comm-sub-label'; cLbl.textContent = mkt('color');
+    box.appendChild(cLbl);
+    var cRow = document.createElement('div'); cRow.className = 'wc-me-color-row';
+    var colorBtns = [];
+    MARKER_COLORS.forEach(function (col) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wc-me-swatch' + (getMarkerPrefs().color === col ? ' active' : '');
+      b.style.background = col;
+      b.setAttribute('aria-label', col);
+      b.addEventListener('click', function () {
+        saveMarkerPrefs({ color: col });
+        colorBtns.forEach(function (pair) { pair.b.classList.toggle('active', pair.id === col); });
+        renderPreview();
+      });
+      colorBtns.push({ id: col, b: b });
+      cRow.appendChild(b);
+    });
+    box.appendChild(cRow);
+
+    var zLbl = document.createElement('div'); zLbl.className = 'comm-sub-label'; zLbl.textContent = mkt('size');
+    box.appendChild(zLbl);
+    var zRow = document.createElement('div'); zRow.className = 'note-tags-row';
+    var sizeBtns = [];
+    ['sm', 'md', 'lg'].forEach(function (sz) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sort-chip' + (getMarkerPrefs().size === sz ? ' active' : '');
+      b.textContent = mkt(sz);
+      b.addEventListener('click', function () {
+        saveMarkerPrefs({ size: sz });
+        sizeBtns.forEach(function (pair) { pair.b.classList.toggle('active', pair.id === sz); });
+        renderPreview();
+      });
+      sizeBtns.push({ id: sz, b: b });
+      zRow.appendChild(b);
+    });
+    box.appendChild(zRow);
+
+    var coneLbl = document.createElement('label'); coneLbl.className = 'quake-alert-check';
+    var coneChk = document.createElement('input'); coneChk.type = 'checkbox';
+    coneChk.checked = getMarkerPrefs().showCone;
+    coneChk.addEventListener('change', function () {
+      saveMarkerPrefs({ showCone: !!coneChk.checked });
+      renderPreview();
+    });
+    var coneTxt = document.createElement('span'); coneTxt.textContent = mkt('cone');
+    coneLbl.appendChild(coneChk); coneLbl.appendChild(coneTxt);
+    box.appendChild(coneLbl);
+
+    var acts = document.createElement('div'); acts.className = 'note-dialog-actions';
+    var closeB = document.createElement('button'); closeB.type = 'button'; closeB.className = 'btn btn-solid';
+    closeB.textContent = mkt('close');
+    function closeDlg() {
+      try { if (dlg.open && typeof dlg.close === 'function') dlg.close(); } catch (e) {}
+      if (dlg.parentNode) dlg.parentNode.removeChild(dlg);
+      if (markerCfgDlg === dlg) markerCfgDlg = null;
+    }
+    closeB.addEventListener('click', closeDlg);
+    acts.appendChild(closeB);
+    box.appendChild(acts);
+
+    dlg.appendChild(box);
+    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) closeDlg(); });
+    dlg.addEventListener('close', closeDlg);
+    markerCfgDlg = dlg;
+    document.body.appendChild(dlg);
+    renderPreview();
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
 
   function pv() { return window.WCProviders; }
   function mt(key, vars) {
@@ -425,6 +720,7 @@
   var routeCompassBtn = null;
 
   function updateRouteCompassArrow() {
+    updateUserMarkerHeading();
     if (!compassActive || !routeCompassArrow || routeCompassHeading == null || !currentRouteDest) return;
     var refOrg = (watchId !== null && originGps) ? originGps : currentRouteOrigin;
     if (!refOrg) return;
@@ -505,7 +801,7 @@
       var lat = p.coords.latitude, lon = p.coords.longitude;
       originGps = { lat: lat, lon: lon, label: (originGps && originGps.label) || mt('originGps'), acc: p.coords.accuracy || null };
       if (map && window.L) {
-        if (!gpsDotMarker) gpsDotMarker = window.L.marker([lat, lon], { icon: window.L.divIcon({ className: '', html: '<div class="wc-pin-gps"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 900 }).addTo(map);
+        if (!gpsDotMarker) gpsDotMarker = window.L.marker([lat, lon], { icon: createUserMarkerIcon(currentUserMapHeading()), zIndexOffset: 900 }).addTo(map);
         else gpsDotMarker.setLatLng([lat, lon]);
         map.panTo([lat, lon], { animate: true });
       }
@@ -540,6 +836,7 @@
 
   function clearLayers() {
     markerRefs = [];
+    originMarkerRef = null;
     if (markersLayer) markersLayer.clearLayers();
     if (routeLayer) routeLayer.clearLayers();
     if (corridorMarkersLayer) corridorMarkersLayer.clearLayers();
@@ -549,7 +846,7 @@
     if (!map || !window.L) return;
     var L = window.L;
     clearLayers();
-    L.marker([origin.lat, origin.lon], { icon: L.divIcon({ className: '', html: '<div class="wc-pin-origin"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }), zIndexOffset: 800 })
+    originMarkerRef = L.marker([origin.lat, origin.lon], { icon: createUserMarkerIcon(currentUserMapHeading()), zIndexOffset: 800 })
       .addTo(markersLayer).bindPopup(origin.label || mt('originGps'));
 
     var zoom = map.getZoom();
@@ -1039,7 +1336,7 @@
     clearLayers();
     if (!dashed) L.polyline(coordsLatLng, { color: '#ffffff', weight: 10, opacity: 0.92, lineJoin: 'round', lineCap: 'round' }).addTo(routeLayer);
     var line = L.polyline(coordsLatLng, { color: dashed ? '#c4161c' : '#0a4f9c', weight: dashed ? 4 : 6, opacity: 0.96, dashArray: dashed ? '8 8' : null, lineJoin: 'round', lineCap: 'round' }).addTo(routeLayer);
-    L.marker([origin.lat, origin.lon], { icon: L.divIcon({ className: '', html: '<div class="wc-pin-origin"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }), zIndexOffset: 800 }).addTo(markersLayer).bindPopup(origin.label || mt('originGps'));
+    originMarkerRef = L.marker([origin.lat, origin.lon], { icon: createUserMarkerIcon(currentUserMapHeading()), zIndexOffset: 800 }).addTo(markersLayer).bindPopup(origin.label || mt('originGps'));
     L.marker([dest.lat, dest.lon], { icon: L.divIcon({ className: '', html: '<div class="wc-pin active">★</div>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 850 }).addTo(markersLayer).bindPopup(dest.name);
     map.fitBounds(line.getBounds(), { padding: [42, 42], maxZoom: 17 });
     refreshMapSize();
@@ -1381,6 +1678,12 @@
       });
       ctrlRow.appendChild(cmpBtn);
     }
+    var styleBtn = document.createElement('button');
+    styleBtn.type = 'button';
+    styleBtn.className = 'follow-btn';
+    styleBtn.textContent = '🎨 ' + mkt('btn');
+    styleBtn.addEventListener('click', openMarkerCustomizer);
+    ctrlRow.appendChild(styleBtn);
     summary.appendChild(ctrlRow);
     el.body.appendChild(summary);
 
@@ -1970,6 +2273,9 @@
     },
     openCategory: openCategory,
     openRouteTo: openRouteTo,
+    getMarkerPrefs: getMarkerPrefs,
+    saveMarkerPrefs: saveMarkerPrefs,
+    openMarkerCustomizer: openMarkerCustomizer,
     openPinPicker: openPinPicker,
     openEmergencyMode: function () { if (window.WCEmergency) WCEmergency.openEmergencyMode(); },
     openSharedTarget: openSharedTarget,
