@@ -14,7 +14,7 @@
     enableApple: false, // Requires Apple Developer Program ($99/yr) in Supabase Dashboard
     enablePasskey: true, // Enable Authentication → Passkeys in Supabase Dashboard
     enableMagicLink: true,
-    vapidPublicKey: '', // Public VAPID key for Web Push earthquake/tsunami alerts (never put private key here)
+    vapidPublicKey: 'BOSJ4VEItw2P7EEXuoScdG7DJcCyWttnlxnqHCMqmhKoP7_lrWteWi0kas9cbq0tNKeLMeZ1rE93nurYcScWiNA', // Public VAPID key for Web Push earthquake/tsunami alerts (never put private key here)
     pushFunctionPath: '/functions/v1/quake-push'
   };
 
