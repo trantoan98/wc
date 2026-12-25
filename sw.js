@@ -5,11 +5,12 @@
  * - Lưu đệm Cache-First giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến và tôn trọng OSM Tile Usage Policy.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v36';
+const VERSION = 'wc-v37';
 const DATA_CACHE = 'wc-data-v1';
 const AUDIO_CACHE = 'wc-audio-v1';
 const VENDOR_CACHE = 'wc-vendor-v1';
 const TILE_CACHE = 'wc-tiles-v1';
+const ALERT_PREFS_CACHE = 'wc-alert-prefs-v1';
 const MAX_MAP_TILES = 120;
 const PAGE = 'index.html';
 const CORE = [
@@ -132,7 +133,7 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = new Set([VERSION, DATA_CACHE, AUDIO_CACHE, VENDOR_CACHE, TILE_CACHE]);
+  const keep = new Set([VERSION, DATA_CACHE, AUDIO_CACHE, VENDOR_CACHE, TILE_CACHE, ALERT_PREFS_CACHE]);
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
@@ -247,3 +248,145 @@ self.addEventListener('fetch', (event) => {
   // 4. Các file tĩnh cùng origin (assets/css, assets/js, assets/vendor, assets/icons, manifest.json...)
   staleWhileRevalidate(event, VERSION, req, req.url, false);
 });
+
+// ── wc-v37: Web Push + Periodic Background Sync for Earthquake & Tsunami Alerts ──
+const QUAKE_SYNC_TAG = 'wc-quake-check';
+const QUAKE_PREFS_URL = '/__wc_alert_prefs__';
+const QUAKE_LAST_ID_URL = '/__wc_last_alert_id__';
+const QUAKE_SCALE_MAP = { 10: '1', 20: '2', 30: '3', 40: '4', 45: '5-', 50: '5+', 55: '6-', 60: '6+', 70: '7' };
+
+function showQuakeNotification(payload) {
+  const title = (payload && payload.title) || '⚠️ Cảnh báo động đất';
+  const url = (payload && payload.url) || './?go=shelter';
+  const actions = Array.isArray(payload && payload.actions) && payload.actions.length
+    ? payload.actions
+    : [{ action: 'shelter', title: 'Nơi lánh nạn gần nhất' }];
+  return self.registration.showNotification(title, {
+    body: (payload && payload.body) || '',
+    icon: 'assets/icons/icon-192.png',
+    badge: 'assets/icons/favicon-32.png',
+    tag: (payload && payload.tag) || 'wc-quake-alert',
+    renotify: true,
+    requireInteraction: !!(payload && payload.requireInteraction),
+    vibrate: [200, 100, 200, 100, 400],
+    data: { url },
+    actions
+  });
+}
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (e) {
+    payload = { body: event.data ? event.data.text() : '' };
+  }
+  event.waitUntil(showQuakeNotification(payload));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetRel = (event.action === 'shelter' || !(event.notification.data && event.notification.data.url))
+    ? '?go=shelter'
+    : event.notification.data.url.replace(/^\.\//, '');
+  const targetUrl = new URL(targetRel, self.registration.scope).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.startsWith(self.registration.scope)) {
+          return client.focus().then((focused) => {
+            if (focused && typeof focused.postMessage === 'function') {
+              focused.postMessage({ type: 'OPEN_SHELTER' });
+            }
+            return focused;
+          });
+        }
+      }
+      return self.clients.openWindow(targetUrl);
+    })
+  );
+});
+
+function swMatchesQuake(rec, prefs) {
+  if (!rec || !prefs || !prefs.enabled) return null;
+  const code = Number(rec.code);
+  const lang = String(prefs.lang || 'vi');
+  const isJa = lang.startsWith('ja');
+  const isEn = lang.startsWith('en');
+  const shelterTitle = isJa ? '最寄りの避難場所' : isEn ? 'Nearest Shelter' : 'Nơi lánh nạn gần nhất';
+
+  if (code === 552) {
+    if (!prefs.tsunamiEnabled || rec.cancelled) return null;
+    const areas = Array.isArray(rec.areas) ? rec.areas.map((a) => a && a.name).filter(Boolean).slice(0, 3).join(', ') : '';
+    return {
+      title: isJa ? '🌊 津波情報' : isEn ? '🌊 Tsunami Alert' : '🌊 Cảnh báo sóng thần',
+      body: areas || (isJa ? '海岸付近から離れてください。' : isEn ? 'Move away from coastal areas.' : 'Rời xa khu vực ven biển ngay.'),
+      tag: 'wc-tsunami-' + (rec.id || Date.now()),
+      url: './?go=shelter',
+      requireInteraction: true,
+      actions: [{ action: 'shelter', title: shelterTitle }]
+    };
+  }
+
+  if (code !== 551 || !rec.earthquake) return null;
+  const minScale = Number(prefs.minScale) || 30;
+  const prefJa = String(prefs.prefJa || '');
+  let scale = Number(rec.earthquake.maxScale) || 0;
+  if (prefJa) {
+    const pts = Array.isArray(rec.points) ? rec.points : [];
+    if (pts.length) {
+      let best = 0;
+      for (const p of pts) {
+        if (p && p.pref === prefJa && (Number(p.scale) || 0) > best) best = Number(p.scale) || 0;
+      }
+      scale = best;
+    } else {
+      const base = prefJa.replace(/[都道府県]$/, '');
+      const hypo = String((rec.earthquake.hypocenter && rec.earthquake.hypocenter.name) || '');
+      if (!base || !hypo.includes(base)) return null;
+    }
+  }
+  if (scale < minScale) return null;
+  const shindo = QUAKE_SCALE_MAP[scale] || String(scale);
+  const place = String((rec.earthquake.hypocenter && rec.earthquake.hypocenter.name) || '');
+  const mag = rec.earthquake.hypocenter && rec.earthquake.hypocenter.magnitude != null
+    ? ' M' + rec.earthquake.hypocenter.magnitude
+    : '';
+  return {
+    title: isJa ? ('⚠️ 地震 震度' + shindo + mag) : isEn ? ('⚠️ Earthquake Shindo ' + shindo + mag) : ('⚠️ Động đất Shindo ' + shindo + mag),
+    body: place,
+    tag: 'wc-quake-' + (rec.id || Date.now()),
+    url: './?go=shelter',
+    requireInteraction: scale >= 40,
+    actions: [{ action: 'shelter', title: shelterTitle }]
+  };
+}
+
+function runPeriodicQuakeCheck() {
+  return caches.open(ALERT_PREFS_CACHE).then((cache) =>
+    cache.match(QUAKE_PREFS_URL).then((res) => (res ? res.json() : null)).then((prefs) => {
+      if (!prefs || !prefs.enabled) return;
+      return Promise.all([
+        fetch('https://api.p2pquake.net/v2/history?codes=551&codes=552&limit=5').then((r) => (r.ok ? r.json() : [])),
+        cache.match(QUAKE_LAST_ID_URL).then((r) => (r ? r.text() : ''))
+      ]).then(([events, lastId]) => {
+        if (!Array.isArray(events) || !events.length) return;
+        const latest = events[0];
+        const eid = String((latest && latest.id) || '');
+        if (!eid || eid === lastId) return;
+        const payload = swMatchesQuake(latest, prefs);
+        return cache.put(QUAKE_LAST_ID_URL, new Response(eid)).then(() => {
+          if (payload) return showQuakeNotification(payload);
+        });
+      });
+    })
+  ).catch(() => {});
+}
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === QUAKE_SYNC_TAG) {
+    event.waitUntil(runPeriodicQuakeCheck());
+  }
+});
+

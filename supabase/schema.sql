@@ -123,3 +123,38 @@ create policy "Authenticated users can create reports"
   on public.wc_reports for insert with check (auth.uid() = user_id);
 create policy "Users can delete own reports"
   on public.wc_reports for delete using (auth.uid() = user_id);
+
+-- 6. Web Push subscriptions for earthquake & tsunami alerts (managed by quake-push Edge Function)
+create table if not exists public.push_subscriptions (
+  id bigint generated always as identity primary key,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  pref_id text not null default '',
+  pref_ja text not null default '',
+  min_scale smallint not null default 30 check (min_scale in (10, 20, 30, 40, 45, 50, 55, 60, 70)),
+  tsunami_enabled boolean not null default true,
+  lang text not null default 'vi',
+  last_event_id text not null default '',
+  user_id uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_push_subs_pref on public.push_subscriptions (pref_ja, min_scale);
+alter table public.push_subscriptions enable row level security;
+
+-- Lock down direct client reads/writes; all access goes through the quake-push Edge Function (service_role)
+create policy "No public read on push_subscriptions"
+  on public.push_subscriptions for select using (false);
+
+-- 7. Single-row deduplication state for P2PQuake alert poller
+create table if not exists public.quake_alert_state (
+  id text primary key,
+  last_event_id text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.quake_alert_state enable row level security;
+
+create policy "No public access on quake_alert_state"
+  on public.quake_alert_state for all using (false);
+

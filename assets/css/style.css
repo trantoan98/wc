@@ -1317,3 +1317,16 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .rev-item-tags{font-size:.73rem;font-weight:700;color:var(--blue-text,var(--muted))}
 .rev-item-comment{font-size:.8rem;color:var(--fg);line-height:1.35;word-break:break-word}
 
+/* ── wc-v37: Earthquake & tsunami push alert settings ── */
+.quake-alert-fold{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.quake-alert-fold summary{cursor:pointer;font-size:.82rem;font-weight:800;color:var(--fg);list-style:none}
+.quake-alert-fold summary::-webkit-details-marker{display:none}
+.quake-alert-body{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.quake-alert-lbl{font-size:.76rem;font-weight:700;color:var(--muted)}
+.quake-alert-check{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--fg);cursor:pointer}
+.quake-alert-check input{width:18px;height:18px}
+.quake-alert-actions{display:flex;flex-wrap:wrap;gap:8px}
+.quake-alert-actions .btn{flex:1 1 auto;min-height:40px;font-size:.84rem}
+.quake-alert-status{margin:0;font-size:.76rem;color:var(--muted);line-height:1.35}
+
+

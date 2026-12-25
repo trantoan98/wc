@@ -1080,6 +1080,16 @@
         window.addEventListener('online', checkUpdate);
       }).catch(function () {});
     });
+    navigator.serviceWorker.addEventListener('message', function (ev) {
+      if (ev.data && ev.data.type === 'OPEN_SHELTER') {
+        switchTab('wc');
+        if (window.WCDisaster && typeof WCDisaster.openNearestShelter === 'function') {
+          WCDisaster.openNearestShelter();
+        } else if (window.WCMaps && typeof WCMaps.openCategory === 'function') {
+          WCMaps.openCategory('evacuationShelter');
+        }
+      }
+    });
   }
 
   /* Bootstrap in exact order: load initial language pack FIRST, then initialize all modules */
@@ -1194,6 +1204,14 @@
             pendingTarget = null;
           } else if (pendingGo === 'urgent') {
             WCMaps.openEmergencyMode();
+            pendingGo = null;
+          } else if (pendingGo === 'shelter') {
+            switchTab('wc');
+            if (window.WCDisaster && typeof WCDisaster.openNearestShelter === 'function') {
+              WCDisaster.openNearestShelter();
+            } else {
+              WCMaps.openCategory('evacuationShelter');
+            }
             pendingGo = null;
           } else if (pendingGo) {
             var t = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === pendingGo; })[0];

@@ -840,7 +840,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v36'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v37'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1947,8 +1947,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v36'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v36'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v37'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v37'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2084,7 +2084,7 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v36'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v37'));
 });
 
 // 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
@@ -2574,7 +2574,7 @@ await testAsync('wc-v36 features: WCReviews module, offline queue, summary calcu
 
   // Wiring checks
   assert.ok(swSrc.includes("'assets/js/reviews.js'"), 'sw.js CORE missing reviews.js');
-  assert.ok(swSrc.includes("const VERSION = 'wc-v36'"), 'sw.js VERSION should be bumped to wc-v36');
+  assert.ok(swSrc.includes("const VERSION = 'wc-v37'"), 'sw.js VERSION should be bumped to wc-v37');
   assert.ok(html.includes('assets/js/reviews.js'), 'index.html missing reviews.js');
   assert.match(appSrc, /WCReviews\.init/);
   assert.match(nearbySrc, /WCReviews\.buildSummaryEl/);
@@ -2586,6 +2586,68 @@ await testAsync('wc-v36 features: WCReviews module, offline queue, summary calcu
   assert.match(cssSrc, /\.comm-summary/);
   assert.match(cssSrc, /\.rev-star-btn/);
   assert.match(cssSrc, /\.report-types-grid/);
+});
+
+// 48. wc-v37 features: Earthquake & Tsunami Web Push (Supabase Edge Function + VAPID) & Periodic Background Sync
+test('wc-v37 features: WCDisaster push filters, SW push/periodicsync/notificationclick, Edge Function & schema', () => {
+  const dis = require(path.join(ROOT, 'assets/js/disaster.js'));
+  const authCfg = require(path.join(ROOT, 'assets/js/auth-config.js'));
+  const swSrc = read('sw.js');
+  const appSrc = read('assets/js/app.js');
+  const cssSrc = read('assets/css/style.css');
+  const schema = read('supabase/schema.sql');
+  const fnSrc = read('supabase/functions/quake-push/index.ts');
+  const pushDoc = read('supabase/PUSH_SETUP.md');
+
+  assert.equal(authCfg.pushFunctionPath, '/functions/v1/quake-push');
+  assert.equal(typeof authCfg.vapidPublicKey, 'string');
+
+  for (const fn of [
+    'parseTsunamiRecord', 'matchesAlertPrefs', 'urlBase64ToUint8Array',
+    'getAlertPrefs', 'saveAlertPrefs', 'enableAlerts', 'disableAlerts', 'openNearestShelter'
+  ]) {
+    assert.equal(typeof dis[fn], 'function', `WCDisaster missing ${fn}()`);
+  }
+
+  // Filter logic: earthquake (code 551) by prefecture + minimum shindo
+  const quake = {
+    code: 551,
+    id: 'q1',
+    earthquake: { maxScale: 45, hypocenter: { name: '千葉県北西部' } },
+    points: [
+      { pref: '千葉県', scale: 45 },
+      { pref: '東京都', scale: 30 },
+      { pref: '大阪府', scale: 10 }
+    ]
+  };
+  assert.equal(dis.matchesAlertPrefs(quake, { enabled: true, prefJa: '東京都', minScale: 30 }).match, true);
+  assert.equal(dis.matchesAlertPrefs(quake, { enabled: true, prefJa: '東京都', minScale: 40 }).match, false);
+  assert.equal(dis.matchesAlertPrefs(quake, { enabled: true, prefJa: '大阪府', minScale: 30 }).match, false);
+  assert.equal(dis.matchesAlertPrefs(quake, { enabled: true, prefJa: '', minScale: 40 }).match, true);
+  assert.equal(dis.matchesAlertPrefs(quake, { enabled: false, prefJa: '', minScale: 10 }).match, false);
+
+  // Filter logic: tsunami (code 552)
+  const tsu = { code: 552, id: 't1', cancelled: false, areas: [{ name: '東京都', grade: 'Warning' }] };
+  assert.equal(dis.matchesAlertPrefs(tsu, { enabled: true, tsunamiEnabled: true }).match, true);
+  assert.equal(dis.matchesAlertPrefs(tsu, { enabled: true, tsunamiEnabled: false }).match, false);
+  assert.equal(dis.matchesAlertPrefs({ ...tsu, cancelled: true }, { enabled: true, tsunamiEnabled: true }).match, false);
+
+  // SW handlers & deep-link wiring
+  assert.match(swSrc, /addEventListener\('push'/);
+  assert.match(swSrc, /addEventListener\('notificationclick'/);
+  assert.match(swSrc, /addEventListener\('periodicsync'/);
+  assert.ok(swSrc.includes('wc-alert-prefs-v1'), 'sw.js should preserve wc-alert-prefs-v1');
+  assert.ok(swSrc.includes('?go=shelter'), 'sw.js notification should deep-link to ?go=shelter');
+  assert.match(appSrc, /pendingGo === 'shelter'/);
+  assert.match(appSrc, /OPEN_SHELTER/);
+  assert.match(cssSrc, /\.quake-alert-fold/);
+
+  // Schema, Edge Function & setup docs
+  assert.ok(schema.includes('create table if not exists public.push_subscriptions'));
+  assert.ok(schema.includes('create table if not exists public.quake_alert_state'));
+  assert.ok(fnSrc.includes('webpush.sendNotification'));
+  assert.ok(fnSrc.includes('api.p2pquake.net/v2/history'));
+  assert.ok(pushDoc.includes('VAPID'));
 });
 
 if (process.exitCode) {

@@ -10,6 +10,68 @@
     10: '1', 20: '2', 30: '3', 40: '4',
     45: '5-', 50: '5+', 55: '6-', 60: '6+', 70: '7'
   };
+  var ALERT_PREFS_KEY = 'wc-quake-alert-prefs';
+  var ALERT_PREFS_CACHE = 'wc-alert-prefs-v1';
+  var QUAKE_PREFS_URL = '/__wc_alert_prefs__';
+  var QUAKE_SYNC_TAG = 'wc-quake-check';
+  var ALERT_SCALES = [10, 20, 30, 40, 45, 50, 55, 60, 70];
+
+  var PUSH_LABELS = {
+    vi: {
+      toggle: 'Cảnh báo đẩy (động đất / sóng thần)',
+      prefLabel: 'Tỉnh theo dõi',
+      allJapan: 'Toàn Nhật Bản',
+      minScaleLabel: 'Cường độ (Shindo) tối thiểu',
+      tsunamiLabel: 'Nhận cảnh báo sóng thần',
+      enableBtn: 'Bật cảnh báo đẩy',
+      disableBtn: 'Tắt cảnh báo',
+      testBtn: 'Thử thông báo',
+      statusOff: 'Chưa bật cảnh báo đẩy.',
+      statusDenied: 'Trình duyệt đang chặn thông báo — hãy bật lại trong Cài đặt.',
+      statusWebPush: 'Đang bật Web Push (Supabase + VAPID).',
+      statusPeriodic: 'Đang bật kiểm tra nền định kỳ (Periodic Sync).',
+      statusForeground: 'Đã bật lọc cảnh báo (kiểm tra khi mở app; cần VAPID để đẩy khi đóng app).',
+      testTitle: '⚠️ Thử nghiệm cảnh báo động đất (Shindo 4)',
+      testBody: 'Nhấn nút bên dưới để mở ngay nơi lánh nạn gần nhất.',
+      testSent: 'Đã gửi thông báo thử nghiệm!'
+    },
+    ja: {
+      toggle: '地震・津波のプッシュ通知',
+      prefLabel: '対象都道府県',
+      allJapan: '全国',
+      minScaleLabel: '最小震度',
+      tsunamiLabel: '津波警報も受け取る',
+      enableBtn: '通知を有効にする',
+      disableBtn: '通知をオフにする',
+      testBtn: 'テスト通知',
+      statusOff: 'プッシュ通知はオフです。',
+      statusDenied: '通知がブロックされています。ブラウザ設定で許可してください。',
+      statusWebPush: 'Web Push（Supabase + VAPID）で有効中。',
+      statusPeriodic: '定期バックグラウンド同期で有効中。',
+      statusForeground: 'アプリ表示中に監視中（バックグラウンド配信には VAPID 設定が必要）。',
+      testTitle: '⚠️ 地震アラート テスト（震度4）',
+      testBody: '下のボタンから最寄りの避難場所を開けます。',
+      testSent: 'テスト通知を送信しました！'
+    },
+    en: {
+      toggle: 'Earthquake / Tsunami Push Alerts',
+      prefLabel: 'Prefecture filter',
+      allJapan: 'All Japan',
+      minScaleLabel: 'Minimum Shindo',
+      tsunamiLabel: 'Include tsunami warnings',
+      enableBtn: 'Enable alerts',
+      disableBtn: 'Disable alerts',
+      testBtn: 'Test notification',
+      statusOff: 'Push alerts are off.',
+      statusDenied: 'Notifications are blocked in browser settings.',
+      statusWebPush: 'Active via Web Push (Supabase + VAPID).',
+      statusPeriodic: 'Active via Periodic Background Sync.',
+      statusForeground: 'Filter active in foreground (configure VAPID for background push).',
+      testTitle: '⚠️ Test Earthquake Alert (Shindo 4)',
+      testBody: 'Tap the action button below to open the nearest shelter.',
+      testSent: 'Test notification sent!'
+    }
+  };
 
   var LABELS = {
     vi: {
@@ -510,6 +572,383 @@
       });
   }
 
+  function pt(key, lang) {
+    var l = getLang(lang);
+    return (PUSH_LABELS[l] && PUSH_LABELS[l][key]) || PUSH_LABELS.en[key] || key;
+  }
+
+  function parseTsunamiRecord(rec) {
+    if (!rec || Number(rec.code) !== 552) return null;
+    var areas = Array.isArray(rec.areas) ? rec.areas.filter(function (a) { return a && a.name; }) : [];
+    return {
+      id: String(rec.id || ''),
+      code: 552,
+      time: String(rec.time || ''),
+      cancelled: !!rec.cancelled,
+      areas: areas.map(function (a) { return { name: String(a.name), grade: String(a.grade || '') }; })
+    };
+  }
+
+  function matchesAlertPrefs(rec, prefs) {
+    if (!rec || !prefs || !prefs.enabled) return { match: false, scale: 0, isTsunami: false };
+    var code = Number(rec.code);
+    if (code === 552) {
+      return { match: !!(prefs.tsunamiEnabled && !rec.cancelled), scale: 0, isTsunami: true };
+    }
+    if (code !== 551 || !rec.earthquake) return { match: false, scale: 0, isTsunami: false };
+    var minScale = Number(prefs.minScale) || 30;
+    var prefJa = String(prefs.prefJa || '');
+    var scale = Number(rec.earthquake.maxScale) || 0;
+    if (prefJa) {
+      var pts = Array.isArray(rec.points) ? rec.points : [];
+      if (pts.length) {
+        var best = 0;
+        for (var i = 0; i < pts.length; i++) {
+          if (pts[i] && pts[i].pref === prefJa && (Number(pts[i].scale) || 0) > best) {
+            best = Number(pts[i].scale) || 0;
+          }
+        }
+        scale = best;
+      } else {
+        var base = prefJa.replace(/[都道府県]$/, '');
+        var hypo = String((rec.earthquake.hypocenter && rec.earthquake.hypocenter.name) || '');
+        if (!base || hypo.indexOf(base) < 0) return { match: false, scale: 0, isTsunami: false };
+      }
+    }
+    return { match: scale >= minScale, scale: scale, isTsunami: false };
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    var s = String(base64String || '').trim();
+    var padding = '='.repeat((4 - (s.length % 4)) % 4);
+    var base64 = (s + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = typeof atob === 'function' ? atob(base64) : '';
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function getAlertPrefs() {
+    var defaults = {
+      enabled: false,
+      prefId: '',
+      prefJa: '',
+      minScale: 30,
+      tsunamiEnabled: true,
+      mode: 'off',
+      lang: getLang()
+    };
+    try {
+      var raw = localStorage.getItem(ALERT_PREFS_KEY);
+      if (!raw) return defaults;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaults;
+      return {
+        enabled: !!parsed.enabled,
+        prefId: String(parsed.prefId || ''),
+        prefJa: String(parsed.prefJa || ''),
+        minScale: ALERT_SCALES.indexOf(Number(parsed.minScale)) >= 0 ? Number(parsed.minScale) : 30,
+        tsunamiEnabled: parsed.tsunamiEnabled !== false,
+        mode: String(parsed.mode || 'off'),
+        lang: String(parsed.lang || getLang())
+      };
+    } catch (e) {
+      return defaults;
+    }
+  }
+
+  function syncPrefsToSwCache(prefs) {
+    if (typeof caches === 'undefined' || !caches.open || typeof Response === 'undefined') {
+      return Promise.resolve(false);
+    }
+    return caches.open(ALERT_PREFS_CACHE)
+      .then(function (cache) {
+        return cache.put(QUAKE_PREFS_URL, new Response(JSON.stringify(prefs), {
+          headers: { 'Content-Type': 'application/json' }
+        }));
+      })
+      .then(function () { return true; })
+      .catch(function () { return false; });
+  }
+
+  function saveAlertPrefs(next) {
+    var cur = getAlertPrefs();
+    var merged = {
+      enabled: next && typeof next.enabled === 'boolean' ? next.enabled : cur.enabled,
+      prefId: next && next.prefId != null ? String(next.prefId) : cur.prefId,
+      prefJa: next && next.prefJa != null ? String(next.prefJa) : cur.prefJa,
+      minScale: next && ALERT_SCALES.indexOf(Number(next.minScale)) >= 0 ? Number(next.minScale) : cur.minScale,
+      tsunamiEnabled: next && typeof next.tsunamiEnabled === 'boolean' ? next.tsunamiEnabled : cur.tsunamiEnabled,
+      mode: next && next.mode ? String(next.mode) : cur.mode,
+      lang: getLang()
+    };
+    try { localStorage.setItem(ALERT_PREFS_KEY, JSON.stringify(merged)); } catch (e) {}
+    syncPrefsToSwCache(merged);
+    return merged;
+  }
+
+  function getPushConfig() {
+    var base = (typeof window !== 'undefined' && window.WCAuthConfig) || {};
+    var saved = (typeof window !== 'undefined' && window.WCAuth && typeof window.WCAuth.getConfig === 'function')
+      ? window.WCAuth.getConfig()
+      : {};
+    var url = String(saved.supabaseUrl || base.supabaseUrl || '').replace(/\/+$/, '');
+    var vapid = String(base.vapidPublicKey || '').trim();
+    var fnPath = String(base.pushFunctionPath || '/functions/v1/quake-push');
+    return {
+      supabaseUrl: url,
+      anonKey: String(saved.supabaseAnonKey || base.supabaseAnonKey || '').trim(),
+      vapidPublicKey: vapid,
+      endpoint: url ? (url + fnPath) : '',
+      ready: !!(url && vapid)
+    };
+  }
+
+  function postPushAction(cfg, body) {
+    if (!cfg || !cfg.endpoint || typeof fetch !== 'function') return Promise.resolve(false);
+    var headers = { 'Content-Type': 'application/json' };
+    if (cfg.anonKey) headers.apikey = cfg.anonKey;
+    return fetch(cfg.endpoint, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body)
+    }).then(function (r) { return r && r.ok; }).catch(function () { return false; });
+  }
+
+  function registerPeriodicSync() {
+    if (typeof navigator === 'undefined' || !navigator.serviceWorker) return Promise.resolve(false);
+    return navigator.serviceWorker.ready.then(function (reg) {
+      if (!reg || !reg.periodicSync || typeof reg.periodicSync.register !== 'function') return false;
+      return reg.periodicSync.register(QUAKE_SYNC_TAG, { minInterval: 15 * 60 * 1000 })
+        .then(function () { return true; })
+        .catch(function () { return false; });
+    }).catch(function () { return false; });
+  }
+
+  function subscribeWebPush(prefs) {
+    var cfg = getPushConfig();
+    if (!cfg.ready || typeof navigator === 'undefined' || !navigator.serviceWorker) return Promise.resolve(false);
+    return navigator.serviceWorker.ready.then(function (reg) {
+      if (!reg || !reg.pushManager) return false;
+      return reg.pushManager.getSubscription().then(function (existing) {
+        if (existing) return existing;
+        return reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey)
+        });
+      }).then(function (sub) {
+        if (!sub) return false;
+        return postPushAction(cfg, {
+          action: 'subscribe',
+          subscription: sub.toJSON ? sub.toJSON() : sub,
+          prefId: prefs.prefId,
+          prefJa: prefs.prefJa,
+          minScale: prefs.minScale,
+          tsunamiEnabled: prefs.tsunamiEnabled,
+          lang: getLang()
+        });
+      });
+    }).catch(function () { return false; });
+  }
+
+  function unsubscribeWebPush() {
+    var cfg = getPushConfig();
+    if (typeof navigator === 'undefined' || !navigator.serviceWorker) return Promise.resolve(false);
+    return navigator.serviceWorker.ready.then(function (reg) {
+      if (!reg || !reg.pushManager) return false;
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (!sub) return false;
+        var ep = sub.endpoint;
+        return sub.unsubscribe()
+          .then(function () { return postPushAction(cfg, { action: 'unsubscribe', endpoint: ep }); })
+          .catch(function () { return false; });
+      });
+    }).catch(function () { return false; });
+  }
+
+  var alertSumEl = null;
+  var alertStatusEl = null;
+  var alertToggleBtn = null;
+  var alertTestBtn = null;
+  var alertPrefSel = null;
+  var alertScaleSel = null;
+  var alertTsunamiChk = null;
+
+  function renderAlertStatus() {
+    if (!alertStatusEl || !alertToggleBtn) return;
+    var prefs = getAlertPrefs();
+    var perm = (typeof Notification !== 'undefined') ? Notification.permission : 'default';
+    if (perm === 'denied') {
+      alertStatusEl.textContent = '⚠️ ' + pt('statusDenied');
+      alertToggleBtn.textContent = '🔔 ' + pt('enableBtn');
+      return;
+    }
+    if (!prefs.enabled) {
+      alertStatusEl.textContent = pt('statusOff');
+      alertToggleBtn.textContent = '🔔 ' + pt('enableBtn');
+      return;
+    }
+    if (prefs.mode === 'webpush') alertStatusEl.textContent = '✅ ' + pt('statusWebPush');
+    else if (prefs.mode === 'periodic') alertStatusEl.textContent = '🔄 ' + pt('statusPeriodic');
+    else alertStatusEl.textContent = 'ℹ️ ' + pt('statusForeground');
+    alertToggleBtn.textContent = '🔕 ' + pt('disableBtn');
+  }
+
+  function enableAlerts() {
+    var permPromise = (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function')
+      ? (Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission())
+      : Promise.resolve('unsupported');
+    return permPromise.then(function (perm) {
+      if (perm === 'denied') {
+        renderAlertStatus();
+        return getAlertPrefs();
+      }
+      var prefs = saveAlertPrefs({ enabled: true, mode: 'foreground' });
+      return Promise.all([subscribeWebPush(prefs), registerPeriodicSync()]).then(function (res) {
+        var mode = res[0] ? 'webpush' : (res[1] ? 'periodic' : 'foreground');
+        var updated = saveAlertPrefs({ enabled: true, mode: mode });
+        renderAlertStatus();
+        if (opts && opts.toast) {
+          opts.toast(pt(mode === 'webpush' ? 'statusWebPush' : mode === 'periodic' ? 'statusPeriodic' : 'statusForeground'), 'ok');
+        }
+        return updated;
+      });
+    });
+  }
+
+  function disableAlerts() {
+    var updated = saveAlertPrefs({ enabled: false, mode: 'off' });
+    unsubscribeWebPush();
+    renderAlertStatus();
+    return Promise.resolve(updated);
+  }
+
+  function sendTestNotification() {
+    var title = pt('testTitle');
+    var body = pt('testBody');
+    var shelterTitle = t('shelterBtn');
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg && typeof reg.showNotification === 'function') {
+          reg.showNotification(title, {
+            body: body,
+            icon: 'assets/icons/icon-192.png',
+            tag: 'wc-quake-test',
+            data: { url: './?go=shelter' },
+            actions: [{ action: 'shelter', title: shelterTitle }]
+          });
+          if (opts && opts.toast) opts.toast(pt('testSent'), 'ok');
+        }
+      }).catch(function () {});
+      return;
+    }
+    if (opts && opts.toast) opts.toast(title + ' — ' + body);
+  }
+
+  function buildAlertPanel(parent) {
+    var det = document.createElement('details');
+    det.className = 'quake-alert-fold';
+    alertSumEl = document.createElement('summary');
+    alertSumEl.textContent = '🔔 ' + pt('toggle');
+    det.appendChild(alertSumEl);
+
+    var body = document.createElement('div');
+    body.className = 'quake-alert-body';
+    var prefs = getAlertPrefs();
+
+    var prefLbl = document.createElement('label');
+    prefLbl.className = 'quake-alert-lbl';
+    prefLbl.textContent = pt('prefLabel');
+    alertPrefSel = document.createElement('select');
+    alertPrefSel.className = 'auth-input';
+    alertPrefSel.id = 'quake-alert-pref';
+    var allOpt = document.createElement('option');
+    allOpt.value = '';
+    allOpt.textContent = pt('allJapan');
+    alertPrefSel.appendChild(allOpt);
+    var pList = (typeof window !== 'undefined' && window.WCPrefectures && typeof window.WCPrefectures.all === 'function')
+      ? window.WCPrefectures.all()
+      : [];
+    pList.forEach(function (p) {
+      var opt = document.createElement('option');
+      opt.value = p.id;
+      opt.dataset.ja = p.ja;
+      opt.textContent = p.ja + ' (' + p.en + ')';
+      if (prefs.prefId === p.id) opt.selected = true;
+      alertPrefSel.appendChild(opt);
+    });
+    alertPrefSel.addEventListener('change', function () {
+      var sel = alertPrefSel.options[alertPrefSel.selectedIndex];
+      var next = saveAlertPrefs({ prefId: alertPrefSel.value, prefJa: (sel && sel.dataset.ja) || '' });
+      if (next.enabled && next.mode === 'webpush') subscribeWebPush(next);
+    });
+    body.appendChild(prefLbl);
+    body.appendChild(alertPrefSel);
+
+    var scLbl = document.createElement('label');
+    scLbl.className = 'quake-alert-lbl';
+    scLbl.textContent = pt('minScaleLabel');
+    alertScaleSel = document.createElement('select');
+    alertScaleSel.className = 'auth-input';
+    alertScaleSel.id = 'quake-alert-scale';
+    ALERT_SCALES.forEach(function (sc) {
+      var o = document.createElement('option');
+      o.value = String(sc);
+      o.textContent = 'Shindo ' + (SCALE_MAP[sc] || sc);
+      if (prefs.minScale === sc) o.selected = true;
+      alertScaleSel.appendChild(o);
+    });
+    alertScaleSel.addEventListener('change', function () {
+      var next = saveAlertPrefs({ minScale: Number(alertScaleSel.value) });
+      if (next.enabled && next.mode === 'webpush') subscribeWebPush(next);
+    });
+    body.appendChild(scLbl);
+    body.appendChild(alertScaleSel);
+
+    var tsLbl = document.createElement('label');
+    tsLbl.className = 'quake-alert-check';
+    alertTsunamiChk = document.createElement('input');
+    alertTsunamiChk.type = 'checkbox';
+    alertTsunamiChk.checked = prefs.tsunamiEnabled;
+    alertTsunamiChk.addEventListener('change', function () {
+      var next = saveAlertPrefs({ tsunamiEnabled: !!alertTsunamiChk.checked });
+      if (next.enabled && next.mode === 'webpush') subscribeWebPush(next);
+    });
+    var tsTxt = document.createElement('span');
+    tsTxt.textContent = pt('tsunamiLabel');
+    tsLbl.appendChild(alertTsunamiChk);
+    tsLbl.appendChild(tsTxt);
+    body.appendChild(tsLbl);
+
+    var btnRow = document.createElement('div');
+    btnRow.className = 'quake-alert-actions';
+    alertToggleBtn = document.createElement('button');
+    alertToggleBtn.type = 'button';
+    alertToggleBtn.id = 'quake-alert-toggle-btn';
+    alertToggleBtn.className = 'btn btn-solid';
+    alertToggleBtn.addEventListener('click', function () {
+      if (getAlertPrefs().enabled) disableAlerts();
+      else enableAlerts();
+    });
+    alertTestBtn = document.createElement('button');
+    alertTestBtn.type = 'button';
+    alertTestBtn.className = 'btn btn-line';
+    alertTestBtn.textContent = pt('testBtn');
+    alertTestBtn.addEventListener('click', sendTestNotification);
+    btnRow.appendChild(alertToggleBtn);
+    btnRow.appendChild(alertTestBtn);
+    body.appendChild(btnRow);
+
+    alertStatusEl = document.createElement('p');
+    alertStatusEl.className = 'quake-alert-status';
+    alertStatusEl.setAttribute('role', 'status');
+    body.appendChild(alertStatusEl);
+
+    det.appendChild(body);
+    parent.appendChild(det);
+    renderAlertStatus();
+  }
+
   function applyI18n() {
     if (!cardEl) return;
     var h = cardEl.querySelector('.quake-title');
@@ -522,6 +961,9 @@
     }
     var attr = cardEl.querySelector('.quake-attr');
     if (attr) attr.textContent = t('offlineNote');
+    if (alertSumEl) alertSumEl.textContent = '🔔 ' + pt('toggle');
+    if (alertTestBtn) alertTestBtn.textContent = pt('testBtn');
+    renderAlertStatus();
     renderQuakeInfo();
   }
 
@@ -574,6 +1016,8 @@
     shelterListEl.hidden = true;
     cardEl.appendChild(shelterListEl);
 
+    buildAlertPanel(cardEl);
+
     var attr = document.createElement('p');
     attr.className = 'quake-attr';
     cardEl.appendChild(attr);
@@ -585,21 +1029,39 @@
     applyI18n();
   }
 
+  function openNearestShelter() {
+    if (cardEl && typeof cardEl.scrollIntoView === 'function') {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    onTapNearestShelter();
+  }
+
   function init(config) {
     opts = config || {};
     lastQuake = loadCachedQuake();
     buildUi();
     fetchQuakes();
+    syncPrefsToSwCache(getAlertPrefs());
   }
 
   var api = {
     P2PQUAKE_URL: P2PQUAKE_URL,
     LAST_QUAKE_KEY: LAST_QUAKE_KEY,
+    ALERT_PREFS_KEY: ALERT_PREFS_KEY,
+    QUAKE_SYNC_TAG: QUAKE_SYNC_TAG,
     SCALE_MAP: SCALE_MAP,
     formatScale: formatScale,
     hasTsunamiRisk: hasTsunamiRisk,
     parseQuakeRecord: parseQuakeRecord,
+    parseTsunamiRecord: parseTsunamiRecord,
     pickLatestQuake: pickLatestQuake,
+    matchesAlertPrefs: matchesAlertPrefs,
+    urlBase64ToUint8Array: urlBase64ToUint8Array,
+    getAlertPrefs: getAlertPrefs,
+    saveAlertPrefs: saveAlertPrefs,
+    enableAlerts: enableAlerts,
+    disableAlerts: disableAlerts,
+    openNearestShelter: openNearestShelter,
     matchShelterTileKeys: matchShelterTileKeys,
     findNearestShelters: findNearestShelters,
     fetchQuakes: fetchQuakes,

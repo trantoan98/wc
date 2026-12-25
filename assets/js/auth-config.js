@@ -13,7 +13,9 @@
     enableGoogle: true,
     enableApple: false, // Requires Apple Developer Program ($99/yr) in Supabase Dashboard
     enablePasskey: true, // Enable Authentication → Passkeys in Supabase Dashboard
-    enableMagicLink: true
+    enableMagicLink: true,
+    vapidPublicKey: '', // Public VAPID key for Web Push earthquake/tsunami alerts (never put private key here)
+    pushFunctionPath: '/functions/v1/quake-push'
   };
 
   if (root) root.WCAuthConfig = cfg;

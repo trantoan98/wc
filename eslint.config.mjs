@@ -40,6 +40,8 @@ export default [
         screen: 'readonly',
         MutationObserver: 'readonly',
         indexedDB: 'readonly',
+        Notification: 'readonly',
+        atob: 'readonly',
         confirm: 'readonly',
         console: 'readonly',
         globalThis: 'readonly',
