@@ -143,13 +143,32 @@ def main() -> int:
                 submitted,
                 value: input.value,
                 msgVisible: msg && !msg.hidden && msg.textContent.includes('新宿駅'),
-                toastOn: toast && toast.classList.contains('on')
+                toastOn: toast && toast.classList.contains('on'),
+                micStillOn: btn.classList.contains('is-listening') && btn.getAttribute('aria-pressed') === 'true'
               };
             }""")
             assert voice_ok["submitted"] is True, f"Voice search did not auto-submit: {voice_ok}"
             assert voice_ok["value"] == "新宿駅", f"Unexpected input value: {voice_ok}"
             assert voice_ok["toastOn"] is True, f"Toast missing .on class: {voice_ok}"
-            print("PASS  Voice search (ja-JP) auto-fills, shows toast, and auto-submits")
+            assert voice_ok["micStillOn"] is True, f"Mic turned off after search: {voice_ok}"
+            # Stop mic cleanly before continuing
+            page.evaluate("document.getElementById('addr-voice-btn').click()")
+            print("PASS  Voice search (ja-JP) auto-fills, auto-submits, and keeps mic ON")
+
+            # 5b2. Auto-clear address settings slider test
+            click_nav("personal")
+            page.wait_for_selector("#addr-autoclear-slider", timeout=5000)
+            ac_res = page.evaluate("""() => {
+              const s = document.getElementById('addr-autoclear-slider');
+              s.value = '8';
+              s.dispatchEvent(new Event('input', { bubbles: true }));
+              return {
+                valText: document.getElementById('addr-autoclear-val').textContent,
+                saved: JSON.parse(localStorage.getItem('wc-addr-autoclear') || '{}')
+              };
+            }""")
+            assert ac_res["valText"] == "8s" and ac_res["saved"].get("seconds") == 8, f"Unexpected auto-clear state: {ac_res}"
+            print("PASS  Auto-clear address settings slider persists seconds (8s)")
 
             # 5c. Camera reopen regression test: close dialog and immediately reopen with auto-capture ON
             cam_reopen_ok = page.evaluate("""async () => {

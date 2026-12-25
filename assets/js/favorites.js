@@ -758,6 +758,14 @@
       });
     }
 
+    /* 7d. Auto-clear address input */
+    if (window.WCAddrAutoClear && WCAddrAutoClear.renderSettingsSection) {
+      WCAddrAutoClear.renderSettingsSection(panelBody, {
+        lang: opts && opts.getLang ? opts.getLang() : undefined,
+        toast: opts && opts.toast
+      });
+    }
+
     /* 8. Feedback / Bug Report */
     var secFb = document.createElement('div'); secFb.className = 'personal-sec';
     var hFb = document.createElement('h3'); hFb.textContent = pt('feedbackTitle');

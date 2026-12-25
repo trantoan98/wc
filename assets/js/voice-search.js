@@ -1,4 +1,4 @@
-/* Japanese voice address search: SpeechRecognition (ja-JP) fills #addr-input and auto-submits #addr-form */
+/* Japanese voice address search: continuous SpeechRecognition (ja-JP) fills #addr-input, auto-searches, and keeps mic ON until user stops it */
 (function () {
   'use strict';
 
@@ -10,8 +10,9 @@
   var LABELS = {
     vi: {
       btn: 'Đọc địa chỉ tiếng Nhật',
-      listening: 'Đang nghe tiếng Nhật… hãy nói tên ga hoặc địa chỉ',
-      found: 'Đã nghe: “{q}” — đang tìm…',
+      listening: 'Đang nghe tiếng Nhật… bấm lại nút micro để tắt',
+      found: 'Đã nghe: “{q}” — đang tìm… (mic vẫn bật)',
+      stopped: 'Đã tắt micro',
       unsupported: 'Trình duyệt này chưa hỗ trợ nhận diện giọng nói',
       denied: 'Vui lòng cho phép quyền micro để đọc địa chỉ',
       noMic: 'Không tìm thấy micro trên thiết bị',
@@ -20,8 +21,9 @@
     },
     ja: {
       btn: '音声で住所を入力',
-      listening: '日本語で話してください…（駅名・住所）',
-      found: '「{q}」を検索しています…',
+      listening: '日本語で話してください…もう一度押すと停止します',
+      found: '「{q}」を検索しています…（マイク継続中）',
+      stopped: 'マイクをオフにしました',
       unsupported: 'このブラウザは音声認識に対応していません',
       denied: 'マイクの権限を許可してください',
       noMic: 'マイクが見つかりません',
@@ -30,8 +32,9 @@
     },
     en: {
       btn: 'Speak Japanese address',
-      listening: 'Listening in Japanese… say a station or address',
-      found: 'Heard “{q}” — searching…',
+      listening: 'Listening in Japanese… tap mic again to stop',
+      found: 'Heard “{q}” — searching… (mic stays on)',
+      stopped: 'Microphone turned off',
       unsupported: 'Voice search is not supported in this browser',
       denied: 'Please allow microphone access',
       noMic: 'No microphone found on this device',
@@ -42,6 +45,8 @@
 
   var activeRec = null;
   var listening = false;
+  var userWantsListening = false;
+  var restartTimer = null;
   var toastTimer = null;
 
   function getLang() {
@@ -131,27 +136,31 @@
 
     var sessionState = null;
 
-    function resetUi() {
-      listening = false;
-      btn.classList.remove('is-listening');
-      btn.setAttribute('aria-pressed', 'false');
+    function clearRestart() {
+      if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
     }
 
-    function stopActive() {
+    function setMicUi(on) {
+      listening = !!on;
+      btn.classList.toggle('is-listening', listening);
+      btn.setAttribute('aria-pressed', listening ? 'true' : 'false');
+    }
+
+    function stopMicByUser() {
+      userWantsListening = false;
+      clearRestart();
       if (activeRec) {
         try { activeRec.stop(); } catch (e) {}
       }
-      resetUi();
+      setMicUi(false);
     }
 
-    btn.addEventListener('click', function () {
-      if (listening) {
-        // Ask engine to finalize current utterance; onend will submit captured text.
-        stopActive();
-        return;
-      }
+    function startSession(isRestart) {
+      clearRestart();
       var Recognition = getRecognitionCtor();
       if (!Recognition) {
+        userWantsListening = false;
+        setMicUi(false);
         showToast(lbl('unsupported'));
         setInlineStatus(lbl('unsupported'));
         return;
@@ -159,76 +168,105 @@
 
       var rec = new Recognition();
       activeRec = rec;
-      listening = true;
       rec.lang = 'ja-JP';
-      rec.continuous = false;
+      rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
       var state = {
-        finalText: '',
+        finalCount: 0,
+        lastSubmitted: '',
         interimText: '',
-        errored: false,
-        submitted: false
+        fatalError: false
       };
       sessionState = state;
 
-      btn.classList.add('is-listening');
-      btn.setAttribute('aria-pressed', 'true');
-      showToast('🎤 ' + lbl('listening'));
-      setInlineStatus('🎤 ' + lbl('listening'));
+      setMicUi(true);
+      if (!isRestart) {
+        showToast('🎤 ' + lbl('listening'));
+        setInlineStatus('🎤 ' + lbl('listening'));
+      }
 
       rec.onresult = function (ev) {
         if (sessionState !== state) return;
-        var finals = [];
+        var latestFinal = '';
         var interims = [];
+        var fCount = 0;
         for (var i = 0; i < ev.results.length; i++) {
           var res = ev.results[i];
           var txt = (res && res[0] && res[0].transcript) ? String(res[0].transcript).trim() : '';
           if (!txt) continue;
-          if (res.isFinal) finals.push(txt);
-          else interims.push(txt);
+          if (res.isFinal) {
+            fCount++;
+            latestFinal = txt;
+          } else {
+            interims.push(txt);
+          }
         }
-        state.finalText = finals.join(' ').trim();
         state.interimText = interims.join(' ').trim();
-        var display = (state.finalText + (state.interimText ? (' ' + state.interimText) : '')).trim();
-        if (display) {
-          input.value = display;
+
+        if (fCount > state.finalCount && latestFinal) {
+          state.finalCount = fCount;
+          state.lastSubmitted = latestFinal;
+          triggerSearch(form, input, latestFinal);
+          // Keep mic active!
+          return;
+        }
+
+        if (state.interimText) {
+          input.value = state.interimText;
           input.dispatchEvent(new Event('input', { bubbles: true }));
-          setInlineStatus('🎤 ' + display);
+          setInlineStatus('🎤 ' + state.interimText);
         }
       };
 
       rec.onerror = function (ev) {
         if (sessionState !== state) return;
         var err = ev && ev.error;
-        if (err === 'aborted') {
-          resetUi();
+        if (err === 'aborted') return;
+        if (err === 'no-speech') {
+          // Benign pause while keeping mic open; onend will restart cleanly.
           return;
         }
-        state.errored = true;
         var msgKey = 'empty';
-        if (err === 'not-allowed' || err === 'service-not-allowed') msgKey = 'denied';
-        else if (err === 'audio-capture') msgKey = 'noMic';
-        else if (err === 'network') msgKey = 'network';
-        else if (err === 'no-speech') msgKey = 'empty';
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          msgKey = 'denied';
+          state.fatalError = true;
+          userWantsListening = false;
+        } else if (err === 'audio-capture') {
+          msgKey = 'noMic';
+          state.fatalError = true;
+          userWantsListening = false;
+        } else if (err === 'network') {
+          msgKey = 'network';
+          state.fatalError = true;
+          userWantsListening = false;
+        }
         showToast(lbl(msgKey));
         setInlineStatus(lbl(msgKey));
-        resetUi();
+        if (state.fatalError) setMicUi(false);
       };
 
       rec.onend = function () {
         if (activeRec === rec) activeRec = null;
-        resetUi();
         if (sessionState !== state) return;
-        // Accept finalText first; fall back to interimText (many mobile browsers stop before setting isFinal)
-        var captured = (state.finalText || state.interimText || '').trim();
-        if (captured && !state.submitted) {
-          state.submitted = true;
-          triggerSearch(form, input, captured);
-        } else if (!state.errored && !captured) {
-          showToast(lbl('empty'));
-          setInlineStatus(lbl('empty'));
+
+        // If browser ended before flagging isFinal, search the captured interim phrase once
+        var fallbackQ = state.interimText.trim();
+        if (!state.fatalError && state.finalCount === 0 && fallbackQ && fallbackQ !== state.lastSubmitted) {
+          state.lastSubmitted = fallbackQ;
+          triggerSearch(form, input, fallbackQ);
+        }
+
+        // Keep mic ON automatically after search unless user explicitly stopped it or a fatal error happened
+        if (userWantsListening && !state.fatalError) {
+          setMicUi(true);
+          clearRestart();
+          restartTimer = setTimeout(function () {
+            if (userWantsListening) startSession(true);
+          }, 250);
+        } else {
+          setMicUi(false);
         }
       };
 
@@ -236,10 +274,21 @@
         rec.start();
       } catch (e) {
         if (activeRec === rec) activeRec = null;
-        resetUi();
+        userWantsListening = false;
+        setMicUi(false);
         showToast(lbl('unsupported'));
         setInlineStatus(lbl('unsupported'));
       }
+    }
+
+    btn.addEventListener('click', function () {
+      if (userWantsListening || listening) {
+        stopMicByUser();
+        showToast(lbl('stopped'));
+        return;
+      }
+      userWantsListening = true;
+      startSession(false);
     });
   }
 

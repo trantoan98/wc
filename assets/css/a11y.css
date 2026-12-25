@@ -338,3 +338,11 @@ html[data-theme="dark"] .cam-idle-keep-btn {
   border-color: #15803d;
   background: rgba(21, 128, 61, 0.08);
 }
+
+/* Auto-clear address input settings */
+.addr-ac-toggle-row {
+  margin: 6px 0 8px;
+}
+.addr-ac-slider-wrap[hidden] {
+  display: none;
+}
