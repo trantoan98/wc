@@ -13,6 +13,7 @@
   var workerIdleTimer = null;
   var stream = null;
   var camReqId = 0;
+  var ocrReqId = 0;
   var el = {};
   var busy = false;
 
@@ -134,11 +135,13 @@
   }
 
   function startCamera() {
+    ocrReqId++;
     el.msg.hidden = true;
     el.resultBox.hidden = true;
     el.previewImg.removeAttribute('src');
     el.previewWrap.hidden = true;
     el.retakeBtn.hidden = true;
+    setProgress(null, null);
 
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
       el.viewWrap.hidden = true;
@@ -205,10 +208,12 @@
 
   function runOcrOnCanvas(canvas) {
     if (busy) return;
+    var myOcr = ++ocrReqId;
     busy = true;
     el.msg.hidden = true;
     el.resultBox.hidden = true;
     el.captureBtn.disabled = true;
+    if (el.uploadInput) el.uploadInput.disabled = true;
     try { el.previewImg.src = canvas.toDataURL('image/jpeg', 0.85); el.previewWrap.hidden = false; } catch (e) {}
     el.viewWrap.hidden = true;
     el.captureBtn.hidden = true;
@@ -217,6 +222,7 @@
     if (navigator.onLine === false && !workerPromise) {
       busy = false;
       el.captureBtn.disabled = false;
+      if (el.uploadInput) el.uploadInput.disabled = false;
       setProgress(null, null);
       el.msg.textContent = ct('offlineErr');
       el.msg.hidden = false;
@@ -226,14 +232,17 @@
     setProgress(5, ct('loadingEngine'));
     getWorker()
       .then(function (worker) {
+        if (myOcr !== ocrReqId) return null;
         setProgress(20, ct('reading'));
         return worker.recognize(canvas);
       })
       .then(function (res) {
+        if (!res || myOcr !== ocrReqId || !el.sheet || !el.sheet.open) return;
         setProgress(null, null);
         renderOcrResults((res && res.data && res.data.text) || '');
       })
       .catch(function () {
+        if (myOcr !== ocrReqId || !el.sheet || !el.sheet.open) return;
         setProgress(null, null);
         el.msg.textContent = ct(navigator.onLine === false ? 'offlineErr' : 'ocrErr');
         el.msg.hidden = false;
@@ -241,12 +250,13 @@
       .then(function () {
         busy = false;
         el.captureBtn.disabled = false;
+        if (el.uploadInput) el.uploadInput.disabled = false;
         if (!el.sheet || !el.sheet.open) scheduleWorkerCleanup();
       });
   }
 
   function captureFromVideo() {
-    if (!el.video || !el.video.videoWidth || !el.video.videoHeight) return;
+    if (busy || !el.video || !el.video.videoWidth || !el.video.videoHeight) return;
     var vw = el.video.videoWidth, vh = el.video.videoHeight;
     // Crop roughly to the centered guide rectangle (90% width, 48% height)
     var sw = Math.round(vw * 0.9);
@@ -259,12 +269,13 @@
   }
 
   function handleFile(file) {
-    if (!file) return;
+    if (!file || busy) return;
     stopStream();
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
+        if (busy) return;
         var canvas = preprocessToCanvas(img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height);
         runOcrOnCanvas(canvas);
       };
@@ -313,6 +324,7 @@
   }
 
   function closeSheet() {
+    ocrReqId++;
     stopStream();
     setProgress(null, null);
     if (typeof el.sheet.close === 'function') { if (el.sheet.open) el.sheet.close(); }

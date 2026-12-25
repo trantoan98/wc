@@ -154,6 +154,7 @@ def build_flags(tags):
         flags.append("u")
     if (
         tags.get("toilets:ostomate") == "yes"
+        or tags.get("toilets:ostomy") == "yes"
         or tags.get("ostomate") == "yes"
         or tags.get("ostomy") == "yes"
         or tags.get("toilets:disposal") == "ostomy"

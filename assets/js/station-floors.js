@@ -153,7 +153,7 @@
 
     var nm = toAsciiDigits(name || '');
     if (nm) {
-      var nb = nm.match(/地下([1-9])[階Ff]/) || nm.match(/(?:^|[^A-Za-z0-9])[Bb]([1-9])[Ff]?(?:$|[^A-Za-z0-9])/);
+      var nb = nm.match(/地下([1-9])[階Ff]/) || nm.match(/(?:^|[^A-Za-z0-9])[Bb]([1-9])[Ff](?:$|[^A-Za-z0-9])/);
       var nf = !nb && (nm.match(/(?:^|[^地下0-9])([1-9]\d?)階/) || nm.match(/(?:^|[^A-Za-z0-9Bb])([1-9]\d?)F(?:$|[^A-Za-z0-9])/));
       if (nb) {
         var bv = -parseInt(nb[1], 10);
@@ -296,7 +296,7 @@
       id: station.ja + ':' + kind + ':' + idx + ':' + lat.toFixed(5) + ',' + lon.toFixed(5),
       kind: kind,
       lat: lat, lon: lon, name: name, rawLevel: rawLevel, flags: flags,
-      floors: parseFloors(rawLevel, name),
+      floors: parseFloors(rawLevel, kind === 'exit' ? '' : name),
       dist: haversine(station.lat, station.lon, lat, lon),
       bearing: bearingDeg(station.lat, station.lon, lat, lon),
       gateStatus: gate,
@@ -1001,7 +1001,7 @@
     Promise.all([stLoad, loadData()]).then(function () {
       if (initialStationJa && stMod() && stMod().getByJaSync) {
         var found = stMod().getByJaSync(initialStationJa);
-        if (found) { activeStation = found; selectedFloorKey = null; aimedWcId = null; aimedElevId = null; aimedExitId = null; }
+        if (found) { activeStation = found; selectedFloorKey = null; aimedWcId = null; aimedElevId = null; aimedExitId = null; exitQuery = ''; exitWcOnly = false; }
       } else if (opts && opts.getActiveOrigin && stMod() && stMod().findNearestSync) {
         var org = opts.getActiveOrigin();
         if (org && isFinite(org.lat) && isFinite(org.lon)) {
@@ -1009,7 +1009,7 @@
           if (!activeStation || oKey !== lastOriginKey) {
             lastOriginKey = oKey;
             var nearSt = stMod().findNearestSync(org.lat, org.lon, 900);
-            if (nearSt) { activeStation = nearSt; selectedFloorKey = null; aimedWcId = null; aimedElevId = null; aimedExitId = null; }
+            if (nearSt) { activeStation = nearSt; selectedFloorKey = null; aimedWcId = null; aimedElevId = null; aimedExitId = null; exitQuery = ''; exitWcOnly = false; }
           }
         }
       }

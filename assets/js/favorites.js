@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v26';
+  var APP_VERSION = 'wc-v27';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -351,6 +351,7 @@
     list.unshift({
       type: entry.type,
       label: String(entry.label).slice(0, 80),
+      labelKey: entry.labelKey ? String(entry.labelKey).slice(0, 40) : null,
       lat: entry.lat != null ? Number(entry.lat) : null,
       lon: entry.lon != null ? Number(entry.lon) : null,
       cat: entry.cat || null,
@@ -358,7 +359,9 @@
     });
     if (list.length > MAX_HIST) list = list.slice(0, MAX_HIST);
     saveJson(KEYS.history, list);
-    renderPanel();
+    var pPanel = typeof document !== 'undefined' ? document.getElementById('panel-personal') : null;
+    if (pPanel && !pPanel.hidden) renderPanel();
+    else panelDirty = true;
   }
   function clearHistory() { saveJson(KEYS.history, []); renderPanel(); }
 
@@ -415,6 +418,7 @@
 
   function renderPanel() {
     if (!panelBody || !opts) return;
+    panelDirty = false;
     panelBody.textContent = '';
 
     /* 1. Theme */
@@ -556,7 +560,9 @@
         var li = document.createElement('li'); li.className = 'p-item';
         var main = document.createElement('button'); main.type = 'button'; main.className = 'p-item-main';
         var st = document.createElement('strong');
-        st.textContent = item.type === 'addr' ? ('📍 ' + item.label) : ('🔎 ' + (item.label || opts.trCore(item.cat || '')));
+        var catLbl = (item.labelKey || item.cat) ? opts.trCore(item.labelKey || item.cat) : '';
+        var displayCat = (catLbl && catLbl !== item.labelKey && catLbl !== item.cat) ? catLbl : (item.label || catLbl);
+        st.textContent = item.type === 'addr' ? ('📍 ' + item.label) : ('🔎 ' + displayCat);
         main.appendChild(st);
         main.addEventListener('click', function () {
           if (item.type === 'addr' && item.lat != null && item.lon != null && opts.onSelectPlace) {
@@ -800,6 +806,7 @@
             return {
               type: h.type,
               label: String(h.label).slice(0, 80),
+              labelKey: h.labelKey ? String(h.labelKey).slice(0, 40) : null,
               lat: h.lat != null && isFinite(Number(h.lat)) ? Number(h.lat) : null,
               lon: h.lon != null && isFinite(Number(h.lon)) ? Number(h.lon) : null,
               cat: h.cat ? String(h.cat).slice(0, 32) : null,
@@ -900,6 +907,7 @@
       applyTheme(getTheme());
       renderPanel();
     },
+    renderIfDirty: function () { if (panelDirty) renderPanel(); },
     getTheme: getTheme,
     applyTheme: applyTheme,
     isFavPlace: isFavPlace,

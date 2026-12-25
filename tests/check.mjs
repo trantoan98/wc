@@ -486,7 +486,7 @@ test('Address search and wcNearby always include nearby convenience stores with 
   const prov = read('assets/js/providers.js');
   const app = read('assets/js/app.js');
   assert.match(prov, /OVERPASS_URLS\s*=/);
-  assert.match(prov, /overpass\.private\.coffee/);
+  assert.match(prov, /ovp\.dresel\.systems/);
   assert.match(prov, /overpass\.kumi\.systems/);
   assert.match(maps, /openCategory\('wcNearby'\)/);
   assert.doesNotMatch(maps, /openCategory\('publicToilet'\)/);
@@ -826,7 +826,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v26'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v27'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1247,7 +1247,7 @@ await testAsync('WCProviders uses bbox queries, promotes healthy mirrors, and fa
     pv.init({ trCore: (k) => k, trSection: (s, k) => k, findLocalToilets: async () => [] });
 
     // 1. Expanded mirror list + Asia scoping
-    assert.ok(pv.OVERPASS_URLS.length >= 5, `Expected >=5 Overpass mirrors, got ${pv.OVERPASS_URLS.length}`);
+    assert.ok(pv.OVERPASS_URLS.length >= 4, `Expected >=4 Overpass mirrors, got ${pv.OVERPASS_URLS.length}`);
     assert.ok(pv.OVERPASS_URLS.some((u) => u.includes('ovp.dresel.systems/api-as')));
     assert.ok(pv.OVERPASS_URLS.some((u) => u.includes('maps.vk.com/osm/tools/overpass')));
     assert.equal(pv.QLEVER_URL, 'https://qlever.dev/api/osm-planet');
@@ -1790,7 +1790,23 @@ await testAsync('v26: station elevators/exits offline dataset & helpers + 47-pre
     fetch: async (rel) => {
       const cleanRel = String(rel).replace(/^https:\/\/trantoan98\.github\.io\/wc\//, '');
       const txt = fs.readFileSync(path.join(ROOT, cleanRel), 'utf8');
-      const makeRes = () => ({ ok: true, status: 200, clone: makeRes, json: async () => JSON.parse(txt) });
+      const makeRes = () => {
+        const r = {
+          ok: true,
+          status: 200,
+          bodyUsed: false,
+          clone() {
+            if (r.bodyUsed) throw new TypeError('Response body is already used');
+            return makeRes();
+          },
+          json: async () => {
+            if (r.bodyUsed) throw new TypeError('Response body is already used');
+            r.bodyUsed = true;
+            return JSON.parse(txt);
+          }
+        };
+        return r;
+      };
       return makeRes();
     },
     WCPrefectures: pref
@@ -1835,6 +1851,75 @@ await testAsync('v26: station elevators/exits offline dataset & helpers + 47-pre
   assert.match(favSrc, /WCOfflinePacks\.renderPrefPackWidget/);
   assert.match(favSrc, /WCOfflinePacks\.clearMemoryTileCache/);
   assert.match(updSrc, /build_station_floors\.py\s+--fetch-access/);
+});
+
+// 38. wc-v27 full live-site audit fixes (#1-#13)
+test('wc-v27 audit fixes: exit floor accuracy, CORS mirrors, Top Layer toast, dynamic badges, iOS TTS, camera OCR guard, 1-Kanji search & SEO', () => {
+  const sf = require(path.join(ROOT, 'assets/js/station-floors.js'));
+  const st = require(path.join(ROOT, 'assets/js/stations.js'));
+  const pv = require(path.join(ROOT, 'assets/js/providers.js'));
+  const sfData = readJson('data/station-floors.json');
+  const stRows = readJson('data/stations.json').items;
+  const appSrc = read('assets/js/app.js');
+  const cssSrc = read('assets/css/style.css');
+  const mapsSrc = read('assets/js/maps.js');
+  const nbSrc = read('assets/js/nearby.js');
+  const camSrc = read('assets/js/camera.js');
+  const favSrc = read('assets/js/favorites.js');
+  const emgSrc = read('assets/js/emergency.js');
+  const spSrc = read('assets/js/speech.js');
+  const vnSrc = read('assets/js/voice-nav.js');
+  const pyToil = read('scripts/build_toilets.py');
+  const pySf = read('scripts/build_station_floors.py');
+
+  // 1. No misclassified B1-B9 exit refs as basement floors in dataset or JS/Python parsers
+  let badExits = 0;
+  for (const rows of Object.values(sfData.exits || {})) {
+    for (const r of rows) {
+      if (r[3] && /^B[1-9]F$/.test(r[3]) && !/B[1-9]F|地下[1-9][階F]/i.test(String(r[2] || ''))) badExits++;
+    }
+  }
+  assert.equal(badExits, 0, `Expected 0 misclassified B1-B9 exit floors, got ${badExits}`);
+  const shibuya = { lat: 35.658, lon: 139.7016, ja: '渋谷駅', en: 'Shibuya Station' };
+  assert.deepEqual(sf.unpackAccessRow(shibuya, [35.658, 139.701, '出口 B7', '', 's'], 0, 'exit').floors, []);
+  assert.deepEqual(sf.parseFloors('', '渋谷駅 B2F WC'), [{ num: -2, label: 'B2F' }]);
+  assert.match(pySf, /B\(\[1-9\]\)F\(/);
+
+  // 2. CORS-blocked overpass.private.coffee removed from OVERPASS_URLS
+  assert.ok(!pv.OVERPASS_URLS.some((u) => u.includes('overpass.private.coffee')));
+
+  // 3. Top Layer toast (Popover API + dialog fallback), dynamic canonical, and dirty Personal tab flush
+  assert.match(appSrc, /showPopover/);
+  assert.match(cssSrc, /\.toast:popover-open/);
+  assert.match(appSrc, /link\[rel="canonical"\]/);
+  assert.match(appSrc, /WCFavorites\.renderIfDirty/);
+
+  // 4. Dynamic badges, QLever baby/24h tags, toilets:ostomy in build_toilets.py
+  assert.equal(typeof pv.buildItemBadges, 'function');
+  const qBaby = pv.buildQleverQuery('babyToilet', 35.69, 139.70, 800);
+  const q24 = pv.buildQleverQuery('toilet24h', 35.69, 139.70, 800);
+  assert.match(qBaby, /changing_table/);
+  assert.match(q24, /00:00-24:00/);
+  assert.match(pyToil, /toilets:ostomy/);
+
+  // 5. Medium fixes wiring (travelMode reset, pinPicker, gpsDotMarker, resumeAudio, camera ocrReqId, emergency button sync, speech fallbackCopy, favorites lazy panel)
+  assert.match(mapsSrc, /else travelMode = 'walk';/);
+  assert.match(mapsSrc, /currentCat = null;\s*setCustomOrigin/);
+  assert.match(mapsSrc, /WCVoiceNav\.resumeAudio\(\)/);
+  assert.match(mapsSrc, /if \(gpsDotMarker && map\)/);
+  assert.match(camSrc, /ocrReqId/);
+  assert.match(emgSrc, /el\.compassBtn = cmp/);
+  assert.match(spSrc, /var host = \(stage && stage\.open\) \? stage : document\.body/);
+  assert.match(vnSrc, /var prime = new window\.SpeechSynthesisUtterance\(''\)/);
+  assert.match(favSrc, /panelDirty/);
+  assert.match(favSrc, /labelKey/);
+  assert.match(nbSrc, /s\.split\('\{' \+ k \+ '\}'\)\.join/);
+
+  // 6. 1-character Kanji station search (灘, 蕨, 森)
+  st.setData(stRows);
+  assert.ok(st.searchSync('森', 5).some((x) => x.ja === '森駅'));
+  assert.ok(st.searchSync('蕨', 5).some((x) => x.ja === '蕨駅'));
+  assert.ok(st.searchSync('灘', 5).some((x) => x.ja === '灘駅'));
 });
 
 if (process.exitCode) {

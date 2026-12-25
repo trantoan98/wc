@@ -31,12 +31,12 @@
   function pv() { return window.WCProviders; }
   function mt(key, vars) {
     var s = (opts && opts.trSection('map', key)) || key;
-    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', String(vars[k])); });
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
     return s;
   }
   function nt(key, vars) {
     var s = (opts && opts.trSection('nearby', key)) || key;
-    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', String(vars[k])); });
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
     return s;
   }
   function haversine(a, b, c, d) { return pv() ? pv().haversine(a, b, c, d) : 0; }
@@ -418,6 +418,7 @@
       var c = pickedCoords || { lat: lat0, lon: lon0 };
       var lbl = nt('coordsLabel') + ' (' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ')';
       stopFollowGps();
+      currentCat = null;
       setCustomOrigin({ lat: c.lat, lon: c.lon, label: lbl, sub: '' });
       openCategory('wcNearby');
     });
@@ -472,6 +473,7 @@
     if (watchId !== null) {
       try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
       watchId = null;
+      if (gpsDotMarker && map) { try { map.removeLayer(gpsDotMarker); } catch (e) {} gpsDotMarker = null; }
       if (btn) { btn.classList.remove('on'); btn.textContent = '🎯 ' + mt('followGps'); }
       if (viewMode === 'route') renderRoutePanel();
       return;
@@ -849,7 +851,8 @@
           var ap = document.createElement('span'); ap.className = 'acc-pill ' + am.cls; ap.title = am.full; ap.textContent = am.ico + ' ' + am.text;
           br.appendChild(ap);
         }
-        (it.badges || []).forEach(function (b) { var s = document.createElement('span'); s.className = 'res-badge'; s.textContent = b; br.appendChild(s); });
+        var dyBadges = (pv() && pv().buildItemBadges) ? pv().buildItemBadges(it, currentCat) : (it.badges || []);
+        dyBadges.forEach(function (b) { var s = document.createElement('span'); s.className = 'res-badge'; s.textContent = b; br.appendChild(s); });
         info.appendChild(br);
       }
       if (window.WCNearby && WCNearby.buildMetaList) {
@@ -922,6 +925,7 @@
         if (currentCat === 'bikeParking') travelMode = 'bike';
         else if (currentCat === 'mopedParking') travelMode = 'moped50';
         else if (currentCat === 'parking' || currentCat === 'gasStation') travelMode = 'drive';
+        else travelMode = 'walk';
         startRoute(origin, it);
       });
       grp.appendChild(dirBtn);
@@ -1463,10 +1467,11 @@
           cMeta.className = 'corridor-meta';
           cMeta.textContent = nt('routeWcStopMeta', { along: fmtDist(st.alongM || 0), detour: fmtDist(st.detourM || 0) });
           cInfo.appendChild(cMeta);
-          if (st.badges && st.badges.length) {
+          var cDyBadges = (pv() && pv().buildItemBadges) ? pv().buildItemBadges(st, 'wcNearby') : (st.badges || []);
+          if (cDyBadges.length) {
             var cBadges = document.createElement('div');
             cBadges.className = 'corridor-badges';
-            st.badges.slice(0, 4).forEach(function (bd) {
+            cDyBadges.slice(0, 4).forEach(function (bd) {
               var sp = document.createElement('span'); sp.className = 'res-badge'; sp.textContent = bd;
               cBadges.appendChild(sp);
             });
@@ -1588,6 +1593,7 @@
           li.classList.add('is-speakable');
           li.title = mt('voiceTapStepHint');
           li.addEventListener('click', function () {
+            WCVoiceNav.resumeAudio();
             var incSt = voiceIncludeStreet();
             var line = st.distance > 15 ? mt('voiceTurnPrep', { dist: fmtDist(st.distance), act: stepText(st, incSt) }) : stepText(st, incSt);
             WCVoiceNav.announce(line, routeVoiceLocale(), 'prep');
@@ -1736,6 +1742,7 @@
     if (!CATS[catKey]) return;
     savedMainRoute = null;
     currentCat = catKey;
+    travelMode = catKey === 'bikeParking' ? 'bike' : (catKey === 'mopedParking' ? 'moped50' : ((catKey === 'parking' || catKey === 'gasStation') ? 'drive' : 'walk'));
     activeFilter = initialFilter || 'all';
     activeClassFilter = 'all';
     var curOrg = getActiveOrigin();
@@ -1745,7 +1752,7 @@
     allCandidates = []; currentResults = []; selectedIdx = -1; currentRadiusIdx = 0; walkSortState = 'idle'; lastApiState = null;
     openSheet();
     el.sheetTitle.textContent = opts.trCore(CATS[catKey].labelKey);
-    if (window.WCFavorites) WCFavorites.addHistory({ type: 'cat', cat: catKey, label: opts.trCore(CATS[catKey].labelKey) });
+    if (window.WCFavorites) WCFavorites.addHistory({ type: 'cat', cat: catKey, labelKey: CATS[catKey].labelKey, label: opts.trCore(CATS[catKey].labelKey) });
     if (navigator.onLine === false && !(CATS[catKey].local && opts.findLocalToilets)) { renderOfflineState(); return; }
     if (curOrg) { loadNearby(catKey, true); return; }
     el.sheetSub.textContent = mt('gettingGps'); setMapOverlay(mt('gettingGps'), true); el.body.textContent = '';
@@ -1794,6 +1801,8 @@
     el.gpsBtn.setAttribute('aria-label', mt('useGpsBtn'));
     el.closeBtn.textContent = mt('mapClose');
     if (el.searchAreaBtn) el.searchAreaBtn.textContent = '🔍 ' + nt('searchAreaBtn');
+    var qsWrap = document.getElementById('quick-stations');
+    if (qsWrap) qsWrap.setAttribute('aria-label', opts.trCore('stationToilet'));
     renderOriginStatus();
     if (el.sheet.open) {
       if (viewMode === 'list') renderResultsList();

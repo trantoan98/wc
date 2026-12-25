@@ -40,7 +40,7 @@ USER_AGENT = "wc-gan-day-builder/1.0 (https://trantoan98.github.io/wc/)"
 JAPAN_POLY = "POLYGON((122 24, 154 24, 154 46, 122 46, 122 24))"
 
 # Explicit floor patterns inside toilet/facility names (used ONLY when OSM `level` tag is empty)
-RE_BASEMENT_F = re.compile(r"(?<![A-Za-z0-9])B([1-9])F?(?![A-Za-z0-9])", re.IGNORECASE)
+RE_BASEMENT_F = re.compile(r"(?<![A-Za-z0-9])B([1-9])F(?![A-Za-z0-9])", re.IGNORECASE)
 RE_BASEMENT_JA = re.compile(r"地下([1-9])[階F]")
 RE_ABOVE_F = re.compile(r"(?<![A-Za-z0-9B])([1-9]\d?)F(?![A-Za-z0-9])")
 RE_ABOVE_JA = re.compile(r"(?<!地下)(?<![0-9])([1-9]\d?)階")
@@ -242,8 +242,6 @@ SELECT ?osm (geof:centroid(?g) AS ?loc) ?rw ?name ?ref ?lvl ?wc WHERE {{
         if not label:
             continue
         lvl = clean_level((b.get("lvl") or {}).get("value", ""), 12)
-        if not lvl and label:
-            lvl = extract_explicit_floor_from_name(label)
         rw = str((b.get("rw") or {}).get("value", "")).strip().lower()
         wc = str((b.get("wc") or {}).get("value", "")).strip().lower()
         flags = ("s" if rw == "subway_entrance" else ("t" if rw == "train_station_entrance" else ""))
