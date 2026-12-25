@@ -894,20 +894,20 @@
     allOpt.value = '';
     allOpt.textContent = pt('allJapan');
     alertPrefSel.appendChild(allOpt);
-    var pList = (typeof window !== 'undefined' && window.WCPrefectures && typeof window.WCPrefectures.all === 'function')
-      ? window.WCPrefectures.all()
+    var pList = (typeof window !== 'undefined' && window.WCPrefectures && Array.isArray(window.WCPrefectures.PREFS))
+      ? window.WCPrefectures.PREFS
       : [];
     pList.forEach(function (p) {
       var opt = document.createElement('option');
       opt.value = p.id;
-      opt.dataset.ja = p.ja;
+      opt.setAttribute('data-ja', p.ja);
       opt.textContent = p.ja + ' (' + p.en + ')';
       if (prefs.prefId === p.id) opt.selected = true;
       alertPrefSel.appendChild(opt);
     });
     alertPrefSel.addEventListener('change', function () {
       var sel = alertPrefSel.options[alertPrefSel.selectedIndex];
-      var next = saveAlertPrefs({ prefId: alertPrefSel.value, prefJa: (sel && sel.dataset.ja) || '' });
+      var next = saveAlertPrefs({ prefId: alertPrefSel.value, prefJa: (sel && sel.getAttribute('data-ja')) || '' });
       if (next.enabled && next.mode === 'webpush') subscribeWebPush(next);
     });
     body.appendChild(prefLbl);

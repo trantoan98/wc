@@ -2652,6 +2652,13 @@ test('wc-v37 features: WCDisaster push filters, SW push/periodicsync/notificatio
   // Regression: shelter route button must pass (origin, dest, 'walk') to WCMaps.openRouteTo
   const disSrc = read('assets/js/disaster.js');
   assert.match(disSrc, /WCMaps\.openRouteTo\(org,\s*dest,\s*'walk'\)/);
+
+  // Regression: prefecture dropdown must read WCPrefectures.PREFS (all 47 prefectures)
+  const prefsMod = require(path.join(ROOT, 'assets/js/prefectures.js'));
+  assert.equal(Array.isArray(prefsMod.PREFS), true);
+  assert.equal(prefsMod.PREFS.length, 47);
+  assert.match(disSrc, /WCPrefectures\.PREFS/);
+  assert.doesNotMatch(disSrc, /WCPrefectures\.all\(/);
 });
 
 if (process.exitCode) {
