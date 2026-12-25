@@ -949,6 +949,8 @@
     renderAlertStatus();
   }
 
+  var cardFoldEl = null;
+
   function applyI18n() {
     if (!cardEl) return;
     var h = cardEl.querySelector('.quake-title');
@@ -974,26 +976,41 @@
 
     cardEl = document.createElement('section');
     cardEl.id = 'quake-card';
-    cardEl.className = 'quake-card';
+    cardEl.className = 'quake-card quake-card-compact';
     cardEl.setAttribute('aria-label', t('title'));
+
+    cardFoldEl = document.createElement('details');
+    cardFoldEl.className = 'quake-card-fold';
+    cardFoldEl.open = false;
+
+    var sum = document.createElement('summary');
+    sum.className = 'quake-card-summary';
+    var title = document.createElement('h2');
+    title.className = 'quake-title';
+    sum.appendChild(title);
+    var chev = document.createElement('span');
+    chev.className = 'quake-fold-chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = '▾';
+    sum.appendChild(chev);
+    cardFoldEl.appendChild(sum);
+
+    var foldBody = document.createElement('div');
+    foldBody.className = 'quake-card-body';
 
     var head = document.createElement('div');
     head.className = 'quake-head';
-    var title = document.createElement('h2');
-    title.className = 'quake-title';
-    head.appendChild(title);
-
     var refBtn = document.createElement('button');
     refBtn.type = 'button';
     refBtn.className = 'quake-refresh-btn';
     refBtn.textContent = '↻';
     refBtn.addEventListener('click', fetchQuakes);
     head.appendChild(refBtn);
-    cardEl.appendChild(head);
+    foldBody.appendChild(head);
 
     quakeEl = document.createElement('div');
     quakeEl.className = 'quake-row';
-    cardEl.appendChild(quakeEl);
+    foldBody.appendChild(quakeEl);
 
     var actions = document.createElement('div');
     actions.className = 'quake-actions';
@@ -1003,24 +1020,27 @@
     shelterBtnEl.className = 'btn btn-solid quake-shelter-btn';
     shelterBtnEl.addEventListener('click', onTapNearestShelter);
     actions.appendChild(shelterBtnEl);
-    cardEl.appendChild(actions);
+    foldBody.appendChild(actions);
 
     statusEl = document.createElement('p');
     statusEl.className = 'quake-status';
     statusEl.setAttribute('role', 'status');
     statusEl.setAttribute('aria-live', 'polite');
-    cardEl.appendChild(statusEl);
+    foldBody.appendChild(statusEl);
 
     shelterListEl = document.createElement('ul');
     shelterListEl.className = 'shelter-list';
     shelterListEl.hidden = true;
-    cardEl.appendChild(shelterListEl);
+    foldBody.appendChild(shelterListEl);
 
-    buildAlertPanel(cardEl);
+    buildAlertPanel(foldBody);
 
     var attr = document.createElement('p');
     attr.className = 'quake-attr';
-    cardEl.appendChild(attr);
+    foldBody.appendChild(attr);
+
+    cardFoldEl.appendChild(foldBody);
+    cardEl.appendChild(cardFoldEl);
 
     var offlineWc = document.getElementById('offline-wc');
     if (offlineWc && offlineWc.parentNode === panel) panel.insertBefore(cardEl, offlineWc);
@@ -1030,6 +1050,7 @@
   }
 
   function openNearestShelter() {
+    if (cardFoldEl) cardFoldEl.open = true;
     if (cardEl && typeof cardEl.scrollIntoView === 'function') {
       cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }

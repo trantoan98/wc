@@ -1328,5 +1328,15 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .quake-alert-actions{display:flex;flex-wrap:wrap;gap:8px}
 .quake-alert-actions .btn{flex:1 1 auto;min-height:40px;font-size:.84rem}
 .quake-alert-status{margin:0;font-size:.76rem;color:var(--muted);line-height:1.35}
+.quake-card-compact{padding:10px 14px}
+.quake-card-fold{width:100%}
+.quake-card-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.quake-card-summary::-webkit-details-marker{display:none}
+.quake-card-summary .quake-title{margin:0}
+.quake-fold-chev{font-size:.9rem;color:var(--muted);transition:transform .18s ease}
+.quake-card-fold[open] .quake-fold-chev{transform:rotate(180deg)}
+.quake-card-body{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.quake-card-body .quake-head{justify-content:flex-end;margin:0}
+
 
 
