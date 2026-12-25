@@ -138,7 +138,7 @@
 
   function search(raw, options) {
     var cfg = options || {};
-    var langPref = cfg.langPref || 'en,ja';
+    var langPref = cfg.langPref || cfg.lang || 'en,ja';
     var jp = cfg.jpAddr || (typeof window !== 'undefined' ? window.WCJpAddr : null);
     var stMod = cfg.stations || (typeof window !== 'undefined' ? window.WCStations : null);
     var variants = jp ? jp.buildQueryVariants(raw) : { normalized: raw, postalCode: null, nominatim: [raw], gsi: [raw], photon: [raw] };

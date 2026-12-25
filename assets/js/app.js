@@ -91,6 +91,7 @@
       }
     }, 2400);
   }
+  if (typeof window !== 'undefined') window.WCToast = toast;
 
   function trCore(key) { return (currentPack && currentPack.core && currentPack.core[key]) || key; }
   function trSection(sec, key) { return (currentPack && currentPack[sec] && currentPack[sec][key]) || key; }
@@ -1212,7 +1213,11 @@
           switchTab('wc');
           var input = $('#addr-input');
           var label = (confirmedPlace && confirmedPlace.title) ? confirmedPlace.title : text;
-          if (input) input.value = label;
+          if (input) {
+            input.value = label;
+            try { input.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+          }
+          if (window.WCAddrAutoClear && typeof WCAddrAutoClear.scheduleClear === 'function') WCAddrAutoClear.scheduleClear();
           if (confirmedPlace && isFinite(confirmedPlace.lat) && isFinite(confirmedPlace.lon) && window.WCMaps && WCMaps.setCustomOrigin) {
             WCMaps.setCustomOrigin({ lat: confirmedPlace.lat, lon: confirmedPlace.lon, label: label, sub: confirmedPlace.sub || '' });
             if (WCMaps.openCategory) WCMaps.openCategory('wcNearby');

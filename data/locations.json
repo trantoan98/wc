@@ -415,7 +415,13 @@
     "drugstore",
     "atm",
     "laundry",
-    "hospital"
+    "hospital",
+    "evacuationShelter",
+    "aed",
+    "drinkingWater",
+    "coinLocker",
+    "freeWifi",
+    "smokingArea"
   ],
   "quickStations": [
     {

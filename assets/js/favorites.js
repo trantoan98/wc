@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v30';
+  var APP_VERSION = 'wc-v31';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -13,6 +13,14 @@
     homeCfg: 'wc-home-cfg',
     lang: 'wc-language',
     lastWeather: 'wc-last-weather'
+  };
+  var EXTRA_SETTING_KEYS = {
+    a11y: 'wc-a11y',
+    addrAutoClear: 'wc-addr-autoclear',
+    voiceAutoStop: 'wc-voice-autostop',
+    camAutoCapture: 'wc-cam-autocap',
+    camAutoDelay: 'wc-cam-autodelay',
+    pmtilesUrl: 'wc-pmtiles-url'
   };
   var persistRequested = false;
   function requestPersistStorage() {
@@ -38,7 +46,8 @@
   var NOTE_TAG_IDS = NOTE_TAGS.map(function (t) { return t.id; });
   var DEFAULT_GRID_ORDER = [
     'supermarket', 'homeCenter', 'gasStation', 'park', 'station',
-    'roadside', 'drugstore', 'atm', 'laundry', 'hospital'
+    'roadside', 'drugstore', 'atm', 'laundry', 'hospital',
+    'evacuationShelter', 'aed', 'drinkingWater', 'coinLocker', 'freeWifi', 'smokingArea'
   ];
   var SECTION_ITEMS = [
     { id: 'sec-konbini',    labelKey: 'secKonbini',    sel: 'a[data-go="konbini"]' },
@@ -402,15 +411,22 @@
       var byCat = {};
       var anchors = grid.querySelectorAll('a[data-cat]');
       for (var i = 0; i < anchors.length; i++) byCat[anchors[i].getAttribute('data-cat')] = anchors[i];
+      var visibleCount = 0;
       cfg.order.forEach(function (catId) {
         var a = byCat[catId];
         if (!a) return;
-        a.hidden = !!cfg.hidden[catId];
+        var isHidden = !!cfg.hidden[catId];
+        a.hidden = isHidden;
+        if (!isHidden) visibleCount++;
         grid.appendChild(a);
       });
       var anyVisible = cfg.order.some(function (id) { return !cfg.hidden[id]; });
       var otherFold = document.getElementById('fold-other');
-      if (otherFold) otherFold.hidden = !anyVisible;
+      if (otherFold) {
+        otherFold.hidden = !anyVisible;
+        var foldCount = otherFold.querySelector ? otherFold.querySelector('.fold-count') : null;
+        if (foldCount) foldCount.textContent = String(visibleCount);
+      }
       var otherTitle = document.querySelector('.other-title');
       if (otherTitle) otherTitle.hidden = !anyVisible;
       grid.hidden = !anyVisible;
@@ -420,6 +436,13 @@
   function renderPanel() {
     if (!panelBody || !opts) return;
     panelDirty = false;
+    var openGroups = {};
+    if (typeof panelBody.querySelectorAll === 'function') {
+      var existingGroups = panelBody.querySelectorAll('details.p-group[id]');
+      for (var gi = 0; gi < existingGroups.length; gi++) {
+        if (existingGroups[gi].open) openGroups[existingGroups[gi].id] = true;
+      }
+    }
     panelBody.textContent = '';
 
     var gLang = (opts && opts.getLang) ? opts.getLang() : 'vi';
@@ -433,6 +456,7 @@
       var det = document.createElement('details');
       det.className = 'p-group';
       det.id = id;
+      if (openGroups[id]) det.open = true;
       var sum = document.createElement('summary');
       sum.textContent = gMap[key] || key;
       det.appendChild(sum);
@@ -664,11 +688,23 @@
     rAll.textContent = pt('clearAllData');
     rAll.addEventListener('click', function () {
       if (!confirm(pt('clearConfirm'))) return;
-      [KEYS.favPlaces, KEYS.placeNotes, KEYS.history, KEYS.favPhrases, KEYS.homeCfg, KEYS.theme, KEYS.lastWeather, 'wc-voice-settings'].forEach(function (k) {
+      [
+        KEYS.favPlaces, KEYS.placeNotes, KEYS.history, KEYS.favPhrases, KEYS.homeCfg,
+        KEYS.theme, KEYS.lastWeather, 'wc-voice-settings',
+        EXTRA_SETTING_KEYS.a11y, EXTRA_SETTING_KEYS.addrAutoClear, EXTRA_SETTING_KEYS.voiceAutoStop,
+        EXTRA_SETTING_KEYS.camAutoCapture, EXTRA_SETTING_KEYS.camAutoDelay, EXTRA_SETTING_KEYS.pmtilesUrl
+      ].forEach(function (k) {
         try { localStorage.removeItem(k); } catch (e) {}
       });
       invalidateMemCache();
-      if (typeof window !== 'undefined' && window.WCVoiceNav && window.WCVoiceNav.loadSettings) window.WCVoiceNav.loadSettings();
+      if (typeof window !== 'undefined') {
+        if (window.WCVoiceNav && window.WCVoiceNav.loadSettings) window.WCVoiceNav.loadSettings();
+        if (window.WCA11y && window.WCA11y.reset) window.WCA11y.reset();
+        if (window.WCAddrAutoClear && window.WCAddrAutoClear.stopTimer) window.WCAddrAutoClear.stopTimer();
+        if (window.WCVoiceSearch && window.WCVoiceSearch.syncAutoStop) window.WCVoiceSearch.syncAutoStop();
+        if (window.WCCamera && window.WCCamera.reloadSettings) window.WCCamera.reloadSettings();
+        if (window.WCOfflineMap && window.WCOfflineMap.setPmtilesUrl) window.WCOfflineMap.setPmtilesUrl('');
+      }
       applyTheme('auto'); applyHomeCfg(); renderPanel();
       if (opts.onDataCleared) opts.onDataCleared();
       if (opts.toast) opts.toast(pt('clearedToast'));
@@ -820,6 +856,52 @@
 
   var VALID_LANGS = ['vi', 'ja', 'en', 'zh', 'ko', 'fil', 'ne', 'id', 'my', 'pt-BR'];
 
+  function sanitizeBackupUrl(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    if (typeof window !== 'undefined' && window.WCOfflineMap && typeof window.WCOfflineMap.validateUrl === 'function') {
+      return window.WCOfflineMap.validateUrl(s);
+    }
+    try {
+      var u = new URL(s);
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+      return u.toString().replace(/%7B([zxsyr])%7D/gi, '{$1}');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function sanitizeA11yBackup(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var leg = { sm: 90, md: 100, lg: 115, xl: 130 };
+    var pct = 100;
+    if (raw.fontPercent != null && isFinite(Number(raw.fontPercent))) {
+      pct = Math.max(85, Math.min(140, Math.round(Number(raw.fontPercent) / 5) * 5));
+    } else if (raw.fontSize && leg[raw.fontSize]) {
+      pct = leg[raw.fontSize];
+    } else if (raw.largeText) {
+      pct = 115;
+    }
+    var bucket = pct <= 92 ? 'sm' : (pct >= 125 ? 'xl' : (pct >= 110 ? 'lg' : 'md'));
+    return {
+      fontPercent: pct,
+      fontSize: bucket,
+      largeText: pct >= 115,
+      highContrast: !!raw.highContrast
+    };
+  }
+
+  function sanitizeTimedToggleBackup(raw, defSec) {
+    if (!raw || typeof raw !== 'object') return null;
+    var sec = Math.round(Number(raw.seconds));
+    if (!isFinite(sec)) sec = defSec;
+    sec = Math.max(3, Math.min(60, sec));
+    return {
+      enabled: typeof raw.enabled === 'boolean' ? raw.enabled : true,
+      seconds: sec
+    };
+  }
+
   function parseBackupPayload(rawText) {
     try {
       var obj = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
@@ -884,18 +966,84 @@
         DEFAULT_GRID_ORDER.forEach(function (id) { if (order.indexOf(id) < 0) order.push(id); });
         out.homeCfg = { hidden: hidden, order: order };
       }
+      if (obj.a11y && typeof obj.a11y === 'object') {
+        var a11yClean = sanitizeA11yBackup(obj.a11y);
+        if (a11yClean) out.a11y = a11yClean;
+      }
+      if (obj.addrAutoClear && typeof obj.addrAutoClear === 'object') {
+        var acClean = sanitizeTimedToggleBackup(obj.addrAutoClear, 15);
+        if (acClean) out.addrAutoClear = acClean;
+      }
+      if (obj.voiceAutoStop && typeof obj.voiceAutoStop === 'object') {
+        var vsClean = sanitizeTimedToggleBackup(obj.voiceAutoStop, 10);
+        if (vsClean) out.voiceAutoStop = vsClean;
+      }
+      if (typeof obj.camAutoCapture === 'boolean') {
+        out.camAutoCapture = obj.camAutoCapture;
+      } else if (obj.camAutoCapture === '1' || obj.camAutoCapture === '0') {
+        out.camAutoCapture = obj.camAutoCapture === '1';
+      }
+      if (obj.camAutoDelay != null && isFinite(Number(obj.camAutoDelay))) {
+        out.camAutoDelay = Math.max(2, Math.min(10, Math.round(Number(obj.camAutoDelay))));
+      }
+      if (typeof obj.pmtilesUrl === 'string') {
+        var cleanUrl = sanitizeBackupUrl(obj.pmtilesUrl);
+        if (cleanUrl !== null) out.pmtilesUrl = cleanUrl;
+      }
       return out;
     } catch (e) {
       return null;
     }
   }
 
-  function exportBackup() {
+  function buildBackupPayload() {
     var savedLang = null;
+    var a11yVal = null;
+    var addrAutoClearVal = null;
+    var voiceAutoStopVal = null;
+    var camAutoCaptureVal = false;
+    var camAutoDelayVal = 4;
+    var pmtilesUrlVal = '';
     try { savedLang = localStorage.getItem(KEYS.lang); } catch (e) {}
-    var payload = {
+    try {
+      if (typeof window !== 'undefined' && window.WCA11y && typeof window.WCA11y.load === 'function') {
+        a11yVal = window.WCA11y.load();
+      } else {
+        a11yVal = sanitizeA11yBackup(JSON.parse(localStorage.getItem(EXTRA_SETTING_KEYS.a11y) || 'null')) ||
+          { fontPercent: 100, fontSize: 'md', largeText: false, highContrast: false };
+      }
+    } catch (e) { a11yVal = { fontPercent: 100, fontSize: 'md', largeText: false, highContrast: false }; }
+    try {
+      if (typeof window !== 'undefined' && window.WCAddrAutoClear && typeof window.WCAddrAutoClear.load === 'function') {
+        addrAutoClearVal = window.WCAddrAutoClear.load();
+      } else {
+        addrAutoClearVal = sanitizeTimedToggleBackup(JSON.parse(localStorage.getItem(EXTRA_SETTING_KEYS.addrAutoClear) || 'null'), 15) ||
+          { enabled: true, seconds: 15 };
+      }
+    } catch (e) { addrAutoClearVal = { enabled: true, seconds: 15 }; }
+    try {
+      if (typeof window !== 'undefined' && window.WCVoiceSearch && typeof window.WCVoiceSearch.loadAutoStop === 'function') {
+        voiceAutoStopVal = window.WCVoiceSearch.loadAutoStop();
+      } else {
+        voiceAutoStopVal = sanitizeTimedToggleBackup(JSON.parse(localStorage.getItem(EXTRA_SETTING_KEYS.voiceAutoStop) || 'null'), 10) ||
+          { enabled: true, seconds: 10 };
+      }
+    } catch (e) { voiceAutoStopVal = { enabled: true, seconds: 10 }; }
+    try { camAutoCaptureVal = localStorage.getItem(EXTRA_SETTING_KEYS.camAutoCapture) === '1'; } catch (e) {}
+    try {
+      var dRaw = parseInt(localStorage.getItem(EXTRA_SETTING_KEYS.camAutoDelay) || '', 10);
+      if (isFinite(dRaw) && dRaw >= 2 && dRaw <= 10) camAutoDelayVal = dRaw;
+    } catch (e) {}
+    try {
+      if (typeof window !== 'undefined' && window.WCOfflineMap && typeof window.WCOfflineMap.getPmtilesUrl === 'function') {
+        pmtilesUrlVal = window.WCOfflineMap.getPmtilesUrl();
+      } else {
+        pmtilesUrlVal = String(localStorage.getItem(EXTRA_SETTING_KEYS.pmtilesUrl) || '').trim();
+      }
+    } catch (e) {}
+    return {
       app: 'wc-gan-day',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       theme: getTheme(),
       lang: savedLang || 'auto',
@@ -903,8 +1051,18 @@
       placeNotes: listPlaceNotes(),
       favPhrases: getFavPhrases(),
       history: getHistory(),
-      homeCfg: getHomeCfg()
+      homeCfg: getHomeCfg(),
+      a11y: a11yVal,
+      addrAutoClear: addrAutoClearVal,
+      voiceAutoStop: voiceAutoStopVal,
+      camAutoCapture: camAutoCaptureVal,
+      camAutoDelay: camAutoDelayVal,
+      pmtilesUrl: pmtilesUrlVal
     };
+  }
+
+  function exportBackup() {
+    var payload = buildBackupPayload();
     try {
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -933,6 +1091,52 @@
     if (parsed.favPhrases) saveJson(KEYS.favPhrases, parsed.favPhrases);
     if (parsed.history) saveJson(KEYS.history, parsed.history);
     if (parsed.homeCfg) saveJson(KEYS.homeCfg, parsed.homeCfg);
+    if (parsed.a11y) {
+      if (typeof window !== 'undefined' && window.WCA11y && typeof window.WCA11y.apply === 'function') {
+        window.WCA11y.apply(parsed.a11y);
+      } else {
+        try { localStorage.setItem(EXTRA_SETTING_KEYS.a11y, JSON.stringify(parsed.a11y)); } catch (e) {}
+      }
+    }
+    if (parsed.addrAutoClear) {
+      if (typeof window !== 'undefined' && window.WCAddrAutoClear && typeof window.WCAddrAutoClear.save === 'function') {
+        var acSaved = window.WCAddrAutoClear.save(parsed.addrAutoClear);
+        if (acSaved.enabled && window.WCAddrAutoClear.scheduleClear) window.WCAddrAutoClear.scheduleClear();
+        else if (!acSaved.enabled && window.WCAddrAutoClear.stopTimer) window.WCAddrAutoClear.stopTimer();
+      } else {
+        try { localStorage.setItem(EXTRA_SETTING_KEYS.addrAutoClear, JSON.stringify(parsed.addrAutoClear)); } catch (e) {}
+      }
+    }
+    if (parsed.voiceAutoStop) {
+      if (typeof window !== 'undefined' && window.WCVoiceSearch && typeof window.WCVoiceSearch.saveAutoStop === 'function') {
+        window.WCVoiceSearch.saveAutoStop(parsed.voiceAutoStop);
+        if (window.WCVoiceSearch.syncAutoStop) window.WCVoiceSearch.syncAutoStop();
+      } else {
+        try { localStorage.setItem(EXTRA_SETTING_KEYS.voiceAutoStop, JSON.stringify(parsed.voiceAutoStop)); } catch (e) {}
+      }
+    }
+    var camChanged = false;
+    if (typeof parsed.camAutoCapture === 'boolean') {
+      try { localStorage.setItem(EXTRA_SETTING_KEYS.camAutoCapture, parsed.camAutoCapture ? '1' : '0'); } catch (e) {}
+      camChanged = true;
+    }
+    if (typeof parsed.camAutoDelay === 'number') {
+      try { localStorage.setItem(EXTRA_SETTING_KEYS.camAutoDelay, String(parsed.camAutoDelay)); } catch (e) {}
+      camChanged = true;
+    }
+    if (camChanged && typeof window !== 'undefined' && window.WCCamera && typeof window.WCCamera.reloadSettings === 'function') {
+      window.WCCamera.reloadSettings();
+    }
+    if (typeof parsed.pmtilesUrl === 'string') {
+      if (typeof window !== 'undefined' && window.WCOfflineMap && typeof window.WCOfflineMap.setPmtilesUrl === 'function') {
+        window.WCOfflineMap.setPmtilesUrl(parsed.pmtilesUrl);
+      } else {
+        try {
+          if (parsed.pmtilesUrl) localStorage.setItem(EXTRA_SETTING_KEYS.pmtilesUrl, parsed.pmtilesUrl);
+          else localStorage.removeItem(EXTRA_SETTING_KEYS.pmtilesUrl);
+        } catch (e) {}
+      }
+    }
     if (parsed.theme) applyTheme(parsed.theme);
     if (parsed.lang === 'auto' || parsed.lang === null) {
       try { localStorage.removeItem(KEYS.lang); } catch (e) {}
@@ -949,6 +1153,8 @@
   var api = {
     APP_VERSION: APP_VERSION,
     NOTE_TAGS: NOTE_TAGS,
+    DEFAULT_GRID_ORDER: DEFAULT_GRID_ORDER,
+    EXTRA_SETTING_KEYS: EXTRA_SETTING_KEYS,
     init: function (config) {
       opts = config;
       panelBody = document.getElementById('personal-body');
@@ -982,6 +1188,7 @@
     isFavPhrase: isFavPhrase,
     toggleFavPhrase: toggleFavPhrase,
     parseBackupPayload: parseBackupPayload,
+    buildBackupPayload: buildBackupPayload,
     exportBackup: exportBackup,
     importBackup: importBackup,
     saveBtnLabel: function (on) { return on ? ('★ ' + pt('savedBtn')) : ('☆ ' + pt('saveBtn')); }

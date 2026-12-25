@@ -75,6 +75,7 @@
   var restartTimer = null;
   var silenceTimer = null;
   var toastTimer = null;
+  var activeResetSilence = null;
 
   function clampAutoStopSec(val) {
     var n = Math.round(Number(val));
@@ -109,6 +110,15 @@
     if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
   }
 
+  function syncAutoStop() {
+    var cfg = loadAutoStop();
+    if (!cfg.enabled || !userWantsListening) {
+      clearSilenceTimer();
+      return;
+    }
+    if (typeof activeResetSilence === 'function') activeResetSilence();
+  }
+
   function getLang(overrideLang) {
     if (overrideLang && LABELS[overrideLang]) return overrideLang;
     try {
@@ -128,6 +138,10 @@
   }
 
   function showToast(msg, kind) {
+    if (typeof window !== 'undefined' && typeof window.WCToast === 'function') {
+      window.WCToast(msg, kind);
+      return;
+    }
     var toast = document.getElementById('toast');
     if (!toast) return;
     toast.textContent = msg;
@@ -235,6 +249,7 @@
         setInlineStatus(msg);
       }, cfg.seconds * 1000);
     }
+    activeResetSilence = resetSilenceTimer;
 
     function startSession(isRestart) {
       clearRestart();
@@ -465,7 +480,7 @@
       toggleBtn.setAttribute('aria-pressed', next.enabled ? 'true' : 'false');
       syncToggleText(next.enabled);
       sliderWrap.hidden = !next.enabled;
-      if (!next.enabled) clearSilenceTimer();
+      syncAutoStop();
       if (opts && opts.toast) opts.toast(t('asTitle') + ': ' + t(next.enabled ? 'asOn' : 'asOff'), 'ok');
     });
 
@@ -474,6 +489,7 @@
       var next = saveAutoStop({ enabled: cur.enabled, seconds: slider.value });
       sVal.textContent = next.seconds + 's';
       slider.setAttribute('aria-valuetext', next.seconds + 's');
+      syncAutoStop();
     });
 
     slider.addEventListener('change', function () {
@@ -500,6 +516,7 @@
     triggerSearch: triggerSearch,
     loadAutoStop: loadAutoStop,
     saveAutoStop: saveAutoStop,
+    syncAutoStop: syncAutoStop,
     renderSettingsSection: renderSettingsSection
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

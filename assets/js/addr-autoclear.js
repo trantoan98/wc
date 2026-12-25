@@ -87,6 +87,7 @@
 
   function scheduleClear() {
     stopTimer();
+    if (!inputEl && typeof document !== 'undefined') inputEl = document.getElementById('addr-input');
     if (!inputEl) return;
     var cfg = load();
     if (!cfg.enabled) return;

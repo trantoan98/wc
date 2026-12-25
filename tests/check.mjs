@@ -225,7 +225,7 @@ test('data/locations.json validates all categories, wcModes, utilityGrid, and qu
   assert.equal(Object.keys(loc.categories).length, 28);
   assert.ok('wcNearby' in loc.categories);
   assert.equal(loc.wcModes.length, 8);
-  assert.equal(loc.utilityGrid.length, 10);
+  assert.equal(loc.utilityGrid.length, 16);
   assert.ok(Array.isArray(loc.quickStations) && loc.quickStations.length >= 4);
   for (const k of [...loc.wcModes, ...loc.utilityGrid]) {
     assert.ok(k in loc.categories, `Category missing for ${k}`);
@@ -832,7 +832,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v30'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v31'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1939,8 +1939,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v30'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v30'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v31'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v31'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2076,7 +2076,7 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v30'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v31'));
 });
 
 // 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
@@ -2155,6 +2155,100 @@ await testAsync('wc-v30 fixes: CSP permits Google Fonts, jsDelivr CSS & custom t
   assert.match(mapsSrc, /WCOfflineMap\.getPmtilesUrl/);
   assert.match(mapsSrc, /WCOfflineMap\.createCustomLayer/);
   assert.match(mapsSrc, /WCOfflineMap\.onChange/);
+});
+
+// 42. wc-v31 fixes (#4-#9): auto-clear triggers, Camera OCR edit & langPref, Personal accordion state, 6 settings backup/reset, voice silence timer & toast, 16-item home grid
+test('wc-v31 fixes (#4-#9): auto-clear, Camera OCR edit/langPref, accordion preserve, 6-setting backup/clear, voice timer/toast, 16-item home grid', () => {
+  const html = read('index.html');
+  const mapsSrc = read('assets/js/maps.js');
+  const appSrc = read('assets/js/app.js');
+  const camSrc = read('assets/js/camera.js');
+  const geoSrc = read('assets/js/geocode.js');
+  const favSrc = read('assets/js/favorites.js');
+  const vsSrc = read('assets/js/voice-search.js');
+  const fav = require(path.join(ROOT, 'assets/js/favorites.js'));
+
+  // #4: Auto-clear triggered on setCustomOrigin & Camera OCR onRecognized
+  assert.match(mapsSrc, /function\s+setCustomOrigin[\s\S]{0,400}WCAddrAutoClear\.scheduleClear/);
+  assert.match(appSrc, /onRecognized:[\s\S]{0,500}WCAddrAutoClear\.scheduleClear/);
+
+  // #5: Camera OCR clears stale verify UI on edit/clear and passes langPref to WCGeocode.search
+  assert.match(camSrc, /WCGeocode\.search\(q,\s*\{\s*langPref:/);
+  assert.match(geoSrc, /cfg\.langPref\s*\|\|\s*cfg\.lang/);
+  assert.match(camSrc, /el\.resultInput\.addEventListener\('input',[\s\S]{0,200}clearVerifyUi\(\)/);
+  assert.match(camSrc, /el\.resultClear\.addEventListener\('click',[\s\S]{0,200}clearVerifyUi\(\)/);
+
+  // #6: Personal panel preserves open accordion groups on re-render
+  assert.match(favSrc, /var\s+openGroups\s*=\s*\{\}/);
+  assert.match(favSrc, /if\s*\(openGroups\[id\]\)\s*det\.open\s*=\s*true/);
+
+  // #7: Clear All Data & JSON Backup cover all 6 new settings
+  for (const k of ['wc-a11y', 'wc-addr-autoclear', 'wc-voice-autostop', 'wc-cam-autocap', 'wc-cam-autodelay', 'wc-pmtiles-url']) {
+    assert.ok(Object.values(fav.EXTRA_SETTING_KEYS).includes(k), `Missing EXTRA_SETTING_KEYS entry: ${k}`);
+  }
+  const parsed = fav.parseBackupPayload(JSON.stringify({
+    app: 'wc-gan-day',
+    version: 3,
+    a11y: { fontPercent: 120, highContrast: true },
+    addrAutoClear: { enabled: false, seconds: 25 },
+    voiceAutoStop: { enabled: true, seconds: 18 },
+    camAutoCapture: true,
+    camAutoDelay: 7,
+    pmtilesUrl: 'https://tiles.example.com/{z}/{x}/{y}.png'
+  }));
+  assert.ok(parsed);
+  assert.equal(parsed.a11y.fontPercent, 120);
+  assert.equal(parsed.a11y.highContrast, true);
+  assert.deepEqual(parsed.addrAutoClear, { enabled: false, seconds: 25 });
+  assert.deepEqual(parsed.voiceAutoStop, { enabled: true, seconds: 18 });
+  assert.equal(parsed.camAutoCapture, true);
+  assert.equal(parsed.camAutoDelay, 7);
+  assert.equal(parsed.pmtilesUrl, 'https://tiles.example.com/{z}/{x}/{y}.png');
+
+  // Invalid PMTiles URL in backup is ignored safely
+  const badUrlParsed = fav.parseBackupPayload(JSON.stringify({ app: 'wc-gan-day', pmtilesUrl: 'javascript:alert(1)' }));
+  assert.equal(badUrlParsed.pmtilesUrl, undefined);
+
+  // Export payload builder roundtrip from localStorage
+  const origLS = globalThis.localStorage;
+  const mem = new Map([
+    ['wc-a11y', JSON.stringify({ fontPercent: 115, highContrast: true })],
+    ['wc-addr-autoclear', JSON.stringify({ enabled: true, seconds: 20 })],
+    ['wc-voice-autostop', JSON.stringify({ enabled: false, seconds: 12 })],
+    ['wc-cam-autocap', '1'],
+    ['wc-cam-autodelay', '6'],
+    ['wc-pmtiles-url', 'https://example.com/tokyo.pmtiles']
+  ]);
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+  try {
+    const exported = fav.buildBackupPayload();
+    assert.equal(exported.a11y.fontPercent, 115);
+    assert.equal(exported.a11y.highContrast, true);
+    assert.deepEqual(exported.addrAutoClear, { enabled: true, seconds: 20 });
+    assert.deepEqual(exported.voiceAutoStop, { enabled: false, seconds: 12 });
+    assert.equal(exported.camAutoCapture, true);
+    assert.equal(exported.camAutoDelay, 6);
+    assert.equal(exported.pmtilesUrl, 'https://example.com/tokyo.pmtiles');
+  } finally {
+    globalThis.localStorage = origLS;
+  }
+
+  // #8: Voice search restarts silence timer via syncAutoStop and shares window.WCToast
+  assert.match(appSrc, /window\.WCToast\s*=\s*toast/);
+  assert.match(vsSrc, /window\.WCToast/);
+  assert.match(vsSrc, /function\s+syncAutoStop/);
+  assert.match(vsSrc, /activeResetSilence\s*=\s*resetSilenceTimer/);
+
+  // #9: All 6 extra utilities live in #other-grid and DEFAULT_GRID_ORDER (16 total)
+  assert.doesNotMatch(html, /id="extra-other-grid"/);
+  assert.equal(fav.DEFAULT_GRID_ORDER.length, 16);
+  for (const cat of ['evacuationShelter', 'aed', 'drinkingWater', 'coinLocker', 'freeWifi', 'smokingArea']) {
+    assert.ok(fav.DEFAULT_GRID_ORDER.includes(cat), `DEFAULT_GRID_ORDER missing ${cat}`);
+  }
 });
 
 if (process.exitCode) {

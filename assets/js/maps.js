@@ -266,6 +266,7 @@
       resetBtn.textContent = mt('useGpsBtn');
       resetBtn.addEventListener('click', function () {
         originCustom = null; el.addrInput.value = ''; syncAddrClearBtn(); hideAddrUI(); renderOriginStatus(); updateCardGmapsLinks();
+        if (window.WCAddrAutoClear && typeof WCAddrAutoClear.stopTimer === 'function') WCAddrAutoClear.stopTimer();
         if (opts && opts.onOriginChanged) opts.onOriginChanged(originGps);
       });
       el.originStatus.appendChild(resetBtn);
@@ -297,6 +298,7 @@
     originCustom = { lat: Number(pl.lat), lon: Number(pl.lon), label: pl.label || '', sub: pl.sub || '' };
     if (el.addrInput) el.addrInput.value = originCustom.label;
     syncAddrClearBtn();
+    if (window.WCAddrAutoClear && typeof WCAddrAutoClear.scheduleClear === 'function') WCAddrAutoClear.scheduleClear();
     hideAddrUI();
     renderOriginStatus();
     updateCardGmapsLinks();

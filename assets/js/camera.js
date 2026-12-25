@@ -102,6 +102,25 @@
 
   var pendingMatch = null;
   var verifyReqId = 0;
+  var verifyDebounceTimer = null;
+
+  function reloadSettings() {
+    autoCapture = false;
+    autoDelaySec = 4;
+    try {
+      autoCapture = localStorage.getItem(AUTO_KEY) === '1';
+      var savedDelay = parseInt(localStorage.getItem(AUTO_DELAY_KEY) || '', 10);
+      if (isFinite(savedDelay) && savedDelay >= 2 && savedDelay <= 10) autoDelaySec = savedDelay;
+    } catch (e) {}
+    if (el.autoToggle) el.autoToggle.checked = autoCapture;
+    syncDelayRow();
+    if (el.sheet && el.sheet.open && stream && !busy) {
+      if (autoCapture) startAutoCapture();
+      else stopAutoCapture();
+    } else if (!autoCapture) {
+      stopAutoCapture();
+    }
+  }
 
   function looksLikeAddress(text) {
     var s = String(text || '').trim();
@@ -423,6 +442,7 @@
   }
 
   function clearVerifyUi() {
+    if (verifyDebounceTimer) { clearTimeout(verifyDebounceTimer); verifyDebounceTimer = null; }
     verifyReqId++;
     pendingMatch = null;
     if (el.verifyStatus) { el.verifyStatus.hidden = true; el.verifyStatus.textContent = ''; el.verifyStatus.className = 'cam-verify-status'; }
@@ -443,7 +463,8 @@
     }
     var docLang = 'vi';
     try { docLang = (document.documentElement && document.documentElement.getAttribute('lang')) || 'vi'; } catch (e) {}
-    WCGeocode.search(q, { lang: docLang }).then(function (hits) {
+    var langPref = docLang + ',ja,en';
+    WCGeocode.search(q, { langPref: langPref }).then(function (hits) {
       if (myReq !== verifyReqId || !el.sheet || !el.sheet.open) return;
       var list = Array.isArray(hits) ? hits.slice(0, 3) : [];
       if (!list.length) {
@@ -780,12 +801,22 @@
       });
       el.resultInput.addEventListener('input', function () {
         syncResultClear();
-        pendingMatch = null;
+        clearVerifyUi();
+        var q = String(el.resultInput.value || '').trim();
+        if (q.length >= 2) {
+          verifyDebounceTimer = setTimeout(function () {
+            verifyDebounceTimer = null;
+            if (el.sheet && el.sheet.open && String(el.resultInput.value || '').trim() === q) {
+              verifyAddressText(q);
+            }
+          }, 550);
+        }
       });
       if (el.resultClear) {
         el.resultClear.addEventListener('click', function () {
           el.resultInput.value = '';
           syncResultClear();
+          clearVerifyUi();
           el.resultInput.focus();
         });
       }
@@ -795,6 +826,7 @@
 
       applyI18n();
     },
-    onLanguageChange: applyI18n
+    onLanguageChange: applyI18n,
+    reloadSettings: reloadSettings
   };
 })();

@@ -59,7 +59,9 @@ export default [
         WCOfflinePacks: 'readonly',
         WCA11y: 'readonly',
         WCOfflineMap: 'readonly',
-        WCShareTarget: 'readonly'
+        WCShareTarget: 'readonly',
+        WCAddrAutoClear: 'readonly',
+        WCVoiceSearch: 'readonly'
       }
     },
     rules: {
