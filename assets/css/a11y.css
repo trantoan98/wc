@@ -125,29 +125,37 @@ html[data-theme="dark"] .offline-map-badge {
   font-size: 0.72rem;
 }
 
-/* Multi-size font selector */
+/* Font-size slider */
 html[data-a11y-size="sm"] { font-size: 90%; }
 html[data-a11y-size="lg"] { font-size: 115%; }
 html[data-a11y-size="xl"] { font-size: 130%; }
-.a11y-sub-label {
+.a11y-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin: 4px 0 6px;
 }
-.a11y-size-group {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.a11y-size-btn {
-  padding: 8px 4px;
-  font-size: 0.85rem;
+.a11y-sub-label {
   font-weight: 600;
-  text-align: center;
+  font-size: 0.92rem;
 }
-.a11y-size-btn.is-on {
-  background: var(--blue, #0a4f9c);
-  color: #fff;
-  border-color: var(--blue, #0a4f9c);
+.a11y-pct-val {
+  font-size: 0.95rem;
+  color: var(--blue, #0a4f9c);
+  font-variant-numeric: tabular-nums;
+}
+.a11y-size-slider {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--blue, #0a4f9c);
+  cursor: pointer;
+}
+.a11y-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--muted, #475569);
+  margin: 0 0 10px;
 }
 
 /* Camera auto-capture switch */

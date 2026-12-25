@@ -1,15 +1,13 @@
-/* Accessibility mode: selectable font sizes (sm/md/lg/xl), high contrast, & screen reader helpers */
+/* Accessibility mode: continuous font-size slider (85%–140%), high contrast, & screen reader helpers */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'wc-a11y';
-  var SIZES = [
-    { id: 'sm', short: 'A−', pct: '90%' },
-    { id: 'md', short: 'A', pct: '100%' },
-    { id: 'lg', short: 'A+', pct: '115%' },
-    { id: 'xl', short: 'A++', pct: '130%' }
-  ];
-  var VALID_SIZES = { sm: true, md: true, lg: true, xl: true };
+  var MIN_PCT = 85;
+  var MAX_PCT = 140;
+  var STEP_PCT = 5;
+  var DEFAULT_PCT = 100;
+  var LEGACY_SIZE_PCT = { sm: 90, md: 100, lg: 115, xl: 130 };
 
   var LABELS = {
     vi: { title: 'Trợ năng & Hiển thị', fontSize: 'Cỡ chữ', highContrast: 'Tương phản cao', reset: 'Mặc định', skip: 'Bỏ qua đến nội dung chính', on: 'Đang bật', off: 'Đang tắt' },
@@ -38,33 +36,52 @@
     return (LABELS[l] && LABELS[l][key]) || LABELS.vi[key] || key;
   }
 
-  function normalizeSize(raw) {
-    if (raw && VALID_SIZES[raw.fontSize]) return raw.fontSize;
-    if (raw && raw.largeText) return 'lg';
+  function clampPct(val) {
+    var n = Math.round(Number(val) / STEP_PCT) * STEP_PCT;
+    if (!isFinite(n)) return DEFAULT_PCT;
+    return Math.max(MIN_PCT, Math.min(MAX_PCT, n));
+  }
+
+  function pctToBucket(pct) {
+    if (pct <= 92) return 'sm';
+    if (pct >= 125) return 'xl';
+    if (pct >= 110) return 'lg';
     return 'md';
+  }
+
+  function normalizePct(raw) {
+    if (!raw || typeof raw !== 'object') return DEFAULT_PCT;
+    if (raw.fontPercent != null && isFinite(Number(raw.fontPercent))) return clampPct(raw.fontPercent);
+    if (raw.fontSize && LEGACY_SIZE_PCT[raw.fontSize]) return LEGACY_SIZE_PCT[raw.fontSize];
+    if (raw.largeText) return 115;
+    return DEFAULT_PCT;
   }
 
   function load() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { fontSize: 'md', largeText: false, highContrast: false };
+      if (!raw) return { fontPercent: DEFAULT_PCT, fontSize: 'md', largeText: false, highContrast: false };
       var parsed = JSON.parse(raw);
-      var sz = normalizeSize(parsed);
+      var pct = normalizePct(parsed);
+      var bucket = pctToBucket(pct);
       return {
-        fontSize: sz,
-        largeText: sz === 'lg' || sz === 'xl',
+        fontPercent: pct,
+        fontSize: bucket,
+        largeText: pct >= 115,
         highContrast: !!(parsed && parsed.highContrast)
       };
     } catch (e) {
-      return { fontSize: 'md', largeText: false, highContrast: false };
+      return { fontPercent: DEFAULT_PCT, fontSize: 'md', largeText: false, highContrast: false };
     }
   }
 
   function save(prefs) {
-    var sz = normalizeSize(prefs);
+    var pct = normalizePct(prefs);
+    var bucket = pctToBucket(pct);
     var clean = {
-      fontSize: sz,
-      largeText: sz === 'lg' || sz === 'xl',
+      fontPercent: pct,
+      fontSize: bucket,
+      largeText: pct >= 115,
       highContrast: !!(prefs && prefs.highContrast)
     };
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch (e) {}
@@ -75,9 +92,11 @@
     var clean = prefs ? save(prefs) : load();
     var root = document.documentElement;
     if (!root) return clean;
-    if (clean.fontSize && clean.fontSize !== 'md') root.setAttribute('data-a11y-size', clean.fontSize);
+    if (clean.fontPercent !== DEFAULT_PCT) root.style.fontSize = clean.fontPercent + '%';
+    else root.style.fontSize = '';
+    if (clean.fontSize !== 'md') root.setAttribute('data-a11y-size', clean.fontSize);
     else root.removeAttribute('data-a11y-size');
-    if (clean.fontSize === 'lg' || clean.fontSize === 'xl') root.setAttribute('data-a11y-text', 'lg');
+    if (clean.fontPercent >= 115) root.setAttribute('data-a11y-text', 'lg');
     else root.removeAttribute('data-a11y-text');
     if (clean.highContrast) root.setAttribute('data-a11y-contrast', 'high');
     else root.removeAttribute('data-a11y-contrast');
@@ -86,21 +105,26 @@
     return clean;
   }
 
-  function setFontSize(sz) {
+  function setFontPercent(pct) {
     var next = load();
-    next.fontSize = VALID_SIZES[sz] ? sz : 'md';
-    next.largeText = next.fontSize === 'lg' || next.fontSize === 'xl';
+    next.fontPercent = clampPct(pct);
+    next.fontSize = pctToBucket(next.fontPercent);
+    next.largeText = next.fontPercent >= 115;
     return apply(next);
+  }
+
+  function setFontSize(sz) {
+    return setFontPercent(LEGACY_SIZE_PCT[sz] || DEFAULT_PCT);
   }
 
   function setPref(key, value) {
     var next = load();
-    if (key === 'largeText') {
-      next.fontSize = value ? 'lg' : 'md';
-      next.largeText = !!value;
+    if (key === 'fontPercent') {
+      next.fontPercent = clampPct(value);
+    } else if (key === 'largeText') {
+      next.fontPercent = value ? 115 : DEFAULT_PCT;
     } else if (key === 'fontSize') {
-      next.fontSize = VALID_SIZES[value] ? value : 'md';
-      next.largeText = next.fontSize === 'lg' || next.fontSize === 'xl';
+      next.fontPercent = LEGACY_SIZE_PCT[value] || DEFAULT_PCT;
     } else {
       next[key] = !!value;
     }
@@ -111,11 +135,12 @@
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     var root = document.documentElement;
     if (root) {
+      root.style.fontSize = '';
       root.removeAttribute('data-a11y-size');
       root.removeAttribute('data-a11y-text');
       root.removeAttribute('data-a11y-contrast');
     }
-    return { fontSize: 'md', largeText: false, highContrast: false };
+    return { fontPercent: DEFAULT_PCT, fontSize: 'md', largeText: false, highContrast: false };
   }
 
   function renderSection(container, opts) {
@@ -128,42 +153,53 @@
     h.textContent = '♿ ' + label('title', lang);
     sec.appendChild(h);
 
-    var szLabel = document.createElement('p');
-    szLabel.className = 'p-empty a11y-sub-label';
-    szLabel.textContent = label('fontSize', lang);
-    sec.appendChild(szLabel);
-
     var prefs = load();
-    var sizeGroup = document.createElement('div');
-    sizeGroup.className = 'a11y-size-group';
-    sizeGroup.setAttribute('role', 'group');
-    sizeGroup.setAttribute('aria-label', label('fontSize', lang));
 
-    var sizeButtons = [];
-    function syncSizeButtons(activeId) {
-      sizeButtons.forEach(function (entry) {
-        var on = entry.id === activeId;
-        entry.btn.classList.toggle('is-on', on);
-        entry.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-    }
+    var sliderHead = document.createElement('div');
+    sliderHead.className = 'a11y-slider-head';
+    var szLabel = document.createElement('label');
+    szLabel.className = 'a11y-sub-label';
+    szLabel.textContent = label('fontSize', lang);
+    szLabel.setAttribute('for', 'a11y-font-slider');
+    var pctVal = document.createElement('strong');
+    pctVal.className = 'a11y-pct-val';
+    pctVal.textContent = prefs.fontPercent + '%';
+    sliderHead.appendChild(szLabel);
+    sliderHead.appendChild(pctVal);
+    sec.appendChild(sliderHead);
 
-    SIZES.forEach(function (sz) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn btn-line a11y-size-btn' + (prefs.fontSize === sz.id ? ' is-on' : '');
-      b.setAttribute('data-a11y-size', sz.id);
-      b.setAttribute('aria-pressed', prefs.fontSize === sz.id ? 'true' : 'false');
-      b.textContent = sz.short + ' ' + sz.pct;
-      b.addEventListener('click', function () {
-        setFontSize(sz.id);
-        syncSizeButtons(sz.id);
-        if (opts && opts.toast) opts.toast(label('fontSize', lang) + ': ' + sz.pct, 'ok');
-      });
-      sizeButtons.push({ id: sz.id, btn: b });
-      sizeGroup.appendChild(b);
+    var slider = document.createElement('input');
+    slider.type = 'range';
+    slider.id = 'a11y-font-slider';
+    slider.className = 'a11y-size-slider';
+    slider.min = String(MIN_PCT);
+    slider.max = String(MAX_PCT);
+    slider.step = String(STEP_PCT);
+    slider.value = String(prefs.fontPercent);
+    slider.setAttribute('aria-label', label('fontSize', lang));
+    slider.setAttribute('aria-valuetext', prefs.fontPercent + '%');
+
+    slider.addEventListener('input', function () {
+      var next = setFontPercent(slider.value);
+      pctVal.textContent = next.fontPercent + '%';
+      slider.setAttribute('aria-valuetext', next.fontPercent + '%');
     });
-    sec.appendChild(sizeGroup);
+    slider.addEventListener('change', function () {
+      var next = setFontPercent(slider.value);
+      pctVal.textContent = next.fontPercent + '%';
+      if (opts && opts.toast) opts.toast(label('fontSize', lang) + ': ' + next.fontPercent + '%', 'ok');
+    });
+    sec.appendChild(slider);
+
+    var ticks = document.createElement('div');
+    ticks.className = 'a11y-slider-ticks';
+    ticks.setAttribute('aria-hidden', 'true');
+    [MIN_PCT + '%', DEFAULT_PCT + '%', MAX_PCT + '%'].forEach(function (txt) {
+      var sp = document.createElement('span');
+      sp.textContent = txt;
+      ticks.appendChild(sp);
+    });
+    sec.appendChild(ticks);
 
     var row = document.createElement('div');
     row.className = 'p-reset-row a11y-row';
@@ -188,7 +224,9 @@
     rstBtn.textContent = label('reset', lang);
     rstBtn.addEventListener('click', function () {
       reset();
-      syncSizeButtons('md');
+      slider.value = String(DEFAULT_PCT);
+      pctVal.textContent = DEFAULT_PCT + '%';
+      slider.setAttribute('aria-valuetext', DEFAULT_PCT + '%');
       hcBtn.classList.remove('is-on');
       hcBtn.setAttribute('aria-pressed', 'false');
       if (opts && opts.toast) opts.toast(label('reset', lang), 'ok');
@@ -203,11 +241,15 @@
 
   var api = {
     STORAGE_KEY: STORAGE_KEY,
-    SIZES: SIZES,
+    MIN_PCT: MIN_PCT,
+    MAX_PCT: MAX_PCT,
+    STEP_PCT: STEP_PCT,
+    DEFAULT_PCT: DEFAULT_PCT,
     label: label,
     load: load,
     save: save,
     apply: apply,
+    setFontPercent: setFontPercent,
     setFontSize: setFontSize,
     setPref: setPref,
     reset: reset,

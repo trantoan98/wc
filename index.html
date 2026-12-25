@@ -34,7 +34,7 @@
 <link rel="preload" href="assets/css/style.css" as="style">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/a11y.css">
-<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("wc-a11y")||"null");if(a){var sz=a.fontSize||(a.largeText?"lg":"md");if(sz==="sm"||sz==="lg"||sz==="xl")document.documentElement.setAttribute("data-a11y-size",sz);if(sz==="lg"||sz==="xl")document.documentElement.setAttribute("data-a11y-text","lg");if(a.highContrast)document.documentElement.setAttribute("data-a11y-contrast","high");}}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("wc-a11y")||"null");if(a){var m={sm:90,md:100,lg:115,xl:130};var p=a.fontPercent!=null?Number(a.fontPercent):(m[a.fontSize]||(a.largeText?115:100));if(isFinite(p)){p=Math.max(85,Math.min(140,Math.round(p/5)*5));if(p!==100)document.documentElement.style.fontSize=p+"%";if(p>=115)document.documentElement.setAttribute("data-a11y-text","lg");}if(a.highContrast)document.documentElement.setAttribute("data-a11y-contrast","high");}}catch(e){}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#panel-wc">Bỏ qua đến nội dung chính</a>
