@@ -151,6 +151,39 @@ def main() -> int:
             assert voice_ok["toastOn"] is True, f"Toast missing .on class: {voice_ok}"
             print("PASS  Voice search (ja-JP) auto-fills, shows toast, and auto-submits")
 
+            # 5c. Camera reopen regression test: close dialog and immediately reopen with auto-capture ON
+            cam_reopen_ok = page.evaluate("""async () => {
+              localStorage.setItem('wc-cam-autocap', '1');
+              const fakeStream = { getTracks: () => [{ stop: () => {} }] };
+              Object.defineProperty(navigator, 'mediaDevices', {
+                value: { getUserMedia: async () => fakeStream },
+                configurable: true
+              });
+              const video = document.getElementById('cam-video');
+              Object.defineProperty(video, 'srcObject', { set: () => {}, get: () => null, configurable: true });
+              video.play = () => Promise.resolve();
+              const openBtn = document.getElementById('addr-cam-btn');
+              const closeBtn = document.getElementById('cam-close');
+              const toggle = document.getElementById('cam-auto-toggle');
+              openBtn.click();
+              await new Promise((r) => setTimeout(r, 40));
+              toggle.checked = true;
+              toggle.dispatchEvent(new Event('change', { bubbles: true }));
+              await new Promise((r) => setTimeout(r, 40));
+              closeBtn.click();
+              // Reopen immediately (before any queued close task drains)
+              openBtn.click();
+              await new Promise((r) => setTimeout(r, 120));
+              const sheet = document.getElementById('cam-sheet');
+              const status = document.getElementById('cam-auto-status');
+              const delayRow = document.getElementById('cam-delay-row');
+              const ok = !!(sheet.open && toggle.checked && !delayRow.hidden && !status.hidden);
+              closeBtn.click();
+              return { ok, open: sheet.open, checked: toggle.checked, delayHidden: delayRow.hidden, statusHidden: status.hidden };
+            }""")
+            assert cam_reopen_ok["ok"] is True, f"Camera auto-capture failed on 2nd open: {cam_reopen_ok}"
+            print("PASS  Camera auto-capture stays active on 2nd open immediately after close")
+
             # 6. Offline mode sanity check
             ctx.set_offline(True)
             click_nav("phrases")

@@ -375,6 +375,14 @@
       el.captureBtn.hidden = false;
       startIdleGuard();
       if (autoCapture) startAutoCapture();
+      if (el.video && !el.video._wcAutoBound) {
+        el.video._wcAutoBound = true;
+        el.video.addEventListener('playing', function () {
+          if (stream && el.sheet && el.sheet.open && autoCapture && !autoTimer && !busy) {
+            startAutoCapture();
+          }
+        });
+      }
     }).catch(function (err) {
       if (myReq !== camReqId) return;
       el.viewWrap.hidden = true;
@@ -508,6 +516,7 @@
     el.uploadLabel.textContent = '🖼️ ' + ct('upload');
     if (el.galleryLabel) el.galleryLabel.textContent = autoLabel('gallery');
     if (el.autoLabel) el.autoLabel.textContent = autoLabel('toggle');
+    if (el.autoToggle) el.autoToggle.checked = autoCapture;
     if (el.delayLabel) el.delayLabel.textContent = autoLabel('delay');
     if (el.idleKeepBtn) el.idleKeepBtn.textContent = autoLabel('idleKeep');
     syncDelayRow();
@@ -599,6 +608,7 @@
       el.openBtn.addEventListener('click', openSheet);
       el.closeBtn.addEventListener('click', closeSheet);
       el.sheet.addEventListener('close', function () {
+        if (el.sheet && el.sheet.open) return;
         ocrReqId++;
         busy = false;
         setControlsDisabled(false);
