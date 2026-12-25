@@ -8,6 +8,12 @@
   }
 
   var AUTOSTOP_KEY = 'wc-voice-autostop';
+  var VOICE_LANG_KEY = 'wc-voice-lang';
+  var VOICE_LANGS = [
+    { code: 'ja-JP', flag: '🇯🇵', short: '日本語' },
+    { code: 'vi-VN', flag: '🇻🇳', short: 'Tiếng Việt' },
+    { code: 'en-US', flag: '🇬🇧', short: 'English' }
+  ];
   var AUTOSTOP_MIN_SEC = 3;
   var AUTOSTOP_MAX_SEC = 60;
   var AUTOSTOP_DEFAULT_SEC = 10;
@@ -15,8 +21,11 @@
   var LABELS = {
     vi: {
       btn: 'Đọc địa chỉ tiếng Nhật',
-      listening: 'Đang nghe tiếng Nhật… bấm lại nút micro để tắt',
+      listening: 'Đang nghe ({l})… bấm lại nút micro để tắt',
       found: 'Đã nghe: “{q}” — đang tìm… (mic vẫn bật)',
+      cmdRun: 'Lệnh nhanh: “{q}” — đang mở…',
+      langLabel: 'Ngôn ngữ micro',
+      langHint: 'Chọn nhanh ngôn ngữ nói. Hỗ trợ lệnh ngắn: “konbini gần nhất”, “WC thay tã”, “ga Shinjuku”…',
       stopped: 'Đã tắt micro',
       silenceOff: 'Đã tự tắt micro sau {s}s không nghe thấy âm thanh.',
       unsupported: 'Trình duyệt này chưa hỗ trợ nhận diện giọng nói',
@@ -33,8 +42,11 @@
     },
     ja: {
       btn: '音声で住所を入力',
-      listening: '日本語で話してください…もう一度押すと停止します',
+      listening: '聞き取り中 ({l})…もう一度押すと停止します',
       found: '「{q}」を検索しています…（マイク継続中）',
+      cmdRun: '音声コマンド: 「{q}」を開いています…',
+      langLabel: 'マイクの言語',
+      langHint: '話す言語を選べます。「コンビニ」「おむつ」「新宿駅」などの短い指示にも対応します。',
       stopped: 'マイクをオフにしました',
       silenceOff: '{s}秒間音声がなかったためマイクを自動でオフにしました。',
       unsupported: 'このブラウザは音声認識に対応していません',
@@ -50,9 +62,12 @@
       asOff: 'オフ'
     },
     en: {
-      btn: 'Speak Japanese address',
-      listening: 'Listening in Japanese… tap mic again to stop',
+      btn: 'Speak address or command',
+      listening: 'Listening ({l})… tap mic again to stop',
       found: 'Heard “{q}” — searching… (mic stays on)',
+      cmdRun: 'Quick command: “{q}” — opening…',
+      langLabel: 'Microphone language',
+      langHint: 'Pick your speech language. Short commands work too: “nearest konbini”, “baby toilet”, “Shinjuku station”.',
       stopped: 'Microphone turned off',
       silenceOff: 'Microphone turned off after {s}s of silence.',
       unsupported: 'Voice search is not supported in this browser',
@@ -69,8 +84,11 @@
     },
     zh: {
       btn: '语音输入日语地址',
-      listening: '正在聆听日语… 再次点击麦克风可关闭',
+      listening: '正在聆听 ({l})… 再次点击麦克风可关闭',
       found: '已识别：“{q}” — 正在搜索…（麦克风保持开启）',
+      cmdRun: '快捷指令：“{q}” — 正在打开…',
+      langLabel: '麦克风语言',
+      langHint: '支持短指令：“最近便利店”、“婴儿换尿布”、“新宿站”。',
       stopped: '已关闭麦克风',
       silenceOff: '持续静音 {s} 秒，已自动关闭麦克风。',
       unsupported: '当前浏览器不支持语音识别',
@@ -87,8 +105,11 @@
     },
     ko: {
       btn: '일본어 주소 음성 입력',
-      listening: '일본어 듣는 중… 마이크 버튼을 다시 누르면 꺼집니다',
+      listening: '듣는 중 ({l})… 마이크 버튼을 다시 누르면 꺼집니다',
       found: '인식됨: “{q}” — 검색 중… (마이크 유지)',
+      cmdRun: '빠른 명령: “{q}” — 여는 중…',
+      langLabel: '마이크 언어',
+      langHint: '짧은 명령 지원: “konbini”, “baby toilet”, “新宿駅”.',
       stopped: '마이크가 꺼졌습니다',
       silenceOff: '{s}초 동안 음성이 없어 마이크를 자동으로 껐습니다.',
       unsupported: '이 브라우저는 음성 인식을 지원하지 않습니다',
@@ -104,9 +125,12 @@
       asOff: '꺼짐'
     },
     fil: {
-      btn: 'Sabihin ang Japanese address',
-      listening: 'Nakikinig sa Japanese… pindutin muli ang mic upang patayin',
+      btn: 'Sabihin ang address o utos',
+      listening: 'Nakikinig ({l})… pindutin muli ang mic upang patayin',
       found: 'Narinig: “{q}” — hinahanap… (nakabukas pa ang mic)',
+      cmdRun: 'Mabilis na utos: “{q}” — binubuksan…',
+      langLabel: 'Wika ng mikropono',
+      langHint: 'Gumagana rin ang maiikling utos tulad ng “nearest konbini”, “baby toilet”, “Shinjuku station”.',
       stopped: 'Pinatay ang mikropono',
       silenceOff: 'Awtomatikong pinatay ang mikropono pagkatapos ng {s}s na katahimikan.',
       unsupported: 'Hindi suportado ang voice search sa browser na ito',
@@ -122,9 +146,12 @@
       asOff: 'Naka-off'
     },
     ne: {
-      btn: 'जापानी ठेगाना बोलेर खोज्नुहोस्',
-      listening: 'जापानी सुन्दैछ… बन्द गर्न माइक फेरि थिच्नुहोस्',
+      btn: 'ठेगाना वा आदेश बोल्नुहोस्',
+      listening: 'सुन्दैछ ({l})… बन्द गर्न माइक फेरि थिच्नुहोस्',
       found: 'सुनियो: “{q}” — खोजिँदैछ… (माइक खुला छ)',
+      cmdRun: 'द्रुत आदेश: “{q}” — खोलिँदैछ…',
+      langLabel: 'माइक्रोफोन भाषा',
+      langHint: 'छोटा आदेशहरू पनि चल्छन्: “nearest konbini”, “baby toilet”, “Shinjuku station”。',
       stopped: 'माइक्रोफोन बन्द गरियो',
       silenceOff: '{s} सेकेन्डसम्म आवाज नआएकाले माइक्रोफोन स्वतः बन्द भयो।',
       unsupported: 'यो ब्राउजरले आवाज पहिचान समर्थन गर्दैन',
@@ -140,9 +167,12 @@
       asOff: 'निष्क्रिय'
     },
     id: {
-      btn: 'Ucapkan alamat Jepang',
-      listening: 'Mendengarkan bahasa Jepang… ketuk mikrofon lagi untuk mematikan',
+      btn: 'Ucapkan alamat atau perintah',
+      listening: 'Mendengarkan ({l})… ketuk mikrofon lagi untuk mematikan',
       found: 'Terdengar “{q}” — mencari… (mikrofon tetap aktif)',
+      cmdRun: 'Perintah cepat: “{q}” — membuka…',
+      langLabel: 'Bahasa mikrofon',
+      langHint: 'Mendukung perintah singkat seperti “nearest konbini”, “baby toilet”, “Shinjuku station”.',
       stopped: 'Mikrofon dimatikan',
       silenceOff: 'Mikrofon dimatikan otomatis setelah {s} detik tanpa suara.',
       unsupported: 'Browser ini belum mendukung pencarian suara',
@@ -158,9 +188,12 @@
       asOff: 'Nonaktif'
     },
     my: {
-      btn: 'ဂျပန်လိပ်စာကို အသံဖြင့်ပြောရန်',
-      listening: 'ဂျပန်ဘာသာ နားထောင်နေသည်… ပိတ်ရန် မိုက်ခလုတ်ကို ထပ်နှိပ်ပါ',
+      btn: 'လိပ်စာ သို့မဟုတ် အမိန့်ကို ပြောရန်',
+      listening: 'နားထောင်နေသည် ({l})… ပိတ်ရန် မိုက်ခလုတ်ကို ထပ်နှိပ်ပါ',
       found: 'ကြားရသည် - “{q}” — ရှာနေသည်… (မိုက်ဖွင့်ထားဆဲ)',
+      cmdRun: 'အမြန်အမိန့် - “{q}” — ဖွင့်နေသည်…',
+      langLabel: 'မိုက်ဘာသာစကား',
+      langHint: 'အတိုကောက်အမိန့်များ ရသည် - “nearest konbini”, “baby toilet”, “Shinjuku station”。',
       stopped: 'မိုက်ကို ပိတ်လိုက်ပါပြီ',
       silenceOff: '{s} စက္ကန့်အတွင်း အသံမကြားရသဖြင့် မိုက်ကို အလိုအလျောက်ပိတ်လိုက်ပါပြီ။',
       unsupported: 'ဤဘရောက်ဇာသည် အသံဖြင့်ရှာဖွေမှုကို မပံ့ပိုးပါ',
@@ -176,9 +209,12 @@
       asOff: 'ပိတ်ထား'
     },
     'pt-BR': {
-      btn: 'Falar endereço em japonês',
-      listening: 'Ouvindo em japonês… toque no microfone novamente para parar',
+      btn: 'Falar endereço ou comando',
+      listening: 'Ouvindo ({l})… toque no microfone novamente para parar',
       found: 'Ouvido “{q}” — buscando… (microfone continua ligado)',
+      cmdRun: 'Comando rápido: “{q}” — abrindo…',
+      langLabel: 'Idioma do microfone',
+      langHint: 'Também aceita comandos curtos: “nearest konbini”, “baby toilet”, “Shinjuku station”.',
       stopped: 'Microfone desligado',
       silenceOff: 'Microfone desligado após {s}s de silêncio.',
       unsupported: 'Este navegador não suporta busca por voz',
@@ -202,6 +238,83 @@
   var silenceTimer = null;
   var toastTimer = null;
   var activeResetSilence = null;
+
+  function loadVoiceLang() {
+    try {
+      var saved = String(localStorage.getItem(VOICE_LANG_KEY) || '').trim();
+      for (var i = 0; i < VOICE_LANGS.length; i++) {
+        if (VOICE_LANGS[i].code === saved) return saved;
+      }
+    } catch (e) {}
+    return 'ja-JP';
+  }
+
+  function saveVoiceLang(code) {
+    var picked = 'ja-JP';
+    for (var i = 0; i < VOICE_LANGS.length; i++) {
+      if (VOICE_LANGS[i].code === code) { picked = code; break; }
+    }
+    try { localStorage.setItem(VOICE_LANG_KEY, picked); } catch (e) {}
+    if (activeRec && userWantsListening) {
+      try { activeRec.stop(); } catch (e) {}
+    }
+    return picked;
+  }
+
+  function voiceLangLabel(code) {
+    for (var i = 0; i < VOICE_LANGS.length; i++) {
+      if (VOICE_LANGS[i].code === code) return VOICE_LANGS[i].flag + ' ' + VOICE_LANGS[i].short;
+    }
+    return '🇯🇵 日本語';
+  }
+
+  /* Quick voice command parser supporting Vietnamese, Japanese, and English */
+  function parseVoiceCommand(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return null;
+    var low = s.toLowerCase();
+
+    if (/(gấp lắm|khẩn cấp|緊急|emergency|urgent)/i.test(low)) {
+      return { kind: 'urgent', raw: s };
+    }
+    if (/(nơi lánh nạn|lánh nạn|tránh động đất|động đất|避難所|避難場所|shelter|evacuation)/i.test(low)) {
+      return { kind: 'cat', cat: 'evacuationShelter', raw: s };
+    }
+    if (/(thay tã|tã em bé|trẻ em|おむつ|授乳|ベビー|baby|diaper|changing)/i.test(low)) {
+      return { kind: 'cat', cat: 'babyToilet', raw: s };
+    }
+    if (/(xe lăn|khuyết tật|người khuyết tật|多目的トイレ|車椅子|バリアフリー|wheelchair|accessible)/i.test(low)) {
+      return { kind: 'cat', cat: 'wheelchairToilet', raw: s };
+    }
+    if (/(ostomate|túi hậu môn|オストメイト)/i.test(low)) {
+      return { kind: 'cat', cat: 'ostomateToilet', raw: s };
+    }
+    if (/(konbini|cửa hàng tiện lợi|combini|7-eleven|seven eleven|lawson|familymart|family mart|コンビニ)/i.test(low)) {
+      return { kind: 'cat', cat: 'konbini', raw: s };
+    }
+    if (/(wc\s*24|toilet\s*24|nhà vệ sinh\s*24|24\s*giờ|24時間.*トイレ|24h)/i.test(low)) {
+      return { kind: 'cat', cat: 'toilet24h', raw: s };
+    }
+    if (/(wc công cộng|vệ sinh công cộng|公衆トイレ|public toilet)/i.test(low)) {
+      return { kind: 'cat', cat: 'publicToilet', raw: s };
+    }
+    if (/^(?:tìm\s+)?(?:wc|nhà vệ sinh|toilet|トイレ)(?:\s+(?:gần nhất|gần đây|quanh đây|quanh tôi|nearest|nearby))?$/i.test(low)) {
+      return { kind: 'cat', cat: 'wcNearby', raw: s };
+    }
+    if (/(cây xăng|đổ xăng|ガソリン|gas station|petrol)/i.test(low)) {
+      return { kind: 'cat', cat: 'gasStation', raw: s };
+    }
+    if (/\b(atm|rút tiền)\b/i.test(low)) {
+      return { kind: 'cat', cat: 'atm', raw: s };
+    }
+    // Vietnamese station shorthand: "ga Shinjuku" -> "Shinjuku station"
+    var gaMatch = s.match(/^(?:tìm\s+|đến\s+|đi\s+)?ga\s+(.+)$/i);
+    if (gaMatch && gaMatch[1]) {
+      var stName = gaMatch[1].trim();
+      return { kind: 'search', query: /駅|station/i.test(stName) ? stName : (stName + ' station'), raw: s };
+    }
+    return { kind: 'search', query: s, raw: s };
+  }
 
   function clampAutoStopSec(val) {
     var n = Math.round(Number(val));
@@ -307,10 +420,24 @@
   function triggerSearch(form, input, query) {
     var q = String(query || '').trim();
     if (!q) return false;
-    input.value = q;
+    var cmd = parseVoiceCommand(q);
+    if (cmd && cmd.kind === 'urgent' && typeof window !== 'undefined' && window.WCMaps && typeof window.WCMaps.openEmergencyMode === 'function') {
+      showToast('🚨 ' + lbl('cmdRun', { q: q }), 'ok');
+      setInlineStatus(lbl('cmdRun', { q: q }));
+      window.WCMaps.openEmergencyMode();
+      return true;
+    }
+    if (cmd && cmd.kind === 'cat' && typeof window !== 'undefined' && window.WCMaps && typeof window.WCMaps.openCategory === 'function') {
+      showToast('⚡ ' + lbl('cmdRun', { q: q }), 'ok');
+      setInlineStatus(lbl('cmdRun', { q: q }));
+      window.WCMaps.openCategory(cmd.cat);
+      return true;
+    }
+    var finalQ = (cmd && cmd.query) ? cmd.query : q;
+    input.value = finalQ;
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    showToast('🔍 ' + lbl('found', { q: q }), 'ok');
-    setInlineStatus(lbl('found', { q: q }));
+    showToast('🔍 ' + lbl('found', { q: finalQ }), 'ok');
+    setInlineStatus(lbl('found', { q: finalQ }));
     var searchBtn = document.getElementById('addr-search-btn');
     if (typeof form.requestSubmit === 'function') {
       try {
@@ -399,7 +526,8 @@
 
       var rec = new Recognition();
       activeRec = rec;
-      rec.lang = 'ja-JP';
+      var voiceLang = loadVoiceLang();
+      rec.lang = voiceLang;
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
@@ -415,8 +543,9 @@
       setMicUi(true);
       if (!isRestart) {
         resetSilenceTimer();
-        showToast('🎤 ' + lbl('listening'));
-        setInlineStatus('🎤 ' + lbl('listening'));
+        var listenMsg = '🎤 ' + lbl('listening', { l: voiceLangLabel(voiceLang) });
+        showToast(listenMsg);
+        setInlineStatus(listenMsg);
       }
 
       rec.onresult = function (ev) {
@@ -547,6 +676,38 @@
     h.textContent = '🎤 ' + t('asTitle');
     sec.appendChild(h);
 
+    var langLbl = document.createElement('p');
+    langLbl.className = 'a11y-sub-label voice-lang-title';
+    langLbl.textContent = t('langLabel');
+    sec.appendChild(langLbl);
+
+    var langHint = document.createElement('p');
+    langHint.className = 'p-empty';
+    langHint.textContent = t('langHint');
+    sec.appendChild(langHint);
+
+    var langRow = document.createElement('div');
+    langRow.className = 'seg-row voice-lang-row';
+    var curVoiceLang = loadVoiceLang();
+    var langBtns = [];
+    VOICE_LANGS.forEach(function (vl) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'seg-btn' + (curVoiceLang === vl.code ? ' active' : '');
+      b.setAttribute('data-voice-lang', vl.code);
+      b.textContent = vl.flag + ' ' + vl.short;
+      b.addEventListener('click', function () {
+        var picked = saveVoiceLang(vl.code);
+        langBtns.forEach(function (x) {
+          x.classList.toggle('active', x.getAttribute('data-voice-lang') === picked);
+        });
+        if (opts && opts.toast) opts.toast(t('langLabel') + ': ' + voiceLangLabel(picked), 'ok');
+      });
+      langBtns.push(b);
+      langRow.appendChild(b);
+    });
+    sec.appendChild(langRow);
+
     var hint = document.createElement('p');
     hint.className = 'p-empty';
     hint.textContent = t('asHint');
@@ -642,11 +803,16 @@
 
   var api = {
     AUTOSTOP_KEY: AUTOSTOP_KEY,
+    VOICE_LANG_KEY: VOICE_LANG_KEY,
+    VOICE_LANGS: VOICE_LANGS,
     AUTOSTOP_MIN_SEC: AUTOSTOP_MIN_SEC,
     AUTOSTOP_MAX_SEC: AUTOSTOP_MAX_SEC,
     AUTOSTOP_DEFAULT_SEC: AUTOSTOP_DEFAULT_SEC,
     init: init,
     isSupported: function () { return !!getRecognitionCtor(); },
+    loadVoiceLang: loadVoiceLang,
+    saveVoiceLang: saveVoiceLang,
+    parseVoiceCommand: parseVoiceCommand,
     triggerSearch: triggerSearch,
     loadAutoStop: loadAutoStop,
     saveAutoStop: saveAutoStop,

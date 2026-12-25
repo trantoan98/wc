@@ -5,8 +5,10 @@
  * - Lưu đệm Cache-First giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến và tôn trọng OSM Tile Usage Policy.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v32';
+const VERSION = 'wc-v33';
 const DATA_CACHE = 'wc-data-v1';
+const AUDIO_CACHE = 'wc-audio-v1';
+const VENDOR_CACHE = 'wc-vendor-v1';
 const TILE_CACHE = 'wc-tiles-v1';
 const MAX_MAP_TILES = 120;
 const PAGE = 'index.html';
@@ -44,6 +46,7 @@ const CORE = [
   'assets/js/maps.js',
   'assets/js/emergency.js',
   'assets/js/station-floors.js',
+  'assets/js/disaster.js',
   'assets/js/app.js',
   'assets/icons/sprite.svg',
   'assets/icons/favicon.svg',
@@ -58,6 +61,7 @@ const CORE_DATA = [
   'data/locations.json',
   'data/stations.json',
   'data/station-floors.json',
+  'data/shelters/index.json',
   'data/languages/vi.json',
   'data/languages/ja.json',
   'data/languages/en.json',
@@ -68,6 +72,27 @@ const CORE_DATA = [
   'data/languages/id.json',
   'data/languages/my.json',
   'data/languages/pt-BR.json'
+];
+const CORE_AUDIO = [
+  'assets/audio/phrases/ask-borrow.mp3',
+  'assets/audio/phrases/ask-buy.mp3',
+  'assets/audio/phrases/ask-key.mp3',
+  'assets/audio/phrases/ask-wheelchair.mp3',
+  'assets/audio/phrases/ask-baby.mp3',
+  'assets/audio/phrases/way-toilet.mp3',
+  'assets/audio/phrases/way-konbini.mp3',
+  'assets/audio/phrases/way-station.mp3',
+  'assets/audio/phrases/way-minutes.mp3',
+  'assets/audio/phrases/help-general.mp3',
+  'assets/audio/phrases/help-sick.mp3',
+  'assets/audio/phrases/help-ostomate.mp3',
+  'assets/audio/phrases/help-route.mp3',
+  'assets/audio/phrases/issue-paper.mp3',
+  'assets/audio/phrases/issue-noflush.mp3',
+  'assets/audio/phrases/issue-clogged.mp3',
+  'assets/audio/phrases/issue-lock.mp3',
+  'assets/audio/phrases/issue-dirty.mp3',
+  'assets/audio/phrases/issue-trapped.mp3'
 ];
 
 function precacheFresh(cache, url) {
@@ -86,6 +111,9 @@ self.addEventListener('install', (event) => {
       )),
       caches.open(DATA_CACHE).then((cache) => Promise.all(
         CORE_DATA.map((url) => precacheFresh(cache, url).catch(() => {}))
+      )),
+      caches.open(AUDIO_CACHE).then((cache) => Promise.all(
+        CORE_AUDIO.map((url) => precacheFresh(cache, url).catch(() => {}))
       ))
     ]).then(() => {
       if (isFirstInstall) return self.skipWaiting();
@@ -100,7 +128,7 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = new Set([VERSION, DATA_CACHE, TILE_CACHE]);
+  const keep = new Set([VERSION, DATA_CACHE, AUDIO_CACHE, VENDOR_CACHE, TILE_CACHE]);
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
@@ -163,6 +191,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache-First for protomaps-leaflet renderer script so offline PMTiles works in subways after first load
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('protomaps-leaflet')) {
+    event.respondWith(
+      caches.open(VENDOR_CACHE).then((cache) =>
+        cache.match(req).then((hit) => {
+          if (hit) return hit;
+          return fetch(req).then((res) => {
+            if (isCacheable(res)) cache.put(req, res.clone()).catch(() => {});
+            return res;
+          }).catch(() => Response.error());
+        })
+      )
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   if (req.headers && req.headers.get('X-WC-Pack') === '1') return;
 
@@ -174,12 +218,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Dữ liệu JSON khu vực, lưới 0.25° (data/tiles/**), ga offline, cấu hình địa điểm & gói ngôn ngữ (data/**)
+  // 2. Audio phát âm câu tiếng Nhật (Cache-First cho offline ổn định)
+  if (url.pathname.startsWith(scopePath + 'assets/audio/')) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE).then((cache) =>
+        cache.match(req).then((hit) => {
+          if (hit) return hit;
+          return fetch(req).then((res) => {
+            if (isCacheable(res)) cache.put(req, res.clone()).catch(() => {});
+            return res;
+          }).catch(() => Response.error());
+        })
+      )
+    );
+    return;
+  }
+
+  // 3. Dữ liệu JSON khu vực, lưới 0.25° (data/tiles/**), nơi lánh nạn GSI (data/shelters/**), ga offline & ngôn ngữ (data/**)
   if (url.pathname.startsWith(scopePath + 'data/')) {
     staleWhileRevalidate(event, DATA_CACHE, req.url, req.url, false);
     return;
   }
 
-  // 3. Các file tĩnh cùng origin (assets/css, assets/js, assets/vendor, assets/icons, manifest.json...)
+  // 4. Các file tĩnh cùng origin (assets/css, assets/js, assets/vendor, assets/icons, manifest.json...)
   staleWhileRevalidate(event, VERSION, req, req.url, false);
 });

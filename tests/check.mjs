@@ -25,6 +25,7 @@ const JS_FILES = [
   'assets/js/maps.js',
   'assets/js/emergency.js',
   'assets/js/station-floors.js',
+  'assets/js/disaster.js',
   'assets/js/app.js',
   'sw.js'
 ];
@@ -146,6 +147,7 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
     'assets/js/maps.js',
     'assets/js/emergency.js',
     'assets/js/station-floors.js',
+    'assets/js/disaster.js',
     'assets/js/app.js'
   ]);
   assert.match(html, /id="loading-bar"/);
@@ -283,7 +285,7 @@ test('JS modules avoid innerHTML assignments', () => {
 test('Static getElementById targets exist in index.html', () => {
   const html = read('index.html');
   const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-  const dynamicOrExternal = new Set(['leaflet-css', 'font-']);
+  const dynamicOrExternal = new Set(['leaflet-css', 'font-', 'quake-card']);
   for (const rel of JS_FILES.filter((f) => f.startsWith('assets/js/'))) {
     const code = read(rel);
     for (const m of code.matchAll(/(?:getElementById|\$id)\('([^']+)'\)/g)) {
@@ -834,7 +836,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v32'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v33'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1941,8 +1943,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v32'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v32'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v33'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v33'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2078,7 +2080,7 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v32'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v33'));
 });
 
 // 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
@@ -2297,6 +2299,81 @@ test('wc-v32 fixes (#10-#13): external sprite.svg (<45KB HTML), 10-lang i18n + W
   // #13: CI actually runs ESLint and does not ignore Playwright E2E failures
   assert.match(ciSrc, /npm run lint/);
   assert.doesNotMatch(ciSrc, /continue-on-error:\s*true/);
+});
+
+// 44. wc-v33 features: GSI shelters + P2PQuake alerts, 19 pre-generated JP MP3s, IndexedDB PMTiles & multilingual voice commands
+test('wc-v33 features: GSI shelters + P2PQuake, 19 JP phrase MP3s, IndexedDB PMTiles & multilingual voice commands', () => {
+  const swSrc = read('sw.js');
+  const spSrc = read('assets/js/speech.js');
+  const wfSrc = read('.github/workflows/update-toilets.yml');
+  const dis = require(path.join(ROOT, 'assets/js/disaster.js'));
+  const om = require(path.join(ROOT, 'assets/js/offline-map.js'));
+  const vs = require(path.join(ROOT, 'assets/js/voice-search.js'));
+
+  // 1. GSI offline evacuation shelters + P2PQuake alert parser
+  assert.ok(exists('data/shelters/index.json'), 'Missing data/shelters/index.json');
+  const shIdx = readJson('data/shelters/index.json');
+  assert.ok(shIdx.total >= 20000, `Expected >=20000 shelters, got ${shIdx.total}`);
+  const sampleTiles = Object.keys(shIdx.tiles || {});
+  assert.ok(sampleTiles.length > 0, 'Expected non-empty shelter tiles map');
+  const firstTilePath = path.join('data/shelters/tiles', `${sampleTiles[0]}.json`);
+  assert.ok(exists(firstTilePath), `Missing shelter tile: ${firstTilePath}`);
+  assert.match(wfSrc, /scripts\/build_shelters\.py/);
+
+  assert.equal(dis.formatScale(45), '5-');
+  assert.equal(dis.hasTsunamiRisk('None'), false);
+  assert.equal(dis.hasTsunamiRisk('Warning'), true);
+  const parsedQuake = dis.parseQuakeRecord({
+    id: 'q1',
+    code: 551,
+    earthquake: {
+      time: '2026/12/25 10:00:00',
+      maxScale: 40,
+      domesticTsunami: 'None',
+      hypocenter: { name: 'Tokyo Bay', magnitude: 4.8, depth: 30 }
+    }
+  });
+  assert.ok(parsedQuake);
+  assert.equal(parsedQuake.place, 'Tokyo Bay');
+  assert.equal(parsedQuake.scaleText, '4');
+  assert.equal(parsedQuake.isStrong, true);
+  assert.equal(parsedQuake.tsunamiRisk, false);
+  const matchedKeys = dis.matchShelterTileKeys(shIdx, 35.6896, 139.7006, 8000);
+  assert.ok(matchedKeys.length >= 1, 'Expected at least 1 shelter tile near Shinjuku');
+
+  // 2. 19 pre-generated Japanese phrase MP3s + SW AUDIO_CACHE precache
+  const expectedAudioIds = [
+    'ask-borrow', 'ask-buy', 'ask-key', 'ask-wheelchair', 'ask-baby',
+    'way-toilet', 'way-konbini', 'way-station', 'way-minutes',
+    'help-general', 'help-sick', 'help-ostomate', 'help-route',
+    'issue-paper', 'issue-noflush', 'issue-clogged', 'issue-lock', 'issue-dirty', 'issue-trapped'
+  ];
+  assert.match(swSrc, /AUDIO_CACHE\s*=\s*'wc-audio-v1'/);
+  for (const id of expectedAudioIds) {
+    const mp3Rel = `assets/audio/phrases/${id}.mp3`;
+    assert.ok(exists(mp3Rel), `Missing phrase audio: ${mp3Rel}`);
+    assert.ok(fs.statSync(path.join(ROOT, mp3Rel)).size > 1000, `Phrase audio too small: ${mp3Rel}`);
+    assert.ok(swSrc.includes(`'${mp3Rel}'`), `sw.js CORE_AUDIO missing ${mp3Rel}`);
+    assert.ok(spSrc.includes(`'${id}'`), `speech.js AVAILABLE_AUDIO missing ${id}`);
+  }
+
+  // 3. True offline PMTiles (IndexedDB + BlobSource + SW VENDOR_CACHE)
+  for (const fn of ['createBlobSource', 'getLocalMeta', 'saveLocalArchive', 'deleteLocalArchive']) {
+    assert.equal(typeof om[fn], 'function', `WCOfflineMap missing ${fn}()`);
+  }
+  const src = om.createBlobSource('tokyo.pmtiles', { size: 1024, slice: () => ({ arrayBuffer: async () => new ArrayBuffer(0) }) });
+  assert.equal(src.getKey(), 'tokyo.pmtiles');
+  assert.match(swSrc, /VENDOR_CACHE\s*=\s*'wc-vendor-v1'/);
+  assert.match(swSrc, /protomaps-leaflet/);
+
+  // 4. Multilingual voice input (ja-JP, vi-VN, en-US) + quick voice commands
+  assert.deepEqual(vs.VOICE_LANGS.map((l) => l.code), ['ja-JP', 'vi-VN', 'en-US']);
+  assert.equal(vs.parseVoiceCommand('konbini gần nhất').cat, 'konbini');
+  assert.equal(vs.parseVoiceCommand('WC thay tã').cat, 'babyToilet');
+  assert.equal(vs.parseVoiceCommand('ga Shinjuku').query, 'Shinjuku station');
+  assert.equal(vs.parseVoiceCommand('nơi lánh nạn').cat, 'evacuationShelter');
+  assert.equal(vs.parseVoiceCommand('gấp lắm').kind, 'urgent');
+  assert.equal(vs.parseVoiceCommand('新宿駅').query, '新宿駅');
 });
 
 if (process.exitCode) {

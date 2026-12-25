@@ -94,11 +94,15 @@
   function syncBaseTileLayer(L) {
     if (!map || !L) return;
     var reqId = ++baseLayerReqId;
+    var lang = opts && opts.getLang ? opts.getLang() : 'ja';
+    var localMeta = (window.WCOfflineMap && typeof WCOfflineMap.getLocalMeta === 'function')
+      ? WCOfflineMap.getLocalMeta()
+      : null;
     var url = (window.WCOfflineMap && typeof WCOfflineMap.getPmtilesUrl === 'function')
       ? WCOfflineMap.getPmtilesUrl()
       : '';
-    var lang = opts && opts.getLang ? opts.getLang() : 'ja';
-    if (!url) {
+    var targetKey = localMeta ? ('local:' + localMeta.name + ':' + localMeta.updatedAt) : url;
+    if (!targetKey) {
       if (customBaseLayer && map.hasLayer(customBaseLayer)) map.removeLayer(customBaseLayer);
       customBaseLayer = null;
       customBaseUrl = '';
@@ -106,19 +110,26 @@
       if (osmTileLayer && !map.hasLayer(osmTileLayer)) osmTileLayer.addTo(map);
       return;
     }
-    if (customBaseLayer && customBaseUrl === url && customBaseLang === lang && map.hasLayer(customBaseLayer)) {
+    if (customBaseLayer && customBaseUrl === targetKey && customBaseLang === lang && map.hasLayer(customBaseLayer)) {
       return;
     }
     if (osmTileLayer && !map.hasLayer(osmTileLayer) && !customBaseLayer) {
       osmTileLayer.addTo(map);
     }
     if (!window.WCOfflineMap || typeof WCOfflineMap.createCustomLayer !== 'function') return;
-    WCOfflineMap.createCustomLayer(L, url, { lang: lang }).then(function (layer) {
+    var sourcePromise = localMeta && typeof WCOfflineMap.loadLocalArchive === 'function'
+      ? WCOfflineMap.loadLocalArchive()
+      : Promise.resolve(url);
+    sourcePromise.then(function (sourceVal) {
+      if (reqId !== baseLayerReqId || !map) return null;
+      if (!sourceVal) return url ? WCOfflineMap.createCustomLayer(L, url, { lang: lang }) : null;
+      return WCOfflineMap.createCustomLayer(L, sourceVal, { lang: lang });
+    }).then(function (layer) {
       if (reqId !== baseLayerReqId || !map || !layer) return;
       if (customBaseLayer && map.hasLayer(customBaseLayer)) map.removeLayer(customBaseLayer);
       if (osmTileLayer && map.hasLayer(osmTileLayer)) map.removeLayer(osmTileLayer);
       customBaseLayer = layer;
-      customBaseUrl = url;
+      customBaseUrl = targetKey;
       customBaseLang = lang;
       layer.addTo(map);
     }).catch(function () {

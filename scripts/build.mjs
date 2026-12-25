@@ -34,6 +34,7 @@ const JS_FILES = [
   'assets/js/maps.js',
   'assets/js/emergency.js',
   'assets/js/station-floors.js',
+  'assets/js/disaster.js',
   'assets/js/app.js'
 ];
 

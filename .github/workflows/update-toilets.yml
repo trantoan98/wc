@@ -42,6 +42,7 @@ jobs:
         run: |
           python3 scripts/build_toilets.py --fetch-regions --out data
           python3 scripts/build_station_floors.py --fetch-access --out data/station-floors.json
+          python3 scripts/build_shelters.py --fetch-gsi --scope metro --out data/shelters || echo "Skipping GSI shelters refresh on transient error"
 
       - name: Validate updated data before pushing
         run: node tests/check.mjs

@@ -243,6 +243,134 @@
     return l.split('-')[0] || 'ja';
   }
 
+  /* IndexedDB storage for offline prefecture .pmtiles archives (works 100% offline in subways) */
+  var IDB_NAME = 'wc-pmtiles-db';
+  var IDB_STORE = 'archives';
+  var IDB_ACTIVE_KEY = 'active';
+  var LOCAL_META_KEY = 'wc-pmtiles-local-meta';
+
+  function getLocalMeta() {
+    try {
+      var raw = localStorage.getItem(LOCAL_META_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.name ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setLocalMeta(meta) {
+    try {
+      if (meta) localStorage.setItem(LOCAL_META_KEY, JSON.stringify(meta));
+      else localStorage.removeItem(LOCAL_META_KEY);
+    } catch (e) {}
+  }
+
+  function openPmtilesDb() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('IndexedDB open failed')); };
+    });
+  }
+
+  function saveLocalArchive(file) {
+    if (!file || typeof file.slice !== 'function') return Promise.reject(new Error('Invalid PMTiles file'));
+    var meta = {
+      name: String(file.name || 'offline.pmtiles'),
+      size: Number(file.size || 0),
+      updatedAt: Date.now()
+    };
+    return openPmtilesDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        var store = tx.objectStore(IDB_STORE);
+        store.put({ name: meta.name, size: meta.size, updatedAt: meta.updatedAt, blob: file }, IDB_ACTIVE_KEY);
+        tx.oncomplete = function () {
+          db.close();
+          setLocalMeta(meta);
+          notifyChange('local:' + meta.name);
+          resolve(meta);
+        };
+        tx.onerror = function () {
+          db.close();
+          reject(tx.error || new Error('IndexedDB write failed'));
+        };
+      });
+    });
+  }
+
+  function loadLocalArchive() {
+    return openPmtilesDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(IDB_ACTIVE_KEY);
+        req.onsuccess = function () {
+          db.close();
+          resolve(req.result || null);
+        };
+        req.onerror = function () {
+          db.close();
+          reject(req.error || new Error('IndexedDB read failed'));
+        };
+      });
+    });
+  }
+
+  function deleteLocalArchive() {
+    setLocalMeta(null);
+    return openPmtilesDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(IDB_ACTIVE_KEY);
+        tx.oncomplete = function () {
+          db.close();
+          notifyChange(getPmtilesUrl());
+          resolve(true);
+        };
+        tx.onerror = function () {
+          db.close();
+          reject(tx.error || new Error('IndexedDB delete failed'));
+        };
+      });
+    }).catch(function () {
+      notifyChange(getPmtilesUrl());
+      return true;
+    });
+  }
+
+  /* PMTiles Source adapter over a local Blob/File (supports HTTP-like range reads offline) */
+  function createBlobSource(key, blob) {
+    return {
+      getKey: function () { return String(key || 'local.pmtiles'); },
+      getBytes: function (offset, length) {
+        var start = Math.max(0, Number(offset) || 0);
+        var len = Math.max(0, Number(length) || 0);
+        var end = len > 0 ? start + len : undefined;
+        return blob.slice(start, end).arrayBuffer().then(function (buf) {
+          return { data: buf };
+        });
+      }
+    };
+  }
+
+  function fmtMb(bytes) {
+    var b = Number(bytes || 0);
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(b / 1024)) + ' KB';
+  }
+
   function loadProtomaps() {
     if (typeof window !== 'undefined' && window.protomapsL && typeof window.protomapsL.leafletLayer === 'function') {
       return Promise.resolve(window.protomapsL);
@@ -277,8 +405,20 @@
     return protomapsPromise;
   }
 
-  function createCustomLayer(L, url, opts) {
-    var v = validateUrl(url);
+  function createCustomLayer(L, urlOrArchive, opts) {
+    if (urlOrArchive && typeof urlOrArchive === 'object' && urlOrArchive.blob) {
+      var src = createBlobSource(urlOrArchive.name || 'local.pmtiles', urlOrArchive.blob);
+      return loadProtomaps().then(function (pmL) {
+        return pmL.leafletLayer({
+          url: src,
+          flavor: 'light',
+          lang: normalizeMapLang(opts && opts.lang),
+          maxDataZoom: 15,
+          attribution: '&copy; OpenStreetMap &middot; Protomaps (Offline)'
+        });
+      });
+    }
+    var v = validateUrl(urlOrArchive);
     if (!v) return Promise.resolve(null);
     var kind = classifyTileUrl(v);
     if (kind === 'xyz') {
@@ -382,8 +522,11 @@
     var badge = document.createElement('span');
     badge.className = 'offline-map-badge';
     function updateBadge() {
+      var local = getLocalMeta();
       var cur = getPmtilesUrl();
-      if (!cur) {
+      if (local) {
+        badge.textContent = '✓ ' + local.name + ' (' + fmtMb(local.size) + ')';
+      } else if (!cur) {
         badge.textContent = '✓ ' + lbl('fallbackBadge', lang);
       } else {
         var kind = classifyTileUrl(cur);
@@ -432,17 +575,67 @@
     row.appendChild(saveBtn);
     row.appendChild(clrBtn);
     sec.appendChild(row);
+
+    /* Local offline prefecture .pmtiles archive import (stored in IndexedDB) */
+    var localRow = document.createElement('div');
+    localRow.className = 'pmtiles-row pmtiles-local-row';
+    var fileLbl = document.createElement('label');
+    fileLbl.className = 'btn btn-line pmtiles-file-btn';
+    fileLbl.textContent = '📁 .pmtiles';
+    var fileIn = document.createElement('input');
+    fileIn.type = 'file';
+    fileIn.accept = '.pmtiles,application/octet-stream';
+    fileIn.hidden = true;
+    fileLbl.appendChild(fileIn);
+
+    var delLocalBtn = document.createElement('button');
+    delLocalBtn.type = 'button';
+    delLocalBtn.className = 'btn btn-line';
+    delLocalBtn.textContent = '🗑️ ' + lbl('clear', lang);
+    delLocalBtn.hidden = !getLocalMeta();
+
+    fileIn.addEventListener('change', function () {
+      var f = fileIn.files && fileIn.files[0];
+      fileIn.value = '';
+      if (!f) return;
+      saveLocalArchive(f).then(function (meta) {
+        delLocalBtn.hidden = false;
+        updateBadge();
+        if (opts && opts.toast) opts.toast('✓ ' + meta.name + ' (' + fmtMb(meta.size) + ')', 'ok');
+      }).catch(function () {
+        if (opts && opts.toast) opts.toast(lbl('loadFailed', lang));
+      });
+    });
+
+    delLocalBtn.addEventListener('click', function () {
+      deleteLocalArchive().then(function () {
+        delLocalBtn.hidden = true;
+        updateBadge();
+        if (opts && opts.toast) opts.toast(lbl('cleared', lang), 'ok');
+      });
+    });
+
+    localRow.appendChild(fileLbl);
+    localRow.appendChild(delLocalBtn);
+    sec.appendChild(localRow);
+
     container.appendChild(sec);
     return sec;
   }
 
   var api = {
     PMTILES_KEY: PMTILES_KEY,
+    LOCAL_META_KEY: LOCAL_META_KEY,
     PROTOMAPS_CDN: PROTOMAPS_CDN,
     validateUrl: validateUrl,
     classifyTileUrl: classifyTileUrl,
     getPmtilesUrl: getPmtilesUrl,
     setPmtilesUrl: setPmtilesUrl,
+    getLocalMeta: getLocalMeta,
+    saveLocalArchive: saveLocalArchive,
+    loadLocalArchive: loadLocalArchive,
+    deleteLocalArchive: deleteLocalArchive,
+    createBlobSource: createBlobSource,
     onChange: onChange,
     loadProtomaps: loadProtomaps,
     createCustomLayer: createCustomLayer,

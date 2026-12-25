@@ -1239,6 +1239,9 @@
         }
       });
     }
+    if (window.WCDisaster && typeof window.WCDisaster.init === 'function') {
+      window.WCDisaster.init({ toast: toast });
+    }
     var offGuideBody = $('#offline-wc .guide-body');
     if (offGuideBody && window.WCOfflinePacks) {
       var homePrefHost = document.createElement('div');

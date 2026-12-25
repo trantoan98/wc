@@ -31,8 +31,27 @@
 
   var activeAudio = null;
   var missingAudio = Object.create(null);
-  /* Populate with generated phrase IDs (e.g. { where: true }) after running scripts/build_phrase_audio.py */
-  var AVAILABLE_AUDIO = Object.create(null);
+  var AVAILABLE_AUDIO = {
+    'ask-borrow': true,
+    'ask-buy': true,
+    'ask-key': true,
+    'ask-wheelchair': true,
+    'ask-baby': true,
+    'way-toilet': true,
+    'way-konbini': true,
+    'way-station': true,
+    'way-minutes': true,
+    'help-general': true,
+    'help-sick': true,
+    'help-ostomate': true,
+    'help-route': true,
+    'issue-paper': true,
+    'issue-noflush': true,
+    'issue-clogged': true,
+    'issue-lock': true,
+    'issue-dirty': true,
+    'issue-trapped': true
+  };
 
   function speakTts(text) {
     if (!canSpeak) return;

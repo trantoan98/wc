@@ -389,3 +389,149 @@ html[data-theme="dark"] .cam-idle-keep-btn {
   margin-bottom: 4px;
   padding-bottom: 6px;
 }
+
+/* Earthquake alert & offline GSI evacuation shelter card */
+.quake-card {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: var(--surface, #fff);
+  color: var(--ink, #0f172a);
+}
+.quake-card.is-alert {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+html[data-theme="dark"] .quake-card.is-alert {
+  border-color: #f87171;
+  background: rgba(220, 38, 38, 0.14);
+}
+.quake-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.quake-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+.quake-refresh-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.quake-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.quake-shindo {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: rgba(10, 79, 156, 0.12);
+  color: var(--blue, #0a4f9c);
+  white-space: nowrap;
+}
+.quake-shindo.is-mid {
+  background: #fef3c7;
+  color: #92400e;
+}
+.quake-shindo.is-high {
+  background: #dc2626;
+  color: #fff;
+}
+.quake-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.quake-info strong {
+  font-size: 0.9rem;
+}
+.quake-info small,
+.quake-empty,
+.quake-status,
+.quake-attr {
+  font-size: 0.78rem;
+  color: var(--muted, #475569);
+  margin: 0;
+}
+.quake-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.quake-shelter-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  font-weight: 700;
+}
+.shelter-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.shelter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--card, var(--surface, #fff));
+}
+.shelter-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.shelter-info strong {
+  font-size: 0.88rem;
+}
+.shelter-info small {
+  font-size: 0.76rem;
+  color: var(--muted, #475569);
+}
+.shelter-route-btn {
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.quake-attr {
+  margin-top: 6px;
+  opacity: 0.85;
+}
+.pmtiles-local-row {
+  margin-top: 6px;
+}
+.pmtiles-file-btn {
+  cursor: pointer;
+}
+.voice-lang-title {
+  margin: 6px 0 2px;
+}
+.voice-lang-row {
+  margin: 6px 0 10px;
+  flex-wrap: wrap;
+}
