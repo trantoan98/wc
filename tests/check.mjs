@@ -2374,6 +2374,17 @@ test('wc-v33 features: GSI shelters + P2PQuake, 19 JP phrase MP3s, IndexedDB PMT
   assert.equal(vs.parseVoiceCommand('nơi lánh nạn').cat, 'evacuationShelter');
   assert.equal(vs.parseVoiceCommand('gấp lắm').kind, 'urgent');
   assert.equal(vs.parseVoiceCommand('新宿駅').query, '新宿駅');
+
+  // 5. Clear-all / backup coverage for wc-v33 keys & protomaps pre-warm
+  const fav = require(path.join(ROOT, 'assets/js/favorites.js'));
+  const omSrc = read('assets/js/offline-map.js');
+  for (const k of ['wc-voice-lang', 'wc-last-quake', 'wc-pmtiles-local-meta']) {
+    assert.ok(Object.values(fav.EXTRA_SETTING_KEYS).includes(k), `Missing EXTRA_SETTING_KEYS entry: ${k}`);
+  }
+  const bk = fav.parseBackupPayload(JSON.stringify({ app: 'wc-gan-day', voiceLang: 'vi-VN' }));
+  assert.equal(bk.voiceLang, 'vi-VN');
+  assert.equal(fav.parseBackupPayload(JSON.stringify({ app: 'wc-gan-day', voiceLang: 'fr-FR' })).voiceLang, undefined);
+  assert.match(omSrc, /saveLocalArchive\(f\)\.then\([\s\S]{0,200}loadProtomaps\(\)/);
 });
 
 if (process.exitCode) {

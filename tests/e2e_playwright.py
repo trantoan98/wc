@@ -221,6 +221,38 @@ def main() -> int:
             assert cam_reopen_ok["ok"] is True, f"Camera auto-capture failed on 2nd open: {cam_reopen_ok}"
             print("PASS  Camera auto-capture stays active on 2nd open immediately after close")
 
+            # 5d. wc-v33 features: earthquake card + offline shelters, phrase MP3, local PMTiles picker, multilingual voice picker
+            v33_ok = page.evaluate("""async () => {
+              const idxRes = await fetch('data/shelters/index.json');
+              const idx = await idxRes.json();
+              const mp3Res = await fetch('assets/audio/phrases/ask-borrow.mp3');
+              const mp3Size = (await mp3Res.arrayBuffer()).byteLength;
+              const qCard = !!document.getElementById('quake-card');
+              const qBtn = !!document.getElementById('nearest-shelter-btn');
+              const pmFile = !!document.querySelector('.offline-map-sec input[type="file"][accept*=".pmtiles"]');
+              const vlBtn = document.querySelector('[data-voice-lang="vi-VN"]');
+              if (vlBtn) vlBtn.click();
+              const savedVl = localStorage.getItem('wc-voice-lang');
+              const cmd = window.WCVoiceSearch && window.WCVoiceSearch.parseVoiceCommand('ga Shinjuku');
+              return {
+                shelterTotal: idx && idx.total,
+                mp3Status: mp3Res.status,
+                mp3Size,
+                qCard,
+                qBtn,
+                pmFile,
+                savedVl,
+                cmdQuery: cmd && cmd.query
+              };
+            }""")
+            assert v33_ok["shelterTotal"] >= 20000, f"Unexpected shelter total: {v33_ok}"
+            assert v33_ok["mp3Status"] == 200 and v33_ok["mp3Size"] > 1000, f"Phrase MP3 failed: {v33_ok}"
+            assert v33_ok["qCard"] and v33_ok["qBtn"], f"Missing quake card UI: {v33_ok}"
+            assert v33_ok["pmFile"], f"Missing local .pmtiles file input: {v33_ok}"
+            assert v33_ok["savedVl"] == "vi-VN", f"Voice lang did not persist: {v33_ok}"
+            assert v33_ok["cmdQuery"] == "Shinjuku station", f"Quick voice command failed: {v33_ok}"
+            print("PASS  wc-v33 E2E: quake card/shelters, phrase MP3, local PMTiles picker & voice lang/commands")
+
             # 6. Offline mode sanity check
             ctx.set_offline(True)
             click_nav("phrases")

@@ -601,6 +601,7 @@
       saveLocalArchive(f).then(function (meta) {
         delLocalBtn.hidden = false;
         updateBadge();
+        loadProtomaps().catch(function () {});
         if (opts && opts.toast) opts.toast('✓ ' + meta.name + ' (' + fmtMb(meta.size) + ')', 'ok');
       }).catch(function () {
         if (opts && opts.toast) opts.toast(lbl('loadFailed', lang));

@@ -18,9 +18,12 @@
     a11y: 'wc-a11y',
     addrAutoClear: 'wc-addr-autoclear',
     voiceAutoStop: 'wc-voice-autostop',
+    voiceLang: 'wc-voice-lang',
     camAutoCapture: 'wc-cam-autocap',
     camAutoDelay: 'wc-cam-autodelay',
-    pmtilesUrl: 'wc-pmtiles-url'
+    pmtilesUrl: 'wc-pmtiles-url',
+    pmtilesLocalMeta: 'wc-pmtiles-local-meta',
+    lastQuake: 'wc-last-quake'
   };
   var persistRequested = false;
   function requestPersistStorage() {
@@ -699,7 +702,8 @@
         KEYS.favPlaces, KEYS.placeNotes, KEYS.history, KEYS.favPhrases, KEYS.homeCfg,
         KEYS.theme, KEYS.lastWeather, 'wc-voice-settings',
         EXTRA_SETTING_KEYS.a11y, EXTRA_SETTING_KEYS.addrAutoClear, EXTRA_SETTING_KEYS.voiceAutoStop,
-        EXTRA_SETTING_KEYS.camAutoCapture, EXTRA_SETTING_KEYS.camAutoDelay, EXTRA_SETTING_KEYS.pmtilesUrl
+        EXTRA_SETTING_KEYS.voiceLang, EXTRA_SETTING_KEYS.camAutoCapture, EXTRA_SETTING_KEYS.camAutoDelay,
+        EXTRA_SETTING_KEYS.pmtilesUrl, EXTRA_SETTING_KEYS.pmtilesLocalMeta, EXTRA_SETTING_KEYS.lastQuake
       ].forEach(function (k) {
         try { localStorage.removeItem(k); } catch (e) {}
       });
@@ -711,6 +715,7 @@
         if (window.WCVoiceSearch && window.WCVoiceSearch.syncAutoStop) window.WCVoiceSearch.syncAutoStop();
         if (window.WCCamera && window.WCCamera.reloadSettings) window.WCCamera.reloadSettings();
         if (window.WCOfflineMap && window.WCOfflineMap.setPmtilesUrl) window.WCOfflineMap.setPmtilesUrl('');
+        if (window.WCOfflineMap && window.WCOfflineMap.deleteLocalArchive) window.WCOfflineMap.deleteLocalArchive().catch(function () {});
       }
       applyTheme('auto'); applyHomeCfg(); renderPanel();
       if (opts.onDataCleared) opts.onDataCleared();
@@ -997,6 +1002,9 @@
         var cleanUrl = sanitizeBackupUrl(obj.pmtilesUrl);
         if (cleanUrl !== null) out.pmtilesUrl = cleanUrl;
       }
+      if (obj.voiceLang === 'ja-JP' || obj.voiceLang === 'vi-VN' || obj.voiceLang === 'en-US') {
+        out.voiceLang = obj.voiceLang;
+      }
       return out;
     } catch (e) {
       return null;
@@ -1011,7 +1019,12 @@
     var camAutoCaptureVal = false;
     var camAutoDelayVal = 4;
     var pmtilesUrlVal = '';
+    var voiceLangVal = 'ja-JP';
     try { savedLang = localStorage.getItem(KEYS.lang); } catch (e) {}
+    try {
+      var vl = localStorage.getItem(EXTRA_SETTING_KEYS.voiceLang);
+      if (vl === 'ja-JP' || vl === 'vi-VN' || vl === 'en-US') voiceLangVal = vl;
+    } catch (e) {}
     try {
       if (typeof window !== 'undefined' && window.WCA11y && typeof window.WCA11y.load === 'function') {
         a11yVal = window.WCA11y.load();
@@ -1062,6 +1075,7 @@
       a11y: a11yVal,
       addrAutoClear: addrAutoClearVal,
       voiceAutoStop: voiceAutoStopVal,
+      voiceLang: voiceLangVal,
       camAutoCapture: camAutoCaptureVal,
       camAutoDelay: camAutoDelayVal,
       pmtilesUrl: pmtilesUrlVal
@@ -1121,6 +1135,9 @@
       } else {
         try { localStorage.setItem(EXTRA_SETTING_KEYS.voiceAutoStop, JSON.stringify(parsed.voiceAutoStop)); } catch (e) {}
       }
+    }
+    if (parsed.voiceLang) {
+      try { localStorage.setItem(EXTRA_SETTING_KEYS.voiceLang, parsed.voiceLang); } catch (e) {}
     }
     var camChanged = false;
     if (typeof parsed.camAutoCapture === 'boolean') {
