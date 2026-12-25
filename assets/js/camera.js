@@ -55,7 +55,12 @@
         aiReady: '✓ Bộ nhận diện chữ đã sẵn sàng',
         idleWarn: 'Camera sẽ tự tắt sau {s}s nếu không chụp để bảo vệ thiết bị.',
         idleKeep: 'Giữ mở',
-        idleOff: 'Đã tự tắt camera sau 30 giây không chụp để bảo vệ thiết bị. Bấm "Chụp lại" để mở lại.'
+        idleOff: 'Đã tự tắt camera sau 30 giây không chụp để bảo vệ thiết bị. Bấm "Chụp lại" để mở lại.',
+        verifying: '⏳ Đang kiểm tra chữ có phải địa chỉ và tự tìm trên bản đồ…',
+        notAddrChecking: '⚠️ Chữ này có vẻ không phải địa chỉ đầy đủ — vẫn thử tìm kiếm…',
+        matchFound: '✓ Đã tìm thấy địa chỉ! Chọn & xác nhận để tìm WC ngay:',
+        matchNotFound: '✗ Không xác minh được địa chỉ này. Hãy chỉnh sửa chữ hoặc chụp lại.',
+        confirmSearch: '✓ Xác nhận & tìm WC ngay'
       },
       ja: {
         toggle: '自動撮影',
@@ -67,7 +72,12 @@
         aiReady: '✓ OCRエンジンの準備完了',
         idleWarn: '端末保護のため、撮影しない場合は{s}秒後にカメラを自動でオフにします。',
         idleKeep: '続ける',
-        idleOff: '端末保護のため30秒間撮影がなかったためカメラをオフにしました。「撮り直す」で再開できます。'
+        idleOff: '端末保護のため30秒間撮影がなかったためカメラをオフにしました。「撮り直す」で再開できます。',
+        verifying: '⏳ 住所かどうか確認し、地図で検索中…',
+        notAddrChecking: '⚠️ 住所らしくない文字ですが、念のため検索中…',
+        matchFound: '✓ 住所が見つかりました！確認してWCを検索：',
+        matchNotFound: '✗ 地図上で住所を確認できませんでした。修正するか撮り直してください。',
+        confirmSearch: '✓ 確認してWCを検索'
       },
       en: {
         toggle: 'Auto-capture',
@@ -79,10 +89,30 @@
         aiReady: '✓ OCR engine ready',
         idleWarn: 'Camera will turn off in {s}s if unused to protect your device.',
         idleKeep: 'Keep open',
-        idleOff: 'Camera turned off after 30s without capturing to protect your device. Tap Retry to reopen.'
+        idleOff: 'Camera turned off after 30s without capturing to protect your device. Tap Retry to reopen.',
+        verifying: '⏳ Checking if text is an address and looking it up…',
+        notAddrChecking: '⚠️ Text may not be a full address — searching anyway…',
+        matchFound: '✓ Address found! Confirm below to search WC now:',
+        matchNotFound: '✗ Could not verify this address. Edit the text or retake.',
+        confirmSearch: '✓ Confirm & find WC now'
       }
     };
     return (map[lang] && map[lang][key]) || map.vi[key] || key;
+  }
+
+  var pendingMatch = null;
+  var verifyReqId = 0;
+
+  function looksLikeAddress(text) {
+    var s = String(text || '').trim();
+    if (!s || s.length < 2) return false;
+    // Strong Japanese / English address & landmark indicators
+    if (/〒\s*\d{3}[-－]?\d{4}|\b\d{3}-\d{4}\b/.test(s)) return true;
+    if (/(東京都|北海道|(?:大阪|京都)府|.{1,3}県)/.test(s)) return true;
+    if (/[市区町村丁目番地号駅空港公園通りビル]/.test(s)) return true;
+    if (/\d+\s*[-－丁目]\s*\d+/.test(s)) return true;
+    if (/\b(tokyo|osaka|kyoto|shinjuku|shibuya|station|eki|ward|city|chome|st\.?|ave\.?|road|rd\.?|airport|park)\b/i.test(s)) return true;
+    return false;
   }
 
   function stopIdleGuard() {
@@ -392,15 +422,92 @@
     });
   }
 
+  function clearVerifyUi() {
+    verifyReqId++;
+    pendingMatch = null;
+    if (el.verifyStatus) { el.verifyStatus.hidden = true; el.verifyStatus.textContent = ''; el.verifyStatus.className = 'cam-verify-status'; }
+    if (el.matchList) { el.matchList.textContent = ''; el.matchList.hidden = true; }
+    if (el.searchBtn) el.searchBtn.textContent = '🔍 ' + ct('searchBtn');
+  }
+
+  function verifyAddressText(text) {
+    var q = String(text || '').trim();
+    clearVerifyUi();
+    if (!q || !window.WCGeocode || typeof WCGeocode.search !== 'function') return;
+    var myReq = ++verifyReqId;
+    var isAddr = looksLikeAddress(q);
+    if (el.verifyStatus) {
+      el.verifyStatus.textContent = autoLabel(isAddr ? 'verifying' : 'notAddrChecking');
+      el.verifyStatus.className = 'cam-verify-status' + (isAddr ? '' : ' is-warn');
+      el.verifyStatus.hidden = false;
+    }
+    var docLang = 'vi';
+    try { docLang = (document.documentElement && document.documentElement.getAttribute('lang')) || 'vi'; } catch (e) {}
+    WCGeocode.search(q, { lang: docLang }).then(function (hits) {
+      if (myReq !== verifyReqId || !el.sheet || !el.sheet.open) return;
+      var list = Array.isArray(hits) ? hits.slice(0, 3) : [];
+      if (!list.length) {
+        if (el.verifyStatus) {
+          el.verifyStatus.textContent = autoLabel('matchNotFound');
+          el.verifyStatus.className = 'cam-verify-status is-err';
+          el.verifyStatus.hidden = false;
+        }
+        return;
+      }
+      pendingMatch = list[0];
+      if (el.verifyStatus) {
+        el.verifyStatus.textContent = autoLabel('matchFound');
+        el.verifyStatus.className = 'cam-verify-status is-ok';
+        el.verifyStatus.hidden = false;
+      }
+      if (el.matchList) {
+        el.matchList.textContent = '';
+        list.forEach(function (item, idx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cam-match-item' + (idx === 0 ? ' is-selected' : '');
+          var st = document.createElement('strong');
+          st.textContent = '📍 ' + (item.title || q);
+          btn.appendChild(st);
+          if (item.sub) {
+            var sub = document.createElement('span');
+            sub.textContent = item.sub;
+            btn.appendChild(sub);
+          }
+          btn.addEventListener('click', function () {
+            pendingMatch = item;
+            var all = el.matchList.querySelectorAll('.cam-match-item');
+            for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-selected', all[i] === btn);
+          });
+          el.matchList.appendChild(btn);
+        });
+        el.matchList.hidden = false;
+      }
+      if (el.searchBtn) el.searchBtn.textContent = autoLabel('confirmSearch');
+    }).catch(function () {
+      if (myReq !== verifyReqId || !el.sheet || !el.sheet.open) return;
+      if (el.verifyStatus) {
+        el.verifyStatus.textContent = autoLabel('matchNotFound');
+        el.verifyStatus.className = 'cam-verify-status is-err';
+        el.verifyStatus.hidden = false;
+      }
+    });
+  }
+
   function renderOcrResults(rawText) {
     var jp = window.WCJpAddr;
     var candidates = jp ? jp.extractAddressCandidates(rawText) : String(rawText || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 6);
     if (!candidates.length) {
+      clearVerifyUi();
       el.resultBox.hidden = true;
       el.msg.textContent = ct('noText');
       el.msg.hidden = false;
       return;
     }
+    // Prioritize candidates that look like real addresses
+    candidates.sort(function (a, b) {
+      return (looksLikeAddress(b) ? 1 : 0) - (looksLikeAddress(a) ? 1 : 0);
+    });
     el.msg.hidden = true;
     el.resultInput.value = candidates[0];
     syncResultClear();
@@ -411,12 +518,13 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'cam-cand-chip' + (idx === 0 ? ' active' : '');
-        b.textContent = txt;
+        b.textContent = (looksLikeAddress(txt) ? '📍 ' : '') + txt;
         b.addEventListener('click', function () {
           el.resultInput.value = txt;
           syncResultClear();
           var all = el.candList.querySelectorAll('.cam-cand-chip');
           for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === b);
+          verifyAddressText(txt);
         });
         el.candList.appendChild(b);
       });
@@ -424,6 +532,7 @@
       el.candLabel.hidden = true;
     }
     el.resultBox.hidden = false;
+    verifyAddressText(candidates[0]);
   }
 
   function runOcrOnCanvas(canvas) {
@@ -601,6 +710,8 @@
       el.resultClear = document.getElementById('cam-result-clear');
       el.candLabel = document.getElementById('cam-cand-label');
       el.candList = document.getElementById('cam-cand-list');
+      el.verifyStatus = document.getElementById('cam-verify-status');
+      el.matchList = document.getElementById('cam-match-list');
       el.searchBtn = document.getElementById('cam-search-btn');
       el.privacy = document.getElementById('cam-privacy');
 
@@ -662,11 +773,15 @@
       }
       el.searchBtn.addEventListener('click', function () {
         var q = String(el.resultInput.value || '').trim();
-        if (!q) return;
+        var match = pendingMatch;
+        if (!q && !(match && isFinite(match.lat) && isFinite(match.lon))) return;
         closeSheet();
-        if (opts.onRecognized) opts.onRecognized(q);
+        if (opts.onRecognized) opts.onRecognized(q || (match && match.title) || '', match);
       });
-      el.resultInput.addEventListener('input', syncResultClear);
+      el.resultInput.addEventListener('input', function () {
+        syncResultClear();
+        pendingMatch = null;
+      });
       if (el.resultClear) {
         el.resultClear.addEventListener('click', function () {
           el.resultInput.value = '';

@@ -301,3 +301,40 @@ html[data-theme="dark"] .cam-idle-keep-btn {
   color: #fde68a;
   border-color: #f59e0b;
 }
+
+/* Camera OCR address verification & match confirmation */
+.cam-verify-status {
+  margin: 8px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--blue, #0a4f9c);
+}
+.cam-verify-status.is-ok { color: #15803d; }
+.cam-verify-status.is-warn { color: #b45309; }
+.cam-verify-status.is-err { color: #b91c1c; }
+.cam-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.cam-match-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: var(--surface, #fff);
+  color: var(--ink, #0f172a);
+  cursor: pointer;
+  font: inherit;
+}
+.cam-match-item strong { font-size: 0.92rem; }
+.cam-match-item span { font-size: 0.78rem; color: var(--muted, #475569); }
+.cam-match-item.is-selected {
+  border-color: #15803d;
+  background: rgba(21, 128, 61, 0.08);
+}

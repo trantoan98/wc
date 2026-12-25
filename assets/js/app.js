@@ -1209,10 +1209,16 @@
     if (window.WCCamera) {
       WCCamera.init({
         trSection: trSection,
-        onRecognized: function (text) {
+        onRecognized: function (text, confirmedPlace) {
           switchTab('wc');
           var input = $('#addr-input');
-          if (input) input.value = text;
+          var label = (confirmedPlace && confirmedPlace.title) ? confirmedPlace.title : text;
+          if (input) input.value = label;
+          if (confirmedPlace && isFinite(confirmedPlace.lat) && isFinite(confirmedPlace.lon) && window.WCMaps && WCMaps.setCustomOrigin) {
+            WCMaps.setCustomOrigin({ lat: confirmedPlace.lat, lon: confirmedPlace.lon, label: label, sub: confirmedPlace.sub || '' });
+            if (WCMaps.openCategory) WCMaps.openCategory('wcNearby');
+            return;
+          }
           if (window.WCMaps && WCMaps.searchAddress) WCMaps.searchAddress(text, null, null, { openWc: true });
         }
       });
