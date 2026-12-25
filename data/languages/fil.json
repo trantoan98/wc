@@ -162,7 +162,14 @@
     "wcNearby": "Mga WC sa paligid",
     "notesTitle": "Paalala at Privacy",
     "bikeParking": "Paradahan ng bisikleta",
-    "mopedParking": "Paradahan ng 50cc / motor"
+    "mopedParking": "Paradahan ng 50cc / motor",
+    "aed": "AED",
+    "drinkingWater": "Inuming tubig",
+    "coinLocker": "Coin locker",
+    "freeWifi": "Libreng Wi-Fi",
+    "smokingArea": "Smoking area",
+    "evacuationShelter": "Evacuation shelter",
+    "osmUpdatedBadge": "Na-update ang OSM data"
   },
   "map": {
     "addrPlaceholder": "Ilagay ang address (English, Kanji, Kana, Romaji)…",

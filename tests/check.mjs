@@ -220,7 +220,7 @@ test('All data-i18n keys in index.html exist in language packs', () => {
 test('data/locations.json validates all categories, wcModes, utilityGrid, and quickStations', () => {
   const loc = readJson('data/locations.json');
   const html = read('index.html');
-  assert.equal(Object.keys(loc.categories).length, 22);
+  assert.equal(Object.keys(loc.categories).length, 28);
   assert.ok('wcNearby' in loc.categories);
   assert.equal(loc.wcModes.length, 8);
   assert.equal(loc.utilityGrid.length, 10);

@@ -406,7 +406,13 @@
     laundry: '?osm osmkey:shop "laundry" .',
     hospital: '{ ?osm osmkey:amenity "hospital" } UNION { ?osm osmkey:amenity "clinic" }',
     bikeParking: '?osm osmkey:amenity "bicycle_parking" .',
-    mopedParking: '{ ?osm osmkey:amenity "motorcycle_parking" } UNION { ?osm osmkey:amenity "bicycle_parking" ; osmkey:motorcycle "yes" } UNION { ?osm osmkey:amenity "bicycle_parking" ; osmkey:moped "yes" }'
+    mopedParking: '{ ?osm osmkey:amenity "motorcycle_parking" } UNION { ?osm osmkey:amenity "bicycle_parking" ; osmkey:motorcycle "yes" } UNION { ?osm osmkey:amenity "bicycle_parking" ; osmkey:moped "yes" }',
+    aed: '?osm osmkey:emergency "defibrillator" .',
+    drinkingWater: '?osm osmkey:amenity "drinking_water" .',
+    coinLocker: '{ ?osm osmkey:amenity "luggage_locker" } UNION { ?osm osmkey:amenity "locker" }',
+    freeWifi: '{ ?osm osmkey:internet_access "wlan" ; osmkey:internet_access:fee "no" } UNION { ?osm osmkey:internet_access "wlan" ; osmkey:fee "no" }',
+    smokingArea: '{ ?osm osmkey:amenity "smoking_area" } UNION { ?osm osmkey:smoking "dedicated" }',
+    evacuationShelter: '{ ?osm osmkey:emergency "assembly_point" } UNION { ?osm osmkey:amenity "social_facility" ; osmkey:social_facility "shelter" } UNION { ?osm osmkey:evacuation_center "yes" }'
   };
 
   var QLEVER_WC_CATS = {

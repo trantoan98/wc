@@ -162,7 +162,14 @@
     "wcNearby": "အနီးနားအိမ်သာများ",
     "notesTitle": "မှတ်ချက်နှင့် ကိုယ်ရေးလုံခြုံမှု",
     "bikeParking": "စက်ဘီးရပ်နားရာ",
-    "mopedParking": "50cc ဆိုင်ကယ်ရပ်နားရာ"
+    "mopedParking": "50cc ဆိုင်ကယ်ရပ်နားရာ",
+    "aed": "AED",
+    "drinkingWater": "သောက်ရေ",
+    "coinLocker": "ပစ္စည်းအပ်သေတ္တာ",
+    "freeWifi": "အခမဲ့ Wi-Fi",
+    "smokingArea": "ဆေးလိပ်သောက်ရန်နေရာ",
+    "evacuationShelter": "ဘေးလွတ်ရာခိုလှုံရာ",
+    "osmUpdatedBadge": "OSM ဒေတာအပ်ဒိတ်"
   },
   "map": {
     "addrPlaceholder": "လိပ်စာထည့်ပါ (English, Kanji, Kana, Romaji)…",

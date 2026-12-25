@@ -162,7 +162,14 @@
     "wcNearby": "주변 화장실",
     "notesTitle": "안내 및 개인정보",
     "bikeParking": "자전거 주차장",
-    "mopedParking": "50cc 원동기 / 오토바이 주차장"
+    "mopedParking": "50cc 원동기 / 오토바이 주차장",
+    "aed": "AED",
+    "drinkingWater": "음수대",
+    "coinLocker": "코인 로커",
+    "freeWifi": "무료 Wi-Fi",
+    "smokingArea": "흡연 구역",
+    "evacuationShelter": "대피소",
+    "osmUpdatedBadge": "OSM 데이터 업데이트"
   },
   "map": {
     "addrPlaceholder": "주소 입력 (영어, 한자, 가나, 로마자)…",

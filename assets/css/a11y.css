@@ -115,3 +115,12 @@ html[data-theme="dark"] .offline-map-badge {
   background: rgba(88, 166, 255, 0.18);
   color: #8cc2ff;
 }
+.pref-pack-updated {
+  margin: 4px 0 8px;
+  font-size: 0.78rem;
+  color: var(--muted, #475569);
+}
+.osm-fresh-badge {
+  opacity: 0.85;
+  font-size: 0.72rem;
+}

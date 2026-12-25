@@ -162,7 +162,14 @@
     "wcNearby": "Nearby Toilets",
     "notesTitle": "Notes & Privacy",
     "bikeParking": "Bicycle parking",
-    "mopedParking": "50cc moped / motorcycle parking"
+    "mopedParking": "50cc moped / motorcycle parking",
+    "aed": "AED",
+    "drinkingWater": "Drinking water",
+    "coinLocker": "Coin locker",
+    "freeWifi": "Free Wi-Fi",
+    "smokingArea": "Smoking area",
+    "evacuationShelter": "Evacuation shelter",
+    "osmUpdatedBadge": "OSM data updated"
   },
   "map": {
     "addrPlaceholder": "Enter address (English, Kanji, Kana, Romaji)…",

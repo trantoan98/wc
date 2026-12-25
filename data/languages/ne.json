@@ -162,7 +162,14 @@
     "wcNearby": "वरपरका शौचालय",
     "notesTitle": "नोट र गोपनीयता",
     "bikeParking": "साइकल पार्किङ",
-    "mopedParking": "50cc / मोटरसाइकल पार्किङ"
+    "mopedParking": "50cc / मोटरसाइकल पार्किङ",
+    "aed": "AED",
+    "drinkingWater": "पिउने पानी",
+    "coinLocker": "कोइन लकर",
+    "freeWifi": "निःशुल्क वाइफाइ",
+    "smokingArea": "धूम्रपान क्षेत्र",
+    "evacuationShelter": "आश्रय स्थल",
+    "osmUpdatedBadge": "OSM डाटा अद्यावधिक"
   },
   "map": {
     "addrPlaceholder": "ठेगाना लेख्नुहोस् (अंग्रेजी, कान्जी, काना, रोमाजी)…",

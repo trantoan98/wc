@@ -162,7 +162,14 @@
     "wcNearby": "WC di sekitar",
     "notesTitle": "Catatan & Privasi",
     "bikeParking": "Parkir sepeda",
-    "mopedParking": "Parkir motor 50cc"
+    "mopedParking": "Parkir motor 50cc",
+    "aed": "AED",
+    "drinkingWater": "Air minum gratis",
+    "coinLocker": "Loker koin",
+    "freeWifi": "Wi-Fi gratis",
+    "smokingArea": "Area merokok",
+    "evacuationShelter": "Tempat evakuasi",
+    "osmUpdatedBadge": "Data OSM diperbarui"
   },
   "map": {
     "addrPlaceholder": "Masukkan alamat (Inggris, Kanji, Kana, Romaji)…",

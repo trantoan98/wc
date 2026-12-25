@@ -309,6 +309,90 @@
         3000,
         8000
       ]
+    },
+    "aed": {
+      "labelKey": "aed",
+      "ja": "AED",
+      "ov": [
+        "nwr[\"emergency\"=\"defibrillator\"]"
+      ],
+      "nom": "[emergency=defibrillator]",
+      "radii": [
+        1000,
+        2500,
+        6000
+      ]
+    },
+    "drinkingWater": {
+      "labelKey": "drinkingWater",
+      "ja": "水飲み場",
+      "ov": [
+        "nwr[\"amenity\"=\"drinking_water\"]"
+      ],
+      "nom": "[amenity=drinking_water]",
+      "radii": [
+        1000,
+        2500,
+        6000
+      ]
+    },
+    "coinLocker": {
+      "labelKey": "coinLocker",
+      "ja": "コインロッカー",
+      "ov": [
+        "nwr[\"amenity\"=\"luggage_locker\"]",
+        "nwr[\"amenity\"=\"locker\"]"
+      ],
+      "nom": "[amenity=luggage_locker]",
+      "radii": [
+        1200,
+        3000,
+        7000
+      ]
+    },
+    "freeWifi": {
+      "labelKey": "freeWifi",
+      "ja": "無料Wi-Fi",
+      "ov": [
+        "nwr[\"internet_access\"=\"wlan\"][\"internet_access:fee\"=\"no\"]",
+        "nwr[\"internet_access\"=\"wlan\"][\"fee\"=\"no\"]"
+      ],
+      "nom": "Wi-Fi",
+      "radii": [
+        1000,
+        2500,
+        6000
+      ]
+    },
+    "smokingArea": {
+      "labelKey": "smokingArea",
+      "ja": "喫煙所",
+      "ov": [
+        "nwr[\"amenity\"=\"smoking_area\"]",
+        "nwr[\"smoking\"=\"dedicated\"]"
+      ],
+      "nom": "[amenity=smoking_area]",
+      "radii": [
+        1000,
+        2500,
+        6000
+      ]
+    },
+    "evacuationShelter": {
+      "labelKey": "evacuationShelter",
+      "ja": "避難所 避難場所",
+      "ov": [
+        "nwr[\"emergency\"=\"assembly_point\"]",
+        "nwr[\"amenity\"=\"social_facility\"][\"social_facility\"=\"shelter\"]",
+        "nwr[\"amenity\"=\"shelter\"][\"shelter_type\"~\"^(public_shelter|basic_hut|weather_shelter)$\"]",
+        "nwr[\"evacuation_center\"=\"yes\"]"
+      ],
+      "nom": "避難所",
+      "radii": [
+        1500,
+        4000,
+        10000
+      ]
     }
   },
   "wcModes": [
@@ -364,5 +448,13 @@
       "lat": 33.5897,
       "lon": 130.4207
     }
+  ],
+  "extraUtilities": [
+    "evacuationShelter",
+    "aed",
+    "drinkingWater",
+    "coinLocker",
+    "freeWifi",
+    "smokingArea"
   ]
 }

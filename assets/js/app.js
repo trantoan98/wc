@@ -575,6 +575,14 @@
       hint.textContent = pt('prefPackHint');
       box.appendChild(hint);
 
+      var idxUpdated = (snap && snap.idx && snap.idx.updated) || (snap && snap.updated) || '';
+      if (idxUpdated) {
+        var updLine = document.createElement('p');
+        updLine.className = 'pref-pack-updated';
+        updLine.textContent = '🗓️ ' + trCore('osmUpdatedBadge') + ' ' + idxUpdated;
+        box.appendChild(updLine);
+      }
+
       var popularIds = P.POPULAR_IDS || ['13', '27', '26', '14', '23', '40', '01', '47'];
       var chips = document.createElement('div');
       chips.className = 'pref-pack-chips';
@@ -862,6 +870,12 @@
         if (flags.indexOf('f') >= 0) { var bf = document.createElement('span'); bf.className = 'near-wc-badge'; bf.textContent = trCore('nearWcFree'); br.appendChild(bf); }
         if (flags.indexOf('b') >= 0) { var bb = document.createElement('span'); bb.className = 'near-wc-badge'; bb.textContent = trCore('nearWcDiaper'); br.appendChild(bb); }
         if (flags.indexOf('c') >= 0) { var bc = document.createElement('span'); bc.className = 'near-wc-badge'; bc.textContent = trCore('nearWcCust'); br.appendChild(bc); }
+        if (regionMeta && regionMeta.updated) {
+          var bo = document.createElement('span');
+          bo.className = 'near-wc-badge osm-fresh-badge';
+          bo.textContent = '🗓️ ' + trCore('osmUpdatedBadge') + ' ' + regionMeta.updated;
+          br.appendChild(bo);
+        }
         main.appendChild(br);
       }
       var go = document.createElement('span'); go.className = 'near-wc-go'; go.setAttribute('aria-hidden', 'true'); go.textContent = '↗';

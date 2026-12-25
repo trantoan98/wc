@@ -162,7 +162,14 @@
     "wcNearby": "附近厕所",
     "notesTitle": "注意事项与隐私",
     "bikeParking": "自行车停车场",
-    "mopedParking": "50cc摩托 / 机车停车场"
+    "mopedParking": "50cc摩托 / 机车停车场",
+    "aed": "AED除颤仪",
+    "drinkingWater": "免费饮水处",
+    "coinLocker": "投币储物柜",
+    "freeWifi": "免费Wi-Fi",
+    "smokingArea": "吸烟区",
+    "evacuationShelter": "避难所",
+    "osmUpdatedBadge": "OSM数据更新日期"
   },
   "map": {
     "addrPlaceholder": "输入地址（英语、日文、假名、罗马字）…",

@@ -162,7 +162,14 @@
     "wcNearby": "Banheiros próximos",
     "notesTitle": "Avisos e Privacidade",
     "bikeParking": "Estacionamento de bicicleta",
-    "mopedParking": "Estacionamento de moto 50cc"
+    "mopedParking": "Estacionamento de moto 50cc",
+    "aed": "AED",
+    "drinkingWater": "Água potável",
+    "coinLocker": "Armário (locker)",
+    "freeWifi": "Wi-Fi grátis",
+    "smokingArea": "Área de fumantes",
+    "evacuationShelter": "Abrigo de evacuação",
+    "osmUpdatedBadge": "Dados OSM atualizados"
   },
   "map": {
     "addrPlaceholder": "Digite o endereço (Inglês, Kanji, Kana, Romaji)…",

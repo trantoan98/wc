@@ -162,7 +162,14 @@
     "wcNearby": "WC xung quanh tôi",
     "notesTitle": "Lưu ý & Quyền riêng tư",
     "bikeParking": "Bãi gửi xe đạp",
-    "mopedParking": "Bãi gửi xe 50cc / xe máy"
+    "mopedParking": "Bãi gửi xe 50cc / xe máy",
+    "aed": "Máy AED",
+    "drinkingWater": "Nước uống miễn phí",
+    "coinLocker": "Tủ gửi đồ",
+    "freeWifi": "Wi-Fi miễn phí",
+    "smokingArea": "Khu hút thuốc",
+    "evacuationShelter": "Nơi lánh nạn (避難所)",
+    "osmUpdatedBadge": "Dữ liệu OSM cập nhật ngày"
   },
   "map": {
     "addrPlaceholder": "Nhập địa chỉ (Anh, Nhật, Hiragana, Katakana, Romaji)…",

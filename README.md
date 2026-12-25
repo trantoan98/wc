@@ -98,10 +98,18 @@ python3 scripts/build_toilets.py --rebuild-tiles --out data
 
 # Cập nhật danh sách ga tàu Nhật Bản offline (Wikidata CC0)
 python3 scripts/build_stations.py --out data/stations.json
+
+# Tạo lưới 0.25° nơi lánh nạn động đất/thiên tai (nguồn mở GSI 国土地理院)
+python3 scripts/build_shelters.py --input hinanbasho.geojson --out data/shelters
 ```
 
 ## Quyền riêng tư & bản quyền dữ liệu
 
 - Không lưu trữ tọa độ GPS hoặc IP thô lên `localStorage`/`sessionStorage` hay máy chủ riêng; ước tính vị trí theo IP chỉ chạy khi người dùng tự bấm nút.
 - Không công khai khóa API bí mật trong mã nguồn.
-- Dữ liệu vị trí & nhà vệ sinh: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Danh sách ga offline: Wikidata (CC0). Bản đồ: Leaflet (BSD-2-Clause). Định tuyến: OSRM. Thời tiết: Open-Meteo.
+- **Mã nguồn**: giấy phép **MIT** — xem chi tiết tại [`LICENSE`](LICENSE).
+- **Dữ liệu vị trí & nhà vệ sinh**: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) — giấy phép **ODbL 1.0** (Open Database License, Share-Alike).
+- **Dữ liệu ga offline**: Wikidata (**CC0 1.0**).
+- **Dữ liệu nơi lánh nạn (khi sinh bằng `scripts/build_shelters.py`)**: 出典：国土地理院（指定緊急避難場所・指定避難所データ）.
+- **Bản đồ**: Leaflet (BSD-2-Clause). **Định tuyến**: OSRM / Valhalla. **Thời tiết**: Open-Meteo.
+

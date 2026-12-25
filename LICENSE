@@ -1,0 +1,56 @@
+MIT License
+
+Copyright (c) 2024-2026 Trần Quốc Toản (trantoan98)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+THIRD-PARTY DATA LICENSES & ATTRIBUTION
+================================================================================
+
+The MIT License above applies to the application source code only.
+The datasets bundled in this repository are licensed separately by their
+respective providers:
+
+1. OpenStreetMap Data — ODbL 1.0
+   Files: data/toilets/*.json, data/tiles/*.json, data/station-floors.json,
+          and live queries via Overpass API / QLever / Nominatim / OSRM / Valhalla.
+   Attribution: © OpenStreetMap contributors
+   License: Open Database License (ODbL) 1.0
+   URL: https://www.openstreetmap.org/copyright
+   Share-Alike notice: If you publicly use or distribute an adapted version of
+   this database, you must keep it available under the ODbL 1.0.
+
+2. Wikidata Station Data — CC0 1.0
+   Files: data/stations.json
+   Attribution: Wikidata contributors
+   License: Creative Commons Zero (CC0 1.0)
+   URL: https://www.wikidata.org/
+
+3. Geospatial Information Authority of Japan (GSI / 国土地理院) Open Data
+   When generated via scripts/build_shelters.py (evacuation shelters /
+   指定緊急避難場所・指定避難所):
+   Attribution: 出典：国土地理院（指定緊急避難場所・指定避難所データ）
+   License: Government of Japan Standard Terms of Use (PDL 1.0 compatible)
+   URL: https://www.gsi.go.jp/bousaichiri/hinanbasho.html
+
+4. Leaflet — BSD-2-Clause License
+   Files: assets/vendor/leaflet/
+   Copyright (c) 2010-2023, Vladimir Agafonkin
+   URL: https://leafletjs.com/

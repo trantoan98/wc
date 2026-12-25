@@ -162,7 +162,14 @@
     "wcNearby": "周辺のトイレ",
     "notesTitle": "注意事項・プライバシー",
     "bikeParking": "駐輪場（自転車）",
-    "mopedParking": "バイク・原付駐輪場"
+    "mopedParking": "バイク・原付駐輪場",
+    "aed": "AED",
+    "drinkingWater": "水飲み場",
+    "coinLocker": "コインロッカー",
+    "freeWifi": "無料Wi-Fi",
+    "smokingArea": "喫煙所",
+    "evacuationShelter": "避難所・避難場所",
+    "osmUpdatedBadge": "OSMデータ更新日"
   },
   "map": {
     "addrPlaceholder": "住所・駅名（漢字・ひらがな・カタカナ・英語・ローマ字）…",
