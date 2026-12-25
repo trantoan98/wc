@@ -141,15 +141,22 @@
     el.engineBadge.hidden = false;
   }
 
+  var sampleCanvas = null;
+  var sampleCtx = null;
+
   function sampleCenterLuma() {
     if (!el.video || !el.video.videoWidth || !el.video.videoHeight) return null;
     try {
-      var c = document.createElement('canvas');
-      c.width = 24; c.height = 16;
-      var ctx = c.getContext('2d', { willReadFrequently: true });
+      if (!sampleCanvas) {
+        sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = 24;
+        sampleCanvas.height = 16;
+        sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      if (!sampleCtx) return null;
       var vw = el.video.videoWidth, vh = el.video.videoHeight;
-      ctx.drawImage(el.video, vw * 0.25, vh * 0.25, vw * 0.5, vh * 0.5, 0, 0, 24, 16);
-      var d = ctx.getImageData(0, 0, 24, 16).data;
+      sampleCtx.drawImage(el.video, vw * 0.25, vh * 0.25, vw * 0.5, vh * 0.5, 0, 0, 24, 16);
+      var d = sampleCtx.getImageData(0, 0, 24, 16).data;
       var sum = 0;
       for (var i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
       return sum / (24 * 16);
@@ -173,7 +180,7 @@
       var diff = Math.abs(luma - prevFrameLuma);
       prevFrameLuma = luma;
       var targetTicks = autoDelaySec * 2;
-      if (diff < 6) {
+      if (diff < 8) {
         autoStableTicks++;
         var rem = Math.max(1, Math.ceil((targetTicks - autoStableTicks) / 2));
         if (el.autoStatus) {
@@ -329,8 +336,16 @@
     }
   }
 
+  function setControlsDisabled(disabled) {
+    if (el.captureBtn) el.captureBtn.disabled = disabled;
+    if (el.uploadInput) el.uploadInput.disabled = disabled;
+    if (el.galleryInput) el.galleryInput.disabled = disabled;
+  }
+
   function startCamera() {
     ocrReqId++;
+    busy = false;
+    setControlsDisabled(false);
     el.msg.hidden = true;
     el.resultBox.hidden = true;
     el.previewImg.removeAttribute('src');
@@ -409,8 +424,7 @@
     busy = true;
     el.msg.hidden = true;
     el.resultBox.hidden = true;
-    el.captureBtn.disabled = true;
-    if (el.uploadInput) el.uploadInput.disabled = true;
+    setControlsDisabled(true);
     try { el.previewImg.src = canvas.toDataURL('image/jpeg', 0.85); el.previewWrap.hidden = false; } catch (e) {}
     el.viewWrap.hidden = true;
     el.captureBtn.hidden = true;
@@ -418,8 +432,7 @@
 
     if (navigator.onLine === false && !workerPromise) {
       busy = false;
-      el.captureBtn.disabled = false;
-      if (el.uploadInput) el.uploadInput.disabled = false;
+      setControlsDisabled(false);
       setProgress(null, null);
       el.msg.textContent = ct('offlineErr');
       el.msg.hidden = false;
@@ -445,9 +458,10 @@
         el.msg.hidden = false;
       })
       .then(function () {
-        busy = false;
-        el.captureBtn.disabled = false;
-        if (el.uploadInput) el.uploadInput.disabled = false;
+        if (myOcr === ocrReqId) {
+          busy = false;
+          setControlsDisabled(false);
+        }
         if (!el.sheet || !el.sheet.open) scheduleWorkerCleanup();
       });
   }
@@ -528,6 +542,8 @@
 
   function closeSheet() {
     ocrReqId++;
+    busy = false;
+    setControlsDisabled(false);
     stopStream();
     setProgress(null, null);
     if (typeof el.sheet.close === 'function') { if (el.sheet.open) el.sheet.close(); }
@@ -582,7 +598,13 @@
       if (!el.openBtn || !el.sheet) return;
       el.openBtn.addEventListener('click', openSheet);
       el.closeBtn.addEventListener('click', closeSheet);
-      el.sheet.addEventListener('close', function () { stopStream(); scheduleWorkerCleanup(); });
+      el.sheet.addEventListener('close', function () {
+        ocrReqId++;
+        busy = false;
+        setControlsDisabled(false);
+        stopStream();
+        scheduleWorkerCleanup();
+      });
       window.addEventListener('pagehide', terminateWorker);
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'hidden' && (!el.sheet || !el.sheet.open)) terminateWorker();
