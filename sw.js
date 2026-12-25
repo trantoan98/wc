@@ -5,7 +5,7 @@
  * - Lưu đệm Cache-First giới hạn tối đa 120 ô bản đồ OSM đã xem (wc-tiles-v1) để xem bản đồ ngoại tuyến và tôn trọng OSM Tile Usage Policy.
  * - Khi có phiên bản mới: chờ người dùng bấm "Cập nhật" (SKIP_WAITING) để không làm gián đoạn thao tác.
  */
-const VERSION = 'wc-v28';
+const VERSION = 'wc-v29';
 const DATA_CACHE = 'wc-data-v1';
 const TILE_CACHE = 'wc-tiles-v1';
 const MAX_MAP_TILES = 120;

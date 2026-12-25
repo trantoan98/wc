@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v28';
+  var APP_VERSION = 'wc-v29';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -54,6 +54,7 @@
   var panelBody = null;
   var quickThemeBtn = null;
   var memCache = Object.create(null);
+  var panelDirty = false;
 
   function pt(key) {
     return (opts && opts.trSection('personal', key)) || key;
