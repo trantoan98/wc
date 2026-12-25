@@ -131,6 +131,7 @@
   }
 
   var alignAudioCtx = null;
+  var audioUnlocked = false;
   var lastAlignCueAt = 0;
 
   function unlockAlignAudio() {
@@ -142,28 +143,60 @@
       if (alignAudioCtx.state === 'suspended' && typeof alignAudioCtx.resume === 'function') {
         alignAudioCtx.resume().catch(function () {});
       }
+      // iOS Safari requires playing a silent buffer inside a user gesture to unlock Web Audio output
+      if (!audioUnlocked && typeof alignAudioCtx.createBuffer === 'function' && typeof alignAudioCtx.createBufferSource === 'function') {
+        try {
+          var buf = alignAudioCtx.createBuffer(1, 1, 22050);
+          var src = alignAudioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(alignAudioCtx.destination);
+          if (typeof src.start === 'function') src.start(0);
+          audioUnlocked = true;
+        } catch (e) {}
+      }
       return alignAudioCtx;
     } catch (e) {
       return null;
     }
   }
 
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    var onFirstGesture = function () {
+      unlockAlignAudio();
+      if (alignAudioCtx && alignAudioCtx.state === 'running') {
+        window.removeEventListener('pointerdown', onFirstGesture, true);
+        window.removeEventListener('touchstart', onFirstGesture, true);
+        window.removeEventListener('click', onFirstGesture, true);
+      }
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('click', onFirstGesture, { capture: true, passive: true });
+  }
+
   function playAlignedBeep() {
     var ctx = unlockAlignAudio();
     if (!ctx) return false;
     try {
-      var t0 = ctx.currentTime;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, t0);
-      gain.gain.setValueAtTime(0.001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.13);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.14);
+      var fire = function () {
+        var t0 = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(960, t0);
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.45, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.18);
+      };
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().then(fire).catch(function () {});
+      } else {
+        fire();
+      }
       return true;
     } catch (e) {
       return false;
@@ -175,7 +208,7 @@
     if (nowMs - lastAlignCueAt <= 1200) return false;
     lastAlignCueAt = nowMs;
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try { navigator.vibrate([70, 40, 70]); } catch (e) {}
+      try { navigator.vibrate([160, 60, 120]); } catch (e) {}
     }
     playAlignedBeep();
     return true;

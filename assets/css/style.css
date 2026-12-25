@@ -1024,6 +1024,7 @@ dialog.cam-sheet .map-head h2{white-space:normal;line-height:1.2;font-size:1.02r
 .emg-cue.is-turn{background:rgba(10,79,156,.11);border-color:var(--blue);color:var(--blue-text)}
 .emg-cue.is-back{background:rgba(196,22,28,.12);border-color:var(--warn);color:var(--warn)}
 .emg-cue.is-hint{font-size:.8rem;font-weight:700;color:var(--muted)}
+.compass-btn.is-aligned{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
 .nearby-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .nearby-collapse-btn{min-height:34px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--blue);background:var(--surface);color:var(--blue-text);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}
 .nearby-collapse-btn:hover{background:var(--blue);color:#fff}

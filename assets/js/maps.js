@@ -422,6 +422,7 @@
   }
 
   var routeCompassWasAligned = false;
+  var routeCompassBtn = null;
 
   function updateRouteCompassArrow() {
     if (!compassActive || !routeCompassArrow || routeCompassHeading == null || !currentRouteDest) return;
@@ -433,6 +434,7 @@
     if (window.WCLocate && WCLocate.relativeTurn) {
       var turn = WCLocate.relativeTurn(brg, routeCompassHeading);
       var aligned = !!(turn && turn.state === 'ahead');
+      if (routeCompassBtn) routeCompassBtn.classList.toggle('is-aligned', aligned);
       if (aligned && !routeCompassWasAligned && WCLocate.triggerAlignedFeedback) {
         WCLocate.triggerAlignedFeedback();
       }
@@ -445,7 +447,7 @@
     if (gpsDotMarker && map) { try { map.removeLayer(gpsDotMarker); } catch (e) {} gpsDotMarker = null; }
     if (window.WCLocate && WCLocate.stopCompass) WCLocate.stopCompass();
     if (window.WCVoiceNav && WCVoiceNav.stop) WCVoiceNav.stop();
-    compassActive = false; routeCompassHeading = null; routeCompassArrow = null; routeCompassWasAligned = false;
+    compassActive = false; routeCompassHeading = null; routeCompassArrow = null; routeCompassBtn = null; routeCompassWasAligned = false;
     if (map && pinClickHandler) { map.off('click', pinClickHandler); pinClickHandler = null; }
     if (pinMarker && markersLayer) { try { markersLayer.removeLayer(pinMarker); } catch (e) {} pinMarker = null; }
   }
@@ -1349,13 +1351,15 @@
       var cmpTxt = document.createElement('span'); cmpTxt.textContent = nt(compassActive ? 'compassOn' : 'compassBtn');
       cmpBtn.appendChild(cmpArrow); cmpBtn.appendChild(cmpTxt);
       routeCompassArrow = cmpArrow;
+      routeCompassBtn = cmpBtn;
       updateRouteCompassArrow();
       cmpBtn.addEventListener('click', function () {
         if (compassActive) {
-          WCLocate.stopCompass(); compassActive = false; routeCompassHeading = null;
-          cmpBtn.classList.remove('on'); cmpTxt.textContent = nt('compassBtn'); cmpArrow.style.transform = '';
+          WCLocate.stopCompass(); compassActive = false; routeCompassHeading = null; routeCompassWasAligned = false;
+          cmpBtn.classList.remove('on'); cmpBtn.classList.remove('is-aligned'); cmpTxt.textContent = nt('compassBtn'); cmpArrow.style.transform = '';
           return;
         }
+        if (WCLocate.unlockAlignAudio) WCLocate.unlockAlignAudio();
         var warnedNoMag = false;
         WCLocate.startCompass(function (heading, info) {
           if (info && !info.absolute) {

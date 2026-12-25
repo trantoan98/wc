@@ -594,6 +594,7 @@
     if (loc() && loc().startCompass && typeof window !== 'undefined' && typeof window.DeviceOrientationEvent !== 'undefined') {
       cmpInfo.appendChild(mkBtn('btn ' + (compassOn ? 'btn-solid' : 'btn-line') + ' sf-cmp-btn', '🧭 ' + nt(compassOn ? 'compassOn' : 'compassBtn'), function () {
         if (compassOn) { stopCompass(); render(); return; }
+        if (loc().unlockAlignAudio) loc().unlockAlignAudio();
         loc().startCompass(function (h, info) {
           heading = h; compassAbsolute = !!(info && info.absolute); updateLiveCompass();
         }).then(function () { compassOn = true; render(); })
