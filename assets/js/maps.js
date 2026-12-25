@@ -287,7 +287,7 @@
   function makeCloseIcon() {
     var ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('aria-hidden', 'true');
-    var use = document.createElementNS(ns, 'use'); use.setAttribute('href', '#i-close');
+    var use = document.createElementNS(ns, 'use'); use.setAttribute('href', 'assets/icons/sprite.svg#i-close');
     svg.appendChild(use); return svg;
   }
   function hideAddrUI() { el.addrMsg.hidden = true; el.addrChoices.hidden = true; el.addrChoices.textContent = ''; }

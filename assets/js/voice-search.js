@@ -66,6 +66,132 @@
       asHint: 'Automatically turns off the microphone if no speech is heard for the selected seconds.',
       asOn: 'On',
       asOff: 'Off'
+    },
+    zh: {
+      btn: '语音输入日语地址',
+      listening: '正在聆听日语… 再次点击麦克风可关闭',
+      found: '已识别：“{q}” — 正在搜索…（麦克风保持开启）',
+      stopped: '已关闭麦克风',
+      silenceOff: '持续静音 {s} 秒，已自动关闭麦克风。',
+      unsupported: '当前浏览器不支持语音识别',
+      denied: '请允许麦克风权限以语音输入地址',
+      noMic: '设备上未检测到麦克风',
+      network: '语音识别需要网络连接',
+      empty: '未能听清，请再说一次',
+      asTitle: '静音时自动关闭麦克风',
+      asEnable: '无声音时自动关闭麦克风',
+      asSeconds: '自动关闭时间',
+      asHint: '在所选秒数内未检测到语音时自动关闭麦克风。',
+      asOn: '已开启',
+      asOff: '已关闭'
+    },
+    ko: {
+      btn: '일본어 주소 음성 입력',
+      listening: '일본어 듣는 중… 마이크 버튼을 다시 누르면 꺼집니다',
+      found: '인식됨: “{q}” — 검색 중… (마이크 유지)',
+      stopped: '마이크가 꺼졌습니다',
+      silenceOff: '{s}초 동안 음성이 없어 마이크를 자동으로 껐습니다.',
+      unsupported: '이 브라우저는 음성 인식을 지원하지 않습니다',
+      denied: '주소를 말하려면 마이크 권한을 허용해 주세요',
+      noMic: '기기에서 마이크를 찾을 수 없습니다',
+      network: '음성 인식에는 인터넷 연결이 필요합니다',
+      empty: '잘 들리지 않았습니다. 다시 말씀해 주세요',
+      asTitle: '무음 시 마이크 자동 끄기',
+      asEnable: '음성이 없을 때 마이크 자동으로 끄기',
+      asSeconds: '자동 종료 시간',
+      asHint: '설정한 시간 동안 음성이 감지되지 않으면 마이크를 자동으로 끕니다.',
+      asOn: '켜짐',
+      asOff: '꺼짐'
+    },
+    fil: {
+      btn: 'Sabihin ang Japanese address',
+      listening: 'Nakikinig sa Japanese… pindutin muli ang mic upang patayin',
+      found: 'Narinig: “{q}” — hinahanap… (nakabukas pa ang mic)',
+      stopped: 'Pinatay ang mikropono',
+      silenceOff: 'Awtomatikong pinatay ang mikropono pagkatapos ng {s}s na katahimikan.',
+      unsupported: 'Hindi suportado ang voice search sa browser na ito',
+      denied: 'Pakipayagan ang access sa mikropono',
+      noMic: 'Walang nakitang mikropono sa device na ito',
+      network: 'Kailangan ng koneksyon sa internet para sa voice recognition',
+      empty: 'Hindi malinaw ang narinig, pakisubukang sabihin muli',
+      asTitle: 'Awtomatikong patayin ang mic kapag tahimik',
+      asEnable: 'Patayin ang mic kapag walang tunog',
+      asSeconds: 'Patayin pagkatapos ng',
+      asHint: 'Awtomatikong papatayin ang mikropono kung walang boses sa napiling segundo.',
+      asOn: 'Naka-on',
+      asOff: 'Naka-off'
+    },
+    ne: {
+      btn: 'जापानी ठेगाना बोलेर खोज्नुहोस्',
+      listening: 'जापानी सुन्दैछ… बन्द गर्न माइक फेरि थिच्नुहोस्',
+      found: 'सुनियो: “{q}” — खोजिँदैछ… (माइक खुला छ)',
+      stopped: 'माइक्रोफोन बन्द गरियो',
+      silenceOff: '{s} सेकेन्डसम्म आवाज नआएकाले माइक्रोफोन स्वतः बन्द भयो।',
+      unsupported: 'यो ब्राउजरले आवाज पहिचान समर्थन गर्दैन',
+      denied: 'कृपया माइक्रोफोन अनुमति दिनुहोस्',
+      noMic: 'उपकरणमा माइक्रोफोन भेटिएन',
+      network: 'आवाज पहिचानका लागि इन्टरनेट आवश्यक छ',
+      empty: 'स्पष्ट सुनिएन, कृपया फेरि बोल्नुहोस्',
+      asTitle: 'मौन हुँदा माइक स्वतः बन्द गर्ने',
+      asEnable: 'आवाज नभएमा माइक स्वतः बन्द गर्नुहोस्',
+      asSeconds: 'बन्द हुने समय',
+      asHint: 'छानिएको सेकेन्डसम्म आवाज नआएमा माइक्रोफोन स्वतः बन्द हुन्छ।',
+      asOn: 'सक्रिय',
+      asOff: 'निष्क्रिय'
+    },
+    id: {
+      btn: 'Ucapkan alamat Jepang',
+      listening: 'Mendengarkan bahasa Jepang… ketuk mikrofon lagi untuk mematikan',
+      found: 'Terdengar “{q}” — mencari… (mikrofon tetap aktif)',
+      stopped: 'Mikrofon dimatikan',
+      silenceOff: 'Mikrofon dimatikan otomatis setelah {s} detik tanpa suara.',
+      unsupported: 'Browser ini belum mendukung pencarian suara',
+      denied: 'Harap izinkan akses mikrofon',
+      noMic: 'Mikrofon tidak ditemukan di perangkat ini',
+      network: 'Koneksi internet diperlukan untuk pengenalan suara',
+      empty: 'Kurang jelas, silakan ucapkan lagi',
+      asTitle: 'Matikan mikrofon otomatis saat senyap',
+      asEnable: 'Matikan mikrofon otomatis jika tidak ada suara',
+      asSeconds: 'Matikan setelah',
+      asHint: 'Mematikan mikrofon otomatis jika tidak ada suara selama detik yang dipilih.',
+      asOn: 'Aktif',
+      asOff: 'Nonaktif'
+    },
+    my: {
+      btn: 'ဂျပန်လိပ်စာကို အသံဖြင့်ပြောရန်',
+      listening: 'ဂျပန်ဘာသာ နားထောင်နေသည်… ပိတ်ရန် မိုက်ခလုတ်ကို ထပ်နှိပ်ပါ',
+      found: 'ကြားရသည် - “{q}” — ရှာနေသည်… (မိုက်ဖွင့်ထားဆဲ)',
+      stopped: 'မိုက်ကို ပိတ်လိုက်ပါပြီ',
+      silenceOff: '{s} စက္ကန့်အတွင်း အသံမကြားရသဖြင့် မိုက်ကို အလိုအလျောက်ပိတ်လိုက်ပါပြီ။',
+      unsupported: 'ဤဘရောက်ဇာသည် အသံဖြင့်ရှာဖွေမှုကို မပံ့ပိုးပါ',
+      denied: 'မိုက်ခွင့်ပြုချက် ပေးပါ',
+      noMic: 'စက်တွင် မိုက်မတွေ့ပါ',
+      network: 'အသံမှတ်မိစနစ်အတွက် အင်တာနက်လိုအပ်သည်',
+      empty: 'ရှင်းလင်းစွာမကြားရပါ၊ ထပ်ပြောကြည့်ပါ',
+      asTitle: 'အသံတိတ်လျှင် မိုက်အလိုအလျောက်ပိတ်ရန်',
+      asEnable: 'အသံမရှိလျှင် မိုက်အလိုအလျောက်ပိတ်ခြင်း ဖွင့်ရန်',
+      asSeconds: 'ပိတ်မည့်အချိန်',
+      asHint: 'ရွေးထားသောစက္ကန့်အတွင်း စကားသံမကြားရလျှင် မိုက်ကို အလိုအလျောက်ပိတ်မည်။',
+      asOn: 'ဖွင့်ထား',
+      asOff: 'ပိတ်ထား'
+    },
+    'pt-BR': {
+      btn: 'Falar endereço em japonês',
+      listening: 'Ouvindo em japonês… toque no microfone novamente para parar',
+      found: 'Ouvido “{q}” — buscando… (microfone continua ligado)',
+      stopped: 'Microfone desligado',
+      silenceOff: 'Microfone desligado após {s}s de silêncio.',
+      unsupported: 'Este navegador não suporta busca por voz',
+      denied: 'Permita o acesso ao microfone',
+      noMic: 'Nenhum microfone encontrado neste dispositivo',
+      network: 'É necessária conexão à internet para reconhecimento de voz',
+      empty: 'Não foi possível ouvir claramente, tente novamente',
+      asTitle: 'Desligar microfone no silêncio',
+      asEnable: 'Desligar microfone automaticamente sem som',
+      asSeconds: 'Desligar após',
+      asHint: 'Desliga o microfone automaticamente se nenhuma fala for ouvida pelo tempo escolhido.',
+      asOn: 'Ativado',
+      asOff: 'Desativado'
     }
   };
 
@@ -121,9 +247,17 @@
 
   function getLang(overrideLang) {
     if (overrideLang && LABELS[overrideLang]) return overrideLang;
+    if (overrideLang) {
+      var ob = String(overrideLang).split('-')[0];
+      if (LABELS[ob]) return ob;
+    }
     try {
       var l = document.documentElement && document.documentElement.getAttribute('lang');
       if (l && LABELS[l]) return l;
+      if (l) {
+        var lb = String(l).split('-')[0];
+        if (LABELS[lb]) return lb;
+      }
     } catch (e) {}
     return 'vi';
   }

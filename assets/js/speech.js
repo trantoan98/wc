@@ -31,6 +31,8 @@
 
   var activeAudio = null;
   var missingAudio = Object.create(null);
+  /* Populate with generated phrase IDs (e.g. { where: true }) after running scripts/build_phrase_audio.py */
+  var AVAILABLE_AUDIO = Object.create(null);
 
   function speakTts(text) {
     if (!canSpeak) return;
@@ -64,7 +66,9 @@
 
   function say(text, phraseId) {
     stopAudio();
-    if (phraseId && typeof Audio === 'function' && !missingAudio[phraseId]) {
+    var hasPrebuilt = !!(phraseId && (AVAILABLE_AUDIO[phraseId] ||
+      (typeof window !== 'undefined' && window.WCPhraseAudioIds && window.WCPhraseAudioIds[phraseId])));
+    if (hasPrebuilt && typeof Audio === 'function' && !missingAudio[phraseId]) {
       try {
         var a = new Audio('assets/audio/phrases/' + encodeURIComponent(phraseId) + '.mp3');
         activeAudio = a;
@@ -119,7 +123,7 @@
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('aria-hidden', 'true');
     var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#' + id);
+    use.setAttribute('href', 'assets/icons/sprite.svg#' + id);
     svg.appendChild(use);
     return svg;
   }

@@ -24,9 +24,17 @@
 
   function getLang(lang) {
     if (lang && LABELS[lang]) return lang;
+    if (lang) {
+      var lb = String(lang).split('-')[0];
+      if (LABELS[lb]) return lb;
+    }
     try {
       var docLang = document.documentElement && document.documentElement.getAttribute('lang');
       if (docLang && LABELS[docLang]) return docLang;
+      if (docLang) {
+        var db = String(docLang).split('-')[0];
+        if (LABELS[db]) return db;
+      }
     } catch (e) {}
     return 'vi';
   }

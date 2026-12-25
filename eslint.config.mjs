@@ -34,6 +34,11 @@ export default [
         clearInterval: 'readonly',
         requestAnimationFrame: 'readonly',
         cancelAnimationFrame: 'readonly',
+        matchMedia: 'readonly',
+        Image: 'readonly',
+        DeviceOrientationEvent: 'readonly',
+        screen: 'readonly',
+        MutationObserver: 'readonly',
         confirm: 'readonly',
         console: 'readonly',
         globalThis: 'readonly',
@@ -65,7 +70,7 @@ export default [
       }
     },
     rules: {
-      'no-unused-vars': ['warn', { args: 'none' }],
+      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
       'no-undef': 'error',
       'no-redeclare': 'error',
       'eqeqeq': ['warn', 'smart'],
@@ -83,14 +88,17 @@ export default [
         console: 'readonly',
         Buffer: 'readonly',
         URL: 'readonly',
+        URLSearchParams: 'readonly',
         fetch: 'readonly',
         setTimeout: 'readonly',
-        clearTimeout: 'readonly'
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly'
       }
     },
     rules: {
       'no-undef': 'error',
-      'no-unused-vars': ['warn', { args: 'none' }]
+      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }]
     }
   }
 ];

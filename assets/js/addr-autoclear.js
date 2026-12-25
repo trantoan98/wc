@@ -31,6 +31,62 @@
       hint: 'After typing or searching, the address box clears automatically after the selected seconds.',
       on: 'On',
       off: 'Off'
+    },
+    zh: {
+      title: '自动清除已输入地址',
+      enable: '开启地址栏自动清除',
+      seconds: '清除延迟',
+      hint: '停止输入或完成搜索后，地址输入框会在所选秒数后自动清空。',
+      on: '已开启',
+      off: '已关闭'
+    },
+    ko: {
+      title: '입력 주소 자동 지우기',
+      enable: '주소 입력창 자동 지우기 켜기',
+      seconds: '지우기 대기 시간',
+      hint: '입력이나 검색을 마친 후 설정한 시간이 지나면 주소 입력창이 자동으로 비워집니다.',
+      on: '켜짐',
+      off: '꺼짐'
+    },
+    fil: {
+      title: 'Awtomatikong burahin ang address',
+      enable: 'Awtomatikong linisin ang kahon ng address',
+      seconds: 'Burahin pagkatapos ng',
+      hint: 'Pagkatapos mag-type o maghanap, awtomatikong mabubura ang address pagkatapos ng napiling segundo.',
+      on: 'Naka-on',
+      off: 'Naka-off'
+    },
+    ne: {
+      title: 'ठेगाना स्वतः खाली गर्नुहोस्',
+      enable: 'ठेगाना बक्स स्वतः खाली गर्ने',
+      seconds: 'खाली हुने समय',
+      hint: 'टाइप वा खोज सकिएपछि छानिएको सेकेन्डपछि ठेगाना बक्स स्वतः खाली हुन्छ।',
+      on: 'सक्रिय',
+      off: 'निष्क्रिय'
+    },
+    id: {
+      title: 'Hapus otomatis kolom alamat',
+      enable: 'Aktifkan hapus otomatis alamat',
+      seconds: 'Hapus setelah',
+      hint: 'Setelah selesai mengetik atau mencari, kolom alamat akan kosong otomatis sesuai detik yang dipilih.',
+      on: 'Aktif',
+      off: 'Nonaktif'
+    },
+    my: {
+      title: 'ရိုက်ထည့်ထားသောလိပ်စာ အလိုအလျောက်ဖျက်ရန်',
+      enable: 'လိပ်စာအကွက် အလိုအလျောက်ဖျက်ခြင်း ဖွင့်ရန်',
+      seconds: 'ဖျက်မည့်အချိန်',
+      hint: 'ရိုက်ထည့်ပြီး သို့မဟုတ် ရှာဖွေပြီးနောက် ရွေးထားသောစက္ကန့်ပြည့်လျှင် လိပ်စာအကွက် အလိုအလျောက်ရှင်းသွားမည်။',
+      on: 'ဖွင့်ထား',
+      off: 'ပိတ်ထား'
+    },
+    'pt-BR': {
+      title: 'Limpar endereço automaticamente',
+      enable: 'Limpar campo de endereço automaticamente',
+      seconds: 'Limpar após',
+      hint: 'Após digitar ou buscar, o campo de endereço é limpo automaticamente depois dos segundos escolhidos.',
+      on: 'Ativado',
+      off: 'Desativado'
     }
   };
 
@@ -40,16 +96,24 @@
 
   function getLang(lang) {
     if (lang && LABELS[lang]) return lang;
+    if (lang) {
+      var lb = String(lang).split('-')[0];
+      if (LABELS[lb]) return lb;
+    }
     try {
       var dl = document.documentElement && document.documentElement.getAttribute('lang');
       if (dl && LABELS[dl]) return dl;
+      if (dl) {
+        var db = String(dl).split('-')[0];
+        if (LABELS[db]) return db;
+      }
     } catch (e) {}
     return 'vi';
   }
 
   function lbl(key, lang) {
     var l = getLang(lang);
-    return (LABELS[l] && LABELS[l][key]) || LABELS.vi[key] || key;
+    return (LABELS[l] && LABELS[l][key]) || LABELS.en[key] || key;
   }
 
   function clampSec(val) {

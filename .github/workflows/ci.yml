@@ -36,11 +36,10 @@ jobs:
       - name: Verify Python builder syntax
         run: python3 -m py_compile scripts/build_toilets.py scripts/build_stations.py scripts/build_station_floors.py scripts/build_phrase_audio.py scripts/build_shelters.py
 
-      - name: Check ESLint syntax & config
-        run: node -e "import('./eslint.config.mjs').then(m => { if (!Array.isArray(m.default)) process.exit(1); console.log('eslint config ok'); })"
+      - name: Run ESLint
+        run: npm run lint
 
       - name: Install Playwright & run E2E smoke test
-        continue-on-error: true
         run: |
           pip install --quiet playwright
           python3 -m playwright install --with-deps chromium

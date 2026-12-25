@@ -137,6 +137,7 @@
     if (window.WCSpeech) WCSpeech.onLanguageChange();
     if (window.WCWeather) WCWeather.onLanguageChange();
     if (window.WCFavorites) WCFavorites.onLanguageChange();
+    if (window.WCA11y && typeof window.WCA11y.apply === 'function') window.WCA11y.apply();
     if (window.WCOfflinePacks) WCOfflinePacks.onLanguageChange();
     if (lastNearOrigin && lastNearItems) renderNearToilets(lastNearOrigin, lastNearItems, lastNearRegion);
   }
@@ -925,10 +926,8 @@
   syncNet();
 
   /* 4-tab shell synced across bottom mobile thumb-nav and top tablet/desktop app-tabs */
-  var currentTab = 'wc';
   function switchTab(tab, opts) {
     if (tab !== 'wc' && tab !== 'phrases' && tab !== 'weather' && tab !== 'personal') tab = 'wc';
-    currentTab = tab;
     $$('[data-panel]').forEach(function (sec) {
       var active = sec.getAttribute('data-panel') === tab;
       sec.hidden = !active;

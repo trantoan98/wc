@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'wc-v31';
+  var APP_VERSION = 'wc-v32';
   var FEEDBACK_REPO = 'https://github.com/trantoan98/wc/issues/new';
   var KEYS = {
     theme: 'wc-theme',
@@ -449,9 +449,16 @@
     var GROUP_LABELS = {
       vi: { display: '🎨 Giao diện & Trợ năng', saved: '⭐ Địa điểm, Ghi chú & Lịch sử', search: '🔍 Tìm kiếm, Micro & Màn hình chính', data: '💾 Ngoại tuyến, Sao lưu & Góp ý' },
       ja: { display: '🎨 表示・アクセシビリティ', saved: '⭐ 保存済み・メモ・履歴', search: '🔍 検索・マイク・ホーム設定', data: '💾 オフライン・バックアップ・要望' },
-      en: { display: '🎨 Display & Accessibility', saved: '⭐ Saved Places, Notes & History', search: '🔍 Search, Mic & Home Layout', data: '💾 Offline, Backup & Feedback' }
+      en: { display: '🎨 Display & Accessibility', saved: '⭐ Saved Places, Notes & History', search: '🔍 Search, Mic & Home Layout', data: '💾 Offline, Backup & Feedback' },
+      zh: { display: '🎨 显示与无障碍', saved: '⭐ 收藏、备注与历史记录', search: '🔍 搜索、语音与主页布局', data: '💾 离线、备份与反馈' },
+      ko: { display: '🎨 화면 및 접근성', saved: '⭐ 즐겨찾기·메모·기록', search: '🔍 검색·마이크·홈 화면 설정', data: '💾 오프라인·백업·의견 보내기' },
+      fil: { display: '🎨 Display at Accessibility', saved: '⭐ Mga Naka-save, Tala at Kasaysayan', search: '🔍 Paghahanap, Mikropono at Home', data: '💾 Offline, Backup at Feedback' },
+      ne: { display: '🎨 प्रदर्शन र पहुँचयोग्यता', saved: '⭐ सुरक्षित स्थान, नोट र इतिहास', search: '🔍 खोज, माइक र होम लेआउट', data: '💾 अफलाइन, ब्याकअप र सुझाव' },
+      id: { display: '🎨 Tampilan & Aksesibilitas', saved: '⭐ Tersimpan, Catatan & Riwayat', search: '🔍 Pencarian, Mikrofon & Beranda', data: '💾 Offline, Cadangan & Masukan' },
+      my: { display: '🎨 ပြသမှုနှင့် အသုံးပြုလွယ်ကူမှု', saved: '⭐ သိမ်းထားသည်၊ မှတ်စုနှင့် မှတ်တမ်း', search: '🔍 ရှာဖွေမှု၊ မိုက်နှင့် ပင်မစာမျက်နှာ', data: '💾 အော့ဖ်လိုင်း၊ အရန်သိမ်းနှင့် အကြံပြုချက်' },
+      'pt-BR': { display: '🎨 Exibição e Acessibilidade', saved: '⭐ Favoritos, Notas e Histórico', search: '🔍 Busca, Microfone e Tela Inicial', data: '💾 Offline, Backup e Feedback' }
     };
-    var gMap = GROUP_LABELS[gLang] || GROUP_LABELS.vi;
+    var gMap = GROUP_LABELS[gLang] || GROUP_LABELS[String(gLang || '').split('-')[0]] || GROUP_LABELS.en;
     function makeGroup(id, key) {
       var det = document.createElement('details');
       det.className = 'p-group';

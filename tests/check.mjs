@@ -120,7 +120,8 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
   for (const m of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const val = m[1];
     if (/^(?:https?:|#|mailto:|tel:|data:)/.test(val)) continue;
-    assert.ok(exists(val), `Missing local reference in index.html: ${val}`);
+    const localPath = val.split('#')[0];
+    assert.ok(exists(localPath), `Missing local reference in index.html: ${val}`);
   }
   const scripts = [...html.matchAll(/<script\s+defer\s+src="([^"]+)"><\/script>/g)].map((m) => m[1]);
   assert.deepEqual(scripts, [
@@ -158,15 +159,16 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
   assert.match(html, /https:\/\/trantoan98\.github\.io\/wc\/assets\/icons\/og-image\.png/);
 });
 
-// 6. SVG symbols cover all <use href="#..."> and makeSvg(...) calls
+// 6. SVG symbols cover all <use href="assets/icons/sprite.svg#..."> and makeSvg(...) calls
 test('All SVG <use> and JS icon references match defined <symbol> IDs', () => {
   const html = read('index.html');
-  const defined = new Set([...html.matchAll(/<symbol\s+id="([^"]+)"/g)].map((m) => m[1]));
-  const used = new Set([...html.matchAll(/<use\s+href="#([^"]+)"/g)].map((m) => m[1]));
+  const sprite = read('assets/icons/sprite.svg');
+  const defined = new Set([...sprite.matchAll(/<symbol\s+id="([^"]+)"/g)].map((m) => m[1]));
+  const used = new Set([...html.matchAll(/<use\s+href="(?:assets\/icons\/sprite\.svg)?#([^"]+)"/g)].map((m) => m[1]));
   for (const rel of JS_FILES) {
     const code = read(rel);
-    for (const m of code.matchAll(/makeSvg\('([^']+)'\)|iconSvg\('([^']+)'\)/g)) {
-      used.add(m[1] || m[2]);
+    for (const m of code.matchAll(/makeSvg\('([^']+)'\)|iconSvg\('([^']+)'\)|assets\/icons\/sprite\.svg#([a-zA-Z0-9_-]+)/g)) {
+      used.add(m[1] || m[2] || m[3]);
     }
   }
   for (const id of used) {
@@ -832,7 +834,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v31'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v32'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1939,8 +1941,8 @@ test('wc-v29 fixes: station-floors 1-Kanji search, floor reset, access-only head
   const favSrc = read('assets/js/favorites.js');
   const swSrc = read('sw.js');
 
-  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v31'/);
-  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v31'/);
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v32'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v32'/);
 
   // 1. 1-char Kanji search inside station-floors picker
   assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
@@ -2076,7 +2078,7 @@ await testAsync('Full app boot initializes all modules without throwing and urge
 
   sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
   sb.WCFavorites.renderIfDirty();
-  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v31'));
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v32'));
 });
 
 // 41. wc-v30 fixes: CSP fonts/Leaflet/PMTiles, SW/app version bump, and real PMTiles/XYZ map layer wiring
@@ -2249,6 +2251,52 @@ test('wc-v31 fixes (#4-#9): auto-clear, Camera OCR edit/langPref, accordion pres
   for (const cat of ['evacuationShelter', 'aed', 'drinkingWater', 'coinLocker', 'freeWifi', 'smokingArea']) {
     assert.ok(fav.DEFAULT_GRID_ORDER.includes(cat), `DEFAULT_GRID_ORDER missing ${cat}`);
   }
+});
+
+// 43. wc-v32 fixes (#10-#13): external SVG sprite, 10-lang translations + skip-link sync, speech zero-404 guard, real CI lint & strict E2E
+test('wc-v32 fixes (#10-#13): external sprite.svg (<45KB HTML), 10-lang i18n + WCA11y.apply, zero-404 speech guard, CI lint & E2E', () => {
+  const html = read('index.html');
+  const htmlSize = fs.statSync(path.join(ROOT, 'index.html')).size;
+  const swSrc = read('sw.js');
+  const appSrc = read('assets/js/app.js');
+  const spSrc = read('assets/js/speech.js');
+  const camSrc = read('assets/js/camera.js');
+  const vsSrc = read('assets/js/voice-search.js');
+  const acSrc = read('assets/js/addr-autoclear.js');
+  const omSrc = read('assets/js/offline-map.js');
+  const favSrc = read('assets/js/favorites.js');
+  const ciSrc = read('.github/workflows/ci.yml');
+  const a11y = require(path.join(ROOT, 'assets/js/a11y.js'));
+  const om = require(path.join(ROOT, 'assets/js/offline-map.js'));
+
+  // #10: External SVG sprite extracted, index.html lean (<45KB), sprite precached in SW
+  assert.ok(exists('assets/icons/sprite.svg'), 'Missing external assets/icons/sprite.svg');
+  assert.ok(htmlSize < 45000, `Expected index.html <45KB after sprite extraction, got ${htmlSize} bytes`);
+  assert.doesNotMatch(html, /<symbol\s+id="/, 'index.html should no longer inline <symbol> definitions');
+  assert.ok(swSrc.includes("'assets/icons/sprite.svg'"), 'sw.js CORE missing assets/icons/sprite.svg');
+
+  // #11: All 10 languages present in camera, voice-search, addr-autoclear, offline-map, favorites GROUP_LABELS; WCA11y.apply called in applyPack & handles zh-CN
+  for (const lang of LANGS) {
+    const keyPattern = lang.includes('-') ? new RegExp(`'${lang}':\\s*\\{`) : new RegExp(`\\b${lang}:\\s*\\{`);
+    assert.match(camSrc, keyPattern, `camera.js missing language ${lang}`);
+    assert.match(vsSrc, keyPattern, `voice-search.js missing language ${lang}`);
+    assert.match(acSrc, keyPattern, `addr-autoclear.js missing language ${lang}`);
+    assert.match(omSrc, keyPattern, `offline-map.js missing language ${lang}`);
+    assert.match(favSrc, keyPattern, `favorites.js GROUP_LABELS missing language ${lang}`);
+  }
+  assert.match(appSrc, /function\s+applyPack[\s\S]{0,1600}WCA11y\.apply/);
+  assert.equal(a11y.label('skip', 'zh-CN'), '跳至主要内容');
+  assert.equal(a11y.label('skip', 'pt-BR'), 'Pular para o conteúdo principal');
+  assert.equal(om.label('title', 'zh-CN'), '离线底图 (PMTiles / XYZ)');
+  assert.equal(om.label('title', 'my'), 'အော့ဖ်လိုင်း အခြေခံမြေပုံ (PMTiles / XYZ)');
+
+  // #12: speech.js gates MP3 fetch on AVAILABLE_AUDIO so no 404 requests fire when no MP3s exist
+  assert.match(spSrc, /var\s+AVAILABLE_AUDIO\s*=/);
+  assert.match(spSrc, /if\s*\(hasPrebuilt\s*&&\s*typeof\s+Audio\s*===\s*'function'/);
+
+  // #13: CI actually runs ESLint and does not ignore Playwright E2E failures
+  assert.match(ciSrc, /npm run lint/);
+  assert.doesNotMatch(ciSrc, /continue-on-error:\s*true/);
 });
 
 if (process.exitCode) {

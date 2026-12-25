@@ -39,11 +39,6 @@
   } catch (e) {}
 
   function autoLabel(key) {
-    var lang = 'vi';
-    try {
-      var dl = document.documentElement && document.documentElement.getAttribute('lang');
-      if (dl === 'ja' || dl === 'en' || dl === 'vi') lang = dl;
-    } catch (e) {}
     var map = {
       vi: {
         toggle: 'Chụp tự động',
@@ -95,9 +90,137 @@
         matchFound: '✓ Address found! Confirm below to search WC now:',
         matchNotFound: '✗ Could not verify this address. Edit the text or retake.',
         confirmSearch: '✓ Confirm & find WC now'
+      },
+      zh: {
+        toggle: '自动拍摄',
+        delay: '自动拍摄等待时间',
+        gallery: '📁 从相册上传',
+        hold: '请保持手机稳定… {s}秒后自动拍摄',
+        ready: '画面稳定后将自动拍摄',
+        warming: '⏳ 正在预加载快速 OCR 引擎…',
+        aiReady: '✓ OCR 引擎已就绪',
+        idleWarn: '为保护设备，若未拍摄，相机将在 {s}秒后自动关闭。',
+        idleKeep: '保持开启',
+        idleOff: '为保护设备，30秒未拍摄已自动关闭相机。点击“重拍”可重新打开。',
+        verifying: '⏳ 正在验证文字是否为地址并在地图中查找…',
+        notAddrChecking: '⚠️ 该文字可能不是完整地址 — 仍尝试搜索…',
+        matchFound: '✓ 已找到地址！确认后立即查找厕所：',
+        matchNotFound: '✗ 无法在地图上验证该地址，请修改文字或重拍。',
+        confirmSearch: '✓ 确认并立即找厕所'
+      },
+      ko: {
+        toggle: '자동 촬영',
+        delay: '자동 촬영 대기 시간',
+        gallery: '📁 갤러리에서 업로드',
+        hold: '기기를 고정하세요… {s}초 후 자동 촬영',
+        ready: '화면이 안정되면 자동 촬영합니다',
+        warming: '⏳ 고속 OCR 엔진 사전 불러오는 중…',
+        aiReady: '✓ OCR 엔진 준비 완료',
+        idleWarn: '기기 보호를 위해 촬영하지 않으면 {s}초 후 카메라가 자동으로 꺼집니다.',
+        idleKeep: '계속 켜기',
+        idleOff: '기기 보호를 위해 30초간 촬영이 없어 카메라를 껐습니다. 다시 찍기를 눌러 재시작하세요.',
+        verifying: '⏳ 주소인지 확인하고 지도에서 검색 중…',
+        notAddrChecking: '⚠️ 완전한 주소가 아닐 수 있지만 검색을 시도합니다…',
+        matchFound: '✓ 주소를 찾았습니다! 선택 후 바로 화장실 검색:',
+        matchNotFound: '✗ 이 주소를 확인할 수 없습니다. 글자를 수정하거나 다시 찍어주세요.',
+        confirmSearch: '✓ 확인하고 바로 화장실 찾기'
+      },
+      fil: {
+        toggle: 'Auto-capture',
+        delay: 'Oras bago mag-auto-capture',
+        gallery: '📁 Mag-upload mula sa gallery',
+        hold: 'Huwag igalaw… awtomatikong kukuha sa {s}s',
+        ready: 'Handang mag-auto-capture kapag hindi gumagalaw',
+        warming: '⏳ Inihahanda ang mabilis na OCR engine…',
+        aiReady: '✓ Handa na ang OCR engine',
+        idleWarn: 'Awtomatikong mamamatay ang camera sa {s}s kung hindi gagamitin upang maprotektahan ang device.',
+        idleKeep: 'Panatilihing bukas',
+        idleOff: 'Pinatay ang camera pagkatapos ng 30s na walang kuha upang maprotektahan ang device. Pindutin ang Ulitin upang buksan muli.',
+        verifying: '⏳ Sinusuri kung address ang teksto at hinahanap sa mapa…',
+        notAddrChecking: '⚠️ Mukhang hindi kumpletong address — sinusubukan pa ring hanapin…',
+        matchFound: '✓ Nahanap ang address! Kumpirmahin sa ibaba upang maghanap agad ng CR:',
+        matchNotFound: '✗ Hindi maberipika ang address na ito. I-edit ang teksto o kumuha muli.',
+        confirmSearch: '✓ Kumpirmahin at maghanap ng CR'
+      },
+      ne: {
+        toggle: 'स्वतः फोटो खिच्ने',
+        delay: 'स्वतः खिच्ने प्रतीक्षा समय',
+        gallery: '📁 ग्यालेरीबाट छान्नुहोस्',
+        hold: 'स्थिर राख्नुहोस्… {s} सेकेन्डमा स्वतः खिचिनेछ',
+        ready: 'स्थिर भएपछि स्वतः खिच्न तयार छ',
+        warming: '⏳ छिटो OCR इन्जिन लोड हुँदैछ…',
+        aiReady: '✓ OCR इन्जिन तयार छ',
+        idleWarn: 'उपकरण जोगाउन फोटो नखिचे {s} सेकेन्डमा क्यामेरा स्वतः बन्द हुनेछ।',
+        idleKeep: 'खुला राख्नुहोस्',
+        idleOff: 'उपकरण जोगाउन ३० सेकेन्डसम्म फोटो नखिचेकाले क्यामेरा बन्द गरियो। फेरि खोल्न पुन: खिच्नुहोस् थिच्नुहोस्।',
+        verifying: '⏳ यो ठेगाना हो कि होइन जाँच गरी नक्सामा खोजिँदैछ…',
+        notAddrChecking: '⚠️ यो पूर्ण ठेगाना नहुन सक्छ — तैपनि खोजिँदैछ…',
+        matchFound: '✓ ठेगाना भेटियो! शौचालय खोज्न तल पुष्टि गर्नुहोस्:',
+        matchNotFound: '✗ यो ठेगाना पुष्टि गर्न सकिएन। पाठ सच्याउनुहोस् वा फेरि खिच्नुहोस्।',
+        confirmSearch: '✓ पुष्टि गरी तुरुन्त शौचालय खोज्नुहोस्'
+      },
+      id: {
+        toggle: 'Foto otomatis',
+        delay: 'Jeda foto otomatis',
+        gallery: '📁 Unggah dari galeri',
+        hold: 'Tahan stabil… memotret otomatis dalam {s}d',
+        ready: 'Siap memotret otomatis saat kamera stabil',
+        warming: '⏳ Memuat mesin OCR cepat…',
+        aiReady: '✓ Mesin OCR siap',
+        idleWarn: 'Kamera akan mati otomatis dalam {s}d jika tidak dipakai demi menjaga perangkat.',
+        idleKeep: 'Tetap buka',
+        idleOff: 'Kamera dimatikan otomatis setelah 30 detik tanpa memotret demi menjaga perangkat. Ketuk Ulangi untuk membuka lagi.',
+        verifying: '⏳ Memeriksa alamat dan mencari di peta…',
+        notAddrChecking: '⚠️ Teks mungkin bukan alamat lengkap — tetap mencoba mencari…',
+        matchFound: '✓ Alamat ditemukan! Konfirmasi di bawah untuk cari WC sekarang:',
+        matchNotFound: '✗ Alamat tidak dapat diverifikasi. Ubah teks atau foto ulang.',
+        confirmSearch: '✓ Konfirmasi & cari WC sekarang'
+      },
+      my: {
+        toggle: 'အလိုအလျောက်ရိုက်ရန်',
+        delay: 'အလိုအလျောက်ရိုက်မည့် စောင့်ချိန်',
+        gallery: '📁 ဓာတ်ပုံပြခန်းမှ ရွေးရန်',
+        hold: 'ဖုန်းကိုငြိမ်အောင်ကိုင်ပါ… {s}စက္ကန့်အတွင်း အလိုအလျောက်ရိုက်မည်',
+        ready: 'ကင်မရာငြိမ်လျှင် အလိုအလျောက်ရိုက်ရန် အသင့်ဖြစ်သည်',
+        warming: '⏳ အမြန်စာဖတ်စနစ် (OCR) ကို ကြိုတင်ဖွင့်နေသည်…',
+        aiReady: '✓ စာဖတ်စနစ် အသင့်ဖြစ်ပါပြီ',
+        idleWarn: 'စက်ကိုကာကွယ်ရန် မရိုက်ပါက {s}စက္ကန့်အတွင်း ကင်မရာ အလိုအလျောက်ပိတ်မည်။',
+        idleKeep: 'ဆက်ဖွင့်ထားမည်',
+        idleOff: 'စက်ကိုကာကွယ်ရန် ၃၀ စက္ကန့်မရိုက်သဖြင့် ကင်မရာပိတ်လိုက်ပါပြီ။ ပြန်ဖွင့်ရန် ပြန်ရိုက်ရန်ကိုနှိပ်ပါ။',
+        verifying: '⏳ လိပ်စာဟုတ်မဟုတ် စစ်ဆေးပြီး မြေပုံတွင်ရှာနေသည်…',
+        notAddrChecking: '⚠️ လိပ်စာအပြည့်အစုံမဟုတ်ပုံရသော်လည်း ဆက်ရှာကြည့်နေသည်…',
+        matchFound: '✓ လိပ်စာတွေ့ပါပြီ! WC ချက်ချင်းရှာရန် အောက်တွင်အတည်ပြုပါ:',
+        matchNotFound: '✗ ဤလိပ်စာကို အတည်မပြုနိုင်ပါ။ စာသားပြင်ပါ သို့မဟုတ် ပြန်ရိုက်ပါ။',
+        confirmSearch: '✓ အတည်ပြုပြီး WC ချက်ချင်းရှာရန်'
+      },
+      'pt-BR': {
+        toggle: 'Captura automática',
+        delay: 'Tempo de espera da captura',
+        gallery: '📁 Enviar da galeria',
+        hold: 'Mantenha firme… capturando em {s}s',
+        ready: 'Pronto para capturar automaticamente ao estabilizar',
+        warming: '⏳ Pré-carregando mecanismo OCR rápido…',
+        aiReady: '✓ Mecanismo OCR pronto',
+        idleWarn: 'A câmera será desligada em {s}s se não for usada para proteger o dispositivo.',
+        idleKeep: 'Manter aberta',
+        idleOff: 'Câmera desligada após 30s sem captura para proteger o dispositivo. Toque em Repetir para reabrir.',
+        verifying: '⏳ Verificando se o texto é um endereço e buscando no mapa…',
+        notAddrChecking: '⚠️ O texto pode não ser um endereço completo — tentando buscar mesmo assim…',
+        matchFound: '✓ Endereço encontrado! Confirme abaixo para buscar banheiros agora:',
+        matchNotFound: '✗ Não foi possível verificar este endereço. Edite o texto ou tire outra foto.',
+        confirmSearch: '✓ Confirmar e buscar WC agora'
       }
     };
-    return (map[lang] && map[lang][key]) || map.vi[key] || key;
+    var lang = 'vi';
+    try {
+      var dl = document.documentElement && document.documentElement.getAttribute('lang');
+      if (dl && map[dl]) lang = dl;
+      else if (dl) {
+        var db = String(dl).split('-')[0];
+        if (map[db]) lang = db;
+      }
+    } catch (e) {}
+    return (map[lang] && map[lang][key]) || map.en[key] || key;
   }
 
   var pendingMatch = null;

@@ -53,14 +53,120 @@
       activeXyzBadge: 'Custom XYZ active',
       fallbackBadge: 'Offline grid (0 KB)',
       loadFailed: 'Could not load PMTiles renderer — falling back to default OSM'
+    },
+    zh: {
+      title: '离线底图 (PMTiles / XYZ)',
+      hint: '为遵守 OpenStreetMap 瓦片使用政策，本应用不会批量下载 OSM 瓦片。离线时会自动显示带车站名称的网格底图，您也可以填写自托管的 PMTiles 或 {z}/{x}/{y} 瓦片 URL 直接渲染。',
+      placeholder: 'https://example.com/japan.pmtiles',
+      save: '保存 URL',
+      clear: '清除',
+      saved: '已保存并应用底图 URL',
+      cleared: '已清除底图 URL，恢复默认 OSM',
+      invalid: 'URL 必须以 https:// 或 http:// 开头',
+      activeBadge: '正在使用 PMTiles',
+      activeXyzBadge: '正在使用自定义 XYZ',
+      fallbackBadge: '离线网格 (0 KB)',
+      loadFailed: '无法加载 PMTiles 渲染器，已回退到默认 OSM'
+    },
+    ko: {
+      title: '오프라인 기본 지도 (PMTiles / XYZ)',
+      hint: 'OSM 타일 사용 정책을 준수하기 위해 OSM 타일을 대량 다운로드하지 않습니다. 오프라인 시 역 이름이 표시된 그리드가 자동 표시되며, 자체 호스팅 PMTiles 또는 {z}/{x}/{y} 타일 URL을 설정할 수 있습니다.',
+      placeholder: 'https://example.com/japan.pmtiles',
+      save: 'URL 저장',
+      clear: '삭제',
+      saved: '기본 지도 URL이 저장되어 적용되었습니다',
+      cleared: '기본 지도 URL을 삭제하고 기본 OSM으로 복원했습니다',
+      invalid: 'URL은 https:// 또는 http://로 시작해야 합니다',
+      activeBadge: 'PMTiles 사용 중',
+      activeXyzBadge: '사용자 지정 XYZ 사용 중',
+      fallbackBadge: '오프라인 그리드 (0 KB)',
+      loadFailed: 'PMTiles 렌더러를 불러올 수 없어 기본 OSM을 표시합니다'
+    },
+    fil: {
+      title: 'Offline na Base Map (PMTiles / XYZ)',
+      hint: 'Bilang pagsunod sa patakaran ng OpenStreetMap, hindi nagda-download nang maramihan ng OSM tiles ang app. Kapag offline, awtomatikong lalabas ang grid na may pangalan ng estasyon. Maaari ka ring maglagay ng sariling PMTiles o {z}/{x}/{y} tile URL.',
+      placeholder: 'https://example.com/japan.pmtiles',
+      save: 'I-save ang URL',
+      clear: 'Burahin',
+      saved: 'Na-save at nailapat ang base map URL',
+      cleared: 'Nabura ang base map URL — bumalik sa default na OSM',
+      invalid: 'Dapat magsimula ang URL sa https:// o http://',
+      activeBadge: 'Aktibo ang PMTiles',
+      activeXyzBadge: 'Aktibo ang custom XYZ',
+      fallbackBadge: 'Offline grid (0 KB)',
+      loadFailed: 'Hindi ma-load ang PMTiles renderer — bumalik sa default na OSM'
+    },
+    ne: {
+      title: 'अफलाइन आधार नक्सा (PMTiles / XYZ)',
+      hint: 'OpenStreetMap नीति पालना गर्न एपले OSM टाइलहरू एकैचोटि डाउनलोड गर्दैन। अफलाइन हुँदा स्टेसन नामसहितको ग्रिड स्वतः देखिन्छ। तपाईं आफ्नो PMTiles वा {z}/{x}/{y} टाइल URL पनि राख्न सक्नुहुन्छ।',
+      placeholder: 'https://example.com/japan.pmtiles',
+      save: 'URL सुरक्षित गर्नुहोस्',
+      clear: 'हटाउनुहोस्',
+      saved: 'आधार नक्सा URL सुरक्षित र लागू भयो',
+      cleared: 'आधार नक्सा URL हटाइयो — पूर्वनिर्धारित OSM मा फर्कियो',
+      invalid: 'URL https:// वा http:// बाट सुरु हुनुपर्छ',
+      activeBadge: 'PMTiles सक्रिय',
+      activeXyzBadge: 'अनुकूल XYZ सक्रिय',
+      fallbackBadge: 'अफलाइन ग्रिड (0 KB)',
+      loadFailed: 'PMTiles रेन्डरर लोड भएन — पूर्वनिर्धारित OSM देखाइँदैछ'
+    },
+    id: {
+      title: 'Peta Dasar Offline (PMTiles / XYZ)',
+      hint: 'Untuk mematuhi kebijakan OpenStreetMap, aplikasi tidak mengunduh tile OSM secara massal. Saat offline, kisi peta dengan nama stasiun tampil otomatis. Anda juga dapat memasang URL PMTiles atau tile {z}/{x}/{y} sendiri.',
+      placeholder: 'https://example.com/japan.pmtiles',
+      save: 'Simpan URL',
+      clear: 'Hapus',
+      saved: 'URL peta dasar disimpan dan diterapkan',
+      cleared: 'URL peta dasar dihapus — kembali ke OSM bawaan',
+      invalid: 'URL harus diawali dengan https:// atau http://',
+      activeBadge: 'PMTiles aktif',
+      activeXyzBadge: 'XYZ kustom aktif',
+      fallbackBadge: 'Kisi offline (0 KB)',
+      loadFailed: 'Gagal memuat renderer PMTiles — kembali ke OSM bawaan'
+    },
+    my: {
+      title: 'အော့ဖ်လိုင်း အခြေခံမြေပုံ (PMTiles / XYZ)',
+      hint: 'OpenStreetMap မူဝါဒကို လိုက်နာရန် OSM tile များကို အစုလိုက် ဒေါင်းလုဒ်မလုပ်ပါ။ အင်တာနက်ပြတ်ချိန်တွင် ဘူတာအမည်ပါ ဇယားကွက် အလိုအလျောက်ပေါ်မည်။ ကိုယ်ပိုင် PMTiles သို့မဟုတ် {z}/{x}/{y} URL ကိုလည်း ထည့်သုံးနိုင်သည်။',
+      placeholder: 'https://example.com/japan.pmtiles',
+      save: 'URL သိမ်းရန်',
+      clear: 'ဖျက်ရန်',
+      saved: 'အခြေခံမြေပုံ URL ကို သိမ်းပြီး အသုံးပြုထားပါပြီ',
+      cleared: 'အခြေခံမြေပုံ URL ကို ဖျက်ပြီး မူလ OSM သို့ ပြန်ပြောင်းပါပြီ',
+      invalid: 'URL သည် https:// သို့မဟုတ် http:// ဖြင့် စတင်ရမည်',
+      activeBadge: 'PMTiles အသုံးပြုနေသည်',
+      activeXyzBadge: 'စိတ်ကြိုက် XYZ အသုံးပြုနေသည်',
+      fallbackBadge: 'အော့ဖ်လိုင်း ဇယားကွက် (0 KB)',
+      loadFailed: 'PMTiles မဖွင့်နိုင်ပါ — မူလ OSM ကို ပြန်သုံးနေသည်'
+    },
+    'pt-BR': {
+      title: 'Mapa base offline (PMTiles / XYZ)',
+      hint: 'Para respeitar a política do OpenStreetMap, o app não baixa tiles OSM em massa. Offline, uma grade com nomes de estações aparece automaticamente. Você também pode configurar uma URL PMTiles ou {z}/{x}/{y} própria.',
+      placeholder: 'https://example.com/japan.pmtiles',
+      save: 'Salvar URL',
+      clear: 'Limpar',
+      saved: 'URL do mapa base salva e aplicada',
+      cleared: 'URL do mapa base removida — voltou ao OSM padrão',
+      invalid: 'A URL deve começar com https:// ou http://',
+      activeBadge: 'PMTiles ativo',
+      activeXyzBadge: 'XYZ personalizado ativo',
+      fallbackBadge: 'Grade offline (0 KB)',
+      loadFailed: 'Não foi possível carregar o renderizador PMTiles — usando OSM padrão'
     }
   };
 
   function getLang(lang) {
     if (lang && LABELS[lang]) return lang;
+    if (lang) {
+      var lb = String(lang).split('-')[0];
+      if (LABELS[lb]) return lb;
+    }
     try {
       var dl = document.documentElement && document.documentElement.getAttribute('lang');
       if (dl && LABELS[dl]) return dl;
+      if (dl) {
+        var db = String(dl).split('-')[0];
+        if (LABELS[db]) return db;
+      }
     } catch (e) {}
     return 'vi';
   }
