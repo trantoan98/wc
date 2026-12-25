@@ -130,8 +130,60 @@
     return null;
   }
 
+  var alignAudioCtx = null;
+  var lastAlignCueAt = 0;
+
+  function unlockAlignAudio() {
+    if (typeof window === 'undefined') return null;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!alignAudioCtx) alignAudioCtx = new Ctx();
+      if (alignAudioCtx.state === 'suspended' && typeof alignAudioCtx.resume === 'function') {
+        alignAudioCtx.resume().catch(function () {});
+      }
+      return alignAudioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playAlignedBeep() {
+    var ctx = unlockAlignAudio();
+    if (!ctx) return false;
+    try {
+      var t0 = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, t0);
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.13);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.14);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function triggerAlignedFeedback() {
+    var nowMs = Date.now();
+    if (nowMs - lastAlignCueAt <= 1200) return false;
+    lastAlignCueAt = nowMs;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate([70, 40, 70]); } catch (e) {}
+    }
+    playAlignedBeep();
+    return true;
+  }
+
   function startCompass(onHeading) {
     stopCompass();
+    unlockAlignAudio();
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
       return Promise.reject(new Error('no_compass'));
     }
@@ -193,7 +245,10 @@
     smoothAngle: smoothAngle,
     unwrapAngle: unwrapAngle,
     relativeTurn: relativeTurn,
-    extractHeadingInfo: extractHeadingInfo
+    extractHeadingInfo: extractHeadingInfo,
+    unlockAlignAudio: unlockAlignAudio,
+    playAlignedBeep: playAlignedBeep,
+    triggerAlignedFeedback: triggerAlignedFeedback
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

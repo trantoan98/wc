@@ -421,13 +421,23 @@
     });
   }
 
+  var routeCompassWasAligned = false;
+
   function updateRouteCompassArrow() {
     if (!compassActive || !routeCompassArrow || routeCompassHeading == null || !currentRouteDest) return;
     var refOrg = (watchId !== null && originGps) ? originGps : currentRouteOrigin;
     if (!refOrg) return;
     var brg = bearingDeg(refOrg.lat, refOrg.lon, currentRouteDest.lat, currentRouteDest.lon);
     var rel = (brg - routeCompassHeading + 360) % 360;
-    routeCompassArrow.style.transform = 'rotate(' + rel.toFixed(0) + 'deg)';
+    routeCompassArrow.style.transform = 'rotate(' + rel.toFixed(1) + 'deg)';
+    if (window.WCLocate && WCLocate.relativeTurn) {
+      var turn = WCLocate.relativeTurn(brg, routeCompassHeading);
+      var aligned = !!(turn && turn.state === 'ahead');
+      if (aligned && !routeCompassWasAligned && WCLocate.triggerAlignedFeedback) {
+        WCLocate.triggerAlignedFeedback();
+      }
+      routeCompassWasAligned = aligned;
+    }
   }
 
   function stopFollowGps() {
@@ -435,7 +445,7 @@
     if (gpsDotMarker && map) { try { map.removeLayer(gpsDotMarker); } catch (e) {} gpsDotMarker = null; }
     if (window.WCLocate && WCLocate.stopCompass) WCLocate.stopCompass();
     if (window.WCVoiceNav && WCVoiceNav.stop) WCVoiceNav.stop();
-    compassActive = false; routeCompassHeading = null; routeCompassArrow = null;
+    compassActive = false; routeCompassHeading = null; routeCompassArrow = null; routeCompassWasAligned = false;
     if (map && pinClickHandler) { map.off('click', pinClickHandler); pinClickHandler = null; }
     if (pinMarker && markersLayer) { try { markersLayer.removeLayer(pinMarker); } catch (e) {} pinMarker = null; }
   }

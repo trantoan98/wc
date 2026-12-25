@@ -400,8 +400,8 @@
       liveRefs.topMarker.classList.toggle('is-aligned', aligned);
       liveRefs.topMarker.textContent = live ? ('▲ ' + nt('compassPhoneFront')) : ('▲ ' + mt('dirN') + ' (N)');
     }
-    if (aligned && !wasAligned && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try { navigator.vibrate(35); } catch (e) {}
+    if (aligned && !wasAligned && loc() && loc().triggerAlignedFeedback) {
+      loc().triggerAlignedFeedback();
     }
     wasAligned = aligned;
 
