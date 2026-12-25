@@ -623,6 +623,10 @@
 <input id="cam-auto-delay" class="a11y-size-slider cam-delay-slider" type="range" min="2" max="10" step="1" value="4">
 </div>
 <p id="cam-engine-badge" class="cam-engine-badge" role="status" aria-live="polite" hidden></p>
+<div id="cam-idle-warn" class="cam-idle-warn" role="alert" aria-live="assertive" hidden>
+<span id="cam-idle-warn-text">Camera sẽ tự tắt sau 10s nếu không chụp để bảo vệ thiết bị.</span>
+<button type="button" id="cam-idle-keep-btn" class="btn btn-line cam-idle-keep-btn">Giữ mở</button>
+</div>
 <div class="cam-controls">
 <button type="button" id="cam-capture-btn" class="btn btn-solid cam-main-btn" hidden>📸 Chụp &amp; nhận diện</button>
 <button type="button" id="cam-retake-btn" class="btn btn-line" hidden>↻ Chụp lại</button>

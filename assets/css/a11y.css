@@ -265,3 +265,39 @@ html[data-a11y-size="xl"] { font-size: 130%; }
 .cam-engine-badge.is-ready {
   color: #15803d;
 }
+.cam-idle-warn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #f59e0b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.cam-idle-warn[hidden] {
+  display: none;
+}
+.cam-idle-keep-btn {
+  padding: 5px 12px;
+  min-height: 34px;
+  font-size: 0.82rem;
+  background: #fff;
+  color: #78350f;
+  border-color: #d97706;
+}
+html[data-theme="dark"] .cam-idle-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.6);
+}
+html[data-theme="dark"] .cam-idle-keep-btn {
+  background: #1f2937;
+  color: #fde68a;
+  border-color: #f59e0b;
+}

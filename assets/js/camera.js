@@ -27,6 +27,10 @@
   var autoTimer = null;
   var autoStableTicks = 0;
   var prevFrameLuma = null;
+  var CAM_IDLE_SEC = 30;
+  var CAM_IDLE_WARN_SEC = 10;
+  var idleTimer = null;
+  var idleRemainSec = CAM_IDLE_SEC;
 
   try {
     autoCapture = localStorage.getItem(AUTO_KEY) === '1';
@@ -48,7 +52,10 @@
         hold: 'Giữ máy ổn định… tự chụp sau {s}s',
         ready: 'Sẵn sàng tự chụp khi camera ổn định',
         warming: '⏳ Đang nạp sẵn bộ nhận diện chữ nhanh…',
-        aiReady: '✓ Bộ nhận diện chữ đã sẵn sàng'
+        aiReady: '✓ Bộ nhận diện chữ đã sẵn sàng',
+        idleWarn: 'Camera sẽ tự tắt sau {s}s nếu không chụp để bảo vệ thiết bị.',
+        idleKeep: 'Giữ mở',
+        idleOff: 'Đã tự tắt camera sau 30 giây không chụp để bảo vệ thiết bị. Bấm "Chụp lại" để mở lại.'
       },
       ja: {
         toggle: '自動撮影',
@@ -57,7 +64,10 @@
         hold: 'カメラを固定… {s}秒後に自動撮影',
         ready: '安定すると自動撮影します',
         warming: '⏳ 高速OCRエンジンを事前読込中…',
-        aiReady: '✓ OCRエンジンの準備完了'
+        aiReady: '✓ OCRエンジンの準備完了',
+        idleWarn: '端末保護のため、撮影しない場合は{s}秒後にカメラを自動でオフにします。',
+        idleKeep: '続ける',
+        idleOff: '端末保護のため30秒間撮影がなかったためカメラをオフにしました。「撮り直す」で再開できます。'
       },
       en: {
         toggle: 'Auto-capture',
@@ -66,10 +76,45 @@
         hold: 'Hold steady… auto-capturing in {s}s',
         ready: 'Ready to auto-capture when steady',
         warming: '⏳ Preloading fast OCR engine…',
-        aiReady: '✓ OCR engine ready'
+        aiReady: '✓ OCR engine ready',
+        idleWarn: 'Camera will turn off in {s}s if unused to protect your device.',
+        idleKeep: 'Keep open',
+        idleOff: 'Camera turned off after 30s without capturing to protect your device. Tap Retry to reopen.'
       }
     };
     return (map[lang] && map[lang][key]) || map.vi[key] || key;
+  }
+
+  function stopIdleGuard() {
+    if (idleTimer) { clearInterval(idleTimer); idleTimer = null; }
+    idleRemainSec = CAM_IDLE_SEC;
+    if (el.idleWarn) el.idleWarn.hidden = true;
+  }
+
+  function startIdleGuard() {
+    stopIdleGuard();
+    if (!stream || busy) return;
+    idleRemainSec = CAM_IDLE_SEC;
+    idleTimer = setInterval(function () {
+      if (!stream || busy || !el.sheet || !el.sheet.open) { stopIdleGuard(); return; }
+      idleRemainSec--;
+      if (idleRemainSec <= 0) {
+        stopIdleGuard();
+        stopStream();
+        if (el.viewWrap) el.viewWrap.hidden = true;
+        if (el.captureBtn) el.captureBtn.hidden = true;
+        if (el.retakeBtn) el.retakeBtn.hidden = false;
+        if (el.msg) {
+          el.msg.textContent = autoLabel('idleOff');
+          el.msg.hidden = false;
+        }
+        return;
+      }
+      if (idleRemainSec <= CAM_IDLE_WARN_SEC && el.idleWarn && el.idleWarnText) {
+        el.idleWarnText.textContent = autoLabel('idleWarn').replace('{s}', String(idleRemainSec));
+        el.idleWarn.hidden = false;
+      }
+    }, 1000);
   }
 
   function stopAutoCapture() {
@@ -273,6 +318,7 @@
 
   function stopStream() {
     stopAutoCapture();
+    stopIdleGuard();
     camReqId++;
     if (stream) {
       try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
@@ -312,6 +358,7 @@
       if (p && p.catch) p.catch(function () {});
       el.viewWrap.hidden = false;
       el.captureBtn.hidden = false;
+      startIdleGuard();
       if (autoCapture) startAutoCapture();
     }).catch(function (err) {
       if (myReq !== camReqId) return;
@@ -448,6 +495,7 @@
     if (el.galleryLabel) el.galleryLabel.textContent = autoLabel('gallery');
     if (el.autoLabel) el.autoLabel.textContent = autoLabel('toggle');
     if (el.delayLabel) el.delayLabel.textContent = autoLabel('delay');
+    if (el.idleKeepBtn) el.idleKeepBtn.textContent = autoLabel('idleKeep');
     syncDelayRow();
     el.retakeBtn.textContent = '↻ ' + ct('retry');
     el.resultLabel.textContent = ct('resultLabel');
@@ -513,6 +561,9 @@
       el.delaySlider = document.getElementById('cam-auto-delay');
       el.delayVal = document.getElementById('cam-auto-delay-val');
       el.engineBadge = document.getElementById('cam-engine-badge');
+      el.idleWarn = document.getElementById('cam-idle-warn');
+      el.idleWarnText = document.getElementById('cam-idle-warn-text');
+      el.idleKeepBtn = document.getElementById('cam-idle-keep-btn');
       el.retakeBtn = document.getElementById('cam-retake-btn');
       el.progressWrap = document.getElementById('cam-progress-wrap');
       el.progressText = document.getElementById('cam-progress-text');
@@ -570,6 +621,11 @@
           try { localStorage.setItem(AUTO_DELAY_KEY, String(autoDelaySec)); } catch (e) {}
           syncDelayRow();
           autoStableTicks = 0;
+        });
+      }
+      if (el.idleKeepBtn) {
+        el.idleKeepBtn.addEventListener('click', function () {
+          startIdleGuard();
         });
       }
       el.searchBtn.addEventListener('click', function () {
