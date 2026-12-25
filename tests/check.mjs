@@ -2673,6 +2673,31 @@ test('wc-v37 features: WCDisaster push filters, SW push/periodicsync/notificatio
   assert.equal(dis.resolveTtsLang('pt-BR'), 'pt-BR');
   assert.match(swSrc, /PUSH_ALERT/);
   assert.match(appSrc, /PUSH_ALERT/);
+
+  // Romaji & English translation for earthquake history
+  assert.equal(typeof dis.translateEpicenter, 'function');
+  const origWin = globalThis.window;
+  globalThis.window = { WCPrefectures: prefsMod };
+  try {
+    const t1 = dis.translateEpicenter('千葉県北西部');
+    assert.equal(t1.romaji, 'Chiba-ken Hokuseibu');
+    assert.equal(t1.en, 'Northwestern Chiba');
+
+    const t2 = dis.translateEpicenter('茨城県沖');
+    assert.equal(t2.romaji, 'Ibaraki-ken Oki');
+    assert.equal(t2.en, 'Off Ibaraki');
+
+    const t3 = dis.translateEpicenter('東京湾');
+    assert.equal(t3.romaji, 'Tokyo-wan');
+    assert.equal(t3.en, 'Tokyo Bay');
+
+    const t4 = dis.translateEpicenter('能登半島沖');
+    assert.equal(t4.romaji, 'Noto Hanto Oki');
+    assert.equal(t4.en, 'Off Noto Peninsula');
+  } finally {
+    if (origWin === undefined) delete globalThis.window;
+    else globalThis.window = origWin;
+  }
 });
 
 if (process.exitCode) {

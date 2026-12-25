@@ -1382,6 +1382,8 @@ html[data-theme="dark"] .rev-star-btn.active{color:#fbbf24;border-color:#fbbf24}
 .quake-history-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--fg)}
 .quake-history-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .quake-history-info strong{font-size:.84rem;font-weight:800;color:var(--fg);line-height:1.25}
+.quake-history-romaji{font-size:.76rem;font-weight:700;color:var(--blue-text);line-height:1.25}
+.quake-history-en{font-size:.75rem;font-weight:600;color:var(--fg);opacity:.88;line-height:1.25}
 .quake-history-info small{font-size:.74rem;font-weight:600;color:var(--muted);line-height:1.25}
 .quake-history-empty{margin:0;font-size:.8rem;color:var(--muted)}
 

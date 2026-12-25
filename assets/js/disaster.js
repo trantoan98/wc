@@ -504,6 +504,20 @@
     top.textContent = lastQuake.place + magTxt;
     info.appendChild(top);
 
+    var trLatest = translateEpicenter(lastQuake.place);
+    if (trLatest.romaji) {
+      var romL = document.createElement('span');
+      romL.className = 'quake-history-romaji';
+      romL.textContent = 'Romaji: ' + trLatest.romaji;
+      info.appendChild(romL);
+    }
+    if (trLatest.en) {
+      var enL = document.createElement('span');
+      enL.className = 'quake-history-en';
+      enL.textContent = 'EN: ' + trLatest.en;
+      info.appendChild(enL);
+    }
+
     var sub = document.createElement('small');
     sub.textContent = lastQuake.time + ' · ' + t(lastQuake.tsunamiRisk ? 'tsunamiWarn' : 'tsunamiNone');
     info.appendChild(sub);
@@ -559,6 +573,256 @@
     return true;
   }
 
+  var QUAKE_AREAS = [
+    ['伊豆大島', 'Izu Oshima', 'Izu Oshima'],
+    ['小笠原諸島', 'Ogasawara Shoto', 'Ogasawara Islands'],
+    ['トカラ列島', 'Tokara Retto', 'Tokara Islands'],
+    ['奄美大島', 'Amami Oshima', 'Amami Oshima'],
+    ['沖縄本島', 'Okinawa Honto', 'Okinawa Main Island'],
+    ['宮古島', 'Miyakojima', 'Miyako Island'],
+    ['石垣島', 'Ishigakijima', 'Ishigaki Island'],
+    ['与那国島', 'Yonagunijima', 'Yonaguni Island'],
+    ['八重山', 'Yaeyama', 'Yaeyama'],
+    ['能登半島', 'Noto Hanto', 'Noto Peninsula'],
+    ['房総半島', 'Boso Hanto', 'Boso Peninsula'],
+    ['紀伊半島', 'Kii Hanto', 'Kii Peninsula'],
+    ['三浦半島', 'Miura Hanto', 'Miura Peninsula'],
+    ['伊豆半島', 'Izu Hanto', 'Izu Peninsula'],
+    ['薩摩半島', 'Satsuma Hanto', 'Satsuma Peninsula'],
+    ['大隅半島', 'Osumi Hanto', 'Osumi Peninsula'],
+    ['三陸', 'Sanriku', 'Sanriku'],
+    ['十勝', 'Tokachi', 'Tokachi'],
+    ['根室', 'Nemuro', 'Nemuro'],
+    ['胆振', 'Iburi', 'Iburi'],
+    ['日高', 'Hidaka', 'Hidaka'],
+    ['石狩', 'Ishikari', 'Ishikari'],
+    ['釧路', 'Kushiro', 'Kushiro'],
+    ['網走', 'Abashiri', 'Abashiri'],
+    ['宗谷', 'Soya', 'Soya'],
+    ['留萌', 'Rumoi', 'Rumoi'],
+    ['渡島', 'Oshima', 'Oshima'],
+    ['檜山', 'Hiyama', 'Hiyama'],
+    ['上川', 'Kamikawa', 'Kamikawa'],
+    ['空知', 'Sorachi', 'Sorachi'],
+    ['後志', 'Shiribeshi', 'Shiribeshi'],
+    ['津軽', 'Tsugaru', 'Tsugaru'],
+    ['下北', 'Shimokita', 'Shimokita'],
+    ['播磨', 'Harima', 'Harima'],
+    ['日向', 'Hyuga', 'Hyuga'],
+    ['周防', 'Suo', 'Suo'],
+    ['伊予', 'Iyo', 'Iyo'],
+    ['安芸', 'Aki', 'Aki'],
+    ['豊後', 'Bungo', 'Bungo'],
+    ['紀伊', 'Kii', 'Kii'],
+    ['相模', 'Sagami', 'Sagami'],
+    ['駿河', 'Suruga', 'Suruga'],
+    ['伊勢', 'Ise', 'Ise'],
+    ['三河', 'Mikawa', 'Mikawa'],
+    ['遠州', 'Enshu', 'Enshu'],
+    ['熊野', 'Kumano', 'Kumano'],
+    ['有明', 'Ariake', 'Ariake'],
+    ['天草', 'Amakusa', 'Amakusa'],
+    ['橘', 'Tachibana', 'Tachibana'],
+    ['八丈島', 'Hachijojima', 'Hachijo Island'],
+    ['三宅島', 'Miyakejima', 'Miyake Island'],
+    ['新島', 'Niijima', 'Niijima'],
+    ['神津島', 'Kozushima', 'Kozu Island'],
+    ['父島', 'Chichijima', 'Chichijima'],
+    ['鳥島', 'Torishima', 'Torishima'],
+    ['硫黄島', 'Iwoto', 'Iwo Jima'],
+    ['種子島', 'Tanegashima', 'Tanegashima'],
+    ['屋久島', 'Yakushima', 'Yakushima'],
+    ['五島', 'Goto', 'Goto'],
+    ['対馬', 'Tsushima', 'Tsushima'],
+    ['佐渡', 'Sado', 'Sado'],
+    ['隠岐', 'Oki', 'Oki'],
+    ['淡路島', 'Awajishima', 'Awaji Island'],
+    ['小豆島', 'Shodoshima', 'Shodoshima'],
+    ['若狭', 'Wakasa', 'Wakasa'],
+    ['東京湾', 'Tokyo-wan', 'Tokyo Bay'],
+    ['相模湾', 'Sagami-wan', 'Sagami Bay'],
+    ['駿河湾', 'Suruga-wan', 'Suruga Bay'],
+    ['伊勢湾', 'Ise-wan', 'Ise Bay'],
+    ['大阪湾', 'Osaka-wan', 'Osaka Bay'],
+    ['内浦湾', 'Uchiura-wan', 'Uchiura Bay'],
+    ['鹿児島湾', 'Kagoshima-wan', 'Kagoshima Bay'],
+    ['富山湾', 'Toyama-wan', 'Toyama Bay'],
+    ['陸奥湾', 'Mutsu-wan', 'Mutsu Bay'],
+    ['瀬戸内海', 'Seto Naikai', 'Seto Inland Sea'],
+    ['日本海', 'Nihonkai', 'Sea of Japan'],
+    ['東シナ海', 'Higashi Shina-kai', 'East China Sea'],
+    ['オホーツク海', 'Ohotsuku-kai', 'Sea of Okhotsk'],
+    ['千島', 'Chishima', 'Kuril'],
+    ['台湾', 'Taiwan', 'Taiwan'],
+    ['カムチャツカ', 'Kamuchatsuka', 'Kamchatka'],
+    ['関東', 'Kanto', 'Kanto'],
+    ['東海', 'Tokai', 'Tokai'],
+    ['南海', 'Nankai', 'Nankai'],
+    ['会津', 'Aizu', 'Aizu'],
+    ['中越', 'Chuetsu', 'Chuetsu'],
+    ['上越', 'Joetsu', 'Joetsu'],
+    ['下越', 'Kaetsu', 'Kaetsu'],
+    ['能登', 'Noto', 'Noto'],
+    ['飛騨', 'Hida', 'Hida'],
+    ['美濃', 'Mino', 'Mino'],
+    ['尾張', 'Owari', 'Owari'],
+    ['丹波', 'Tamba', 'Tamba'],
+    ['但馬', 'Tajima', 'Tajima'],
+    ['紀北', 'Kihoku', 'Northern Wakayama'],
+    ['紀南', 'Kinan', 'Southern Wakayama'],
+    ['石見', 'Iwami', 'Iwami'],
+    ['出雲', 'Izumo', 'Izumo'],
+    ['筑後', 'Chikugo', 'Chikugo'],
+    ['筑豊', 'Chikuho', 'Chikuho'],
+    ['薩摩', 'Satsuma', 'Satsuma'],
+    ['大隅', 'Osumi', 'Osumi'],
+    ['阿蘇', 'Aso', 'Aso'],
+    ['天草', 'Amakusa', 'Amakusa'],
+    ['球磨', 'Kuma', 'Kuma'],
+    ['置賜', 'Okitama', 'Okitama'],
+    ['庄内', 'Shonai', 'Shonai'],
+    ['村山', 'Murayama', 'Murayama'],
+    ['最上', 'Mogami', 'Mogami'],
+    ['内陸', 'Nairiku', 'Inland'],
+    ['沿岸', 'Engan', 'Coast']
+  ];
+
+  var QUAKE_DIRS = [
+    ['北西部', 'Hokuseibu', 'Northwestern'],
+    ['北東部', 'Hokutobu', 'Northeastern'],
+    ['南西部', 'Nanseibu', 'Southwestern'],
+    ['南東部', 'Nantobu', 'Southeastern'],
+    ['東方沖', 'Toho Oki', 'Far East Off'],
+    ['西方沖', 'Seiho Oki', 'Far West Off'],
+    ['南方沖', 'Nanpo Oki', 'Far South Off'],
+    ['北方沖', 'Hoppo Oki', 'Far North Off'],
+    ['南東沖', 'Nanto Oki', 'Southeast Off'],
+    ['南西沖', 'Nansei Oki', 'Southwest Off'],
+    ['北東沖', 'Hokuto Oki', 'Northeast Off'],
+    ['北西沖', 'Hokusei Oki', 'Northwest Off'],
+    ['北部', 'Hokubu', 'Northern'],
+    ['南部', 'Nanbu', 'Southern'],
+    ['東部', 'Tobu', 'Eastern'],
+    ['西部', 'Seibu', 'Western'],
+    ['中部', 'Chubu', 'Central'],
+    ['中東部', 'Chutobu', 'East-Central'],
+    ['中西部', 'Chuseibu', 'West-Central'],
+    ['北西', 'Hokusei', 'Northwest'],
+    ['北東', 'Hokuto', 'Northeast'],
+    ['南西', 'Nansei', 'Southwest'],
+    ['南東', 'Nanto', 'Southeast'],
+    ['東側', 'Higashigawa', 'East Side'],
+    ['西側', 'Nishigawa', 'West Side'],
+    ['南側', 'Minamigawa', 'South Side'],
+    ['北側', 'Kitagawa', 'North Side']
+  ];
+
+  var QUAKE_SUFFIXES = [
+    ['地方', 'Chiho', 'Region'],
+    ['近海', 'Kinkai', 'Near'],
+    ['沖', 'Oki', 'Off'],
+    ['半島', 'Hanto', 'Peninsula'],
+    ['列島', 'Retto', 'Islands'],
+    ['諸島', 'Shoto', 'Islands'],
+    ['海峡', 'Kaikyo', 'Strait'],
+    ['水道', 'Suido', 'Channel'],
+    ['湾', 'Wan', 'Bay'],
+    ['灘', 'Nada', 'Sea'],
+    ['沿岸', 'Engan', 'Coast'],
+    ['海溝', 'Kaiko', 'Trench'],
+    ['海域', 'Kaiiki', 'Waters']
+  ];
+
+  function prefSuffixRomaji(ja) {
+    if (!ja) return '';
+    if (ja.slice(-1) === '都') return '-to';
+    if (ja.slice(-1) === '府') return '-fu';
+    if (ja.slice(-1) === '県') return '-ken';
+    return '';
+  }
+
+  function translateEpicenter(placeJa) {
+    var raw = String(placeJa || '').trim();
+    if (!raw) return { ja: '', romaji: '', en: '' };
+
+    var rest = raw;
+    var romParts = [];
+    var enPrefixes = [];
+    var enBase = '';
+    var enSuffixes = [];
+
+    // 1. Match prefecture prefix from WCPrefectures.PREFS (all 47 prefectures)
+    var prefs = (typeof window !== 'undefined' && window.WCPrefectures && Array.isArray(window.WCPrefectures.PREFS))
+      ? window.WCPrefectures.PREFS
+      : [];
+
+    for (var p = 0; p < prefs.length; p++) {
+      var pf = prefs[p];
+      if (pf && pf.ja && rest.indexOf(pf.ja) === 0) {
+        romParts.push(pf.en + prefSuffixRomaji(pf.ja));
+        enBase = pf.en;
+        rest = rest.slice(pf.ja.length);
+        break;
+      }
+    }
+
+    // 2. Match known seismic areas / bays / islands / seas
+    for (var a = 0; a < QUAKE_AREAS.length; a++) {
+      var ar = QUAKE_AREAS[a];
+      if (rest && rest.indexOf(ar[0]) >= 0) {
+        var idx = rest.indexOf(ar[0]);
+        if (idx === 0) {
+          romParts.push(ar[1]);
+          if (enBase) enBase = ar[2] + ', ' + enBase;
+          else enBase = ar[2];
+          rest = rest.slice(ar[0].length);
+          break;
+        }
+      }
+    }
+
+    // 3. Match directional qualifiers (Northwestern, Off East, Northern...)
+    for (var d = 0; d < QUAKE_DIRS.length; d++) {
+      var dr = QUAKE_DIRS[d];
+      if (rest && rest.indexOf(dr[0]) >= 0) {
+        romParts.push(dr[1]);
+        enPrefixes.push(dr[2]);
+        rest = rest.replace(dr[0], '');
+        break;
+      }
+    }
+
+    // 4. Match trailing geographic suffixes (Off, Near, Region, Bay, Sea...)
+    var changed = true;
+    while (changed && rest) {
+      changed = false;
+      for (var s = 0; s < QUAKE_SUFFIXES.length; s++) {
+        var sf = QUAKE_SUFFIXES[s];
+        if (rest.indexOf(sf[0]) === 0) {
+          romParts.push(sf[1]);
+          if (sf[0] === '沖') enPrefixes.unshift('Off');
+          else if (sf[0] === '近海') enPrefixes.unshift('Near');
+          else enSuffixes.push(sf[2]);
+          rest = rest.slice(sf[0].length);
+          changed = true;
+          break;
+        }
+      }
+    }
+
+    // 5. Fallback if nothing matched or partial remainder exists
+    if (!romParts.length) {
+      return { ja: raw, romaji: '', en: '' };
+    }
+    var leftover = rest.trim();
+    if (leftover) romParts.push(leftover);
+
+    var romaji = romParts.join(' ');
+    var enStr = [enPrefixes.join(' '), enBase, enSuffixes.join(' ')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    if (leftover) enStr = enStr ? (enStr + ' (' + leftover + ')') : leftover;
+    return { ja: raw, romaji: romaji, en: enStr };
+  }
+
   function renderQuakeHistory() {
     if (historySumEl) {
       historySumEl.textContent = '📋 ' + pt('historyTitle') + (quakeHistory.length ? (' (' + quakeHistory.length + ')') : '');
@@ -587,9 +851,24 @@
       var nm = document.createElement('strong');
       var mTxt = q.magnitude != null ? (' · ' + t('magPrefix') + q.magnitude.toFixed(1)) : '';
       nm.textContent = q.place + mTxt;
+      info.appendChild(nm);
+
+      var tr = translateEpicenter(q.place);
+      if (tr.romaji) {
+        var rom = document.createElement('span');
+        rom.className = 'quake-history-romaji';
+        rom.textContent = 'Romaji: ' + tr.romaji;
+        info.appendChild(rom);
+      }
+      if (tr.en) {
+        var en = document.createElement('span');
+        en.className = 'quake-history-en';
+        en.textContent = 'EN: ' + tr.en;
+        info.appendChild(en);
+      }
+
       var meta = document.createElement('small');
       meta.textContent = q.time + (q.tsunamiRisk ? (' · ' + t('tsunamiWarn')) : '');
-      info.appendChild(nm);
       info.appendChild(meta);
       li.appendChild(b);
       li.appendChild(info);
@@ -1552,6 +1831,7 @@
     pickLatestQuake: pickLatestQuake,
     loadQuakeHistory: loadQuakeHistory,
     clearQuakeHistory: clearQuakeHistory,
+    translateEpicenter: translateEpicenter,
     detectCurrentPrefectureJa: detectCurrentPrefectureJa,
     checkImmediatePrefectureAlert: checkImmediatePrefectureAlert,
     matchesAlertPrefs: matchesAlertPrefs,
