@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Playwright E2E smoke tests for WC gần đây (#9) + optional PWA screenshot generator (#8).
+
+Usage:
+  python3 tests/e2e_playwright.py               # Run E2E checks
+  python3 tests/e2e_playwright.py --screenshots # Also regenerate manifest screenshots
+"""
+from __future__ import annotations
+
+import functools
+import http.server
+import os
+import pathlib
+import socketserver
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ICONS_DIR = ROOT / "assets" / "icons"
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, fmt: str, *args) -> None:  # noqa: D401
+        pass
+
+
+def start_server() -> tuple[socketserver.TCPServer, int]:
+    handler = functools.partial(QuietHandler, directory=str(ROOT))
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    return httpd, port
+
+
+def find_chrome() -> str | None:
+    for p in ("/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def main() -> int:
+    gen_shots = "--screenshots" in sys.argv
+    httpd, port = start_server()
+    base_url = f"http://127.0.0.1:{port}/"
+    errors: list[str] = []
+
+    try:
+        with sync_playwright() as p:
+            exe = find_chrome()
+            launch_kwargs = {"headless": True}
+            if exe:
+                launch_kwargs["executable_path"] = exe
+            browser = p.chromium.launch(**launch_kwargs)
+
+            # 1. Mobile viewport test
+            ctx = browser.new_context(viewport={"width": 540, "height": 960})
+            page = ctx.new_page()
+            page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+            page.goto(base_url, wait_until="domcontentloaded", timeout=15000)
+            page.wait_for_selector("#panel-wc", timeout=10000)
+            page.wait_for_timeout(800)
+
+            assert page.locator("h1").inner_text().strip() != "", "Header title should not be empty"
+            if gen_shots:
+                ICONS_DIR.mkdir(parents=True, exist_ok=True)
+                page.screenshot(path=str(ICONS_DIR / "screenshot-mobile.png"), full_page=False)
+                print("SAVED assets/icons/screenshot-mobile.png")
+
+            def click_nav(name: str) -> None:
+                page.locator(f'button[data-nav="{name}"]:visible').first.click()
+
+            # 2. Tab navigation
+            click_nav("phrases")
+            page.wait_for_selector("#panel-phrases:not([hidden])", timeout=5000)
+            phrase_count = page.locator("#phrases-list article.phrase").count()
+            assert phrase_count > 0, "Expected phrases to render"
+            print(f"PASS  Phrases tab renders ({phrase_count} phrases)")
+
+            # 3. Personal tab: accessibility toggles & persistence
+            click_nav("personal")
+            page.wait_for_selector("#panel-personal:not([hidden])", timeout=5000)
+            page.wait_for_selector('button[data-a11y-key="largeText"]', timeout=5000)
+            page.click('button[data-a11y-key="largeText"]')
+            page.click('button[data-a11y-key="highContrast"]')
+            assert page.evaluate("document.documentElement.getAttribute('data-a11y-text')") == "lg"
+            assert page.evaluate("document.documentElement.getAttribute('data-a11y-contrast')") == "high"
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_timeout(400)
+            assert page.evaluate("document.documentElement.getAttribute('data-a11y-text')") == "lg"
+            assert page.evaluate("document.documentElement.getAttribute('data-a11y-contrast')") == "high"
+            print("PASS  Accessibility mode toggles and persists across reload")
+
+            # 4. Offline map PMTiles URL config
+            click_nav("personal")
+            page.wait_for_selector(".pmtiles-input", timeout=5000)
+            page.fill(".pmtiles-input", "https://example.com/tokyo.pmtiles")
+            page.locator(".offline-map-sec button").first.click()
+            saved_url = page.evaluate("localStorage.getItem('wc-pmtiles-url')")
+            assert saved_url == "https://example.com/tokyo.pmtiles", f"Unexpected saved URL: {saved_url}"
+            print("PASS  Offline base map PMTiles URL saves to localStorage")
+
+            # 5. Web Share Target parsing
+            share_res = page.evaluate(
+                "window.WCShareTarget && window.WCShareTarget.extractFromUrl('?shared_url=' + encodeURIComponent('https://www.google.com/maps?q=35.6895,139.6917'))"
+            )
+            assert share_res and share_res["kind"] == "coords" and abs(share_res["lat"] - 35.6895) < 0.001
+            print("PASS  Web Share Target parses Google Maps coordinates")
+
+            # 6. Offline mode sanity check
+            ctx.set_offline(True)
+            click_nav("phrases")
+            page.wait_for_selector("#panel-phrases:not([hidden])", timeout=5000)
+            print("PASS  Offline tab navigation still works")
+            ctx.close()
+
+            # 7. Wide desktop screenshot for manifest (#8)
+            if gen_shots:
+                wctx = browser.new_context(viewport={"width": 1280, "height": 720})
+                wpage = wctx.new_page()
+                wpage.goto(base_url, wait_until="domcontentloaded", timeout=15000)
+                wpage.wait_for_selector("#panel-wc", timeout=10000)
+                wpage.wait_for_timeout(800)
+                wpage.screenshot(path=str(ICONS_DIR / "screenshot-wide.png"), full_page=False)
+                print("SAVED assets/icons/screenshot-wide.png")
+                wctx.close()
+
+            browser.close()
+    finally:
+        httpd.shutdown()
+
+    if errors:
+        print("ERRORS:", errors, file=sys.stderr)
+        return 1
+    print("ALL E2E CHECKS PASSED!")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

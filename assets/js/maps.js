@@ -94,6 +94,12 @@
     return loadLeaflet().then(function (L) {
       if (!map) {
         map = L.map('leaflet-map', { zoomControl: true, attributionControl: true });
+        if (window.WCOfflineMap && WCOfflineMap.createFallbackLayer) {
+          var fbLayer = WCOfflineMap.createFallbackLayer(L, function () {
+            return (window.WCStations && typeof WCStations.getAll === 'function') ? WCStations.getAll() : [];
+          });
+          if (fbLayer) fbLayer.addTo(map);
+        }
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
         markersLayer = L.layerGroup().addTo(map);
         routeLayer = L.layerGroup().addTo(map);

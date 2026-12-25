@@ -742,6 +742,22 @@
       }
     }
 
+    /* 7b. Accessibility mode (large text & high contrast) */
+    if (window.WCA11y && WCA11y.renderSection) {
+      WCA11y.renderSection(panelBody, {
+        lang: opts && opts.getLang ? opts.getLang() : undefined,
+        toast: opts && opts.toast
+      });
+    }
+
+    /* 7c. Offline base map (fallback grid + optional PMTiles URL) */
+    if (window.WCOfflineMap && WCOfflineMap.renderSettingsSection) {
+      WCOfflineMap.renderSettingsSection(panelBody, {
+        lang: opts && opts.getLang ? opts.getLang() : undefined,
+        toast: opts && opts.toast
+      });
+    }
+
     /* 8. Feedback / Bug Report */
     var secFb = document.createElement('div'); secFb.className = 'personal-sec';
     var hFb = document.createElement('h3'); hFb.textContent = pt('feedbackTitle');

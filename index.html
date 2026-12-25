@@ -30,11 +30,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WC gần đây">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.bigdatacloud.net https://get.geojs.io https://ipwho.is https://msearch.gsi.go.jp https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://ovp.dresel.systems https://maps.vk.com https://photon.komoot.io https://qlever.dev https://router.project-osrm.org https://routing.openstreetmap.de https://valhalla1.openstreetmap.de https://zipcloud.ibsnet.co.jp https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
 <link rel="preload" href="assets/css/style.css" as="style">
 <link rel="stylesheet" href="assets/css/style.css">
-<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/a11y.css">
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("wc-a11y")||"null");if(a){if(a.largeText)document.documentElement.setAttribute("data-a11y-text","lg");if(a.highContrast)document.documentElement.setAttribute("data-a11y-contrast","high");}}catch(e){}})();</script>
 </head>
 <body>
+<a class="skip-link" href="#panel-wc">Bỏ qua đến nội dung chính</a>
 <div id="loading-bar" class="loading-bar" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <!-- Biểu tượng nhà vệ sinh nam nữ -->
@@ -600,6 +603,9 @@
 <div id="sf-body" class="sf-body"></div>
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script defer src="assets/js/a11y.js"></script>
+<script defer src="assets/js/offline-map.js"></script>
+<script defer src="assets/js/share-target.js"></script>
 <script defer src="assets/js/favorites.js"></script>
 <script defer src="assets/js/speech.js"></script>
 <script defer src="assets/js/prefectures.js"></script>

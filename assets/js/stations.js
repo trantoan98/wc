@@ -159,6 +159,7 @@
     search: search,
     getByJaSync: getByJaSync,
     findNearestSync: findNearestSync,
+    getAll: function () { return indexed || []; },
     normLatin: normLatin
   };
 

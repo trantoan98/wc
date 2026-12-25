@@ -29,7 +29,10 @@
     }
   }
 
-  function say(text) {
+  var activeAudio = null;
+  var missingAudio = Object.create(null);
+
+  function speakTts(text) {
     if (!canSpeak) return;
     try {
       speechSynthesis.cancel();
@@ -47,6 +50,40 @@
       if (exactJa || fallbackJa) u.voice = exactJa || fallbackJa;
       speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  function stopAudio() {
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
+      activeAudio = null;
+    }
+    if (canSpeak) {
+      try { speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function say(text, phraseId) {
+    stopAudio();
+    if (phraseId && typeof Audio === 'function' && !missingAudio[phraseId]) {
+      try {
+        var a = new Audio('assets/audio/phrases/' + encodeURIComponent(phraseId) + '.mp3');
+        activeAudio = a;
+        var fellBack = false;
+        var fallback = function () {
+          if (fellBack) return;
+          fellBack = true;
+          missingAudio[phraseId] = true;
+          if (activeAudio === a) activeAudio = null;
+          speakTts(text);
+        };
+        a.addEventListener('error', fallback, { once: true });
+        a.addEventListener('ended', function () { if (activeAudio === a) activeAudio = null; }, { once: true });
+        var p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(fallback);
+        return;
+      } catch (e) {}
+    }
+    speakTts(text);
   }
   if (canSpeak) {
     try { speechSynthesis.getVoices(); if ('onvoiceschanged' in speechSynthesis) speechSynthesis.addEventListener('voiceschanged', function () { speechSynthesis.getVoices(); }); } catch (e) {}
@@ -156,7 +193,7 @@
         var bSay = document.createElement('button'); bSay.type = 'button'; bSay.className = 'btn btn-line';
         bSay.appendChild(makeSvg('i-sound'));
         var spL = document.createElement('span'); spL.textContent = opts.trCore('listen'); bSay.appendChild(spL);
-        bSay.addEventListener('click', function () { say(plainJa(ph.ja)); });
+        bSay.addEventListener('click', function () { say(plainJa(ph.ja), ph.id); });
         actions.appendChild(bSay);
       }
 
@@ -205,10 +242,10 @@
       stBody = document.getElementById('stage-body');
 
       if (!canSpeak && stSay) stSay.hidden = true;
-      stage.addEventListener('close', function () { activePhrase = null; if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} });
+      stage.addEventListener('close', function () { activePhrase = null; stopAudio(); });
       stBody.addEventListener('click', closeStage);
       stClose.addEventListener('click', closeStage);
-      stSay.addEventListener('click', function () { say(stJa.textContent); });
+      stSay.addEventListener('click', function () { say(stJa.textContent, activePhrase && activePhrase.id); });
       stCopy.addEventListener('click', function () { copyText(stJa.textContent); });
 
       renderTabs();

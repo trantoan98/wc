@@ -1,0 +1,117 @@
+/* Accessibility & high-contrast styles (loaded alongside style.css) */
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: 8px;
+  z-index: 9999;
+  background: #0a4f9c;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  left: 12px;
+  outline: 3px solid #ffd400;
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid #ff9800;
+  outline-offset: 2px;
+}
+
+/* Large text mode */
+html[data-a11y-text="lg"] {
+  font-size: 118%;
+}
+html[data-a11y-text="lg"] .btn,
+html[data-a11y-text="lg"] .origin-btn,
+html[data-a11y-text="lg"] .topic-tab,
+html[data-a11y-text="lg"] .filter-chip {
+  min-height: 44px;
+}
+
+/* High-contrast mode */
+html[data-a11y-contrast="high"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --ink: #000000;
+  --text: #000000;
+  --muted: #1f1f1f;
+  --line: #000000;
+  --blue: #00338d;
+  --yellow: #ffd400;
+}
+html[data-a11y-contrast="high"][data-theme="dark"] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --card: #0a0a0a;
+  --ink: #ffffff;
+  --text: #ffffff;
+  --muted: #f0f0f0;
+  --line: #ffffff;
+  --blue: #58a6ff;
+  --yellow: #ffe600;
+}
+html[data-a11y-contrast="high"] button,
+html[data-a11y-contrast="high"] a.btn,
+html[data-a11y-contrast="high"] input,
+html[data-a11y-contrast="high"] select,
+html[data-a11y-contrast="high"] .personal-sec,
+html[data-a11y-contrast="high"] .phrase,
+html[data-a11y-contrast="high"] .near-card {
+  border-width: 2px !important;
+  border-color: currentColor !important;
+}
+
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.a11y-row {
+  flex-wrap: wrap;
+}
+.a11y-toggle.is-on {
+  background: var(--blue, #0a4f9c);
+  color: #fff;
+  border-color: var(--blue, #0a4f9c);
+  font-weight: 700;
+}
+.offline-map-sec .pmtiles-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.offline-map-sec .pmtiles-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--surface, #fff);
+  color: var(--ink, #111);
+  font-size: 0.9rem;
+}
+.offline-map-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(10, 79, 156, 0.12);
+  color: var(--blue, #0a4f9c);
+}
+html[data-theme="dark"] .offline-map-badge {
+  background: rgba(88, 166, 255, 0.18);
+  color: #8cc2ff;
+}

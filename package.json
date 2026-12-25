@@ -1,0 +1,16 @@
+{
+  "name": "wc-gan-day",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WC gần đây – Tìm nhà vệ sinh & tiện ích tại Nhật Bản (PWA, offline-first, 10 ngôn ngữ)",
+  "scripts": {
+    "test": "node tests/check.mjs",
+    "test:e2e": "python3 tests/e2e_playwright.py",
+    "build": "node scripts/build.mjs",
+    "lint": "npx --yes eslint assets/js/*.js tests/*.mjs scripts/*.mjs",
+    "format:check": "npx --yes prettier --check assets/js/*.js assets/css/*.css scripts/*.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

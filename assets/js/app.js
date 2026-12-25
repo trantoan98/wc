@@ -9,7 +9,7 @@
   var langCache = Object.create(null);
   var currentLang = 'vi';
   var currentPack = null;
-  var pendingGo = null, pendingTarget = null;
+  var pendingGo = null, pendingTarget = null, pendingShareQuery = null;
 
   var osmIndexPromise = null, regionDataCache = Object.create(null), tileDataCache = Object.create(null);
   var lastNearOrigin = null, lastNearItems = null, lastNearRegion = null;
@@ -20,6 +20,13 @@
     var pLat = parseFloat(spBoot.get('lat')), pLon = parseFloat(spBoot.get('lon'));
     if (isFinite(pLat) && isFinite(pLon) && pLat >= -90 && pLat <= 90 && pLon >= -180 && pLon <= 180) {
       pendingTarget = { lat: pLat, lon: pLon, name: spBoot.get('name') || '' };
+    } else if (typeof window !== 'undefined' && window.WCShareTarget && typeof WCShareTarget.extractFromUrl === 'function') {
+      var shared = WCShareTarget.extractFromUrl(location.search);
+      if (shared && shared.kind === 'coords') {
+        pendingTarget = { lat: shared.lat, lon: shared.lon, name: shared.name || '' };
+      } else if (shared && shared.kind === 'query' && shared.query) {
+        pendingShareQuery = shared.query;
+      }
     }
   } catch (e) {}
 
@@ -1166,6 +1173,15 @@
             var t = $$('a[data-go]').filter(function (a) { return a.getAttribute('data-go') === pendingGo; })[0];
             if (t) WCMaps.openCategory(t.getAttribute('data-cat'), t.href);
             pendingGo = null;
+          } else if (pendingShareQuery) {
+            var addrIn = $('#addr-input');
+            var addrForm = $('#addr-form');
+            if (addrIn) {
+              addrIn.value = pendingShareQuery;
+              if (addrForm && typeof addrForm.requestSubmit === 'function') addrForm.requestSubmit();
+              else if (addrForm) addrForm.dispatchEvent(new Event('submit', { cancelable: true }));
+            }
+            pendingShareQuery = null;
           }
         }
       });

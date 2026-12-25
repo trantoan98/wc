@@ -79,7 +79,7 @@ test('Modular directory structure matches spec and obsolete files removed', () =
     assert.ok(exists(req), `Missing required file: ${req}`);
   }
   const htmlSize = fs.statSync(path.join(ROOT, 'index.html')).size;
-  assert.ok(htmlSize < 42000, `index.html should be lean (<42KB), got ${htmlSize} bytes`);
+  assert.ok(htmlSize < 48000, `index.html should be lean (<48KB), got ${htmlSize} bytes`);
 });
 
 // 3. manifest.json references valid assets
@@ -124,6 +124,9 @@ test('index.html local links/scripts exist and scripts are ordered correctly', (
   }
   const scripts = [...html.matchAll(/<script\s+defer\s+src="([^"]+)"><\/script>/g)].map((m) => m[1]);
   assert.deepEqual(scripts, [
+    'assets/js/a11y.js',
+    'assets/js/offline-map.js',
+    'assets/js/share-target.js',
     'assets/js/favorites.js',
     'assets/js/speech.js',
     'assets/js/prefectures.js',
