@@ -1962,6 +1962,117 @@ test('wc-v28 fixes: station-floors 1-Kanji search, floor reset, access-only head
   assert.match(appSrc, /cbChanged\s*&&\s*sig\s*!==\s*lastSnapSig/);
 });
 
+// 40. Full-app strict-mode boot & urgent-compass-btn regression guard (catches wc-v27 ReferenceError: panelDirty)
+await testAsync('Full app boot initializes all modules without throwing and urgent-compass-btn opens emergency sheet', async () => {
+  const htmlSrc = read('index.html');
+  const scriptSrcs = [...htmlSrc.matchAll(/<script[^>]*defer[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(scriptSrcs.length >= 15, `Expected deferred scripts, got ${scriptSrcs.length}`);
+
+  const elsById = new Map();
+  function makeEl(tag, id = '') {
+    const listeners = {}, attrs = {};
+    let _text = '';
+    return {
+      tagName: tag.toUpperCase(), id, className: '', value: '', href: '', hidden: false, open: false,
+      isConnected: true, children: [], parentNode: null, style: {}, options: [],
+      get childNodes() { return this.children; },
+      get textContent() { return _text; },
+      set textContent(v) { _text = String(v ?? ''); if (_text === '') this.children = []; },
+      classList: {
+        _s: new Set(),
+        add(...cs) { cs.forEach((c) => this._s.add(c)); },
+        remove(...cs) { cs.forEach((c) => this._s.delete(c)); },
+        toggle(c, f) { if (f === undefined) { if (this._s.has(c)) this._s.delete(c); else this._s.add(c); } else if (f) this._s.add(c); else this._s.delete(c); },
+        contains(c) { return this._s.has(c); }
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      setAttributeNS(_ns, k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return k in attrs ? attrs[k] : null; },
+      removeAttribute(k) { delete attrs[k]; },
+      appendChild(c) { if (c) { c.parentNode = this; this.children.push(c); } return c; },
+      insertBefore(c) { if (c) { c.parentNode = this; this.children.push(c); } return c; },
+      removeChild(c) { this.children = this.children.filter((x) => x !== c); return c; },
+      addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); },
+      removeEventListener() {},
+      _emit(ev, e) { (listeners[ev] || []).forEach((fn) => fn(e || { target: this, preventDefault() {} })); },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      matches: () => false,
+      showModal() { this.open = true; },
+      close() { this.open = false; this._emit('close'); },
+      showPopover() {},
+      hidePopover() {},
+      focus() {},
+      getBoundingClientRect: () => ({ width: 390, height: 48, top: 0, left: 0 })
+    };
+  }
+  for (const m of htmlSrc.matchAll(/<([a-zA-Z0-9-]+)[^>]*\bid="([^"]+)"/g)) {
+    elsById.set(m[2], makeEl(m[1], m[2]));
+  }
+  const sb = {
+    console: { log: () => {}, warn: () => {}, error: () => {} },
+    setTimeout, clearTimeout, setInterval, clearInterval,
+    Date, Math, JSON, Object, Array, String, Number, Boolean, Promise, Error, RegExp, URL, URLSearchParams,
+    encodeURIComponent, decodeURIComponent, parseFloat, parseInt, isFinite, isNaN,
+    AbortController: class { constructor() { this.signal = {}; } abort() {} },
+    location: { href: 'https://trantoan98.github.io/wc/', origin: 'https://trantoan98.github.io', pathname: '/wc/', search: '', hash: '', reload() {} },
+    history: { replaceState() {}, pushState() {} },
+    localStorage: { _m: {}, getItem(k) { return this._m[k] ?? null; }, setItem(k, v) { this._m[k] = String(v); }, removeItem(k) { delete this._m[k]; } },
+    navigator: {
+      onLine: true, language: 'vi', languages: ['vi'],
+      geolocation: { getCurrentPosition: (ok) => ok({ coords: { latitude: 35.6908, longitude: 139.7003, accuracy: 20 } }), watchPosition: () => 1, clearWatch: () => {} },
+      storage: { persist: () => Promise.resolve(true) }
+    },
+    document: {
+      documentElement: makeEl('html'), head: makeEl('head'), body: makeEl('body'), title: '', visibilityState: 'visible',
+      getElementById: (id) => elsById.get(id) || null,
+      querySelector: (sel) => (sel.startsWith('#') && /^#[a-zA-Z0-9_-]+$/.test(sel)) ? (elsById.get(sel.slice(1)) || null) : null,
+      querySelectorAll: () => [],
+      createElement: (tag) => makeEl(tag),
+      createElementNS: (_ns, tag) => makeEl(tag),
+      createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    },
+    caches: {
+      open: () => Promise.resolve({ keys: () => Promise.resolve([]), put: () => Promise.resolve(), match: () => Promise.resolve(undefined), delete: () => Promise.resolve(true) }),
+      keys: () => Promise.resolve([]),
+      delete: () => Promise.resolve(true)
+    },
+    matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
+    DeviceOrientationEvent: function () {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    scrollTo: () => {},
+    fetch: (url) => {
+      const u = String(url);
+      if (u.startsWith('data/') && exists(u)) {
+        const txt = read(u);
+        return Promise.resolve({ ok: true, status: 200, clone() { return this; }, json: () => Promise.resolve(JSON.parse(txt)), text: () => Promise.resolve(txt) });
+      }
+      return Promise.resolve({ ok: true, status: 200, clone() { return this; }, json: () => Promise.resolve({ elements: [], results: { bindings: [] }, routes: [], distances: [], durations: [] }) });
+    }
+  };
+  sb.window = sb; sb.self = sb; sb.globalThis = sb;
+  for (const s of scriptSrcs) {
+    vm.runInNewContext(read(s), sb, { filename: s });
+  }
+  await new Promise((r) => setTimeout(r, 120));
+
+  const urgentBtn = elsById.get('urgent-compass-btn');
+  assert.ok(urgentBtn.textContent.includes('Gấp lắm'), `Boot aborted before WCEmergency.init (urgentBtn="${urgentBtn.textContent}")`);
+  assert.equal(elsById.get('offline').hidden, true, 'App boot caught an error and showed #offline');
+  assert.equal(elsById.get('care-strip').children.length, 3, 'Expected 3 care cards rendered');
+
+  urgentBtn._emit('click');
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(elsById.get('emergency-sheet').open, true, 'Clicking urgent-compass-btn did not open #emergency-sheet');
+
+  sb.WCFavorites.addHistory({ type: 'cat', cat: 'konbini', labelKey: 'konbini', label: 'Konbini' });
+  sb.WCFavorites.renderIfDirty();
+  assert.ok(sb.WCFavorites.buildFeedbackUrl().includes('wc-v28'));
+});
+
 if (process.exitCode) {
   console.error(`\nChecks finished with failures (${passed} passed).`);
 } else {

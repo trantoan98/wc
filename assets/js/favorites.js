@@ -54,6 +54,7 @@
   var panelBody = null;
   var quickThemeBtn = null;
   var memCache = Object.create(null);
+  var panelDirty = false;
 
   function pt(key) {
     return (opts && opts.trSection('personal', key)) || key;
