@@ -505,13 +505,16 @@
     return Promise.reject(new Error('no-origin'));
   }
 
-  function renderShelterResults(items) {
+  var lastShelterOrigin = null;
+
+  function renderShelterResults(items, origin) {
     if (!shelterListEl) return;
     shelterListEl.textContent = '';
     if (!items || !items.length) {
       shelterListEl.hidden = true;
       return;
     }
+    var activeOrg = (origin && isFinite(origin.lat) && isFinite(origin.lon)) ? origin : lastShelterOrigin;
     items.forEach(function (it) {
       var li = document.createElement('li');
       li.className = 'shelter-item';
@@ -529,14 +532,35 @@
       go.className = 'btn btn-solid shelter-route-btn';
       go.textContent = '🧭 ' + t('routeBtn');
       go.addEventListener('click', function () {
-        if (window.WCMaps && typeof WCMaps.openRouteTo === 'function') {
-          WCMaps.openRouteTo({
-            lat: it.lat,
-            lon: it.lon,
-            name: it.name,
-            sub: it.address || '',
-            catKey: 'evacuationShelter'
-          });
+        var dest = {
+          lat: it.lat,
+          lon: it.lon,
+          name: it.name,
+          sub: it.address || '',
+          catKey: 'evacuationShelter'
+        };
+        var goWithOrigin = function (org) {
+          if (window.WCMaps && typeof WCMaps.openRouteTo === 'function' && org && isFinite(org.lat) && isFinite(org.lon)) {
+            WCMaps.openRouteTo(org, dest, 'walk');
+          } else if (typeof window !== 'undefined' && typeof window.open === 'function') {
+            var q = encodeURIComponent(it.lat + ',' + it.lon);
+            var origParam = (org && isFinite(org.lat) && isFinite(org.lon))
+              ? ('&origin=' + encodeURIComponent(org.lat + ',' + org.lon))
+              : '';
+            window.open('https://www.google.com/maps/dir/?api=1' + origParam + '&destination=' + q + '&travelmode=walking', '_blank', 'noopener');
+          }
+        };
+        if (activeOrg && isFinite(activeOrg.lat) && isFinite(activeOrg.lon)) {
+          goWithOrigin(activeOrg);
+        } else {
+          resolveOrigin()
+            .then(function (org) {
+              lastShelterOrigin = org;
+              goWithOrigin(org);
+            })
+            .catch(function () {
+              if (opts && opts.toast) opts.toast(t('noOrigin'));
+            });
         }
       });
 
@@ -553,9 +577,13 @@
     if (shelterListEl) { shelterListEl.hidden = true; shelterListEl.textContent = ''; }
     resolveOrigin()
       .then(function (origin) {
-        return findNearestShelters(origin.lat, origin.lon, 3);
+        lastShelterOrigin = origin;
+        return findNearestShelters(origin.lat, origin.lon, 3).then(function (items) {
+          return { origin: origin, items: items };
+        });
       })
-      .then(function (items) {
+      .then(function (res) {
+        var items = res && res.items ? res.items : [];
         if (!items.length) {
           statusEl.textContent = t('noLocalShelter');
           if (window.WCMaps && typeof WCMaps.openCategory === 'function') {
@@ -564,7 +592,7 @@
           return;
         }
         statusEl.textContent = t('shelterFound');
-        renderShelterResults(items);
+        renderShelterResults(items, res.origin);
       })
       .catch(function () {
         statusEl.textContent = t('noOrigin');

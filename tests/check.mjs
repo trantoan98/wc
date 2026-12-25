@@ -2648,6 +2648,10 @@ test('wc-v37 features: WCDisaster push filters, SW push/periodicsync/notificatio
   assert.ok(fnSrc.includes('webpush.sendNotification'));
   assert.ok(fnSrc.includes('api.p2pquake.net/v2/history'));
   assert.ok(pushDoc.includes('VAPID'));
+
+  // Regression: shelter route button must pass (origin, dest, 'walk') to WCMaps.openRouteTo
+  const disSrc = read('assets/js/disaster.js');
+  assert.match(disSrc, /WCMaps\.openRouteTo\(org,\s*dest,\s*'walk'\)/);
 });
 
 if (process.exitCode) {
