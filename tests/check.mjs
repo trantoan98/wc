@@ -826,7 +826,7 @@ test('v19 bug-fix regressions and new UI controls are intact', () => {
   assert.match(cam, /pagehide/);
   assert.doesNotMatch(cam, /function\s+showLiveView/);
 
-  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v27'/);
+  assert.match(sw, /const\s+VERSION\s*=\s*'wc-v28'/);
   assert.ok(sw.includes("'data/stations.json'"), 'sw.js CORE_DATA missing data/stations.json');
   assert.match(sw, /tile\.openstreetmap\.org[\s\S]*?if\s*\(hit\)\s*return\s*hit;/);
   assert.doesNotMatch(sw, /tile\.openstreetmap\.org[\s\S]{0,450}event\.waitUntil\(net\)/);
@@ -1205,9 +1205,12 @@ test('SEO files (robots.txt, sitemap.xml, JSON-LD) and feedback URL builder are 
 
   const sitemap = read('sitemap.xml');
   assert.match(sitemap, /<urlset[\s\S]*xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
-  assert.equal((sitemap.match(/<url>/g) || []).length, 1 + LANGS.length);
+  assert.equal((sitemap.match(/<url>/g) || []).length, LANGS.length);
+  assert.ok(sitemap.includes('<loc>https://trantoan98.github.io/wc/</loc>'), 'sitemap.xml missing root URL');
+  assert.ok(!sitemap.includes('?lang=vi'), 'sitemap.xml should use root canonical URL for vi');
+  assert.ok(sitemap.includes('hreflang="vi" href="https://trantoan98.github.io/wc/"'), 'sitemap.xml hreflang="vi" should match canonical root URL');
   for (const lang of LANGS) {
-    assert.ok(sitemap.includes(`?lang=${lang}`), `sitemap.xml missing ?lang=${lang}`);
+    if (lang !== 'vi') assert.ok(sitemap.includes(`?lang=${lang}`), `sitemap.xml missing ?lang=${lang}`);
     assert.ok(sitemap.includes(`hreflang="${lang}"`), `sitemap.xml missing hreflang="${lang}"`);
   }
   assert.ok(sitemap.includes('hreflang="x-default"'));
@@ -1920,6 +1923,43 @@ test('wc-v27 audit fixes: exit floor accuracy, CORS mirrors, Top Layer toast, dy
   assert.ok(st.searchSync('森', 5).some((x) => x.ja === '森駅'));
   assert.ok(st.searchSync('蕨', 5).some((x) => x.ja === '蕨駅'));
   assert.ok(st.searchSync('灘', 5).some((x) => x.ja === '灘駅'));
+});
+
+// 39. wc-v28 follow-up audit fixes
+test('wc-v28 fixes: station-floors 1-Kanji search, floor reset, access-only header, QLever OPTIONAL bindings, cbChanged dedupe, sitemap canonical', () => {
+  const sfSrc = read('assets/js/station-floors.js');
+  const pvSrc = read('assets/js/providers.js');
+  const appSrc = read('assets/js/app.js');
+  const favSrc = read('assets/js/favorites.js');
+  const swSrc = read('sw.js');
+
+  assert.match(swSrc, /const\s+VERSION\s*=\s*'wc-v28'/);
+  assert.match(favSrc, /var\s+APP_VERSION\s*=\s*'wc-v28'/);
+
+  // 1. 1-char Kanji search inside station-floors picker
+  assert.match(sfSrc, /if\s*\(q\.length\s*<\s*2\s*&&\s*!\/\[\\u4E00-\\u9FFF\]\/\.test\(q\)\)/);
+
+  // 2. Access-only stations (0 WC but has elevators/exits) display localized counts in header
+  assert.match(sfSrc, /else\s+if\s*\(elevators\.length\s*\|\|\s*exits\.length\)/);
+  assert.match(sfSrc, /accessParts\.push\('🛗 '\s*\+\s*nt\('sfTabElevators'\)/);
+  assert.match(sfSrc, /accessParts\.push\('🚪 '\s*\+\s*nt\('sfTabExits'\)/);
+
+  // 3. Reset currentFloorNum when switching stations
+  const resets = sfSrc.match(/activeStation\s*=\s*(?:st|found|nearSt);\s*currentFloorNum\s*=\s*null;/g) || [];
+  assert.equal(resets.length, 3, `Expected 3 station-switch currentFloorNum resets, got ${resets.length}`);
+
+  // 4. QLever OPTIONAL bindings match filter tags (toilets:changing_table, ostomate, ostomy)
+  assert.match(pvSrc, /\?tctable/);
+  assert.match(pvSrc, /Key:toilets:changing_table>\s*\?tctable/);
+  assert.match(pvSrc, /\['tctable',\s*'toilets:changing_table'\]/);
+  assert.match(pvSrc, /osmkey:ostomate\s*\?ostomateRaw/);
+  assert.match(pvSrc, /osmkey:ostomy\s*\?ostomyRaw/);
+  assert.match(pvSrc, /\['ostomateRaw',\s*'ostomate'\]/);
+  assert.match(pvSrc, /\['ostomyRaw',\s*'ostomy'\]/);
+
+  // 5. Widget cbChanged signature guard avoids redundant CacheStorage scans
+  assert.match(appSrc, /function\s+snapSig\(s\)/);
+  assert.match(appSrc, /cbChanged\s*&&\s*sig\s*!==\s*lastSnapSig/);
 });
 
 if (process.exitCode) {
